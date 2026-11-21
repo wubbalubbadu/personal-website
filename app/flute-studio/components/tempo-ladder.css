@@ -9,7 +9,7 @@
 @media(hover:hover){.tempo-ladder-setup .tempo-ladder-setup__steps button:hover{background:#e2e8ef}}
 .tempo-ladder-setup .tempo-ladder-setup__steps button[aria-pressed="true"]{background:#f1e5f5;color:#6d4585}
 .tempo-ladder-setup__actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:4px}
-.tempo-ladder-setup__note{font-size:13px;color:#85868e}
+.tempo-ladder-setup__note{font-size:13px;color:#6b6d76}
 /* The plain grey action button (DESIGN.md "Buttons"), dark text as the panel's one main action. */
 .tempo-ladder-setup .tempo-ladder__start{height:36px;padding:0 18px;border:0;border-radius:10px;background:#edf1f5;color:#292a33;font:inherit;font-size:14px;font-weight:600}
 @media(hover:hover){.tempo-ladder-setup .tempo-ladder__start:hover:not(:disabled){background:#e2e8ef}}
@@ -31,7 +31,7 @@
 .tempo-ladder__here{position:absolute;bottom:15px;display:flex;flex-direction:column;align-items:center;gap:1px;transform:translateX(-50%);pointer-events:none;transition:left .25s ease}
 .tempo-ladder__here b{font-size:14px;font-weight:600;line-height:1;color:#2f5d99;font-variant-numeric:tabular-nums}
 .tempo-ladder__cookie{display:block}
-.tempo-ladder__ends{display:flex;justify-content:space-between;margin:4px 0 8px;font-size:13px;color:#85868e;font-variant-numeric:tabular-nums}
+.tempo-ladder__ends{display:flex;justify-content:space-between;margin:4px 0 8px;font-size:13px;color:#6b6d76;font-variant-numeric:tabular-nums}
 .tempo-ladder__target{font-weight:600;color:#2f5d99}
 .tempo-ladder__target.is-reached{color:#46633d}
 /* Step back, the tally, step up: one centred row under the line. */

@@ -125,7 +125,7 @@ export default function PerfRnnTokens() {
         <button type="button" className="ll-btn" onClick={() => setStep(2)}>reset</button>
       </div>
       <p className="ll-widget__note">
-        Time is only ever the running total of the TIME_SHIFTs — there is no bar line and no note duration, so one wrong
+        Time is only ever the running total of the TIME_SHIFTs; there is no bar line and no note duration, so one wrong
         TIME_SHIFT would shift everything after it.
       </p>
     </div>

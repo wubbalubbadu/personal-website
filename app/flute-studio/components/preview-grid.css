@@ -8,11 +8,8 @@
 .preview-grid .preview-card__copy{padding:12px 16px 16px}
 .preview-grid .preview-card__copy b{font-size:15px}
 .preview-grid .preview-card__copy small{font-size:13px}
-.preview-grid--three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.preview-grid--three .preview-card__stage{height:150px}
 /* The home page's Learn row: all five on one line on a desktop. */
-.preview-grid--five{grid-template-columns:repeat(5,minmax(0,1fr))}
-@media(max-width:1100px){.preview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.preview-grid--four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.preview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.preview-grid{grid-template-columns:minmax(0,1fr);gap:12px}}
 /* Demos sized for the smaller card. The roadmap dots shrink to fit; the
    embouchure cue drops its explanation
@@ -29,7 +26,5 @@
    caption names only the mode playing now, and the breathing card drops
    its side text so the ring has the room. */
 .preview-grid .scale-preview__caption{font-size:12.5px;white-space:nowrap}
-.preview-grid .music-demo__caption>span:not(:has(.is-changed)),
-.preview-grid .breath-demo__caption>span:not(:has(.is-changed)){display:none}
-.preview-grid .music-demo__caption i,.preview-grid .breath-demo__caption i{display:none}
-.preview-grid .breath-demo__side{display:none}
+.preview-grid .music-demo__caption>span:not(:has(.is-changed)){display:none}
+.preview-grid .music-demo__caption i{display:none}

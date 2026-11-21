@@ -17,7 +17,6 @@
   --text-row-title: 16px;
   --text-body: 15px;
   --text-meta: 14px;
-  --text-eyebrow: 12px;
 
   /* ink */
   --ink: #292a33;
@@ -28,7 +27,7 @@
   --ground: #f4f6f9;
   --surface: #ffffff;
   --surface-hover: #f4f7f2;
-  --border: #e4e4e7;
+  --border: #ececef;
   --border-strong: #d9d9dd;
 
   /* Scale Studio's signature. The studio's one animated flourish, shared by

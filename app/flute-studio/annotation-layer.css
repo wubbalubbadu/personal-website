@@ -47,7 +47,6 @@
   /* Expanded: tools and Close on the first row, colours and history on the second. */
   .markup-row-surface.annotation-toolbar.is-expanded>*{order:3}
   .markup-row-surface.annotation-toolbar.is-expanded>.markup-icon:not(.history-control):not(.markup-more){order:1}
-  .markup-row-surface.annotation-toolbar.is-expanded>.markup-close{order:2!important;margin-left:auto}
   .markup-row-surface.annotation-toolbar.is-expanded>.divider:first-of-type{display:none}
 }
 @media(max-width:760px){

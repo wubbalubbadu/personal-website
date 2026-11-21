@@ -2,7 +2,6 @@
 import Link from "next/link";
 import {toggleDone,useBookProgress} from "../lib/bookProgress";
 import "../music/books/book.css";
-import "./tag-pill.css";
 
 /**
  * Exercise book: a book you open that holds several numbered things (Reichert's daily exercises, Köhler's etudes,

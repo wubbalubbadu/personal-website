@@ -83,8 +83,10 @@ export default function RestsLesson(){
     if(stage>0){tools=<>{playButton(SILENCE)}<button className="measures-primary" onClick={startTap} disabled={tapping}>{tr('Count me in','数拍开始')}</button></>;extra=<CookieButton disabled={!tapping} aria-label={tr('Tap with the notes','跟着音符点')} onPointerDown={e=>{e.preventDefault();tap()}} onKeyDown={e=>keyAction(e,tap)}/>;progress={done:passed?1:0,total:1}}
   }else if(step===1){
     const practice=stage===1;
-    narration=tr('The whole rest hangs from the fourth line. The half rest sits on the middle line.','全休止符挂在第四线下面，二分休止符坐在第三线上。');
-    message=feedback||(practice?tr('Draw a line from each note to the rest with the same length. Or tap a note, then its rest.','把时值相同的音符和休止符连起来。也可以先点音符，再点休止符。'):tr('In 4/4, these pairs last 4, 2 and 1 beats. The notes sound; the rests are silent.','在 4/4 拍里，这三组分别是 4、2、1 拍。音符有声音，休止符没有声音。'));
+    // Nov 20 (decision 27): the narration is the idea the matching tests (same length); where each block rest sits is
+    // Cookie's tip for telling them apart.
+    narration=tr('Each note has a rest that lasts just as long: 4, 2 and 1 beats in 4/4. The note sounds; the rest is silent.','每个音符都有一个时值相同的休止符：在 4/4 拍里是 4、2、1 拍。音符有声音，休止符没有声音。');
+    message=feedback||(practice?tr('Draw a line from each note to the rest with the same length. Or tap a note, then its rest.','把时值相同的音符和休止符连起来。也可以先点音符，再点休止符。'):tr('To tell the two block rests apart: the whole rest hangs from the fourth line, the half rest sits on the middle line.','分辨两个方块休止符：全休止符挂在第四线下面，二分休止符坐在第三线上。'));
     scene=<RestMatch practice={practice} hint={hint} matched={matched} zh={zh} onMatch={(a,b)=>{
       if(matched.includes(a))return;
       const ok=matchingValue(a,b),all=ok?[...matched,a]:matched;setMatched(all);setPassed(all.length===3);setTone(ok?'correct':'wrong');setFeedback(ok?(all.length===3?tr('All three pairs last the same length.','三组都找对了，时值相同。'):tr('Same length. Find another pair.','时值相同。再找一组。')):tr('Compare their lengths. Hint brings the beat counts back.','这两个时值不同。点提示，可以再看拍数。'));

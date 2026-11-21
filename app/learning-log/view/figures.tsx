@@ -92,10 +92,10 @@ function AnalogVsDigital() {
     <svg viewBox={`0 0 ${w} 200`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A smooth analog wave above; the same wave as discrete samples below">
       <line x1="10" y1="55" x2={w - 10} y2="55" className="ll-fig-ink" strokeWidth="1" opacity="0.25" />
       <path d={wave(w - 20, 55, 30, 2.5)} transform="translate(10 0)" className="ll-fig-pine" fill="none" strokeWidth="2" />
-      <text x="12" y="20" className="ll-fig-label">continuous x(t) — analog</text>
+      <text x="12" y="20" className="ll-fig-label">continuous x(t), analog</text>
 
       <line x1="10" y1="150" x2={w - 10} y2="150" className="ll-fig-ink" strokeWidth="1" opacity="0.25" />
-      <text x="12" y="115" className="ll-fig-label">x[n] — sampled &amp; quantized</text>
+      <text x="12" y="115" className="ll-fig-label">x[n], sampled &amp; quantized</text>
       {Array.from({ length: 22 }, (_, i) => {
         const x = 14 + (i / 21) * (w - 28);
         const raw = 150 - 30 * Math.sin((i / 21) * 2.5 * 2 * Math.PI);
@@ -160,7 +160,7 @@ function TwoStagePipeline() {
   );
   return (
     <svg viewBox={`0 0 ${w} 220`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-stage latent generation pipeline">
-      <text x="14" y="18" className="ll-fig-label" style={{ fill: "var(--amber)" }}>STAGE 1 — train the codec</text>
+      <text x="14" y="18" className="ll-fig-label" style={{ fill: "var(--amber)" }}>STAGE 1: train the codec</text>
       {box(14, 30, "x")}
       {arrow(108, 52)}
       {box(126, 30, "encoder")}
@@ -171,7 +171,7 @@ function TwoStagePipeline() {
       {arrow(444, 52)}
       {box(462, 30, "x̂")}
 
-      <text x="14" y="112" className="ll-fig-label" style={{ fill: "var(--amber)" }}>STAGE 2 — sample</text>
+      <text x="14" y="112" className="ll-fig-label" style={{ fill: "var(--amber)" }}>STAGE 2: sample</text>
       {box(14, 124, "generator", "AR / diff")}
       {arrow(108, 146)}
       {box(126, 124, "z̃")}
@@ -252,7 +252,7 @@ function RateDistortionTriangle() {
       <text x="260" y="20" textAnchor="middle" className="ll-fig-label" style={{ fontWeight: 600 }}>RATE</text>
       <text x="52" y="220" textAnchor="middle" className="ll-fig-label" style={{ fontWeight: 600 }}>DISTORTION</text>
       <text x="468" y="220" textAnchor="middle" className="ll-fig-label" style={{ fontWeight: 600 }}>MODELABILITY</text>
-      <text x="260" y="130" textAnchor="middle" className="ll-fig-label">pick any point —</text>
+      <text x="260" y="130" textAnchor="middle" className="ll-fig-label">pick any point,</text>
       <text x="260" y="146" textAnchor="middle" className="ll-fig-label">you cannot win all three</text>
     </svg>
   );
@@ -345,7 +345,7 @@ function LdmArchitecture() {
 
       {/* latent space */}
       <rect x={120} y={20} width={250} height={192} rx="9" fill="var(--pine-wash)" stroke="var(--pine)" strokeWidth="1.2" />
-      <text x={245} y={38} textAnchor="middle" className="ll-fig-label" style={{ fontWeight: 600 }}>latent space — diffusion</text>
+      <text x={245} y={38} textAnchor="middle" className="ll-fig-label" style={{ fontWeight: 600 }}>latent space: diffusion</text>
       <rect x={150} y={70} width={190} height={100} rx="8" fill="none" className="ll-fig-ink" strokeWidth="1.3" />
       <text x={245} y={108} textAnchor="middle" className="ll-fig-label" style={{ fontWeight: 600 }}>denoising U-Net ε&#952;</text>
       <text x={245} y={126} textAnchor="middle" className="ll-fig-label">z&#8348; → z&#8348;&#8331;&#8321;</text>
@@ -394,9 +394,9 @@ function DiffusionChain() {
         );
       })}
       <path d={`M46,40 L${30 + (n - 1) * step - 14},40 m-6,-4 l6,4 l-6,4`} className="ll-fig-ink" fill="none" strokeWidth="1.3" />
-      <text x={w / 2} y={30} textAnchor="middle" className="ll-fig-label">forward q — add noise →</text>
+      <text x={w / 2} y={30} textAnchor="middle" className="ll-fig-label">forward q: add noise →</text>
       <path d={`M${30 + (n - 1) * step - 14},120 L46,120 m6,-4 l-6,4 l6,4`} stroke="var(--amber)" fill="none" strokeWidth="1.3" />
-      <text x={w / 2} y={140} textAnchor="middle" className="ll-fig-label">← reverse p&#952; — predict &amp; remove noise</text>
+      <text x={w / 2} y={140} textAnchor="middle" className="ll-fig-label">← reverse p&#952;: predict &amp; remove noise</text>
     </svg>
   );
 }
@@ -425,7 +425,7 @@ function PerceptualVsSemantic() {
       <text x={px(0.14)} y={pad + 14} textAnchor="middle" className="ll-fig-label" style={{ fontWeight: 600 }}>semantic</text>
       <text x={px(0.14)} y={pad + 28} textAnchor="middle" className="ll-fig-label">(steep)</text>
       <text x={px(0.62)} y={pad + 14} textAnchor="middle" className="ll-fig-label" style={{ fontWeight: 600 }}>perceptual compression</text>
-      <text x={px(0.62)} y={pad + 28} textAnchor="middle" className="ll-fig-label">(flat — cheap bits, little distortion)</text>
+      <text x={px(0.62)} y={pad + 28} textAnchor="middle" className="ll-fig-label">(flat: cheap bits, little distortion)</text>
       <text x={px(0.28)} y={h - pad + 16} textAnchor="middle" className="ll-fig-label">autoencoder cut</text>
       <text x={pad - 8} y={pad - 8} className="ll-fig-label">distortion (RMSE)</text>
       <text x={w - pad} y={h - pad + 16} textAnchor="end" className="ll-fig-label">rate cut →</text>
@@ -488,7 +488,7 @@ function CodecVsLdm() {
   return (
     <svg viewBox={`0 0 ${w} 176`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LDM autoencoder has a continuous latent; the codec-LM autoencoder adds a quantize step against a codebook">
       {/* LDM row */}
-      <text x={10} y={20} className="ll-fig-label" style={{ fontWeight: 600, fill: "var(--amber)" }}>LATENT DIFFUSION — continuous latent</text>
+      <text x={10} y={20} className="ll-fig-label" style={{ fontWeight: 600, fill: "var(--amber)" }}>LATENT DIFFUSION: continuous latent</text>
       <path d={wave(30, 42, 12, 3)} transform="translate(10 0)" className="ll-fig-pine" fill="none" strokeWidth="1.5" />
       {arr(44, 42)} {box(62, 29, "E")}
       {arr(98, 42)} {tag(132, 38, "latent z")} <rect x={110} y={34} width={44} height={16} rx="2" fill="var(--pine)" opacity="0.22" />
@@ -497,7 +497,7 @@ function CodecVsLdm() {
       <path d={wave(30, 42, 12, 3)} transform="translate(226 0)" className="ll-fig-pine" fill="none" strokeWidth="1.5" opacity="0.8" />
 
       {/* Codec row */}
-      <text x={10} y={98} className="ll-fig-label" style={{ fontWeight: 600, fill: "var(--amber)" }}>CODEC LM — discrete tokens</text>
+      <text x={10} y={98} className="ll-fig-label" style={{ fontWeight: 600, fill: "var(--amber)" }}>CODEC LM: discrete tokens</text>
       <path d={wave(30, 122, 12, 3)} transform="translate(10 0)" className="ll-fig-pine" fill="none" strokeWidth="1.5" />
       {arr(44, 122)} {box(62, 109, "E")}
       {arr(98, 122)} {box(116, 109, "Q")}
@@ -943,15 +943,15 @@ function PosEncClock() {
       <text x={210} y={44} className="ll-fig-label" style={{ fontWeight: 600 }}>three periods = three frequencies</text>
       <g>
         <line x1={210} y1={64} x2={234} y2={64} stroke="var(--ink)" strokeWidth="2.4" />
-        <text x={242} y={68} className="ll-fig-label" style={{ fontSize: 10 }}>hour hand — slow — coarse position</text>
+        <text x={242} y={68} className="ll-fig-label" style={{ fontSize: 10 }}>hour hand, slow, coarse position</text>
       </g>
       <g>
         <line x1={210} y1={86} x2={234} y2={86} stroke="var(--pine)" strokeWidth="1.8" />
-        <text x={242} y={90} className="ll-fig-label" style={{ fontSize: 10 }}>minute hand — medium</text>
+        <text x={242} y={90} className="ll-fig-label" style={{ fontSize: 10 }}>minute hand, medium</text>
       </g>
       <g>
         <line x1={210} y1={108} x2={234} y2={108} stroke="var(--amber)" strokeWidth="1.2" />
-        <text x={242} y={112} className="ll-fig-label" style={{ fontSize: 10 }}>second hand — fast — fine position</text>
+        <text x={242} y={112} className="ll-fig-label" style={{ fontSize: 10 }}>second hand, fast, fine position</text>
       </g>
       <text x={210} y={140} className="ll-fig-label" style={{ fontSize: 9 }}>every instant is a unique combination of the three</text>
     </svg>
@@ -1077,9 +1077,9 @@ function RemiVsMidi() {
     <svg viewBox={`0 0 ${w} 196`} xmlns="http://www.w3.org/2000/svg" role="img" aria-label="REMI keeps Note-On, replaces Note-Off with Note Duration, Time-Shift with Bar plus Position, and adds Tempo and Chord events">
       <text x={121} y={14} textAnchor="middle" className="ll-fig-label" style={{ fontWeight: 600, fill: "var(--amber)" }}>MIDI-LIKE</text>
       <text x={384} y={14} textAnchor="middle" className="ll-fig-label" style={{ fontWeight: 600, fill: "var(--amber)" }}>REMI</text>
-      {row(22, "Note-On (0–127)", "Note-On (unchanged)", false)}
-      {row(56, "Note-Off (0–127)", "Note Duration (1–64 · 32nds)", true)}
-      {row(90, "Time-Shift (10–1000 ms)", "Bar + Position (k / 16)", true)}
+      {row(22, "Note-On (0 to 127)", "Note-On (unchanged)", false)}
+      {row(56, "Note-Off (0 to 127)", "Note Duration (1 to 64 · 32nds)", true)}
+      {row(90, "Time-Shift (10 to 1000 ms)", "Bar + Position (k / 16)", true)}
       {row(124, "—", "Tempo Class + Tempo Value", true)}
       {row(158, "—", "Chord (12 roots × 5 qualities)", true)}
     </svg>

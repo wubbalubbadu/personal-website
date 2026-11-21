@@ -8,7 +8,6 @@ import ComposerTimeline from "./ComposerTimeline";
 import MusicShelf from "./MusicShelf";
 import {tagTone,BEGINNER_TONE} from "../lib/tagTone";
 import {STATUSES,STATUS_LABELS,STATUS_TONES,useStatuses,type MusicStatus} from "../lib/musicStatus";
-import "../components/status-button.css";
 import {useLanguage} from "../i18n/LanguageContext";
 import "./library.css";
 import "./library-fixes.css";

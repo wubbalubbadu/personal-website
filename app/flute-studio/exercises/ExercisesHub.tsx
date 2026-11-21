@@ -1,4 +1,5 @@
 "use client";
+import {useEffect,useState} from "react";
 
 import {PracticeIcon} from "../components/PracticeIcon";
 import Link from "next/link";
@@ -11,10 +12,8 @@ import TrickyPreview from "../tricky-bits/TrickyPreview";
 import ScaleStudioPreview from "../ScaleStudioPreview";
 import LongTonePreview from "../LongTonePreview";
 import BreathingPreview from "../BreathingPreview";
-import {activeBits,useTrickyBits} from "../lib/trickyBits";
+import {barSpan,activeBits,useTrickyBits} from "../lib/trickyBits";
 import "../tricky-bits/tricky-bits.css";
-import "../home-preview-cards.css";
-import "../components/preview-grid.css";
 import "./exercises.css";
 
 /**
@@ -47,12 +46,15 @@ export default function ExercisesHub(){
   // appear a moment after the cards and push them down.
   const {items,ready}=useSavedExercises();
   const sets=items.filter(canOpen);
+  // Trash asks once ("Tap again to delete"), like every other delete in the studio: a set can't be got back.
+  const [armed,setArmed]=useState<string|null>(null);
+  useEffect(()=>{if(!armed)return;const timer=window.setTimeout(()=>setArmed(null),3000);return()=>window.clearTimeout(timer)},[armed]);
 
   // Tricky bits tile: the newest bit you saved from a piece with a score, else two bars of the Bumble Bee.
   const library=[...musicLibrary,...libraryShelf];
   const newest=[...bits].sort((x,y)=>y.addedAt-x.addedAt).map(bit=>({bit,piece:library.find(entry=>entry.id===bit.pieceId)})).find(({piece})=>piece?.scorePath);
-  const tricky=newest?{scorePath:newest.piece!.scorePath!,from:newest.bit.from,to:newest.bit.to,label:`${newest.piece!.title} ${newest.bit.label}`}
-    :{scorePath:"/music/nikolai-rimsky-korsakov-flight-of-the-bumble-bee/score.musicxml",from:3,to:4,label:"Flight of the Bumble Bee 3–4"};
+  const tricky=newest?{scorePath:newest.piece!.scorePath!,from:newest.bit.from,to:newest.bit.to,label:`${newest.piece!.title} ${barSpan(newest.bit.label,zh)}`}
+    :{scorePath:"/music/nikolai-rimsky-korsakov-flight-of-the-bumble-bee/score.musicxml",from:3,to:4,label:"Flight of the Bumble Bee, bars 3 to 4"};
 
   const titleOf=(entry:ExerciseEntry)=>zh?entry.zhTitle:entry.title;
   const detailOf=(entry:ExerciseEntry)=>zh?entry.zhDetail:entry.detail;
@@ -76,7 +78,9 @@ export default function ExercisesHub(){
             <Link className="exercise-hub__row-main" href={savedHref(set)!}>
               <span className="exercise-hub__copy"><strong>{set.name}</strong><small>{describeSaved(set,zh)}</small></span>
             </Link>
-            <button type="button" className="exercise-hub__remove" aria-label={t.exercises.removeSet(set.name)} onClick={()=>deleteSaved(set.id)}><PracticeIcon name="delete"/></button>
+            <button type="button" className={armed===set.id?"exercise-hub__remove is-armed":"exercise-hub__remove"}
+              aria-label={armed===set.id?(zh?`再点一下删除${set.name}`:`Tap again to delete ${set.name}`):t.exercises.removeSet(set.name)}
+              onClick={()=>{if(armed!==set.id){setArmed(set.id);return}deleteSaved(set.id);setArmed(null)}}><PracticeIcon name="delete"/></button>
           </article>)}
         </div>
       </section>}

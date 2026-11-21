@@ -18,7 +18,7 @@ const codecLanguageModels: Chapter = {
   id: "codec-language-models",
   title: "Codec Language Models",
   summary:
-    "The other half of §2. Instead of iterative denoising in a continuous latent, quantize the signal to discrete tokens and model them with a next-token language model. Same autoencoder idea — discrete bottleneck.",
+    "The other half of §2. Instead of iterative denoising in a continuous latent, quantize the signal to discrete tokens and model them with a next-token language model. Same autoencoder idea, with a discrete bottleneck.",
   slides: [
     {
       id: "two-families",
@@ -28,15 +28,15 @@ const codecLanguageModels: Chapter = {
         {
           type: "keypoints",
           items: [
-            "**Latent diffusion** — a *continuous* autoencoder. $E: x \\to z \\in \\mathbb{R}^{T f_h \\times d}$, then an iterative denoiser runs in $z$-space.",
-            "**Codec LM** — a *discrete* autoencoder. $E$ then a quantizer $Q$ maps the latent to tokens $\\mathbf{v} \\in \\mathbb{V}_N^{T f_h}$, with $\\mathbb{V}_N = \\{0, 1, \\dots, 2^N - 1\\}$; then $Q^{-1}$ (codebook lookup) and $D$.",
-            "Both were pioneered by van den Oord+ (NeurIPS '17 — VQ-VAE).",
+            "**Latent diffusion**: a *continuous* autoencoder. $E: x \\to z \\in \\mathbb{R}^{T f_h \\times d}$, then an iterative denoiser runs in $z$-space.",
+            "**Codec LM**: a *discrete* autoencoder. $E$ then a quantizer $Q$ maps the latent to tokens $\\mathbf{v} \\in \\mathbb{V}_N^{T f_h}$, with $\\mathbb{V}_N = \\{0, 1, \\dots, 2^N - 1\\}$; then $Q^{-1}$ (codebook lookup) and $D$.",
+            "Both were pioneered by van den Oord+ (NeurIPS '17, VQ-VAE).",
           ],
         },
         {
           type: "figure",
           figure: "codec-vs-ldm",
-          caption: "Top: LDM autoencoder, continuous latent. Bottom: codec-LM discrete autoencoder — an extra quantize step $Q$ against a codebook, and its inverse lookup $Q^{-1}$.",
+          caption: "Top: LDM autoencoder, continuous latent. Bottom: codec-LM discrete autoencoder: an extra quantize step $Q$ against a codebook, and its inverse lookup $Q^{-1}$.",
         },
       ],
     },
@@ -49,9 +49,9 @@ const codecLanguageModels: Chapter = {
         {
           type: "keypoints",
           items: [
-            "Encoder output $z \\in \\mathbb{R}^d$. Codebook $\\in \\mathbb{R}^{d \\times k}$ — $k = 2^n$ points living in the *same* space as the encoder output.",
+            "Encoder output $z \\in \\mathbb{R}^d$. Codebook $\\in \\mathbb{R}^{d \\times k}$: $k = 2^n$ points living in the *same* space as the encoder output.",
             "Quantize $z$ to its **nearest neighbour** in the codebook: $\\; \\arg\\min_j \\operatorname{dist}(z, e_j)$.",
-            "The codebook carves the embedding space into Voronoi cells — every encoder output in a cell collapses to that cell's code.",
+            "The codebook carves the embedding space into Voronoi cells; every encoder output in a cell collapses to that cell's code.",
           ],
         },
         {
@@ -74,7 +74,7 @@ const codecLanguageModels: Chapter = {
       blocks: [
         {
           type: "prose",
-          text: "A codec LM is a plain **next-token predictor**: trained with cross-entropy, sampled one token at a time. This is the split from diffusion — no iterative $x_T \\to x_0$ refinement, just a growing prefix.",
+          text: "A codec LM is a plain **next-token predictor**: trained with cross-entropy, sampled one token at a time. This is the split from diffusion: no iterative $x_T \\to x_0$ refinement, just a growing prefix.",
         },
         {
           type: "formula",
@@ -84,7 +84,7 @@ const codecLanguageModels: Chapter = {
         {
           type: "keypoints",
           items: [
-            "**Diffusion** has a *symmetric* model type signature — $f_\\theta : \\mathbb{R}^{T f_h \\times d} \\to \\mathbb{R}^{T f_h \\times d}$, same shape in and out, applied many times.",
+            "**Diffusion** has a *symmetric* model type signature: $f_\\theta : \\mathbb{R}^{T f_h \\times d} \\to \\mathbb{R}^{T f_h \\times d}$, same shape in and out, applied many times.",
             "**Codec LM** maps a variable-length prefix to a distribution over one next symbol, applied autoregressively.",
           ],
         },
@@ -98,9 +98,9 @@ const codecLanguageModels: Chapter = {
         {
           type: "keypoints",
           items: [
-            "**Plus** — discrete tokens drop straight into the Transformer / language-model machinery, with all its scaling know-how.",
-            "**Minus** — the quantizer's $\\arg\\min$ is non-differentiable (zero gradient), so training needs the **straight-through estimator** plus auxiliary losses (next chapter).",
-            "**Minus** — you inherit **codebook collapse** (codes going unused) and a hard **quantization-error floor** on reconstruction.",
+            "**Plus**: discrete tokens drop straight into the Transformer / language-model machinery, with all its scaling know-how.",
+            "**Minus**: the quantizer's $\\arg\\min$ is non-differentiable (zero gradient), so training needs the **straight-through estimator** plus auxiliary losses (next chapter).",
+            "**Minus**: you inherit **codebook collapse** (codes going unused) and a hard **quantization-error floor** on reconstruction.",
           ],
         },
       ],
@@ -120,20 +120,20 @@ const vqVae: Chapter = {
       blocks: [
         {
           type: "prose",
-          text: "A normal VAE uses a continuous latent $z \\sim \\mathcal{N}(\\mu, \\sigma^2)$. That invites **posterior collapse**: if the decoder is strong enough — especially an autoregressive decoder — it can fit the data on its own, $q(z \\mid x)$ drifts to the prior, the latent carries no information, and representation learning fails.",
+          text: "A normal VAE uses a continuous latent $z \\sim \\mathcal{N}(\\mu, \\sigma^2)$. That invites **posterior collapse**: if the decoder is strong enough (especially an autoregressive decoder), it can fit the data on its own, $q(z \\mid x)$ drifts to the prior, the latent carries no information, and representation learning fails.",
         },
         {
           type: "keypoints",
           items: [
             "Posterior collapse comes from **strong decoder + KL term** acting together.",
-            "VQ-VAE makes the latent a **discrete index that must pass through the bottleneck**, and turns the KL term into a constant — so there is no longer a gradient pushing the latent to be empty.",
+            "VQ-VAE makes the latent a **discrete index that must pass through the bottleneck**, and turns the KL term into a constant, so there is no longer a gradient pushing the latent to be empty.",
           ],
         },
         {
           type: "aside",
           variant: "note",
           title: "From the paper",
-          text: "A model that encodes useful information in the latent will have a non-zero KL term and a small cross-entropy term. Straightforward VAE implementations mostly fail at this — most runs set the posterior equal to the prior, driving the KL term to zero.",
+          text: "A model that encodes useful information in the latent will have a non-zero KL term and a small cross-entropy term. Straightforward VAE implementations mostly fail at this: most runs set the posterior equal to the prior, driving the KL term to zero.",
         },
       ],
     },
@@ -175,13 +175,13 @@ const vqVae: Chapter = {
         {
           type: "figure",
           figure: "vqvae-quantize",
-          caption: "Encoder $E(x) = z_e$ (shape $H' \\times W' \\times D$ — the image cut into cells, each a $D$-vector); nearest-codebook lookup; decoder $\\hat{x} = D(z_q) = D(e_k)$.",
+          caption: "Encoder $E(x) = z_e$ (shape $H' \\times W' \\times D$: the image cut into cells, each a $D$-vector); nearest-codebook lookup; decoder $\\hat{x} = D(z_q) = D(e_k)$.",
         },
         {
           type: "aside",
           variant: "note",
           title: "The discrete latent's shape follows the modality",
-          text: "1-D for speech, 2-D for images, 3-D for video — the quantizer is the same, only the grid of indices changes shape.",
+          text: "1-D for speech, 2-D for images, 3-D for video; the quantizer is the same, only the grid of indices changes shape.",
         },
       ],
     },
@@ -189,13 +189,13 @@ const vqVae: Chapter = {
     {
       id: "ste",
       title: "The straight-through estimator",
-      lede: "The arg-min is a discrete pick — its derivative is zero, so gradients can't reach the encoder.",
+      lede: "The arg-min is a discrete pick: its derivative is zero, so gradients can't reach the encoder.",
       blocks: [
         {
           type: "keypoints",
           items: [
-            "**Forward** — use the quantized value $\\mathbf{z}_q$.",
-            "**Backward** — copy $\\mathbf{z}_q$'s gradient straight onto $\\mathbf{z}_e$: $\\; \\partial \\mathcal{L} / \\partial \\mathbf{z}_e \\approx \\partial \\mathcal{L} / \\partial \\mathbf{z}_q$.",
+            "**Forward**: use the quantized value $\\mathbf{z}_q$.",
+            "**Backward**: copy $\\mathbf{z}_q$'s gradient straight onto $\\mathbf{z}_e$: $\\; \\partial \\mathcal{L} / \\partial \\mathbf{z}_e \\approx \\partial \\mathcal{L} / \\partial \\mathbf{z}_q$.",
           ],
         },
         {
@@ -222,9 +222,9 @@ const vqVae: Chapter = {
         {
           type: "keypoints",
           items: [
-            "**Reconstruction** — trains encoder + decoder; makes the chosen code $\\mathbf{e}_k$ carry enough to rebuild $x$.",
-            "**VQ / codebook** — freezes the encoder (via $\\operatorname{sg}$), pulls the chosen code $\\mathbf{e}_k$ toward the encoder output. The codebook entries become the *cluster centres* of the data.",
-            "**Commitment** — freezes the codebook (via $\\operatorname{sg}$), keeps the encoder output from hopping between codes. $\\beta \\approx 0.25$.",
+            "**Reconstruction**: trains encoder + decoder; makes the chosen code $\\mathbf{e}_k$ carry enough to rebuild $x$.",
+            "**VQ / codebook**: freezes the encoder (via $\\operatorname{sg}$), pulls the chosen code $\\mathbf{e}_k$ toward the encoder output. The codebook entries become the *cluster centres* of the data.",
+            "**Commitment**: freezes the codebook (via $\\operatorname{sg}$), keeps the encoder output from hopping between codes. $\\beta \\approx 0.25$.",
           ],
         },
         {
@@ -241,7 +241,7 @@ const vqVae: Chapter = {
     {
       id: "ema",
       title: "Updating the codebook by EMA",
-      lede: "More stable than SGD on the codebook — it is a moving-average K-means.",
+      lede: "More stable than SGD on the codebook: it is a moving-average K-means.",
       blocks: [
         {
           type: "formula",
@@ -250,7 +250,7 @@ const vqVae: Chapter = {
         },
         {
           type: "prose",
-          text: "The codebook update no longer relies on gradients — it just tracks the running statistics of which encoder outputs landed in each cell.",
+          text: "The codebook update no longer relies on gradients; it just tracks the running statistics of which encoder outputs landed in each cell.",
         },
       ],
     },
@@ -267,7 +267,7 @@ const vqVae: Chapter = {
           type: "keypoints",
           items: [
             "CIFAR-10 bits/dim: VAE **4.51**, VQ-VAE **4.67**, VIMCO **5.14**.",
-            "VQ-VAE is slightly *worse* on bits/dim than the plain VAE here — **lower NLL does not mean higher perceptual quality**.",
+            "VQ-VAE is slightly *worse* on bits/dim than the plain VAE here: **lower NLL does not mean higher perceptual quality**.",
           ],
         },
       ],
@@ -275,7 +275,7 @@ const vqVae: Chapter = {
 
     {
       id: "discussion-mechanics",
-      title: "Class discussion — the mechanics",
+      title: "Class discussion: the mechanics",
       blocks: [
         {
           type: "discussion",
@@ -283,9 +283,9 @@ const vqVae: Chapter = {
             {
               q: "At a high level, how does backprop handle the discontinuous quantization step?",
               a: [
-                "**Decoder** — trained by the reconstruction loss only; its job is to turn a code back into the signal, it does not care where the code came from.",
-                "**Encoder** — trained by reconstruction (through the straight-through estimator) *plus* the commitment loss; it must both carry useful information and stay near a code.",
-                "**Codebook** — trained by the VQ loss (or EMA); it acts like a moving cluster centre, drifting toward the encoder outputs assigned to it. STE steals the reconstruction gradient for the encoder, so the codebook does not get it.",
+                "**Decoder**: trained by the reconstruction loss only; its job is to turn a code back into the signal, it does not care where the code came from.",
+                "**Encoder**: trained by reconstruction (through the straight-through estimator) *plus* the commitment loss; it must both carry useful information and stay near a code.",
+                "**Codebook**: trained by the VQ loss (or EMA); it acts like a moving cluster centre, drifting toward the encoder outputs assigned to it. STE steals the reconstruction gradient for the encoder, so the codebook does not get it.",
               ],
             },
             {
@@ -298,8 +298,8 @@ const vqVae: Chapter = {
             {
               q: "$z_e(x)$ vs $z_q(x)$?",
               a: [
-                "$z_e(x)$ — the encoder's continuous output. Lives in continuous space, differentiable.",
-                "$z_q(x)$ — $z_e$ snapped to its nearest codebook vector. Lives in the finite set $\\{e_1, \\dots, e_K\\}$, discrete, non-differentiable.",
+                "$z_e(x)$: the encoder's continuous output. Lives in continuous space, differentiable.",
+                "$z_q(x)$: $z_e$ snapped to its nearest codebook vector. Lives in the finite set $\\{e_1, \\dots, e_K\\}$, discrete, non-differentiable.",
               ],
             },
             {
@@ -316,7 +316,7 @@ const vqVae: Chapter = {
 
     {
       id: "discussion-picture",
-      title: "Class discussion — the bigger picture",
+      title: "Class discussion: the bigger picture",
       blocks: [
         {
           type: "discussion",
@@ -325,32 +325,32 @@ const vqVae: Chapter = {
               q: "Why is the straight-through estimator reasonable here, and how does the estimate change during training?",
               a: [
                 "We are *also* training the codebook and encoder to shrink the error the quantization step introduces, so the gap between $z_e$ and $z_q$ narrows and the STE estimate **improves** over training.",
-                "**Professor** — the key idea is that we backprop *as if the quantization step hadn't happened*. That is reasonable precisely because the rest of training is working to make that approximation true.",
+                "**Professor**: the key idea is that we backprop *as if the quantization step hadn't happened*. That is reasonable precisely because the rest of training is working to make that approximation true.",
               ],
             },
             {
-              q: "Learned codes predict phonemes but not speaker identity. Why — and how would this change at other compression rates?",
+              q: "Learned codes predict phonemes but not speaker identity. Why, and how would this change at other compression rates?",
               a: [
-                "**Information bottleneck** — higher compression forces the code to keep only the factors most critical and stable for reconstruction.",
+                "**Information bottleneck**: higher compression forces the code to keep only the factors most critical and stable for reconstruction.",
                 "Speaker identity is a **conditionable / separable** factor: if the decoder can get it from elsewhere, the tokens lean toward encoding *content* (phoneme / linguistic).",
-                "Phonemes are short, local, composable — a natural fit for discrete codes. Speaker is long, slowly varying, stylistic.",
+                "Phonemes are short, local, composable: a natural fit for discrete codes. Speaker is long, slowly varying, stylistic.",
                 "**Harder compression** (sparser, slower tokens) → tokens catch long structure / semantic chunks. **Lighter compression** (denser, faster) → tokens degrade toward low-level acoustics: pitch, periodicity, timbre detail.",
-                "**Professor** — adjusting compression is only a coarse, implicit control knob. Precise control is an open problem — the motivation for later disentanglement / factorized-code / multi-stream work.",
+                "**Professor**: adjusting compression is only a coarse, implicit control knob. Precise control is an open problem, and the motivation for later disentanglement / factorized-code / multi-stream work.",
               ],
             },
             {
               q: "How does VQ-VAE's lasting impact differ from its original framing?",
               a: [
-                "**Lasting impact** — a practical recipe for training discrete autoencoders, and the idea of *discrete latents + an autoregressive prior*.",
-                "**Original framing** — an alternative to the VAE, whose value was representation learning (interpretable features) and generative potential, evaluated via the decoder's log-probabilities.",
+                "**Lasting impact**: a practical recipe for training discrete autoencoders, and the idea of *discrete latents + an autoregressive prior*.",
+                "**Original framing**: an alternative to the VAE, whose value was representation learning (interpretable features) and generative potential, evaluated via the decoder's log-probabilities.",
               ],
             },
             {
               q: "Does VQ-VAE's success across image / audio / video argue that discrete latents are universal?",
               a: [
-                "**For** — every modality has structure a discrete code can capture: local composition, semantic units, repeated patterns. Discrete tokens also make long-range modelling easier for an LM / Transformer.",
-                "**Against** — the signal level still holds lots of continuous variation (timbre detail, micro-timing, smooth motion, lighting), and forcing it discrete adds quantization error and loss.",
-                "**Best guess** — layered / hybrid: continuous low level + discrete high level, or multi-scale multi-rate like Jukebox's hierarchical VQ-VAE. The professor: nature is both discrete and continuous; the real question is how to combine them.",
+                "**For**: every modality has structure a discrete code can capture: local composition, semantic units, repeated patterns. Discrete tokens also make long-range modelling easier for an LM / Transformer.",
+                "**Against**: the signal level still holds lots of continuous variation (timbre detail, micro-timing, smooth motion, lighting), and forcing it discrete adds quantization error and loss.",
+                "**Best guess**: layered / hybrid: continuous low level + discrete high level, or multi-scale multi-rate like Jukebox's hierarchical VQ-VAE. The professor: nature is both discrete and continuous; the real question is how to combine them.",
               ],
             },
           ],
@@ -360,15 +360,15 @@ const vqVae: Chapter = {
 
     {
       id: "two-stage",
-      title: "VQ-VAE can't generate — the two-stage fix",
+      title: "VQ-VAE can't generate: the two-stage fix",
       blocks: [
         {
           type: "keypoints",
           items: [
             "VQ-VAE alone cannot sample new data: the latent is a discrete index $k$ with no continuous prior like $z \\sim \\mathcal{N}(0, I)$ to draw from.",
-            "**Stage 1** — train the VQ-VAE: a codec that compresses and reconstructs well.",
-            "**Stage 2** — on the grid of discrete indices, train a strong autoregressive prior $p(k)$ (PixelCNN, Transformer).",
-            "**Sample** — prior → a sequence of indices → codebook lookup → decode.",
+            "**Stage 1**: train the VQ-VAE: a codec that compresses and reconstructs well.",
+            "**Stage 2**: on the grid of discrete indices, train a strong autoregressive prior $p(k)$ (PixelCNN, Transformer).",
+            "**Sample**: prior → a sequence of indices → codebook lookup → decode.",
           ],
         },
       ],
@@ -376,15 +376,15 @@ const vqVae: Chapter = {
 
     {
       id: "vqvae2",
-      title: "VQ-VAE-2 — hierarchy + strong prior",
+      title: "VQ-VAE-2: hierarchy + strong prior",
       lede: "Top level manages the outline; bottom level manages the texture.",
       blocks: [
         {
           type: "keypoints",
           items: [
             "A **multi-scale latent space** splits the image into semantics vs texture.",
-            "**Top-level latent (global)** — very low resolution (e.g. a 32×32 image down to 8×8). Object layout, shape.",
-            "**Bottom-level latent (local)** — higher resolution (e.g. 1/16 or 1/8 of the image). Texture, edges, fine detail — produced *under* the top level's global frame.",
+            "**Top-level latent (global)**: very low resolution (e.g. a 32×32 image down to 8×8). Object layout, shape.",
+            "**Bottom-level latent (local)**: higher resolution (e.g. 1/16 or 1/8 of the image). Texture, edges, fine detail, produced *under* the top level's global frame.",
           ],
         },
         {
@@ -393,7 +393,7 @@ const vqVae: Chapter = {
           items: [
             "**Bottom encoder** $E_b$: image $x \\to h_\\text{bottom}$.",
             "**Top encoder** $E_t$: downsample $h_\\text{bottom}$ further → deeper $h_\\text{top}$.",
-            "**Separate quantization** — each level has its own codebook.",
+            "**Separate quantization**: each level has its own codebook.",
           ],
         },
         {
@@ -411,7 +411,7 @@ const vqVae: Chapter = {
 
     {
       id: "vqvae2-prior",
-      title: "VQ-VAE-2 — the prior",
+      title: "VQ-VAE-2: the prior",
       blocks: [
         {
           type: "formula",
@@ -421,9 +421,9 @@ const vqVae: Chapter = {
           type: "keypoints",
           items: [
             "Model the **top prior** alone with a strong AR model (deep PixelCNN, or a Transformer with self-attention).",
-            "Then the **conditional bottom prior** — the heart of VQ-VAE-2. The bottom codes are no longer generated independently; they are conditioned on the top codes.",
-            "Because $z_\\text{top}$ has already fixed the global consistency, the bottom prior only has to worry about **local smoothness** — far less long-range dependency to learn.",
-            "**Sample** — top → bottom (conditional) → decode.",
+            "Then the **conditional bottom prior**: the heart of VQ-VAE-2. The bottom codes are no longer generated independently; they are conditioned on the top codes.",
+            "Because $z_\\text{top}$ has already fixed the global consistency, the bottom prior only has to worry about **local smoothness**: far less long-range dependency to learn.",
+            "**Sample**: top → bottom (conditional) → decode.",
           ],
         },
         {
@@ -439,7 +439,7 @@ const musicGen: Chapter = {
   id: "musicgen",
   title: "MusicGen",
   summary:
-    "One decoder-only Transformer doing next-token prediction over EnCodec's RVQ tokens — no cascade. The trick is the codebook interleaving pattern: how to serialise K parallel token streams into one sequence. MusicGen picks the delay pattern.",
+    "One decoder-only Transformer doing next-token prediction over EnCodec's RVQ tokens, with no cascade. The trick is the codebook interleaving pattern: how to serialise K parallel token streams into one sequence. MusicGen picks the delay pattern.",
   slides: [
     {
       id: "what",
@@ -449,7 +449,7 @@ const musicGen: Chapter = {
         {
           type: "keypoints",
           items: [
-            "A GPT-style **decoder-only Transformer** doing next-token prediction directly on **EnCodec's RVQ tokens** — no semantic → coarse → fine cascade.",
+            "A GPT-style **decoder-only Transformer** doing next-token prediction directly on **EnCodec's RVQ tokens**: no semantic → coarse → fine cascade.",
             "It systematically compares **codebook interleaving patterns** (flattening / parallel / delay) and settles on **delay**.",
           ],
         },
@@ -457,10 +457,10 @@ const musicGen: Chapter = {
           type: "keypoints",
           title: "Lineage",
           items: [
-            "**pGSLM** (Sep 2021) — introduced the *delay pattern* for multi-stream speech tokens.",
-            "**EnCodec** (Oct 2022) — the conv codec + RVQ that MusicGen tokenises with.",
-            "**MusicLM** (Jan 2023) — text→semantic→acoustic *cascade*, the thing MusicGen simplifies.",
-            "Mousai, Noise2Music (early 2023) — diffusion approaches in the same window.",
+            "**pGSLM** (Sep 2021): introduced the *delay pattern* for multi-stream speech tokens.",
+            "**EnCodec** (Oct 2022): the conv codec + RVQ that MusicGen tokenises with.",
+            "**MusicLM** (Jan 2023): text→semantic→acoustic *cascade*, the thing MusicGen simplifies.",
+            "Mousai, Noise2Music (early 2023): diffusion approaches in the same window.",
           ],
         },
       ],
@@ -488,12 +488,12 @@ const musicGen: Chapter = {
 
     {
       id: "encodec",
-      title: "Tokenization — EnCodec + RVQ",
+      title: "Tokenization: EnCodec + RVQ",
       blocks: [
         {
           type: "keypoints",
           items: [
-            "**EnCodec** (Défossez+ 2022) — conv encoder → quantizer → conv decoder, trained for high-fidelity reconstruction with reconstruction + adversarial losses.",
+            "**EnCodec** (Défossez+ 2022): conv encoder → quantizer → conv decoder, trained for high-fidelity reconstruction with reconstruction + adversarial losses.",
             "It uses **Residual Vector Quantization (RVQ)** to produce *multi-stream* discrete tokens.",
           ],
         },
@@ -512,8 +512,8 @@ const musicGen: Chapter = {
         {
           type: "keypoints",
           items: [
-            "**Codebook 1** quantizes $z \\to c_1$ — main energy, low frequency, coarse shape.",
-            "**Codebook 2** quantizes the *residual* $r_1 = z - \\operatorname{embed}(c_1) \\to c_2$ — detail, high frequency.",
+            "**Codebook 1** quantizes $z \\to c_1$: main energy, low frequency, coarse shape.",
+            "**Codebook 2** quantizes the *residual* $r_1 = z - \\operatorname{embed}(c_1) \\to c_2$: detail, high frequency.",
             "**Codebook 3** quantizes $r_2$, and so on.",
             "So $c_2, c_3, c_4$ are meaningless without $c_1$: an explicit causal hierarchy $\\; c_1 \\to c_2 \\to c_3 \\to c_4$.",
           ],
@@ -532,7 +532,7 @@ const musicGen: Chapter = {
       blocks: [
         {
           type: "prose",
-          text: "A Transformer models a **1-D sequence**, but EnCodec hands you a $T \\times K$ matrix. You need a mapping from that matrix to *the order the model predicts things in* — the **codebook interleaving pattern**. Different patterns are different autoregressive factorizations; some are exact, some are approximations.",
+          text: "A Transformer models a **1-D sequence**, but EnCodec hands you a $T \\times K$ matrix. You need a mapping from that matrix to *the order the model predicts things in*: the **codebook interleaving pattern**. Different patterns are different autoregressive factorizations; some are exact, some are approximations.",
         },
         {
           type: "figure",
@@ -550,16 +550,16 @@ const musicGen: Chapter = {
           type: "keypoints",
           title: "Flattening",
           items: [
-            "Emit $c_{t,1}, c_{t,2}, c_{t,3}, c_{t,4}, c_{t+1,1}, \\dots$ — an **exact** AR factorization.",
-            "But sequence length ×$K$ and attention cost $O(N^2 K^2)$ — memory and compute blow up.",
+            "Emit $c_{t,1}, c_{t,2}, c_{t,3}, c_{t,4}, c_{t+1,1}, \\dots$, an **exact** AR factorization.",
+            "But sequence length ×$K$ and attention cost $O(N^2 K^2)$: memory and compute blow up.",
           ],
         },
         {
           type: "keypoints",
           title: "Parallel",
           items: [
-            "Predict all $K$ codebooks at step $t$ at once — shortest sequence, fastest.",
-            "**Wrong independence assumption** — predicting $c_{t,2}$ cannot see $c_{t,1}$, which violates RVQ's residual dependency. Audio quality tanks: the high-frequency detail ($c_2, c_3\\dots$) doesn't line up with the low-frequency outline ($c_1$).",
+            "Predict all $K$ codebooks at step $t$ at once: shortest sequence, fastest.",
+            "**Wrong independence assumption**: predicting $c_{t,2}$ cannot see $c_{t,1}$, which violates RVQ's residual dependency. Audio quality tanks: the high-frequency detail ($c_2, c_3\\dots$) doesn't line up with the low-frequency outline ($c_1$).",
           ],
         },
       ],
@@ -574,7 +574,7 @@ const musicGen: Chapter = {
           type: "keypoints",
           items: [
             "**Time-shift** each codebook. Codebook $k$'s frame $t$ goes to sequence position $S = t + (k - 1)$.",
-            "So Transformer step $i$ predicts $(c_{i,1},\\; c_{i-1,2},\\; c_{i-2,3},\\; c_{i-3,4})$ together — each codebook still sees the one below it, just from an earlier step.",
+            "So Transformer step $i$ predicts $(c_{i,1},\\; c_{i-1,2},\\; c_{i-2,3},\\; c_{i-3,4})$ together; each codebook still sees the one below it, just from an earlier step.",
             "Sequence length is $N + (K - 1)$, not $N \\times K$.",
           ],
         },
@@ -599,8 +599,8 @@ const musicGen: Chapter = {
         {
           type: "keypoints",
           items: [
-            "**Input** — *sum* (not concat) the $K$ delay-aligned token embeddings, then add a sinusoidal positional embedding. Under the delay pattern the $K$ codebooks at one step already correspond to different real times ($t$, $t-1$, …), and the model learns that.",
-            "**Output** — $K$ linear heads, one per codebook, predicting the next step's $K$ tokens.",
+            "**Input**: *sum* (not concat) the $K$ delay-aligned token embeddings, then add a sinusoidal positional embedding. Under the delay pattern the $K$ codebooks at one step already correspond to different real times ($t$, $t-1$, …), and the model learns that.",
+            "**Output**: $K$ linear heads, one per codebook, predicting the next step's $K$ tokens.",
             "**Flash Attention** for the long sequences.",
           ],
         },
@@ -609,7 +609,7 @@ const musicGen: Chapter = {
           title: "Sampling",
           items: [
             "Top-$k$ with $k = 250$; temperature 1.0.",
-            "**CFG** — train with 20% condition dropout; at inference $\\text{logits} = \\text{logits}_\\text{uncond} + w \\cdot (\\text{logits}_\\text{cond} - \\text{logits}_\\text{uncond})$, $w = 3.0$.",
+            "**CFG**: train with 20% condition dropout; at inference $\\text{logits} = \\text{logits}_\\text{uncond} + w \\cdot (\\text{logits}_\\text{cond} - \\text{logits}_\\text{uncond})$, $w = 3.0$.",
           ],
         },
       ],
@@ -617,16 +617,16 @@ const musicGen: Chapter = {
 
     {
       id: "conditioning",
-      title: "Conditioning — text & melody",
+      title: "Conditioning: text & melody",
       blocks: [
         {
           type: "keypoints",
           title: "Text",
           items: [
-            "**T5** (default) — pure-text pretraining; universal, strong at following instructions and complex sentence structure.",
-            "**CLAP** — audio-text paired pretraining; lower FAD but higher CLAP score, better on audio-specific prompts.",
-            "**Professor** — CLAP's continuous, semantically rich space suits *style transfer* and *mixing multiple text prompts*; T5 is better at obeying instructions.",
-            "**Injection** — cross-attention: text embedding as Key/Value, audio tokens as Query.",
+            "**T5** (default): pure-text pretraining; universal, strong at following instructions and complex sentence structure.",
+            "**CLAP**: audio-text paired pretraining; lower FAD but higher CLAP score, better on audio-specific prompts.",
+            "**Professor**: CLAP's continuous, semantically rich space suits *style transfer* and *mixing multiple text prompts*; T5 is better at obeying instructions.",
+            "**Injection**: cross-attention: text embedding as Key/Value, audio tokens as Query.",
           ],
         },
         {
@@ -634,8 +634,8 @@ const musicGen: Chapter = {
           title: "Melody",
           items: [
             "Feed a reference clip in raw and the model just learns to **copy-paste** it, not re-arrange it.",
-            "**Information bottleneck** — Demucs to strip drums / accompaniment → **chromagram** → computed with a **large time window**, which blurs exact timing and timbre and keeps only \"roughly C major here\" contour.",
-            "That forces the model to re-imagine the note detail and style itself — real **style transfer**.",
+            "**Information bottleneck**: Demucs to strip drums / accompaniment → **chromagram** → computed with a **large time window**, which blurs exact timing and timbre and keeps only \"roughly C major here\" contour.",
+            "That forces the model to re-imagine the note detail and style itself: real **style transfer**.",
           ],
         },
       ],
@@ -649,24 +649,24 @@ const musicGen: Chapter = {
           type: "discussion",
           qa: [
             {
-              q: "VQ-VAE's audio tokens vs MusicGen's EnCodec tokens — key high-level differences?",
+              q: "VQ-VAE's audio tokens vs MusicGen's EnCodec tokens: key high-level differences?",
               a: [
-                "**Compression target** — VQ-VAE compresses harder and leans toward high-level structure (~phoneme). EnCodec targets high-fidelity reconstruction, so its tokens are lower-level and more detailed.",
-                "**Token structure** — VQ-VAE: a 1-D sequence, $\\mathbb{V}^N$, one discrete id per position. EnCodec: RVQ gives a 2-D token grid, $\\mathbb{V}^{N \\times K}$.",
+                "**Compression target**: VQ-VAE compresses harder and leans toward high-level structure (~phoneme). EnCodec targets high-fidelity reconstruction, so its tokens are lower-level and more detailed.",
+                "**Token structure**: VQ-VAE: a 1-D sequence, $\\mathbb{V}^N$, one discrete id per position. EnCodec: RVQ gives a 2-D token grid, $\\mathbb{V}^{N \\times K}$.",
               ],
             },
             {
               q: "Bitrate of EnCodec vs the VCTK VQ-VAE experiment?",
               a: [
-                "**VCTK VQ-VAE** — $48000 \\times \\tfrac{1}{64} \\times \\log_2 512 = 48000 \\times \\tfrac{1}{64} \\times 9 = 6750$ bps $= 6.75$ kbps. (The notes flag the true figure as ~2.25 kbps after a correction.)",
-                "**EnCodec** — $32000 \\times \\tfrac{1}{640} \\times 4 \\times \\log_2 2048 = 32000 \\times \\tfrac{1}{640} \\times 4 \\times 11 = 2200$ bps $= 2.2$ kbps.",
+                "**VCTK VQ-VAE**: $48000 \\times \\tfrac{1}{64} \\times \\log_2 512 = 48000 \\times \\tfrac{1}{64} \\times 9 = 6750$ bps $= 6.75$ kbps. (The notes flag the true figure as ~2.25 kbps after a correction.)",
+                "**EnCodec**: $32000 \\times \\tfrac{1}{640} \\times 4 \\times \\log_2 2048 = 32000 \\times \\tfrac{1}{640} \\times 4 \\times 11 = 2200$ bps $= 2.2$ kbps.",
               ],
             },
             {
-              q: "Memorization across model scales — what does the analysis show, and what might it miss?",
+              q: "Memorization across model scales: what does the analysis show, and what might it miss?",
               a: [
                 "Memorization is measured by matching generated tokens against training tokens. Figure 2b shows MusicGen does **not** over-memorize → good generalization.",
-                "But the match is on tokens only — two different token sequences that *sound* the same (similar note / harmony distribution) would slip past the check.",
+                "But the match is on tokens only: two different token sequences that *sound* the same (similar note / harmony distribution) would slip past the check.",
               ],
             },
           ],

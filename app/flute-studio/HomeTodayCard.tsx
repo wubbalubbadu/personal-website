@@ -5,11 +5,11 @@ import {STATUS_TONES,type MusicStatus} from "./lib/musicStatus";
 import {daysUntil,type Deadline} from "./lib/deadlines";
 import {readLeftOff,type LeftOff} from "./lib/readerActivity";
 import {describeSet,readScaleSets,readSetPlays,scaleSetsEvent,warmUpSet,type ScaleSet} from "./exercises/scales/saved-sets";
-import {pieceTitle,type MusicItem} from "../../content/music-library";
+import {fullTitle,type MusicItem} from "../../content/music-library";
 import type {RoutineItem} from "./practice-data";
-import {bitHistoryKey,bitHref,type TrickyBit} from "./lib/trickyBits";
+import {routineText} from "./routine-text";
+import {barSpan,bitHistoryKey,bitHref,type TrickyBit} from "./lib/trickyBits";
 import {tempoPoints,useTempoHistory} from "./lib/tempoHistory";
-import "./components/piece-chip.css";
 
 /**
  * Home's Today card: what to pick up right now, one tap each. Rows only appear when they have something real:
@@ -67,10 +67,10 @@ export function HomeTodayCard({zh,now,library,recentIds,statuses,deadlines,routi
 
   const rows=[
     last&&leftOffHref&&<li key="left-off"><span className="card-label">{label.leftOff}</span>
-      <Link className="today-card__main" href={leftOffHref}><b>{pieceTitle(last.item!,zh)}</b>{where&&<small>{where}</small>}</Link>
+      <Link className="today-card__main" href={leftOffHref}><b>{fullTitle(last.item!,zh,true)}</b>{where&&<small>{where}</small>}</Link>
       <Link className="today-card__action" href={leftOffHref} tabIndex={-1} aria-hidden="true">{zh?"继续":"Continue"}</Link></li>,
     working.length>0&&<li key="working"><span className="card-label">{label.working}</span>
-      <span className="today-card__chips">{working.slice(0,2).map(item=><Link key={item.id} className="piece-chip" href={item.viewerPath!}><i className="status-dot" data-tone={STATUS_TONES.working} aria-hidden="true"/>{pieceTitle(item,zh)}</Link>)}
+      <span className="today-card__chips">{working.slice(0,2).map(item=><Link key={item.id} className="piece-chip" href={item.viewerPath!}><i className="status-dot" data-tone={STATUS_TONES.working} aria-hidden="true"/>{fullTitle(item,zh)}</Link>)}
         {working.length>2&&<Link className="today-card__more" href="/flute-studio/practice#working-on">{zh?`还有 ${working.length-2} 首`:`${working.length-2} more`}</Link>}</span></li>,
     next&&<li key="coming"><span className="card-label">{label.coming}</span>
       <Link className="today-card__main" href="/flute-studio/practice#coming-up"><b>{next.name}</b><small>{zh?`${next.pieces.length} 首曲子`:`${next.pieces.length} ${next.pieces.length===1?"piece":"pieces"}`}</small></Link>
@@ -79,17 +79,16 @@ export function HomeTodayCard({zh,now,library,recentIds,statuses,deadlines,routi
       <Link className="today-card__main" href={`/flute-studio/exercises/scales?set=${encodeURIComponent(warmUp.id)}`}><b>{warmUp.name}</b><small>{describeSet(warmUp.config,zh)}</small></Link>
       <Link className="today-card__action" href={`/flute-studio/exercises/scales?set=${encodeURIComponent(warmUp.id)}`} tabIndex={-1} aria-hidden="true">{zh?"开始":"Start"}</Link></li>,
     steps.length>0&&<li key="routine"><span className="card-label">{label.routine}</span>
-      <Link className="today-card__main" href="/flute-studio/practice#today"><b>{nextStep?nextStep.text:(zh?"都完成了":"All done")}</b><small>{zh?`${done} / ${steps.length} 项`:`${done} of ${steps.length} done`}</small></Link></li>,
+      <Link className="today-card__main" href="/flute-studio/practice#today"><b>{nextStep?routineText(nextStep,zh):(zh?"都完成了":"All done")}</b><small>{zh?`${done} / ${steps.length} 项`:`${done} of ${steps.length} done`}</small></Link></li>,
   ].filter(Boolean);
   // Next passage: never practised first (oldest saved), then the one whose last practised day is furthest back.
   const lastDay=(bit:TrickyBit)=>tempoPoints(history[bitHistoryKey(bit)]).at(-1)?.day??"";
   const nextBit=[...passages].sort((a,b)=>lastDay(a).localeCompare(lastDay(b))||a.addedAt-b.addedAt)[0];
   const passageItem=nextBit&&itemFor(nextBit.pieceId);
   if(nextBit&&passageItem&&rows.length<=3){
-    const book=passageItem.book&&library.find(entry=>entry.id===passageItem.book!.id);
     const href=bitHref(nextBit);
     rows.push(<li key="passage"><span className="card-label">{zh?"下一段难点":"Next passage"}</span>
-      <Link className="today-card__main" href={href}><b>{book?`${book.title} ${passageItem.title}`:pieceTitle(passageItem,zh)}</b><small>{zh?`第 ${nextBit.label} 小节`:`Bars ${nextBit.label}`}{passages.length>1?(zh?` · 共 ${passages.length} 段`:` · ${passages.length} in all`):""}</small></Link>
+      <Link className="today-card__main" href={href}><b>{fullTitle(passageItem,zh,true)}</b><small>{zh?`第 ${barSpan(nextBit.label,zh)} 小节`:`Bars ${barSpan(nextBit.label,zh)}`}{passages.length>1?(zh?` · 共 ${passages.length} 段`:` · ${passages.length} in all`):""}</small></Link>
       <Link className="today-card__action" href={href} tabIndex={-1} aria-hidden="true">{zh?"去练":"Practise"}</Link></li>);
   }
   if(!rows.length)return null;

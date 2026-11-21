@@ -4,7 +4,7 @@ import {usePrivateMusic} from "../../lib/privateMusic";
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import {useParams} from "next/navigation";
-import {musicLibrary as publicMusic,musicBooks,bookPieces,bookPath,composerInfo,pieceTitle} from "../../../../content/music-library";
+import {musicLibrary as publicMusic,musicBooks,bookPieces,bookPath,composerInfo,composerName,pieceTitle,pieceAbout} from "../../../../content/music-library";
 import {ScoreViewer,type ScoreViewerConfig} from "../../components/ScoreViewer";
 import {PracticeIcon} from "../../components/PracticeIcon";
 import KeyExerciseViewer from "../../components/KeyExerciseViewer";
@@ -73,14 +73,15 @@ export default function UploadedMusicPage(){
     ...(item.pdfPath?{pdfPath:item.pdfPath}:{}),
     ...(item.defaultTempo?{defaultTempo:item.defaultTempo}:{}),
     ...(item.excerpt&&interactive?{tempoHistoryKey:`excerpt:${item.id}:${interactive}`}:{}),
-    ...(composerInfo(item.composer)||item.about?{story:{composer:composerInfo(item.composer),year:item.year,about:item.about,tempoHint:zh?item.excerpt?.zhTempoHint??item.excerpt?.tempoHint:item.excerpt?.tempoHint}}:{}),
+    ...(composerInfo(item.composer)||item.about?{story:{composer:composerInfo(item.composer),name:composerName(item.composer,zh),year:item.year,about:pieceAbout(item,zh),tempoHint:zh?item.excerpt?.zhTempoHint??item.excerpt?.tempoHint:item.excerpt?.tempoHint}}:{}),
   };
-  const stepper=book&&item.book?<span className="book-stepper">
+  // Hidden while a book has only one number in (Taffanel, Nov 20: "4 / 1" read as a bug).
+  const stepper=book&&item.book&&siblings.length>1?<span className="book-stepper">
     {previous?<Link className="book-stepper__arrow" href={previous.viewerPath!} aria-label={zh?`上一首：第 ${previous.book!.number} 首`:`Previous: No. ${previous.book!.number}`}><PracticeIcon name="previous"/></Link>:<span className="book-stepper__arrow is-off" aria-hidden="true"><PracticeIcon name="previous"/></span>}
     <span className="book-stepper__label" aria-label={zh?`第 ${item.book.number} 首，共 ${siblings.length} 首`:`No. ${item.book.number} of ${siblings.length}`}>{item.book.number} / {siblings.length}</span>
     {next?<Link className="book-stepper__arrow" href={next.viewerPath!} aria-label={zh?`下一首：第 ${next.book!.number} 首`:`Next: No. ${next.book!.number}`}><PracticeIcon name="next"/></Link>:<span className="book-stepper__arrow is-off" aria-hidden="true"><PracticeIcon name="next"/></span>}
   </span>:null;
-  if(item.keySections)return <KeyExerciseViewer key={item.id} config={config} sections={item.keySections} stepper={stepper}/>;
+  if(item.keySections)return <KeyExerciseViewer key={item.id} config={config} sections={item.keySections} stepper={stepper} singleTempo={item.singleTempo} articulations={item.articulations}/>;
   const passageLabel=zh?xmlPassage?.zhLabel??xmlPassage?.label??item.excerpt?.zhPassage??item.excerpt?.passage:xmlPassage?.label??item.excerpt?.passage;
   const excerptTempo=item.excerpt&&interactive?{practiceTempo:{value:showTempo,onChange:setShowTempo},paperTop:showTempo?<ExcerptTempoMark itemId={item.id} passageId={interactive} title={[item.title,passageLabel].filter(Boolean).join(' · ')} tempo={bpm} onChange={setBpm} sounding={metro} onSound={toggleMetro} zh={zh}/>:undefined}:{};
   return <ScoreViewer key={xmlId} config={config} {...excerptTempo} headerActions={()=> <>{stepper}{item.excerpt&&<div className="view-switch format-switch" role="group" aria-label={zh?"乐谱格式":"Score format"}><button aria-pressed={false} onClick={()=>setInteractive(null)}>PDF</button><button aria-pressed={true}>XML</button></div>}</>}/>;

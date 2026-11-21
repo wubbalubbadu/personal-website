@@ -10,12 +10,11 @@ html:root body :is(.reader-settings-panel,.account-menu__panel){
   html:root body :is(.reader-settings-panel,.account-menu__panel){padding:18px!important}
 }
 html:root body .reader-settings-panel .scale-book__section-summary{
-  font-size:14px!important;font-weight:600!important;min-height:40px!important;
-  padding:8px 0!important;margin:0!important;
+  font-size:14px!important;font-weight:600!important;margin:0!important;
 }
 html:root body .reader-settings-panel .scale-book__section-body{padding:0 0 12px!important}
 html:root body .reader-settings-panel .scale-book__tempo-label b{font-size:var(--card-label-size)!important;font-weight:500!important;line-height:1.35}
-html:root body .reader-settings-panel .scale-reader__tempo{padding:4px 0!important;gap:12px}
+html:root body .reader-settings-panel .scale-reader__tempo{gap:12px}
 html:root body .reader-settings-panel .scale-book__tempo-list{margin:0!important;padding:0!important}
 html:root body .reader-settings-panel .reader-display-options{gap:6px!important}
 html:root body .reader-settings-panel .reader-display-options .tool{
@@ -25,10 +24,9 @@ html:root body .reader-settings-panel .reader-display-options .tool{
 html:root body .reader-settings-panel .reader-display-options .tool>span{font-size:19px!important;line-height:1.1!important}
 html:root body .reader-settings-panel .reader-display-options .tool svg{width:19px!important;height:19px!important}
 html:root body .account-menu__group{padding:0!important;margin:0 0 6px!important;font-size:14px!important;font-weight:600!important;color:#292a33!important}
-html:root body .account-menu__item{padding:9px 0!important;min-height:40px;font-size:14px!important}
-html:root body .account-menu__footnote{margin:4px 0 0!important;font-size:12px;line-height:1.45;color:#85868e}
+html:root body .account-menu__item{min-height:40px;font-size:14px!important}
+html:root body .account-menu__footnote{margin:4px 0 0!important;font-size:12px;line-height:1.45;color:#6b6d76}
 html:root body .account-menu__about{padding:0!important}
-html:root body .account-menu__rule{border:0!important;margin:16px 0!important}
 html:root body .account-menu__private{padding:4px 0 0!important}
 @media(max-width:760px){
   html:root body .reader-settings-panel{padding-left:16px!important;padding-right:16px!important}
@@ -126,9 +124,11 @@ html:root body .reader-settings-panel .scale-book__tempo-list.scale-book__tempo-
    nothing gets a hover square; hover only darkens the sign or icon, as in the toolbar (the Stepper's hover tile
    spilled past the 30px row, Nov 18). The metronome, when on, keeps its lilac. */
 html:root body .reader-settings-panel .scale-book__tempo-list.scale-book__tempo-list .tempo{display:flex;align-items:center;height:30px;margin:0;padding:0;background:transparent!important;border-radius:0;box-shadow:none!important}
-html:root body .reader-settings-panel .scale-book__tempo-list.scale-book__tempo-list .tempo .tempo-step.tempo-step{width:26px!important;min-width:26px!important;flex:0 0 26px!important;height:30px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#85868e!important;font-size:16px!important;line-height:1}
+html:root body .reader-settings-panel .scale-book__tempo-list.scale-book__tempo-list .tempo .tempo-step.tempo-step{width:26px!important;min-width:26px!important;flex:0 0 26px!important;height:30px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#6b6d76!important;font-size:16px!important;line-height:1}
 html:root body .reader-settings-panel .scale-book__tempo-list.scale-book__tempo-list .tempo-field{display:grid;place-items:center;margin:0;padding:0}
 html:root body .reader-settings-panel .scale-book__tempo-list.scale-book__tempo-list .tempo input{width:34px!important;height:30px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;text-align:center;color:#292a33!important;font:inherit;font-size:14px!important;font-weight:600!important;-moz-appearance:textfield}
 html:root body .reader-settings-panel .scale-book__tempo-list.scale-book__tempo-list .tempo input::-webkit-inner-spin-button,html:root body .reader-settings-panel .scale-book__tempo-list.scale-book__tempo-list .tempo input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 html:root body .reader-settings-panel .scale-book__tempo-list.scale-book__tempo-list .scale-book__row-tool:not(.on):not([aria-pressed="true"]){background:transparent!important;box-shadow:none!important;color:#55575f!important}
 html:root body .reader-settings-panel .scale-book__tempo-list.scale-book__tempo-list :is(.tempo-step,.scale-book__row-tool:not(.on):not([aria-pressed="true"])):is(:hover,:focus-visible):not(:disabled){background:transparent!important;box-shadow:none!important;color:#292a33!important}
+/* Taffanel No. 4: the chosen articulation in words, one grey line under the 1 to 8 switch (Customize). */
+html:root body .reader-settings-panel .scale-book__articulation-note{font-size:13px;line-height:1.35;color:#71747e;margin:6px 0 0}

@@ -127,9 +127,9 @@ export default function WaveformTimbre() {
         </button>
       </div>
       <p className="ll-widget__readout">
-        {shape.toUpperCase()} — {SHAPES.find((s) => s.id === shape)!.series}
+        {shape.toUpperCase()}: {SHAPES.find((s) => s.id === shape)!.series}
       </p>
-      <p className="ll-widget__note">{SHAPES.find((s) => s.id === shape)!.blurb}. White noise isn&apos;t shown — it has no harmonic structure, just every frequency at once.</p>
+      <p className="ll-widget__note">{SHAPES.find((s) => s.id === shape)!.blurb}. White noise isn&apos;t shown: it has no harmonic structure, just every frequency at once.</p>
     </div>
   );
 }

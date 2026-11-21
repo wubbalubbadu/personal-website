@@ -1,7 +1,6 @@
 /* Composer timeline (ComposerTimeline.tsx), the Library's second view. Period bands use the roadmap tints (tag pills),
    links are the studio's green text links with no underline, and the composer card is the shared Dialog. */
-.composer-timeline__intro{margin:4px 4px 18px;color:#6d6f76;font-size:15px;line-height:1.5}
-.composer-timeline__note{margin:16px 4px 0;color:#85868e;font-size:13px;line-height:1.45}
+.composer-timeline__note{margin:16px 4px 0;color:#6b6d76;font-size:13px;line-height:1.45}
 
 /* Phones scroll the timeline sideways inside its own box; the page itself never scrolls sideways. */
 .composer-timeline__scroll{overflow-x:auto;overflow-y:hidden;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(41,42,51,.08);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
@@ -23,7 +22,7 @@
 .composer-timeline__name{padding:0;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#292a33;cursor:pointer}
 /* Green hover on text removed (Nov 14): links stay ink, no colour change on hover. */
 .composer-timeline__name:focus-visible{outline:2px solid #b8bac2;outline-offset:2px;border-radius:4px}
-.composer-timeline__life{font-size:13px;color:#85868e;font-variant-numeric:tabular-nums}
+.composer-timeline__life{font-size:13px;color:#6b6d76;font-variant-numeric:tabular-nums}
 .composer-timeline__extra{font-size:13px;font-weight:600;color:#292a33;text-decoration:none}
 
 .composer-timeline__track{position:relative;height:calc(22px + var(--lanes,1) * 22px);margin-top:6px}
@@ -41,7 +40,7 @@
 .composer-timeline__piece{position:absolute;margin-left:-2px;white-space:nowrap;font-size:13px;line-height:20px;color:#292a33;text-decoration:none}
 .composer-timeline__piece.is-flipped{transform:translateX(calc(-100% + 4px));margin-left:0}
 .composer-timeline__piece b{font-weight:600}
-.composer-timeline__piece small{font-size:12px;color:#85868e;font-variant-numeric:tabular-nums}
+.composer-timeline__piece small{font-size:12px;color:#6b6d76;font-variant-numeric:tabular-nums}
 .composer-timeline__piece.is-disabled,.composer-timeline__extra.is-disabled{color:#9a9ba2}
 .composer-timeline__piece:hover b,.composer-timeline__extra:hover{color:#292a33}
 
@@ -51,12 +50,17 @@
 .composer-timeline__axis span:last-child{transform:translateX(-100%);margin-left:-6px}
 
 /* The composer card in the shared Dialog. */
-.composer-card__facts{margin:-8px 0 12px;font-size:13px;color:#85868e}
+.composer-card__facts{margin:-8px 0 12px;font-size:13px;color:#6b6d76}
 .composer-card__bio{margin:0 0 18px;font-size:15px;line-height:1.55;color:#3c3d45}
 .composer-card h3{margin:0 0 8px;font-size:14px;font-weight:600;color:#292a33}
-.composer-card ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.composer-card li a{font-size:15px;font-weight:600;color:#292a33;text-decoration:none}
-.composer-card li small{font-size:13px;color:#85868e}
-.composer-card li p{margin:4px 0 0;font-size:14px;line-height:1.5;color:#5d5f66}
+.composer-card ul{list-style:none;margin:0;padding:0;display:grid}
+.composer-card li a{text-decoration:none}
 
 
+/* Nov 19: one text scale for the card. Bio and piece notes share a size (the notes a shade lighter), the piece
+   title is the only bold line, and facts and years are the same small grey. */
+html body .composer-card .composer-card__bio{margin:0 0 22px;font-size:14.5px;line-height:1.55;color:#3c3d45}
+html body .composer-card ul{gap:16px}
+html body .composer-card li a,html body .composer-card li>span{font-size:15px;font-weight:600;color:#292a33}
+html body .composer-card li small{font-size:13px;color:#6b6d76}
+html body .composer-card li p{margin:4px 0 0;font-size:14.5px;line-height:1.55;color:#5d5f66}

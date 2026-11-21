@@ -67,16 +67,16 @@ export default function ChordFunctions() {
               onClick={() => hit(c)}
               style={{ minWidth: 92 }}
             >
-              <b>{c.rn}</b> · {c.notes.map((n) => n.replace(/\d/, "")).join("–")}
+              <b>{c.rn}</b> · {c.notes.map((n) => n.replace(/\d/, "")).join(" ")}
             </button>
           ))}
         </div>
-        <button type="button" className="ll-btn" onClick={loop}>▶ I–V–vi–IV</button>
+        <button type="button" className="ll-btn" onClick={loop}>▶ I V vi IV</button>
       </div>
       <p className="ll-widget__readout">
         {cur ? `${cur.rn}  ·  ${cur.quality}  ·  ${cur.fn}  ·  ${cur.mood}` : "pick a chord"}
       </p>
-      <p className="ll-widget__note">I, IV, V are major and bright; ii, iii, vi are minor and soft. The seventh scale triad (ti–re–fa, diminished) is the unsettling one left out.</p>
+      <p className="ll-widget__note">I, IV, V are major and bright; ii, iii, vi are minor and soft. The seventh scale triad (ti, re, fa: diminished) is the unsettling one left out.</p>
     </div>
   );
 }

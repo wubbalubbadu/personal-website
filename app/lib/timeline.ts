@@ -44,7 +44,7 @@ export const timelineEvents: TimelineEvent[] = [
   {
     id: "skuy",
     track: "software",
-    title: "SKUY — lead backend engineer",
+    title: "SKUY · lead backend engineer",
     detail: "Northwestern Garage startup, ~15 engineers. Flask/PostgreSQL APIs, news feed for 1,000+ users.",
     start: 2022,
     end: 2024,
@@ -53,7 +53,7 @@ export const timelineEvents: TimelineEvent[] = [
   {
     id: "netlogo",
     track: "software",
-    title: "NetLogo Web — software engineer & OSS",
+    title: "NetLogo Web · software engineer & OSS",
     detail: "Northwestern Center for Connected Learning. TypeScript editor on CodeMirror 6.",
     start: 2022,
     end: 2024,
@@ -62,7 +62,7 @@ export const timelineEvents: TimelineEvent[] = [
   {
     id: "mathworks",
     track: "software",
-    title: "MathWorks — software engineer intern",
+    title: "MathWorks · software engineer intern",
     detail: "Parser-combinator architecture in Simulink; async init layer for the MATLAB test framework.",
     start: 2023,
     end: 2023,
@@ -83,7 +83,7 @@ export const timelineEvents: TimelineEvent[] = [
     id: "atlantic",
     track: "music",
     title: "Atlantic Music Festival",
-    detail: "May–September 2024, on scholarship.",
+    detail: "May to September 2024, on scholarship.",
     start: 2024,
     end: 2024,
     kind: "milestone",

@@ -1,5 +1,5 @@
 /**
- * Standalone notes — one per paper, talk, or blog post I read closely.
+ * Standalone notes, one per paper, talk, or blog post I read closely.
  *
  * These are deliberately *not* part of the AI-for-Music course tree. Each note
  * is its own log in the index and opens into the same Reader / Slides views a
@@ -17,7 +17,7 @@ import { videoEchoedInMusic } from "./vem";
 export type Note = {
   /** Hash route (`#<id>`) and progress-store key. Unique across chapters too. */
   id: string;
-  /** Short name — the index card and the Reader heading. */
+  /** Short name: the index card and the Reader heading. */
   title: string;
   /** Small tag on the index card, e.g. "Paper note". */
   kind: string;

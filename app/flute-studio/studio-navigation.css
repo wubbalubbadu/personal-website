@@ -14,24 +14,17 @@
 .studio-navigation__tab[data-key="home"]{display:none}
 /* Conventional tabs: words, with a dark underline under the current page. */
 .studio-navigation__tab{position:relative;height:100%;padding:0 14px;display:flex;align-items:center;gap:7px;color:#6f7178;text-decoration:none;font-size:13px;font-weight:500;letter-spacing:-.005em;transition:color .16s ease}
-.studio-navigation__tab::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:#292a33;opacity:0;transition:opacity .16s ease}
+.studio-navigation__tab::after{content:"";position:absolute;background:#292a33;opacity:0;transition:opacity .16s ease}
 .studio-navigation__tab:hover{color:#292a33}
 .studio-navigation__tab.is-active{color:#292a33;font-weight:600}
 .studio-navigation__tab.is-active::after{opacity:1}
-.studio-navigation__actions{margin-left:auto;display:flex;align-items:center;gap:12px}
-.studio-navigation__tools{height:36px;padding:0 14px;border:0;border-radius:12px;display:flex;align-items:center;gap:7px;background:#e9ece6;color:#46633d;font:inherit;font-size:12px;font-weight:680;line-height:1;cursor:pointer;transition:background-color .16s ease,transform .16s ease}
-.studio-navigation__tools:hover{background:#dde6d9}
-.studio-navigation__tools:active{transform:scale(.98)}
-.studio-navigation__tools>span{font-size:17px;line-height:1}
-.studio-navigation__avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f2d7ef;color:#674b64;font-size:11px;font-weight:750;letter-spacing:.01em}
-.studio-navigation__tab:focus-visible,.studio-navigation__brand:focus-visible,.studio-navigation__tools:focus-visible{outline:3px solid rgba(103,137,86,.35);outline-offset:-3px;border-radius:10px}
+.studio-navigation__actions{margin-left:auto}
+.studio-navigation__tab:focus-visible,.studio-navigation__brand:focus-visible{outline:3px solid rgba(103,137,86,.35);outline-offset:-3px;border-radius:10px}
 
 @media(min-width:761px) and (max-width:920px){
   .studio-navigation__inner{padding:0 16px;gap:12px}
   .studio-navigation__brand{gap:8px;font-size:15px}
   .studio-navigation__tab{padding:0 10px;font-size:14px}
-  .studio-navigation__tab::after{left:10px;right:10px}
-  .studio-navigation__tools{padding:0 11px}
 }
 
 /* Phone: one slim bar at the TOP (Safari already has its own toolbar at the
@@ -48,9 +41,8 @@
   .studio-navigation__brand-mark{width:28px;height:28px}
   .studio-navigation__tabs{flex:1;min-width:0;height:48px;display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
   .studio-navigation__tabs::-webkit-scrollbar{display:none}
-  .studio-navigation__tab{flex:0 0 auto;height:48px;padding:0 9px;font-size:14px;font-weight:520;color:#6f7178}
-  .studio-navigation__tab::after{left:9px;right:9px}
-  .studio-navigation__tab.is-active{color:#292a33;font-weight:650}
+  .studio-navigation__tab{flex:0 0 auto;height:48px;font-size:14px;color:#6f7178}
+  .studio-navigation__tab.is-active{color:#292a33}
   /* The cookie already goes home. */
   .studio-navigation__tab[data-key="home"]{display:none}
   .studio-navigation__actions{display:flex;flex:0 0 auto;gap:0}
@@ -60,13 +52,12 @@
   html body .studio-navigation__actions .dock-launcher,html body .topbar-tools-slot .dock-launcher{display:inline-flex!important}
   /* The same 40px tap area as the gear beside it. */
   html body .studio-navigation__actions .dock-launcher,html body .topbar-tools-slot .dock-launcher{width:40px!important;height:40px!important}
-  .studio-navigation__actions .dock-launcher{width:40px!important;height:40px!important;padding:0!important;border:0!important;background:transparent!important;color:#45464f!important;justify-content:center!important}
-  .studio-navigation__actions .dock-launcher__label{display:none}
+  .studio-navigation__actions .dock-launcher{padding:0!important;border:0!important;background:transparent!important;color:#45464f!important;justify-content:center!important}
   .studio-navigation__actions .dock-launcher__icon{width:20px;height:20px}
 }
 @media(max-width:760px) and (prefers-reduced-motion:reduce){.studio-navigation{transition:none}}
 
-@media(prefers-reduced-motion:reduce){.studio-navigation__tab,.studio-navigation__tab::after,.studio-navigation__tools{transition:none}}
+@media(prefers-reduced-motion:reduce){.studio-navigation__tab,.studio-navigation__tab::after{transition:none}}
 
 /* The practice-tools launcher, now sitting in the header beside the
    avatar. Matches the avatar's size and shape so the two read as one pair
@@ -104,7 +95,6 @@
 .topbar-tools-slot .dock-launcher:focus-visible{outline:2px solid rgba(103,137,86,.55);outline-offset:2px}
 .dock-launcher__icon{width:16px;height:16px;fill:#fff;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .dock-launcher__icon--fork{width:20px;height:20px;fill:none;stroke-width:1.7}
-.dock-launcher__label{font-size:12px;font-weight:600;letter-spacing:-.005em;white-space:nowrap}
 
 .topbar-tools-slot{display:flex;align-items:center}
 /* The reader's slot is new each time the reader remounts (the next exercise in a book), and the tuning fork is
@@ -135,15 +125,15 @@
   .studio-navigation__inner{padding:0 20px 0 12px;gap:10px}
   .studio-navigation__tabs{display:none}
   .studio-navigation__menu{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#292a33;cursor:pointer;transition:background-color .16s ease}
-  .studio-navigation__menu:hover{background:#f0f1ee}
+  .studio-navigation__menu:hover{background:#edf1f5}
   .studio-navigation__menu:focus-visible{outline:3px solid rgba(103,137,86,.35);outline-offset:0}
   .studio-navigation__menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 
   .studio-rail{--rail-w:76px;position:fixed;z-index:210;top:52px;left:0;bottom:0;width:var(--rail-w);padding:8px 6px 24px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;background:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,Arial,sans-serif;scrollbar-width:none}
   .studio-rail::-webkit-scrollbar{display:none}
-  .studio-rail__item{height:66px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#45464f;text-decoration:none;font-size:10.5px;font-weight:540;letter-spacing:0;transition:background-color .16s ease,color .16s ease}
-  .studio-rail__item:hover{background:#f3f4f1;color:#292a33}
-  .studio-rail__item.is-active{color:#292a33;font-weight:680}
+  .studio-rail__item{height:66px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#45464f;text-decoration:none;font-size:10.5px;font-weight:500;letter-spacing:0;transition:background-color .16s ease,color .16s ease}
+  .studio-rail__item:hover{background:#f4f6f9;color:#292a33}
+  .studio-rail__item.is-active{color:#292a33;font-weight:700}
   .studio-rail__item.is-active .studio-rail__glyph{stroke-width:2.1}
   .studio-rail__item:focus-visible,.studio-rail__children a:focus-visible{outline:3px solid rgba(103,137,86,.35);outline-offset:-3px}
   .studio-rail__glyph{width:23px;height:23px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -155,24 +145,22 @@
      500 at rest, 650 for where you are, parents and children alike. */
   :is(.studio-rail[data-open],html[data-rail="open"] .studio-rail){--rail-w:236px;padding:10px 12px 24px}
   :is(.studio-rail[data-open],html[data-rail="open"] .studio-rail) .studio-rail__item{height:42px;padding:0 12px;flex-direction:row;justify-content:flex-start;gap:18px;font-size:14px;font-weight:500;color:#45464f}
-  :is(.studio-rail[data-open],html[data-rail="open"] .studio-rail) .studio-rail__item.is-active{color:#292a33;font-weight:650}
-  :is(.studio-rail[data-open],html[data-rail="open"] .studio-rail) .studio-rail__item.is-current{background:#f0f1ee}
+  :is(.studio-rail[data-open],html[data-rail="open"] .studio-rail) .studio-rail__item.is-active{color:#292a33;font-weight:600}
+  :is(.studio-rail[data-open],html[data-rail="open"] .studio-rail) .studio-rail__item.is-current{background:#edf1f5}
   .studio-rail__children{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:0}
   /* The lists are always in the page; folded hides them. html[data-rail] is set before the first paint from the saved
      choice (root layout script), so a rail saved open draws open from the start instead of folding then opening. */
   .studio-rail:not([data-open]) .studio-rail__children{display:none}
   html[data-rail="open"] .studio-rail .studio-rail__children{display:grid}
   /* Tools sit apart from the places, since they open over the page. */
-  .studio-rail__group--tools{margin-top:6px;padding-top:6px;border-top:1px solid #ececef}
   button.studio-rail__item,.studio-rail__children button{border:0;background:transparent;font-family:inherit;cursor:pointer;width:100%;text-align:left}
   .studio-rail__children button{display:flex;align-items:center;min-height:40px;padding:0 12px 0 53px;border-radius:10px;color:#5f6169;font-size:14px;font-weight:500}
-  .studio-rail__children button:hover{background:#f3f4f1;color:#292a33}
+  .studio-rail__children button:hover{background:#f4f6f9;color:#292a33}
   /* Long names (a saved set like "Major & natural minor thirds") wrap to
      a second line rather than being cut off at the rail's edge. */
   .studio-rail__children a{display:flex;align-items:center;min-height:40px;padding:7px 12px 7px 53px;border-radius:10px;color:#5f6169;text-decoration:none;font-size:14px;font-weight:500;line-height:1.3;overflow-wrap:anywhere;transition:background-color .16s ease,color .16s ease}
-  .studio-rail__children a:hover{background:#f3f4f1;color:#292a33}
-  .studio-rail__children a.is-current{background:#f0f1ee;color:#292a33;font-weight:650}
-  .studio-rail__caption{padding:12px 12px 4px 53px;color:#9a9ba2;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+  .studio-rail__children a:hover{background:#f4f6f9;color:#292a33}
+  .studio-rail__children a.is-current{background:#edf1f5;color:#292a33;font-weight:600}
 
 
   /* Pages start to the right of the rail. */
@@ -225,7 +213,6 @@ html body :is(.studio-navigation__actions,.topbar) :is(.dock-launcher,.account-m
 /* Phone top bar: slimmer icon buttons and tab padding, so the last tab (Me) shows in full instead of "M". */
 @media(max-width:760px){
   .studio-navigation__tab{padding:0 6px}
-  .studio-navigation__tab::after{left:6px;right:6px}
   html body .studio-navigation__actions :is(.practice-clock-button,.dock-launcher,.account-menu__trigger){width:32px!important;min-width:32px!important}
   html body .studio-navigation .studio-navigation__actions{gap:0!important}
 }
@@ -241,5 +228,20 @@ html body .studio-navigation__tab::after { left: 0; right: 0; bottom: -1px; heig
 @media (min-width: 761px) {
   html body .studio-navigation__brand .studio-navigation__brand-mark { display: none !important; }
   html body .studio-navigation__brand { gap: 0 !important; }
-  html body .studio-navigation__brand > span:last-child { font-size: 15px !important; font-weight: 650 !important; letter-spacing: -.01em; }
+  html body .studio-navigation__brand > span:last-child { font-size: 15px !important; font-weight: 600 !important; letter-spacing: -.01em; }
+}
+/* Nov 18: Tools is drawn as its own group row in the open rail (icon + word, like Library and Learn) with its tools
+   under it, instead of a small grey caption indented like a link. Undo the children rule's 53px indent. */
+.studio-rail .studio-rail__children .studio-rail__subgroup{margin-top:8px}
+.studio-rail .studio-rail__children .studio-rail__subgroup>a.studio-rail__item{height:42px;min-height:0;padding:0 12px;flex-direction:row;justify-content:flex-start;gap:18px;font-size:14px;font-weight:500;color:#45464f;line-height:1}
+
+/* Nov 20: the narrowest phones (320px, iPhone SE first generation, small Androids). At 375 the four tabs fit; at 320
+   "Learn" was cut and "Me" hidden behind the strip's sideways scroll. A little less tab padding, 13px words, 30px icon
+   buttons and an 8px left edge make all four fit with the clock idle. A running clock still pushes the tabs into
+   their scroll. Undo: delete this block. */
+@media(max-width:359px){
+  html body .studio-navigation__tab{padding:0 3px;font-size:13px}
+  html body .studio-navigation__tab::after{left:3px;right:3px}
+  html body .studio-navigation__actions :is(.practice-clock-button,.dock-launcher,.account-menu__trigger){width:30px!important;min-width:30px!important}
+  html body .studio-navigation__inner{padding-left:8px}
 }

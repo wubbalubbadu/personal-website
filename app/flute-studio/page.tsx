@@ -10,6 +10,8 @@ export default function StudioHome(){
   return <main className="studio-shell">
     <section className="studio-main">
       <div className="home-content">
+        {/* The page title for screen readers; the home shows its bands without a visible heading on purpose. */}
+        <h1 className="sr-only">{zh?"Cookie 长笛工作室":"Cookie Flute Studio"}</h1>
         {/* Every band on this page is labelled, including these two, so
             the headings read as a contents rather than as decoration on
             the few sections that happen to have one. The personal panels

@@ -67,7 +67,10 @@ function readRamps(doc:Document,tempos:{measure:number;quarter:number}[]):TempoR
   bars.forEach((bar,i)=>{
     const measure=i+1;
     divisions=Number(bar.querySelector("attributes divisions")?.textContent)||divisions;
-    beats=Number(bar.querySelector("attributes time beats")?.textContent)||beats;
+    // "2+2+3" counts as 7, as the beaming code reads it; Number() gave NaN and kept 4/4, so a rit. halfway through an
+    // additive bar landed at its end (decision 34).
+    const beatsText=bar.querySelector("attributes time beats")?.textContent??"";
+    beats=beatsText.split("+").reduce((sum,part)=>sum+(Number(part)||0),0)||beats;
     beatType=Number(bar.querySelector("attributes time beat-type")?.textContent)||beatType;
     const length=beats*(4/beatType)*divisions;
     // Walk the bar in order to know how far in each direction sits.
@@ -631,9 +634,15 @@ export function printedTempoAnchor(root:HTMLElement,width:number,height:number):
   const x=beside?mark.right+gap:Math.max(0,Math.min(mark.left,room-left-width));
   let y=beside?(mark.top+mark.bottom)/2-height/2:mark.top-height-4;
   // Lift it clear of whatever the first line draws under it (high notes, slurs, words): the engraving stays readable.
-  const under=[...svg.querySelectorAll<SVGGraphicsElement>(".vf-stavenote, .vf-curve, .vf-text text, .vf-tuplet, .vf-stavetempo")]
-    .map(boxOf).filter((box):box is NonNullable<typeof box>=>!!box&&box.right>x&&box.left<x+width&&box.bottom>y&&box.top<staff.bottom&&box.top>staff.top-160);
-  if(under.length)y=Math.min(y,Math.min(...under.map(box=>box.top))-height-3);
+  // Repeated until nothing new is underneath: a lift over one thing can land the pill on something that sat above its
+  // first height and so was skipped (Leonore No. 3, Nov 20: cleared the long slur, then sat 4px into the short one).
+  const nearby=[...svg.querySelectorAll<SVGGraphicsElement>(".vf-stavenote, .vf-curve, .vf-text text, .vf-tuplet, .vf-stavetempo")]
+    .map(boxOf).filter((box):box is NonNullable<typeof box>=>!!box&&box.right>x&&box.left<x+width&&box.top<staff.bottom&&box.top>staff.top-160);
+  for(let pass=0;pass<8;pass++){
+    const under=nearby.filter(box=>box.bottom>y&&box.top<y+height+3);
+    if(!under.length)break;
+    y=Math.min(...under.map(box=>box.top))-height-3;
+  }
   // It may rise into the blank space between the title block and the first line, never into the title block.
   const heading=root.parentElement?.querySelector<HTMLElement>(":scope > .custom-score-heading");
   const floor=heading&&heading.offsetParent===root.offsetParent?Math.min(0,heading.offsetTop+heading.offsetHeight+4-root.offsetTop):0;

@@ -3,8 +3,8 @@
 .tendency__stage{max-width:640px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding-bottom:40px}
 .tendency__stage--results{max-width:860px;align-items:stretch;text-align:left}
 .tendency__guide{margin:6px 0 0;font-size:19px;font-weight:600;color:#292a33;line-height:1.35}
-.tendency__progress{margin:-6px 0 0;font-size:13px;color:#85868e;font-variant-numeric:tabular-nums}
-.tendency__note{margin:6px 0 0;font-size:13px;color:#85868e}
+.tendency__progress{margin:-6px 0 0;font-size:13px;color:#6b6d76;font-variant-numeric:tabular-nums}
+.tendency__note{margin:6px 0 0;font-size:13px;color:#6b6d76}
 .tendency__hint{margin:0;font-size:14px;color:#a15b1a}
 
 
@@ -15,42 +15,36 @@
 .tendency__step .stepper__value{width:58px;flex:none}
 /* Steady controls: no hover lift or press shrink on this page's buttons. */
 .tendency button,.tendency a{transform:none!important}
-.tendency__presets{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.tendency__presets button{height:32px;padding:0 14px;border:0;border-radius:999px;background:#edf1f5;color:#45464f;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.tendency__presets button[aria-pressed="true"]{background:#292a33;color:#fff}
 /* .tendency__switch is a View switch now (studio-shared.css), Nov 18. */
 
 .tendency__actions{display:flex;gap:8px;justify-content:center;margin-top:4px}
-.tendency__primary,.tendency__secondary{height:42px;padding:0 22px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.tendency__primary,.tendency__secondary{height:42px;padding:0 22px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 /* Nov 16: the primary is the shared .action-button (slate), not the retired green. */
 .tendency__primary{color:#292a33}
 .tendency__secondary{background:#edf1f5;color:#45464f}
-/* Plain text links, the studio way (see .pitch-card__test): green, no underline. */
+/* Plain text links, the studio way: ink, 600, no underline. */
 .tendency__link{border:0;background:transparent;padding:0;color:#292a33;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
 .tendency__link:hover{color:#292a33}
 
-.tendency__readout,.tendency__now{display:grid;justify-items:center;gap:6px}
-.tendency__readout b,.tendency__now b{font-size:44px;font-weight:760;letter-spacing:-.03em;line-height:1}
-.tendency__readout span{font-size:17px;font-weight:650;color:#85868e;font-variant-numeric:tabular-nums}
-.tendency__readout.is-tune span{color:#4f8a45}
-.tendency__readout.is-flat span,.tendency__readout.is-sharp span{color:#b07a1a}
-.tendency__now small{font-size:14px;color:#85868e;min-height:18px;font-variant-numeric:tabular-nums}
-.tendency__hold{width:180px;height:6px;border-radius:3px;background:#e7e8e4;overflow:hidden}
+.tendency__now{display:grid;justify-items:center;gap:6px}
+.tendency__now b{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.tendency__now small{font-size:14px;color:#6b6d76;min-height:18px;font-variant-numeric:tabular-nums}
+.tendency__hold{width:180px;height:6px;border-radius:3px;background:#e2e8ef;overflow:hidden}
 .tendency__hold i{display:block;height:100%;background:#46633d;transition:width .12s linear}
 
-.tendency__summary{padding:14px 16px;border-radius:14px;background:#f6f7f4}
+.tendency__summary{padding:10px 12px 12px;border-radius:3px;background:#edf1f5} /* Nov 20: an info tile (slate, square); was warm grey #f6f7f4, radius 14 */
 .tendency__summary p{margin:0;font-size:15px;line-height:1.5;color:#292a33}
 .tendency__summary p+p{margin-top:4px;color:#45464f}
 .tendency__map{margin-top:0}
 
 @media(max-width:760px){
   .tendency__guide{font-size:17px}
-  .tendency__readout b,.tendency__now b{font-size:38px}
+  .tendency__now b{font-size:38px}
 }
 @media(prefers-reduced-motion:reduce){.tendency__hold i{transition:none}}
 
 /* Tune step: the tools panel's tuner meter (tools-panel.css), wider here. */
 .tendency__meter{width:100%;max-width:420px;box-sizing:border-box}
-.tendency__tuned{display:flex;gap:18px;font-size:14px;font-weight:600;color:#85868e;font-variant-numeric:tabular-nums}
+.tendency__tuned{display:flex;gap:18px;font-size:14px;font-weight:600;color:#6b6d76;font-variant-numeric:tabular-nums}
 .tendency__tuned .is-on{color:#46633d}
 .chromatic-staff.is-draggable{cursor:ns-resize;touch-action:none;user-select:none}

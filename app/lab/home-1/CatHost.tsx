@@ -377,22 +377,10 @@ function CatHostInner({ device }: { device: Device }) {
         return;
       }
       setN(0);
-      const steps = timeline(value, 1.7);
-      // Her note (Nov 17): the voice was a stream of blips, one per letter.
-      // Now it says only the first sentence, at most one blip per 130ms
-      // (about the pace of syllables); the rest of the page types in silence.
-      const voiced = new Set<number>();
-      const firstEnd = value.search(/[.!?。！？]/);
-      let lastBlip = -Infinity;
-      for (const st of steps) {
-        if (!st.vowel || (firstEnd >= 0 && st.index > firstEnd) || st.at - lastBlip < 130) continue;
-        voiced.add(st.index);
-        lastBlip = st.at;
-      }
-      timers.current = steps.map((st) =>
+      timers.current = timeline(value, 1.7).map((st) =>
         window.setTimeout(() => {
           setN(st.index + 1);
-          if (soundRef.current && !quiet && voiced.has(st.index)) playStep(st, VOICES.cat);
+          if (soundRef.current && !quiet) playStep(st, VOICES.cat);
           // her mouth moves with each letter she says, sound on or off
           if (st.vowel) engineRef.current?.speak();
         }, 60 + st.at),

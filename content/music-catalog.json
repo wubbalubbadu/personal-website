@@ -2,6 +2,8 @@
   {
     "id": "traditional-amazing-grace",
     "title": "Amazing Grace",
+    "about": "John Newton, a former slave-ship captain who became a priest, wrote the words in the 1770s. They are sung today to an American tune called New Britain, first printed with them in 1835.",
+    "zhAbout": "曾经的奴隶船船长、后来成为牧师的约翰·牛顿在 1770 年代写下了歌词。今天人们用一首名叫 New Britain 的美国曲调来唱它，这首曲调在 1835 年第一次和这段歌词一起印出来。",
     "zhTitle": "奇异恩典",
     "composer": "Traditional",
     "tags": [
@@ -24,6 +26,7 @@
     "composer": "Johann Sebastian Bach",
     "year": 1739,
     "about": "The last movement of Bach's Orchestral Suite No. 2 in B minor, where the flute leads the strings. Badinerie means playful teasing. The surviving parts date from about 1739, though he may have written it earlier.",
+    "zhAbout": "巴赫《b 小调第二管弦乐组曲》的最后一个乐章，由长笛带领弦乐。Badinerie 的意思是俏皮的玩笑。留存下来的分谱大约来自 1739 年，不过他可能更早就写好了。",
     "status": "published",
     "scorePath": "/music/johann-sebastian-bach-badinerie/score.musicxml",
     "fullScorePath": "/music/johann-sebastian-bach-badinerie/full-score.musicxml",
@@ -42,6 +45,7 @@
     "composer": "Christoph Willibald Gluck",
     "year": 1774,
     "about": "From Gluck's opera Orfeo ed Euridice. The dance plays in the Elysian Fields, where Orpheus looks for Eurydice among the happy spirits. Gluck wrote the long flute solo for the Paris version of 1774.",
+    "zhAbout": "出自格鲁克的歌剧《奥菲欧与尤丽狄茜》。这段舞曲发生在极乐世界，奥菲欧在幸福的精灵中寻找尤丽狄茜。那段长长的长笛独奏是格鲁克为 1774 年的巴黎版本写的。",
     "status": "published",
     "scorePath": "/music/christoph-willibald-gluck-dance-of-the-blessed-spirits/score.musicxml",
     "fullScorePath": "/music/christoph-willibald-gluck-dance-of-the-blessed-spirits/full-score.musicxml",
@@ -59,6 +63,8 @@
   {
     "id": "english-traditional-danny-boy",
     "title": "Danny Boy",
+    "about": "Frederic Weatherly wrote the words in 1910 and set them in 1913 to the Londonderry Air, an Irish tune first written down in the 1850s. It is often sung as a parting song, a parent saying goodbye to a son going away.",
+    "zhAbout": "弗雷德里克·韦瑟利在 1910 年写下歌词，1913 年把它配上了《伦敦德里小调》，这是一首在 1850 年代第一次被记下来的爱尔兰曲调。它常被当作离别之歌来唱，像是父母在送别远行的儿子。",
     "zhTitle": "丹尼男孩",
     "composer": "Traditional",
     "tags": [
@@ -155,6 +161,7 @@
     ],
     "year": 1912,
     "about": "A ballet Ravel wrote for the Ballets Russes, set in ancient Greece. Pirates carry off the shepherdess Chloé and the god Pan rescues her. Daybreak opens the second suite: Daphnis wakes by a stream at dawn and the two are reunited, and the flutes' rippling figures are the water and birdsong. In the Pantomime that follows, the lovers act out the story of Pan and the nymph Syrinx, who turns into reeds as Pan chases her; Pan makes a flute from those reeds, and the long flute solo from [176] is Daphnis playing it as Pan while Chloé dances.",
+    "zhAbout": "拉威尔为俄罗斯芭蕾舞团写的芭蕾，故事发生在古希腊。海盗掳走了牧羊女克洛埃，牧神潘救了她。《日出》是第二组曲的开头：黎明时达夫尼在溪边醒来，两人重逢，长笛起伏的音型就是流水和鸟鸣。接下来的《哑剧》里，这对恋人演出潘和仙女绪任克斯的故事：潘追赶她时，她变成了芦苇；潘用这些芦苇做成笛子，[176] 开始的长笛长独奏，就是达夫尼扮成潘吹奏它，克洛埃随之起舞。",
     "smartDrone": [
       {
         "measure": 4,
@@ -204,6 +211,9 @@
   {
     "id": "txt-deja-vu",
     "title": "Deja Vu",
+    "about": "The title track of TOMORROW X TOGETHER’s mini album minisode 3: TOMORROW, released in April 2024.",
+    "zhAbout": "TOMORROW X TOGETHER 迷你专辑《minisode 3: TOMORROW》的主打歌，2024 年 4 月发行。",
+    "year": 2024,
     "composer": "TOMORROW X TOGETHER",
     "tags": [
       "Pop"
@@ -217,6 +227,9 @@
   {
     "id": "ditto",
     "title": "Ditto",
+    "about": "Released in December 2022 as the first song from NewJeans’ single album OMG. Its music video is shot to look like an old camcorder tape.",
+    "zhAbout": "2022 年 12 月发行，是 NewJeans 单曲专辑《OMG》的第一首歌。它的 MV 拍得像一盘旧摄像机录像带。",
+    "year": 2022,
     "composer": "NewJeans",
     "tags": [
       "Pop"
@@ -230,6 +243,9 @@
   {
     "id": "hekuto-pascal-fish-in-the-pool",
     "title": "Fish in the Pool",
+    "about": "The theme song of The Case of Hana & Alice, Shunji Iwai’s 2015 animated film. Hekuto Pascal is the trio behind its soundtrack: Iwai himself, Mako Kuwabara and Kotone Shiina.",
+    "zhAbout": "岩井俊二 2015 年动画电影《花与爱丽丝杀人事件》的主题曲。Hekuto Pascal 是负责这部电影配乐的三人组：岩井俊二本人、桑原まこ和椎名琴音。",
+    "year": 2015,
     "composer": "Hekuto Pascal",
     "status": "published",
     "scorePath": "/music/hekuto-pascal-fish-in-the-pool/score.musicxml",
@@ -249,6 +265,7 @@
     "composer": "Nikolai Rimsky-Korsakov",
     "year": 1900,
     "about": "An interlude from the opera The Tale of Tsar Saltan, where the prince is turned into a bumblebee and flies off. The fast, unbroken chromatic line became a favourite showpiece for many instruments, including the flute.",
+    "zhAbout": "歌剧《萨尔坦沙皇的故事》里的一段间奏，王子变成一只野蜂飞走了。这条快速、毫不间断的半音阶旋律后来成了很多乐器（包括长笛）最爱的炫技曲。",
     "status": "published",
     "scorePath": "/music/nikolai-rimsky-korsakov-flight-of-the-bumble-bee/score.musicxml",
     "fullScorePath": "/music/nikolai-rimsky-korsakov-flight-of-the-bumble-bee/full-score.musicxml",
@@ -264,6 +281,9 @@
   {
     "id": "hwang-jin-yi-flower-day",
     "title": "Flower Day",
+    "about": "From the soundtrack of Hwang Jini, a 2006 Korean drama about a sixteenth-century poet and musician. Its Korean title, 꽃날, means a day of blossoms.",
+    "zhAbout": "出自 2006 年韩剧《黄真伊》的原声，这部剧讲的是一位十六世纪的诗人和乐人。它的韩文名 꽃날 意思是花开的日子。",
+    "year": 2006,
     "composer": "Hwang Jin Yi",
     "status": "published",
     "scorePath": "/music/hwang-jin-yi-flower-day/score.musicxml",
@@ -281,6 +301,9 @@
   {
     "id": "gold-dust",
     "title": "Gold Dust",
+    "about": "From NCT 127’s fourth album, 2 Baddies (September 2022). Its Korean title, 윤슬, is a word for sunlight sparkling on rippling water.",
+    "zhAbout": "出自 NCT 127 的第四张专辑《2 Baddies》(2022 年 9 月)。它的韩文名 윤슬，指阳光在粼粼水面上闪烁的样子。",
+    "year": 2022,
     "composer": "NCT 127",
     "tags": [
       "Pop"
@@ -297,6 +320,8 @@
   {
     "id": "traditional-greensleeves",
     "title": "Greensleeves",
+    "about": "An English tune from the sixteenth century, first registered as a ballad in 1580. The story that Henry VIII wrote it is a legend; no one knows who did. Shakespeare mentions it twice in The Merry Wives of Windsor.",
+    "zhAbout": "十六世纪的英国曲调，1580 年第一次作为民谣登记。说它是亨利八世写的只是传说，没人知道作者是谁。莎士比亚在《温莎的风流娘儿们》里两次提到它。",
     "zhTitle": "绿袖子",
     "composer": "Traditional",
     "tags": [
@@ -316,7 +341,10 @@
   {
     "id": "camille-saint-saens-le-cygne",
     "title": "Le Cygne",
+    "about": "The thirteenth movement of The Carnival of the Animals, first written for cello and two pianos. Saint-Saëns kept the rest of the suite private in his lifetime but let The Swan be published, and it became one of his best loved melodies. The long, even line over rippling piano is the swan gliding on still water.",
+    "zhAbout": "《动物狂欢节》的第十三首，最初是为大提琴和两架钢琴写的。圣桑生前不许这部组曲的其余部分出版，只让《天鹅》发表，它也成了他最受喜爱的旋律之一。钢琴起伏的伴奏上那条悠长平稳的线条，就是天鹅在平静水面上滑行。",
     "composer": "Camille Saint-Saëns",
+    "year": 1886,
     "status": "published",
     "scorePath": "/music/camille-saint-saens-le-cygne/score.musicxml",
     "fullScorePath": "/music/camille-saint-saens-le-cygne/full-score.musicxml",
@@ -387,6 +415,7 @@
     },
     "year": 1806,
     "about": "Beethoven's third try at an overture for his only opera, then called Leonore and later Fidelio. Leonore disguises herself as a guard to free her husband Florestan from a political prison. The offstage trumpet call is the moment the minister arrives and Florestan is saved, so the flute's run after Tempo I sounds like pure relief. Beethoven found the overture too big for the opera and replaced it, and it now lives on as a concert piece.",
+    "zhAbout": "贝多芬为他唯一的歌剧写的第三版序曲，这部歌剧当时叫《莱奥诺拉》，后来改名《费德里奥》。莱奥诺拉女扮男装当上狱卒，去营救被关在政治监狱里的丈夫弗洛雷斯坦。幕后的小号声是大臣到来、弗洛雷斯坦得救的时刻，所以 Tempo I 之后的长笛快速音群听起来就是纯粹的释然。贝多芬觉得这首序曲对歌剧来说太大了，把它换掉了，如今它作为音乐会作品流传下来。",
     "zhTitle": "莱奥诺拉序曲第三号"
   },
   {
@@ -395,6 +424,7 @@
     "composer": "Christian Petzold",
     "year": 1725,
     "about": "Copied into the 1725 notebook Bach gave his wife Anna Magdalena, and for a long time printed as Bach's. In the 1970s scholars showed it was written by Christian Petzold.",
+    "zhAbout": "被抄进巴赫 1725 年送给妻子安娜·玛格达莱娜的笔记本里，很长时间都以巴赫的名义出版。1970 年代学者们证实，它的作者是克里斯蒂安·佩措尔德。",
     "tags": [
       "Classical",
       "Accompaniment"
@@ -412,6 +442,9 @@
   {
     "id": "mystery-of-love",
     "title": "Mystery of Love",
+    "about": "Written for the 2017 film Call Me by Your Name, set in a summer in northern Italy. It was nominated for the Academy Award for Best Original Song.",
+    "zhAbout": "为 2017 年电影《请以你的名字呼唤我》而写，电影发生在意大利北部的一个夏天。这首歌获得了奥斯卡最佳原创歌曲提名。",
+    "year": 2017,
     "composer": "Sufjan Stevens",
     "tags": [
       "Pop"
@@ -426,6 +459,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-01",
     "title": "No. 1",
+    "about": "C major, 4/4. Steady eighth notes that mix slurred pairs with short staccato ones, so slurring and tonguing have to sound equally even side by side.",
+    "zhAbout": "C 大调，4/4。平稳的八分音符里混着两音连线和短促的断奏，所以连奏和吐音放在一起时要一样均匀。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-01.musicxml",
@@ -445,7 +480,10 @@
   {
     "id": "reichert-op-5-no-01",
     "title": "No. 1",
+    "about": "Scales in slurred sixteenths, 6/8, through all 24 major and minor keys. The plainest of the seven and the one most flutists start with.",
+    "zhAbout": "6/8 拍的连线十六分音符音阶，走遍全部 24 个大小调。七首里最朴素的一首，也是大多数长笛手最先练的一首。",
     "composer": "Mathieu-André Reichert",
+    "year": 1872,
     "tags": [
       "Exercise"
     ],
@@ -560,6 +598,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-10",
     "title": "No. 10",
+    "about": "D major, 4/4, risoluto (with resolve). Sixteenth runs up to high A that mix slurs and staccato inside the same groups.",
+    "zhAbout": "D 大调，4/4，risoluto（坚定地）。冲到高音 A 的十六分音符跑句，同一组里混着连线和断奏。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-10.musicxml",
@@ -579,6 +619,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-11",
     "title": "No. 11",
+    "about": "A minor, 4/4. Almost all eighth-note triplets, for an even three to every beat.",
+    "zhAbout": "a 小调，4/4。几乎全是八分音符三连音，练每拍均匀的三个音。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-11.musicxml",
@@ -598,6 +640,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-12",
     "title": "No. 12",
+    "about": "E♭ major, 3/4. Sixteenths throughout, with many staccato notes inside slurred groups. Practise the mixed articulation slowly first.",
+    "zhAbout": "降 E 大调，3/4。从头到尾都是十六分音符，连线组里有很多断奏音。这种混合的吐音先慢慢练。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-12.musicxml",
@@ -617,6 +661,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-13",
     "title": "No. 13",
+    "about": "B minor, 6/8, a guisa di Barcarola: in the style of a Venetian boat song. A gentle rocking rhythm, shaped with many accents.",
+    "zhAbout": "b 小调，6/8，a guisa di Barcarola：威尼斯船歌的风格。轻轻摇晃的节奏，用很多重音来塑造。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-13.musicxml",
@@ -636,6 +682,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-14",
     "title": "No. 14",
+    "about": "A major, 4/4. The busiest study in the book: nonstop sixteenths with some thirty-second notes, lots of accents and wide leaps.",
+    "zhAbout": "A 大调，4/4。整本书里最忙的一首：不停的十六分音符，夹着一些三十二分音符，重音多，大跳也多。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-14.musicxml",
@@ -655,6 +703,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-15",
     "title": "No. 15",
+    "about": "E major, 4/4, risoluto. Slurred sixteenths in the book's sharpest key, reaching high A: a good test of fingers in four sharps.",
+    "zhAbout": "E 大调，4/4，risoluto。全书升号最多的调里的连线十六分音符，一直到高音 A：很好地检验四个升号下的手指。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-15.musicxml",
@@ -674,6 +724,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-02",
     "title": "No. 2",
+    "about": "G major, 2/4. Running sixteenths, nearly all under slurs: smooth, even fingers through the middle and upper notes.",
+    "zhAbout": "G 大调，2/4。流动的十六分音符，几乎都在连线下：在中高音区让手指顺滑、均匀。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-02.musicxml",
@@ -693,7 +745,10 @@
   {
     "id": "reichert-op-5-no-02",
     "title": "No. 2",
+    "about": "Broken chords in slurred sixteenths, 2/4, through all 24 keys and up to high E♭. Keeps the jumps between chord notes as smooth as steps.",
+    "zhAbout": "2/4 拍的连线十六分音符分解和弦，走遍全部 24 个调，一直到高音降 E。让和弦音之间的跳进像级进一样顺。",
     "composer": "Mathieu-André Reichert",
+    "year": 1872,
     "tags": [
       "Exercise"
     ],
@@ -808,6 +863,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-03",
     "title": "No. 3",
+    "about": "F major, 3/4. Flowing eighth notes in slurred groups, with a quicker Più vivo to finish.",
+    "zhAbout": "F 大调，3/4。连线组里流动的八分音符，最后用更快的 Più vivo 收尾。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-03.musicxml",
@@ -827,7 +884,10 @@
   {
     "id": "reichert-op-5-no-03",
     "title": "No. 3",
+    "about": "Leaping figures in 6/8 through all 24 keys, up to high E♭. The hard part is keeping the tone the same on the top and bottom notes.",
+    "zhAbout": "6/8 拍的跳进音型，走遍全部 24 个调，一直到高音降 E。难的是让最高和最低的音音色一样。",
     "composer": "Mathieu-André Reichert",
+    "year": 1872,
     "tags": [
       "Exercise"
     ],
@@ -942,6 +1002,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-04",
     "title": "No. 4",
+    "about": "6/8, starting in A minor and ending in A major. Accents and quick sixteenth figures give it a lilt, and it changes between loud and soft often.",
+    "zhAbout": "6/8，从 a 小调开始，在 A 大调结束。重音和快速的十六分音型让它带着摇曳感，强弱也变化得很频繁。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-04.musicxml",
@@ -961,7 +1023,10 @@
   {
     "id": "reichert-op-5-no-04",
     "title": "No. 4",
+    "about": "Broken chords in 4/4 that turn around at the top, slurred, through all 24 keys.",
+    "zhAbout": "4/4 拍的分解和弦，在顶端折返，全部连奏，走遍 24 个调。",
     "composer": "Mathieu-André Reichert",
+    "year": 1872,
     "tags": [
       "Exercise"
     ],
@@ -1076,6 +1141,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-05",
     "title": "No. 5",
+    "about": "G major, 4/4, marked marziale, like a march. Accents and crisp staccato eighths; keep the beat steady all the way through.",
+    "zhAbout": "G 大调，4/4，标着 marziale，像进行曲。重音加上干脆的断奏八分音符；从头到尾拍子都要稳。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-05.musicxml",
@@ -1095,7 +1162,10 @@
   {
     "id": "reichert-op-5-no-05",
     "title": "No. 5",
+    "about": "Arpeggios with octave drops in 6/8, through all 24 keys. The longest of the seven, so it is often practised a few keys a day.",
+    "zhAbout": "6/8 拍带八度下落的琶音，走遍全部 24 个调。七首里最长的一首，所以常常每天只练几个调。",
     "composer": "Mathieu-André Reichert",
+    "year": 1872,
     "tags": [
       "Exercise"
     ],
@@ -1210,6 +1280,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-06",
     "title": "No. 6",
+    "about": "E minor, 4/4. Eighth notes full of leaps: half of all the steps are a fourth or wider, so it trains clean jumps between low and high notes.",
+    "zhAbout": "e 小调，4/4。满是跳进的八分音符：一半的音程是四度或更宽，练高低音之间干净的跳跃。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-06.musicxml",
@@ -1229,7 +1301,10 @@
   {
     "id": "reichert-op-5-no-06",
     "title": "No. 6",
+    "about": "The chromatic scale in staccato sixteenths, 3/4, up to high E♭: fast, clean single tonguing through the whole range.",
+    "zhAbout": "3/4 拍的断奏十六分音符半音阶，一直到高音降 E：在整个音域里快速、干净地单吐。",
     "composer": "Mathieu-André Reichert",
+    "year": 1872,
     "tags": [
       "Exercise"
     ],
@@ -1344,6 +1419,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-07",
     "title": "No. 7",
+    "about": "2/4, starting in D minor with a middle part in D major. Long sixteenth runs with accents, mostly played softly: even fingers at a quiet volume.",
+    "zhAbout": "2/4，从 d 小调开始，中段转到 D 大调。带重音的长串十六分音符，大多轻声吹：在小音量下保持手指均匀。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-07.musicxml",
@@ -1363,7 +1440,10 @@
   {
     "id": "reichert-op-5-no-07",
     "title": "No. 7",
+    "about": "Repeated notes in 6/8, staccato with slurred pickups, through all 24 keys. Works on quick tonguing in the middle and upper register.",
+    "zhAbout": "6/8 拍的同音反复，断奏加连线弱起，走遍全部 24 个调。练中高音区的快速吐音。",
     "composer": "Mathieu-André Reichert",
+    "year": 1872,
     "tags": [
       "Exercise"
     ],
@@ -1476,8 +1556,135 @@
     ]
   },
   {
+    "id": "taffanel-gaubert-17-no-04",
+    "title": "No. 4",
+    "about": "Scales in eighth notes through all 24 major and minor keys, each major key followed by its relative minor, ending on a C major scale. The book prints the notes plain and asks you to play the whole exercise in one articulation at a time; pick one of its eight patterns in Customize.",
+    "zhAbout": "八分音符音阶，走遍全部 24 个大小调，每个大调后面跟着它的关系小调，最后以 C 大调音阶结束。书里音符不带连线，要你每次用一种运音把整首练完；在“自定义”里从书上的八种运音中选一种。",
+    "composer": "Paul Taffanel",
+    "year": 1923,
+    "tags": [
+      "Exercise"
+    ],
+    "status": "published",
+    "scorePath": "/music/taffanel-gaubert/no-04.musicxml",
+    "viewerPath": "/flute-studio/music/taffanel-gaubert-17-no-04",
+    "book": {
+      "id": "taffanel-gaubert-17",
+      "number": 4,
+      "opening": "All keys",
+      "time": "4/2"
+    },
+    "keySections": [
+      {
+        "id": "0-major",
+        "label": "C major"
+      },
+      {
+        "id": "0-minor",
+        "label": "a minor"
+      },
+      {
+        "id": "-1-major",
+        "label": "F major"
+      },
+      {
+        "id": "-1-minor",
+        "label": "d minor"
+      },
+      {
+        "id": "-2-major",
+        "label": "B♭ major"
+      },
+      {
+        "id": "-2-minor",
+        "label": "g minor"
+      },
+      {
+        "id": "-3-major",
+        "label": "E♭ major"
+      },
+      {
+        "id": "-3-minor",
+        "label": "c minor"
+      },
+      {
+        "id": "-4-major",
+        "label": "A♭ major"
+      },
+      {
+        "id": "-4-minor",
+        "label": "f minor"
+      },
+      {
+        "id": "-5-major",
+        "label": "D♭ major"
+      },
+      {
+        "id": "-5-minor",
+        "label": "b♭ minor"
+      },
+      {
+        "id": "-6-major",
+        "label": "G♭ major"
+      },
+      {
+        "id": "-6-minor",
+        "label": "e♭ minor"
+      },
+      {
+        "id": "5-major",
+        "label": "B major"
+      },
+      {
+        "id": "5-minor",
+        "label": "g♯ minor"
+      },
+      {
+        "id": "4-major",
+        "label": "E major"
+      },
+      {
+        "id": "4-minor",
+        "label": "c♯ minor"
+      },
+      {
+        "id": "3-major",
+        "label": "A major"
+      },
+      {
+        "id": "3-minor",
+        "label": "f♯ minor"
+      },
+      {
+        "id": "2-major",
+        "label": "D major"
+      },
+      {
+        "id": "2-minor",
+        "label": "b minor"
+      },
+      {
+        "id": "1-major",
+        "label": "G major"
+      },
+      {
+        "id": "1-minor",
+        "label": "e minor"
+      },
+      {
+        "id": "end",
+        "label": "Ending",
+        "short": "C"
+      }
+    ],
+    "singleTempo": true,
+    "articulations": true
+  },
+  {
     "id": "ernesto-kohler-op-33-book-1-no-08",
     "title": "No. 8",
+    "about": "B♭ major, 3/4, grazioso (gracefully). Sixteenths with ties across the beat, so counting matters as much as fingers.",
+    "zhAbout": "降 B 大调，3/4，grazioso（优雅地）。十六分音符带着跨拍的连音线，所以数拍和手指一样重要。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-08.musicxml",
@@ -1497,6 +1704,8 @@
   {
     "id": "ernesto-kohler-op-33-book-1-no-09",
     "title": "No. 9",
+    "about": "G minor, 3/8, martellato (hammered). Fast sixteenths with hardly any slurs: a study in light, quick tonguing.",
+    "zhAbout": "g 小调，3/8，martellato（锤击般）。几乎没有连线的快速十六分音符：练轻巧、快速的吐音。",
     "composer": "Ernesto Köhler",
     "status": "published",
     "scorePath": "/music/ernesto-kohler-op-33-book-1/no-09.musicxml",
@@ -1519,6 +1728,7 @@
     "composer": "Ludwig van Beethoven",
     "year": 1824,
     "about": "The main theme of the last movement of Beethoven's Ninth Symphony, first performed in Vienna. The words are Friedrich Schiller's poem An die Freude. Today the melody is the anthem of the European Union.",
+    "zhAbout": "贝多芬《第九交响曲》最后一个乐章的主题，首演在维也纳。歌词是弗里德里希·席勒的诗《欢乐颂》。如今这段旋律是欧盟的盟歌。",
     "tags": [
       "Classical"
     ],
@@ -1535,6 +1745,7 @@
     "composer": "Gabriel Fauré",
     "year": 1887,
     "about": "Written for orchestra as the Pavane, Op. 50, with a choir part added later. In the orchestra the flute plays this opening melody over plucked strings.",
+    "zhAbout": "最初为管弦乐团写成《帕凡舞曲》Op. 50，后来加上了合唱声部。在管弦乐团里，长笛在弦乐拨奏之上吹出这段开头旋律。",
     "status": "published",
     "scorePath": "/music/faure-pavane/score.musicxml",
     "fullScorePath": "/music/faure-pavane/full-score.musicxml",
@@ -1552,6 +1763,8 @@
   {
     "id": "traditional-scarborough-fair",
     "title": "Scarborough Fair",
+    "about": "An old English ballad about a lover who sets impossible tasks, each verse naming parsley, sage, rosemary and thyme. Many versions were sung across England and Scotland before Simon and Garfunkel made this one famous in 1966.",
+    "zhAbout": "一首古老的英国民谣，讲一位恋人提出种种不可能完成的任务，每段都唱到欧芹、鼠尾草、迷迭香和百里香。在西蒙和加芬克尔 1966 年让这个版本出名之前，英格兰和苏格兰各地流传着很多版本。",
     "zhTitle": "斯卡布罗集市",
     "composer": "Traditional",
     "tags": [
@@ -1580,6 +1793,7 @@
     "excerpt": {
       "part": "Flute I",
       "passage": "Before [P] to the end",
+      "zhPassage": "[P] 前两小节到结尾",
       "workLabel": "From A Midsummer Night’s Dream",
       "zhWorkLabel": "选自《仲夏夜之梦》",
       "tempoHint": "Suggested: 84 measures per minute",
@@ -1597,6 +1811,7 @@
     "defaultTempo": 84,
     "year": 1842,
     "about": "From the incidental music for Shakespeare’s A Midsummer Night’s Dream, Op. 61, written years after Mendelssohn’s earlier overture, Op. 21. The flute excerpt begins two measures before rehearsal P and continues to the end.",
+    "zhAbout": "出自为莎士比亚《仲夏夜之梦》写的戏剧配乐 Op. 61，比门德尔松早年的序曲 Op. 21 晚了很多年。这段长笛选段从排练号 P 前两小节开始，一直到结尾。",
     "recordings": [
       {
         "id": "szell-cleveland",
@@ -1620,6 +1835,7 @@
     "composer": "Claude Debussy",
     "year": 1913,
     "about": "Written as music for Gabriel Mourey's play Psyché, where it is the last melody the god Pan plays. Syrinx is the nymph who turned into the reeds of Pan's pipes. It is one of the first major pieces for flute alone of the 20th century.",
+    "zhAbout": "为加布里埃尔·穆雷的戏剧《普赛克》写的配乐，是牧神潘吹的最后一段旋律。绪任克斯是那位化作潘笛芦苇的仙女。它是二十世纪最早的重要长笛独奏作品之一。",
     "status": "published",
     "scorePath": "/music/claude-debussy-syrinx/score.musicxml",
     "fullScorePath": "/music/claude-debussy-syrinx/full-score.musicxml",
@@ -1635,6 +1851,8 @@
   {
     "id": "mj-apanay-ft-aren-park-time-machine",
     "title": "Time Machine",
+    "about": "A song by mj apanay, the New York songwriter Michelangelo Apanay. It found its audience online and had passed 20 million listens by 2023.",
+    "zhAbout": "mj apanay 的歌，他是纽约的词曲作者 Michelangelo Apanay。这首歌在网上找到了自己的听众，到 2023 年播放量已经超过 2000 万。",
     "composer": "mj apanay (ft. Aren Park)",
     "status": "published",
     "scorePath": "/music/mj-apanay-ft-aren-park-time-machine/score.musicxml",
@@ -1649,6 +1867,8 @@
   {
     "id": "traditional-twinkle-twinkle-little-star",
     "title": "Twinkle Twinkle Little Star",
+    "about": "The tune is the French song Ah! vous dirai-je, maman, from the 1760s, and the English words are a poem by Jane Taylor from 1806. Mozart wrote twelve variations on the same melody for piano.",
+    "zhAbout": "曲调是 1760 年代的法国歌曲《啊！妈妈，我要告诉你》，英文歌词是简·泰勒 1806 年的一首诗。莫扎特用同一段旋律写过十二首钢琴变奏曲。",
     "zhTitle": "小星星",
     "composer": "Traditional",
     "tags": [
@@ -1668,6 +1888,9 @@
   {
     "id": "li-jian",
     "title": "贝加尔湖畔",
+    "about": "On the Shores of Lake Baikal, from Li Jian's album 依然. He wrote and sang it; Lake Baikal, in Siberia, is the deepest lake in the world.",
+    "zhAbout": "《贝加尔湖畔》，出自李健的专辑《依然》，由他作词作曲并演唱。西伯利亚的贝加尔湖是世界上最深的湖。",
+    "year": 2011,
     "composer": "Li Jian",
     "status": "published",
     "scorePath": "/music/li-jian/score.musicxml",
@@ -1682,6 +1905,9 @@
   {
     "id": "karen-mok-yin-tian",
     "title": "阴天",
+    "about": "Written by Jonathan Lee (李宗盛) and sung by Karen Mok in 1997. A song about a grey afternoon spent thinking over a love that has worn thin.",
+    "zhAbout": "李宗盛作词作曲，莫文蔚 1997 年演唱。这首歌写一个阴沉的下午，回想一段已经磨薄了的感情。",
+    "year": 1997,
     "composer": "莫文蔚",
     "status": "published",
     "scorePath": "/music/karen-mok-yin-tian/score.musicxml",
@@ -1696,6 +1922,9 @@
   {
     "id": "shinji-orito",
     "title": "鳥の詩",
+    "about": "The opening song of Air, a 2000 visual novel by Key set in a seaside town in summer. Shinji Orito wrote the music, Jun Maeda the words, and Lia sang it.",
+    "zhAbout": "《Air》的片头曲，这是 Key 在 2000 年推出的视觉小说，故事发生在夏天的海边小镇。折户伸治作曲，麻枝准作词，Lia 演唱。",
+    "year": 2000,
     "composer": "Shinji Orito",
     "status": "published",
     "scorePath": "/music/shinji-orito/score.musicxml",

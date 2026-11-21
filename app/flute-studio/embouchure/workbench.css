@@ -42,7 +42,7 @@ html body .studio-page:has(.emb) { padding-bottom: 24px; } /* studio-page.css gi
 .emb-overlay--top { top: 10px; }
 .emb-overlay--bottom { bottom: 12px; justify-content: flex-start; }
 .emb-overlay button { pointer-events: auto; }
-.emb-hint { font-size: 13px; color: #85868e; }
+.emb-hint { font-size: 13px; color: #6b6d76; }
 /* Reset view is the studio's text action (studio-shared.css .text-action), at 13px to sit beside the hint. */
 .emb .emb-overlay .text-action { font-size: 13px; }
 .emb-air-key { gap: 14px; font-size: 12px; color: #71747e; }
@@ -54,11 +54,11 @@ html body .studio-page:has(.emb) { padding-bottom: 24px; } /* studio-page.css gi
 .emb-air-key i[data-tone="release"] { background: #87b4c8; }
 .emb-air-key i[data-tone="engage"] { background: #ca9295; }
 
-/* ---------- Panel blocks: label, content, a hairline between blocks. ---------- */
+/* ---------- Panel blocks: label, content, grouped by space alone (Nov 20: the hairlines between blocks went, per the
+   Nov 16 "group with space, not lines" rule; to bring them back: .emb-block + .emb-block { border-top: 1px solid #ececef }). ---------- */
 .emb-block { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 16px 0; }
-.emb-block + .emb-block { border-top: 1px solid #ececef; }
 /* COMPONENTS.md "Card label". */
-.emb-label { font-size: 13px; font-weight: 500; color: #85868e; }
+.emb-label { font-size: 13px; font-weight: 500; color: #6b6d76; }
 
 /* Register: one of three, like the fingering chart's note buttons (fingerings.css .fingering-chart__notes): grey
    rounded squares, the chosen one in the studio's purple "on" tint, the range as the small grey sub line. */
@@ -72,7 +72,7 @@ html body .studio-page:has(.emb) { padding-bottom: 24px; } /* studio-page.css gi
 .emb .emb-action{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 
 
-.emb-range { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; color: #85868e; }
+.emb-range { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; color: #6b6d76; }
 .emb-range input[type="range"] { flex: 1; min-width: 0; height: 24px; margin: 0; accent-color: #6d4585; }
 
 /* What changes: one line per part, its name in a fixed column. */

@@ -14,17 +14,14 @@ import {useStatusEntries,STATUS_LABELS,STATUS_TONES} from "../lib/musicStatus";
 import {readScaleSets,scaleSetsEvent,type ScaleSet} from "../exercises/scales/saved-sets";
 import {daysUntil,useDeadlines,type Deadline} from "../lib/deadlines";
 import {mockPool} from "../lib/mockAuditions";
-import {composerName,hasTag,pieceTitle,tagName} from "../../../content/music-library";
+import {composerName,fullTitle,hasTag,pieceTitle,tagName} from "../../../content/music-library";
 import {tagTone} from "../lib/tagTone";
 import {DeadlineDialog} from "./DeadlineDialog";
 import {repDay,repTotals,repsOnDay,useRepLog} from "../lib/repLog";
 import {gettingFaster,useTempoHistory} from "../lib/tempoHistory";
 import {TempoTrend,shortDay} from "../components/TempoTrend";
-import "../components/status-button.css";
 import {StatusButton} from "../components/StatusButton";
-import "../components/tag-pill.css";
-import "../components/piece-chip.css";
-import {musicLibrary as publicMusic,libraryShelf as publicShelf,musicBooks} from "../../../content/music-library";
+import {musicLibrary as publicMusic,libraryShelf as publicShelf} from "../../../content/music-library";
 import {exerciseCatalog} from "../../../content/exercise-catalog";
 import {PracticeCalendar} from "../PracticeCalendar";
 import {PitchTendencies} from "./PitchTendencies";
@@ -32,7 +29,6 @@ import {type SuggestItem} from "./SuggestField";
 import {PracticeCard,type RoutineItem} from "./PracticeCard";
 import {PracticeIcon} from "../components/PracticeIcon";
 import {deleteSession,restoreSession} from "../lib/practiceClock";
-import "../home-preview-cards.css";
 import "./practice-page.css";
 
 const routineKey="cookie:practice-routine";
@@ -72,7 +68,7 @@ export default function PracticePage(){
   // Both already exist and are already written to — the score viewer records
   // every piece it opens, and the star control writes favourites. Nothing
   // was reading them back anywhere you could actually browse.
-  const {ids:recentIds}=useRecents("music",8);
+  const {ids:recentIds}=useRecents("music",10);
   const listEntries=useStatusEntries();
   const deadlines=useDeadlines();
   // The deadline being edited: null is closed, "new" is a new one.
@@ -98,7 +94,6 @@ export default function PracticePage(){
     // initial state, which is what this rule is warning about.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setNow(Date.now());
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setRoutine(readRoutine());
     const update=()=>setSessions(readSessions());
     update();
@@ -157,8 +152,14 @@ export default function PracticePage(){
   const passageTitle=(bit:{pieceId:string})=>{
     const item=musicLibrary.find(entry=>entry.id===bit.pieceId);
     if(!item)return privateMusic.unlocked||privateMusic.loading?bit.pieceId:(zh?"私人乐谱（未解锁）":"Private piece (locked)");
-    const book=item.book?musicBooks.find(entry=>entry.id===item.book!.id):undefined;
-    return book?`${book.title} ${item.title}`:pieceTitle(item,zh);
+    return fullTitle(item,zh);
+  };
+  /** A tally keeps the words it was counted in; a passage ("tricky:" or "passage:<piece>:<from>-<to>") is named again in the current language. */
+  const tallyTitle=(row:{key:string;title:string})=>{
+    const match=/^(?:tricky|passage):(.+):(\d+)-(\d+)$/.exec(row.key);
+    if(!match||!musicLibrary.some(entry=>entry.id===match[1]))return row.title;
+    const label=match[2]===match[3]?match[2]:zh?`${match[2]} 至 ${match[3]}`:`${match[2]} to ${match[3]}`,title=passageTitle({pieceId:match[1]});
+    return zh?`《${title}》第 ${label} 小节`:`${title}, bars ${label}`;
   };
   const activeTricky=activeBits(trickyBits);
   /** The fold button that is a shelf's heading: its name, its count, a chevron. */
@@ -363,7 +364,7 @@ export default function PracticePage(){
       </section>}
       {mostPractised.length>0&&<section className="practice-card most-practised" aria-labelledby="most-practised-title">
         <div className="section-head"><h2 id="most-practised-title">{zh?"练得最多":"Most practised"}</h2>{moreToggle("tallies",allTallies.length)}</div>
-        <ol>{mostPractised.map((row,i)=><li key={row.key}><span className="most-practised__rank">{i+1}</span><span className="most-practised__title">{row.title}</span><b>{row.total}<small>{zh?" 次":row.total===1?" time":" times"}</small></b></li>)}</ol>
+        <ol>{mostPractised.map((row,i)=><li key={row.key}><span className="most-practised__rank">{i+1}</span><span className="most-practised__title">{tallyTitle(row)}</span><b>{row.total}<small>{zh?" 次":row.total===1?" time":" times"}</small></b></li>)}</ol>
       </section>}
       {/* Tempos recorded by themselves (reps counted, or playing along) that have climbed over at least a week. */}
       {faster.length>0&&<section className="practice-card getting-faster" aria-labelledby="getting-faster-title">

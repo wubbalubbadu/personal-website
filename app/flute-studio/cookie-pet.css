@@ -5,8 +5,6 @@
 .cookie-pomodoro>header strong{font-size:14px;font-weight:700;letter-spacing:-.01em}
 .cookie-pomodoro>header button{width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:#8b8d94;font-size:17px;line-height:1;cursor:pointer}
 .cookie-pomodoro>header button:hover{background:#f4f6f9;color:#292a33}
-.cookie-pomodoro-mode{display:inline-flex;height:24px;padding:0 11px;border-radius:12px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#dcebd9;color:#3f5d39}
-.cookie-pomodoro-mode.break{background:#f7e1f8;color:#68466b}
 .cookie-pomodoro-clock{margin:12px 0 0;font-size:40px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:center}
 .cookie-pomodoro-duration{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
 /* The minutes are the studio Stepper; the value keeps room for "120 min". */
@@ -17,7 +15,7 @@
 .cookie-pomodoro-reset:hover{background:#e2e8ef}
 .cookie-pomodoro-primary{background:#678956;color:white}
 .cookie-pomodoro-primary:hover{background:#557747}
-.cookie-pomodoro>small{display:block;margin-top:11px;text-align:center;font-size:11px;color:#85868e}
+.cookie-pomodoro>small{display:block;margin-top:11px;text-align:center;font-size:11px;color:#6b6d76}
 @keyframes cookiePomodoroReveal{from{opacity:0;transform:translateY(6px) scale(.98)}}
 @media(prefers-reduced-motion:reduce){.cookie-pomodoro{animation:none}}
 .cookie-pet-wrap.is-lesson-companion{display:block}.is-lesson-companion .cookie-pet-bubble{max-width:min(260px,60vw);font-size:14px;font-weight:400;line-height:1.45}.cookie-pet-wrap:has(.cookie-pet:active) .cookie-pet{animation:none}
@@ -32,10 +30,6 @@
 /* The lesson conversation belongs to the staff scene, with room for a full prompt. */
 .is-docked .cookie-pet-bubble{flex:1;min-height:76px;display:flex;align-items:center;background:#fff6e7;color:#453526;border:1px solid #e8cfaa;border-radius:20px;padding:18px 24px;font-size:clamp(18px,2vw,22px);line-height:1.4;transition:background .25s,border-color .25s,color .25s}
 .is-docked .cookie-pet-bubble:after{display:block;left:-8px;right:auto;top:calc(50% - 8px);bottom:auto;width:14px;height:14px;background:inherit;border:0;border-left:1px solid #e8cfaa;border-bottom:1px solid #e8cfaa;transform:rotate(45deg)}
-.theory-paper:has(.is-correct) .is-docked .cookie-pet-bubble{background:#edf7ef;border-color:#b7d8be;color:#245437}
-.theory-paper:has(.is-correct) .is-docked .cookie-pet-bubble:after{border-color:#b7d8be}
-.theory-paper:has(.is-incorrect) .is-docked .cookie-pet-bubble{background:#fff2e8;border-color:#e9c2a3}
-.theory-paper:has(.is-incorrect) .is-docked .cookie-pet-bubble:after{border-color:#e9c2a3}
 @media(max-width:600px){.cookie-pet-wrap.is-docked{gap:12px}.is-docked .cookie-pet-bubble{padding:14px 16px;font-size:18px}}
 /* Placement flips chosen in CookiePet when the default (above, right-aligned) would not fit. */
 .cookie-pomodoro.is-below{bottom:auto;top:72px}

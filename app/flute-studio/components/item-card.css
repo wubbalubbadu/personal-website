@@ -3,7 +3,7 @@
 .item-card__body{display:flex;flex-direction:column;align-items:flex-start;gap:2px;height:100%;box-sizing:border-box;padding:11px 14px 12px;border-radius:inherit;color:inherit;text-decoration:none}
 .item-card__body.is-disabled{opacity:.5}
 .item-card__body b{font-size:15px;font-weight:600;line-height:1.3;color:#292a33}
-.item-card__body small{font-size:12.5px;color:#85868e}
+.item-card__body small{font-size:12.5px;color:#6b6d76}
 @media(max-width:600px){.item-card{box-shadow:none}}
 /* Nov 18, her call ("dont like the bordered boxes, try tiles"): an item card is a flat slate tile, like the Home
    tiles. No hairline, no shadow; hover darkens the tint a step. Content sits straight on the tint. */

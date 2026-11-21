@@ -47,6 +47,13 @@ export function LanguageProvider({children}:{children:React.ReactNode}){
     };
   },[]);
 
+  // <html lang> follows the setting, so VoiceOver reads Chinese with a Chinese voice (decision 23).
+  // Back to English when the studio unmounts: the rest of the site is English only.
+  useEffect(()=>{
+    document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+    return()=>{document.documentElement.lang="en"};
+  },[lang]);
+
   const value=useMemo(()=>({lang,setLang,t:translations[lang]}),[lang]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

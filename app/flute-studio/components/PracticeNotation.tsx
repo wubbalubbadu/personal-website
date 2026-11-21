@@ -59,6 +59,7 @@ export function PracticeNotation({xml,label,quarterBpm,playing,onPlay,onStop,loo
     // A redraw (display toggle, Shuffle) keeps the music on screen until its replacement is drawn and swaps it out;
     // removing it here blanked the row for the whole redraw, the flicker. Only an unfinished drawing is dropped.
     return()=>{disposed=true;resize?.disconnect();if(!swapped)next.remove()};
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `display` is a fresh object each render; its three fields are the real inputs.
   },[xml,sempreStaccato,autoBeam,zoom,hideTime,wrap,display?.names,display?.accidentals,display?.rhythm]);
   useEffect(()=>{
     if(!playing||!ready||!sequence.current){return}
@@ -88,6 +89,7 @@ export function PracticeNotation({xml,label,quarterBpm,playing,onPlay,onStop,loo
       if(duration>0)later(()=>{if(loop)schedule(start+duration);else stopRef.current()},Math.max(0,(start+duration-context.currentTime-(loop?.05:0))*1000));
     };
     schedule();return()=>{cancelled=true;timers.forEach(clearTimeout);nodes.forEach(n=>{try{n.stop()}catch{/* Already ended. */}})};
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- getAudio is recreated every render (PracticeAudio.tsx); listing it would restart playback each render.
   },[playing,ready,quarterBpm,loop,clicks,xml]);
   // The position line glides between notes on the audio clock, like the main reader's cursor, instead of jumping on timers.
   useEffect(()=>{
@@ -111,7 +113,7 @@ export function PracticeNotation({xml,label,quarterBpm,playing,onPlay,onStop,loo
     };
     frame=requestAnimationFrame(draw);
     return()=>{cancelAnimationFrame(frame);line.remove()};
-  // getAudio is the shared engine's stable getter; loop changes restart playback, which re-runs this.
+  // getAudio is recreated every render but only reads the shared engine's refs, so this effect's copy is equivalent; loop changes restart playback, which re-runs this.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[playing,ready,quarterBpm,loop,xml]);
   // A tap on a note reports its event index (native listener: the notation is drawn outside React).

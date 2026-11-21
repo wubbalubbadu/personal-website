@@ -6,3 +6,10 @@
 /* engraved.css stretches any .osmd-score svg; a preview keeps the size OSMD drew, with no leftover min-height. */
 html body .tricky-preview svg{width:auto!important;max-width:none!important;height:auto!important}
 html body .tricky-preview__music,html body .tricky-preview__music>div{min-height:0!important;height:auto!important}
+/* Nov 19: while OSMD draws (a second or two), a faint empty staff holds the place instead of a lone "…" at the
+   left edge, which read as a broken tile on Home's Browse music. The music fades in over it. */
+html body .tricky-preview[data-state="waiting"] .tricky-preview__note{display:none}
+html body .tricky-preview[data-state="waiting"]::before{content:"";position:absolute;left:0;right:0;top:26px;height:33px;
+  background:repeating-linear-gradient(to bottom,#d9dce1 0 1px,transparent 1px 8px);opacity:.8}
+html body .tricky-preview__music{transition:opacity .35s ease}
+@media(prefers-reduced-motion:reduce){html body .tricky-preview__music{transition:none}}

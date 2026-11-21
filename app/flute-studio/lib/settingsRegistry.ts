@@ -42,7 +42,8 @@ export const SETTINGS:{match:RegExp;scope:SettingScope;holds:string}[]=[
   {match:/^cookie:practice-pins:/,scope:"piece",holds:"pinned practice passages"},
   {match:/^cookie:score-tempo-ratios/,scope:"piece",holds:"your tempo against the printed one"},
   {match:/^cookie:scale-book:tempos:/,scope:"exercise",holds:"tempo per scale exercise"},
-  {match:/^cookie:reichert:tempos:/,scope:"exercise",holds:"tempo per key in key exercise books"},
+  {match:/^cookie:reichert:tempos:/,scope:"exercise",holds:"tempo per key in key exercise books (one \"all\" tempo for single-tempo books)"},
+  {match:/^cookie:key-exercise:articulation:/,scope:"exercise",holds:"chosen articulation pattern in a key exercise book"},
   {match:/^cookie:saved-exercises:|^cookie:scale-book:sets/,scope:"set",holds:"saved exercises (and older saved scale sets, when they play)"},
 ];
 

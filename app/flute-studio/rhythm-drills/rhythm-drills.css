@@ -1,13 +1,13 @@
 /* Rhythm drills (RhythmGame): a practice game on the Learn tab. The staff and tap marks are lesson 7's (EngravedRow,
    dots-and-ties.css), the pad is the close-up's RhythmTap pad (passage-guide.css), the difficulty is the studio's
    View switch (studio-shared.css); this file only lays them out. */
-.rd-game{width:min(100%,900px);margin:0 auto;padding:64px 24px 32px;display:flex;flex-direction:column;gap:14px;color:#292a33}
+.rd-game{width:min(100%,900px);padding:64px 24px 32px;display:flex;flex-direction:column;gap:14px;color:#292a33}
 .rd-game__actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:44px}
 
 /* Difficulty (View switch and what it includes), streak, tempo: one quiet row above the staff. */
 .rd-game__stats{display:flex;align-items:center;gap:28px;padding-bottom:12px}
 .rd-game__level{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.rd-game__level small,.rd-game__stat small{font-size:13px;color:#85868e}
+.rd-game__level small,.rd-game__stat small{font-size:13px;color:#6b6d76}
 .rd-game__stat{display:flex;flex-direction:column;align-items:center}
 .rd-game__stat b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 
@@ -32,3 +32,7 @@
   .rd-game__result{min-height:44px;font-size:15px}
   .rd-game__pad{height:110px}
 }
+
+/* Nov 20: the page now has a title (DetailHeader), so the column starts on the studio's left edge like every other
+   page instead of centring; the title lands where the others do. Undo: delete this rule and the DetailHeader. */
+.rd-game{margin:0}

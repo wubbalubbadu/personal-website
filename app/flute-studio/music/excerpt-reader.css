@@ -12,7 +12,7 @@
 .excerpt-recordings>header>span{font-size:14px;font-weight:600}
 .excerpt-recording{display:grid;gap:2px;padding:12px 0;border-top:1px solid #edf1f5}
 .excerpt-recording>strong{font-size:14px;font-weight:600;line-height:1.35}
-.excerpt-recording>span{font-size:13px;color:#85868e;line-height:1.35}
+.excerpt-recording>span{font-size:13px;color:#6b6d76;line-height:1.35}
 .excerpt-recording>div{display:flex;align-items:center;gap:8px;margin-top:8px}
 .excerpt-recording .scale-book__chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;font-size:12.5px;font-weight:500}
 .excerpt-recording .scale-book__chip svg{width:16px;height:16px}
@@ -22,8 +22,6 @@
 .fixed-score-reader .practice-bar{gap:4px!important}
 .reader-workspace .score-paper:has(.excerpt-score-subtitle) .custom-score-heading{display:block!important;text-align:center}
 .reader-workspace .custom-score-heading .excerpt-score-subtitle{display:block!important;margin:6px 0 0;color:#777a80;font:400 16px/1.4 Georgia,"Times New Roman",serif!important;letter-spacing:normal!important;text-transform:none!important}
-.fixed-score-reader .excerpt-caption{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:9px 18px;font-size:13px;color:#777a80;border-bottom:1px solid var(--line);background:#fff}
-.fixed-score-reader .excerpt-caption strong{font-weight:500;color:#44474d}
 html body .fixed-score-reader .score-paper.fixed-score-paper{padding:0!important;min-height:0!important;border-radius:0!important;background:white;position:relative;--viewer-magnify:1}
 html body .fixed-score-reader .osmd-score.fixed-score-page{padding:0!important;line-height:0}
 .fixed-score-paper[data-spread]{background:transparent!important}
@@ -33,7 +31,6 @@ html body .fixed-score-reader .osmd-score.fixed-score-page{padding:0!important;l
 .fixed-score-reader[data-listen] .workspace{grid-template-columns:minmax(0,1fr) 310px!important;grid-template-rows:auto auto auto minmax(0,1fr)!important;grid-template-areas:"document document" "header header" "markup markup" "score recordings"!important}
 .excerpt-load-error{position:absolute;inset:20px 12px auto;padding:15px;line-height:1.5;background:#fff}
 @media(max-width:760px){
-  .fixed-score-reader .excerpt-caption{padding:7px 12px;font-size:12px;gap:4px 10px}
   .fixed-score-reader[data-listen] .workspace{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto minmax(120px,1fr) minmax(0,32dvh)!important;grid-template-areas:"document" "header" "markup" "score" "recordings"!important}
   .excerpt-recordings{border-left:0;border-top:1px solid var(--line);padding:10px 14px}
   .excerpt-recordings>header{margin-bottom:8px}
@@ -41,7 +38,7 @@ html body .fixed-score-reader .osmd-score.fixed-score-page{padding:0!important;l
   .fixed-score-reader .reader-pages{margin-left:auto}
 }
 @media print{
-  .excerpt-recordings,.excerpt-caption{display:none!important}
+  .excerpt-recordings{display:none!important}
   html body .fixed-score-reader .score-paper.fixed-score-paper{width:100%!important;transform:none!important;break-inside:avoid}
 }
 /* The tempo and tally pills ride at the end of the passage tabs (no row of their own). */

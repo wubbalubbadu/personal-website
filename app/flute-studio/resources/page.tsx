@@ -5,8 +5,6 @@ import {LEARN_PAGES} from "../learn-pages";
 import {TheoryPreview,EmbouchurePreview,FingeringPreview,TrillPreview,RoadmapPreview} from "../LearnPreviews";
 import RhythmDrillsPreview from "../rhythm-drills/RhythmDrillsPreview";
 import ToolCards from "../tools/ToolCards";
-import "../home-preview-cards.css";
-import "../components/preview-grid.css";
 import {useLanguage} from "../i18n/LanguageContext";
 import "../exercises/exercises.css";
 

@@ -15,6 +15,7 @@ import {SessionReview} from "../components/SessionReview";
  * The clock is saved as it runs, so leaving the page or reloading does not lose the time.
  */
 import {type RoutineItem,practiceDay,migrateRoutine,routineForDay,sessionsKey} from "../practice-data";
+import {routineText} from "../routine-text";
 export type {RoutineItem} from "../practice-data";
 const sessionSnapshot=()=>{try{return localStorage.getItem(sessionsKey)??"[]"}catch{return "[]"}};
 const subscribeSessions=(update:()=>void)=>{window.addEventListener("cookie:practice-updated",update);window.addEventListener("storage",update);return()=>{window.removeEventListener("cookie:practice-updated",update);window.removeEventListener("storage",update)}};
@@ -97,7 +98,7 @@ export function PracticeCard({routine:storedRoutine,zh,findable,lookup,onRoutine
         <h2 id="today-title">{labels.title}</h2>
         <p className="practice-today__now">
           {live?<><span>{zh?"现在":"Now"}</span>{live.target.title||fallback}</>
-            :currentStep?<><span>{zh?"下一步":"Up next"}</span>{currentStep.text}</>
+            :currentStep?<><span>{zh?"下一步":"Up next"}</span>{routineText(currentStep,zh)}</>
             :allDone?(zh?"今天的清单都完成了":"Everything on the list is done")
             :(zh?"自由练习":"Free practice")}
         </p>
@@ -137,8 +138,8 @@ export function PracticeCard({routine:storedRoutine,zh,findable,lookup,onRoutine
             <input type="checkbox" checked={Boolean(item.doneOn===today)} onChange={()=>toggle(item)} aria-label={labels.markDone(item.text)}/>
             <span aria-hidden="true">{i+1}</span>
           </label>
-          <button type="button" className="routine-list__text" onClick={()=>tapLine(item)}>{item.text}</button>
-          {path&&<Link className="routine-list__open" href={path}>{zh?"打开":"Open"} ›</Link>}
+          <button type="button" className="routine-list__text" onClick={()=>tapLine(item)}>{routineText(item,zh)}</button>
+          {path&&<Link className="routine-list__open" href={path}>{zh?"打开":"Open"}</Link>}
           <button type="button" aria-label={labels.remove(item.text)} className="routine-delete" onClick={()=>onRoutine(routine.filter(step=>step.id!==item.id))}><PracticeIcon name="delete"/></button>
         </li>;
       })}</ol>

@@ -36,12 +36,12 @@ export default function GuidanceScale() {
 
   const regime =
     s <= 1
-      ? "at or below 1 — the prompt barely steers the image"
+      ? "at or below 1: the prompt barely steers the image"
       : s < 5
-        ? "moderate — good balance of fidelity and variety"
+        ? "moderate: good balance of fidelity and variety"
         : s < 10
-          ? "high — crisp prompt match, noticeably less diverse"
-          : "very high — over-saturated, artefacts, low diversity";
+          ? "high: crisp prompt match, noticeably less diverse"
+          : "very high: over-saturated, artefacts, low diversity";
 
   return (
     <div className="ll-widget">
@@ -73,7 +73,7 @@ export default function GuidanceScale() {
 
       <p className="ll-widget__readout">s = {s.toFixed(1)} · {regime}</p>
       <p className="ll-widget__note">
-        Illustrative. The number line shows the guided prediction sliding past ε&#8202;cond as s grows — the
+        Illustrative. The number line shows the guided prediction sliding past ε&#8202;cond as s grows, the
         extrapolation ε&#8202;uncond + s·(ε&#8202;cond − ε&#8202;uncond).
       </p>
     </div>

@@ -3,7 +3,7 @@
 import type { Course } from "../content/types";
 import type { Note } from "../content/notes";
 import type { ResearchMap } from "../content/research";
-import { RichText } from "./rich";
+import { InlineText as RichText } from "./inline";
 import "../github.css";
 
 /**

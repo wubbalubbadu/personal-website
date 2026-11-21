@@ -5,7 +5,6 @@
 
 /* Time-signature digits blink red when they're being explained or changed. */
 @keyframes sig-blink{0%,100%{fill:#1b1b1f}20%,60%{fill:#b9362e}40%,80%{fill:#e3a19b}}
-.is-flash-top .time-sig__top,.is-flash-bottom .time-sig__bottom{animation:sig-blink .9s ease both}
 .time-sig{animation:sig-in .35s ease both}
 @keyframes sig-in{from{opacity:0}}
 
@@ -34,9 +33,8 @@
 /* Controls: at most one row, directly under the music. */
 .measures-tools{min-height:56px;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:12px}
 /* Button looks live in lesson-shell.css (one look for every lesson). */
-.measures-pending{margin:40px 0!important;color:#9a9ca3!important}
 
-@media(prefers-reduced-motion:reduce){.is-flash-top .time-sig__top,.is-flash-bottom .time-sig__bottom,.time-sig{animation:none}.count,.measure-hit{transition:none}.beat-stick{animation:none}}
+@media(prefers-reduced-motion:reduce){.time-sig{animation:none}.count,.measure-hit{transition:none}.beat-stick{animation:none}}
 /* Answers inside Cookie's bubble, next to the question. */
 
 
@@ -59,7 +57,6 @@
 .measure-total.is-full{fill:#46633d}
 .measure-total.is-off{fill:#b36a3d}
 /* Page 7 taps on CookieButton (../cookie-button.css). */
-.measures-score{margin:48px 0!important;font:700 28px var(--font,sans-serif);color:#292a33!important}
 /* Page 3 hint: where the next beat goes, dashed, until you draw it. */
 .beat-hint{stroke:#d65b43;stroke-width:2;stroke-dasharray:5 5;opacity:.6}
 /* Page 7: a mark where each tap landed; judged once every note has one. */

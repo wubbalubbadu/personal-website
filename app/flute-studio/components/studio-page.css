@@ -22,29 +22,11 @@
   padding: 34px 4px 30px;
 }
 
-.studio-page__back {
-  display: inline-block;
-  margin-bottom: 16px;
-  color: var(--accent-ink);
-  font-size: var(--text-meta);
-  font-weight: 600;
-  text-decoration: none;
-}
-
 .studio-page__titlerow {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-}
-
-.studio-page__eyebrow {
-  margin: 0 0 8px;
-  color: var(--accent);
-  font-size: var(--text-eyebrow);
-  font-weight: 720;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .studio-page__head h1 {

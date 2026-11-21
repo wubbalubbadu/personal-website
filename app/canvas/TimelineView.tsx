@@ -31,7 +31,7 @@ export default function TimelineView({ onOpenProjects }: { onOpenProjects?: () =
 
       <div className="tl-track">
         {sorted.map((ev) => {
-          const span = ev.end && ev.end !== ev.start ? `${ev.start}–${ev.end}` : `${ev.start}`;
+          const span = ev.end && ev.end !== ev.start ? `${ev.start} to ${ev.end}` : `${ev.start}`;
           const dim = track !== null && track !== ev.track;
           const cls = `tl-row tl-row--${ev.track}${dim ? " is-dim" : ""}`;
           const inner = (

@@ -71,7 +71,7 @@ export default function StudioRail({destinations,open}:{destinations:RailDestina
 
   const childrenOf=(key:string):RailChild[]=>{
     if(key==="music")return (["working","want","learned"] as const).map(status=>({
-      key:status,label:zh?STATUS_LABELS[status].zh:({working:"Working On",want:"Want to Learn",learned:"Learned"})[status],
+      key:status,label:zh?STATUS_LABELS[status].zh:({working:"Working on",want:"Want to learn",learned:"Learned"})[status],
       href:`/flute-studio/music?list=${status}`,active:pathname==="/flute-studio/music"&&search.get("list")===status,
     }));
     // Tools sit under Learn (Nov 12): the three dock tools open over the current page; the tendency test is a page.
@@ -93,16 +93,21 @@ export default function StudioRail({destinations,open}:{destinations:RailDestina
       // stacked grey blocks.
       const childActive=children.some(child=>"active" in child&&child.active);
       const classes=["studio-rail__item"];
-      if(destination.active)classes.push("is-active");
-      if(destination.active&&!childActive)classes.push("is-current");
+      // On a Tools page only the Tools row lights up, not Learn above it (Tools has its own row since Nov 18).
+      const onTools=destination.key==="resources"&&pathname.startsWith("/flute-studio/tools");
+      const lit=destination.active&&!onTools;
+      if(lit)classes.push("is-active");
+      if(lit&&!childActive)classes.push("is-current");
       return <div className="studio-rail__group" key={destination.key}>
-        <Link href={destination.href} className={classes.join(" ")} aria-current={destination.active&&!childActive?"page":undefined}>
+        <Link href={destination.href} className={classes.join(" ")} aria-current={lit&&!childActive?"page":undefined}>
           <RailGlyph name={destination.icon}/>
           <span>{destination.label}</span>
         </Link>
         {children.length>0&&<ul className="studio-rail__children">
           {children.map(child=>"caption" in child
-            ?<li key={child.key} className="studio-rail__caption">{child.caption}</li>
+            // Tools reads as its own group in the open rail (icon + word, like Library and Learn), not a small
+            // caption indented like a link; it still sits under Learn, so the folded rail keeps five tabs (Nov 18).
+            ?<li key={child.key} className="studio-rail__subgroup"><Link href="/flute-studio/tools" className={pathname==="/flute-studio/tools"?"studio-rail__item is-active is-current":pathname.startsWith("/flute-studio/tools")?"studio-rail__item is-active":"studio-rail__item"} aria-current={pathname==="/flute-studio/tools"?"page":undefined}><RailGlyph name="tools"/><span>{child.caption}</span></Link></li>
             :"onClick" in child?<li key={child.key}><button type="button" onClick={child.onClick}>{child.label}</button></li>
             :<li key={child.key}><Link href={child.href} className={child.active?"is-current":undefined} aria-current={child.active?"page":undefined}>{child.label}</Link></li>)}
         </ul>}

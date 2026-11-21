@@ -5,7 +5,7 @@
 }
 
 /* Match the shared Cookie Studio surface and interaction system. */
-.dock-launcher{height:48px;border:1px solid #d9dfd5;background:rgba(255,255,255,.94);color:#292a33;font-size:14px;font-weight:650;box-shadow:0 10px 30px rgba(41,42,51,.14);transition:background-color .16s ease,transform .16s ease,box-shadow .16s ease}.dock-launcher:hover{background:#f0f5ed;transform:translateY(-1px);box-shadow:0 13px 34px rgba(41,42,51,.17)}.dock-launcher>i{border-color:#fff;background:#678956}.practice-dock{background:rgba(245,245,247,.97);border-color:#dfe1dd;border-radius:22px;box-shadow:0 24px 70px rgba(41,42,51,.2);animation:dock-enter .18s ease-out}.practice-dock>header{min-height:62px;background:rgba(255,255,255,.9);padding-inline:20px}.practice-dock>header strong{font-size:17px;font-weight:700}.practice-dock>header small{font-size:12px}@keyframes dock-enter{from{opacity:0;transform:translateY(8px) scale(.985)}}@media(prefers-reduced-motion:reduce){.practice-dock{animation:none}.dock-launcher{transition:none}}
+.dock-launcher{transition:background-color .16s ease,transform .16s ease,box-shadow .16s ease}.dock-launcher:hover{background:#f0f5ed;transform:translateY(-1px);box-shadow:0 13px 34px rgba(41,42,51,.17)}.dock-launcher>i{border-color:#fff;background:#678956}.practice-dock{border-color:#dfe1dd}.practice-dock>header{padding-inline:20px}.practice-dock>header strong{font-size:17px;font-weight:700}.practice-dock>header small{font-size:12px}@keyframes dock-enter{from{opacity:0;transform:translateY(8px) scale(.985)}}@media(prefers-reduced-motion:reduce){.dock-launcher{transition:none}}
 
 .dock-launcher {
   position: fixed;
@@ -14,17 +14,14 @@
   bottom: 22px;
   min-width: 142px;
   height: 44px;
-  border: 1px solid rgb(255 255 255 / 42%);
   border-radius: 999px;
-  background: rgb(41 42 51 / 90%);
-  color: white;
   padding: 0 17px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   font-size: 13px;
-  font-weight: 680;
+  font-weight: 700;
   letter-spacing: -0.01em;
   box-shadow: 0 10px 30px rgb(41 42 51 / 20%);
   backdrop-filter: blur(18px) saturate(145%);
@@ -57,10 +54,6 @@
   --dock-line: rgb(41 42 51 / 9%);
   position: fixed;
   z-index: 179;
-  right: 22px;
-  bottom: 76px;
-  width: min(780px, calc(100vw - 44px));
-  max-height: min(680px, calc(100vh - 102px));
   color: var(--dock-ink);
   background: rgb(250 250 248 / 94%);
   border: 1px solid rgb(255 255 255 / 70%);
@@ -69,7 +62,6 @@
   overflow: hidden;
   backdrop-filter: blur(30px) saturate(150%);
   -webkit-backdrop-filter: blur(30px) saturate(150%);
-  transform-origin: bottom right;
 }
 
 .practice-dock > header {
@@ -96,7 +88,7 @@
 
 .practice-dock > header strong {
   font-size: 15px;
-  font-weight: 720;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -119,52 +111,7 @@
   cursor: pointer;
 }
 
-.practice-dock > footer {
-  min-height: 45px;
-  border-top: 1px solid var(--dock-line);
-  padding: 8px 17px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: rgb(255 255 255 / 70%);
-}
-
-.practice-dock > footer > div {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  overflow: auto;
-}
-
-.practice-dock > footer span {
-  margin-right: 3px;
-  color: var(--dock-muted);
-  font-size: 10px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.practice-dock > footer b {
-  padding: 4px 7px;
-  border-radius: 7px;
-  color: #4b693d;
-  background: rgb(103 137 86 / 12%);
-  font-size: 10px;
-  white-space: nowrap;
-}
-
-.practice-dock > footer button {
-  flex: 0 0 auto;
-  border: 0;
-  color: #9f3f77;
-  background: transparent;
-  font-size: 11px;
-  font-weight: 680;
-  cursor: pointer;
-}
+/* The dock footer (.practice-dock > footer) rules were removed Nov 20: the dock has no footer any more. */
 
 @media (max-width: 760px) {
   .dock-launcher {
@@ -179,16 +126,13 @@
   .dock-launcher > span:nth-child(2) { display: none; }
 
   .practice-dock {
-    right: 12px;
-    bottom: 142px;
-    width: calc(100vw - 24px);
     max-height: calc(100vh - 164px);
     border-radius: 22px;
   }
 }
 
 /* Pastel Quick Tools palette, overriding the retired solid-green theme. */
-.dock-launcher{background:#e7eee3!important;color:#40553d!important;border:1px solid #d7e1d2!important}.dock-launcher>span:first-child{color:#678956!important}.practice-dock>header{height:62px!important;background:#fff!important;color:#292a33!important}.practice-dock>header small{color:#85868e!important}.practice-dock>footer{display:none!important}
+.dock-launcher{background:#edf1f5!important;color:#292a33!important;border:0!important}.dock-launcher>span:first-child{color:#678956!important}.practice-dock>header{color:#292a33!important}.practice-dock>header small{color:#6b6d76!important}.practice-dock>footer{display:none!important}
 /* Weight marks the selected tab rather than shouting on all four: every
    label bold at once is the same as none of them being bold. */
 .practice-dock:has(.dock-tools[data-single]){width:min(400px,calc(100vw - 44px))}

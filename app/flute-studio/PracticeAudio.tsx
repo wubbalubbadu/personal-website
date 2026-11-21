@@ -43,7 +43,19 @@ export function bookClick(audio:BaseAudioContext,time:number,strong:boolean,coun
 export function bookTick(audio:BaseAudioContext,time:number){
   return bookSound(audio,time,"tick");
 }
-export function pitchFrequency(note:string,octave:number){return referenceA()*2**(((octave+1)*12+semitones[note]-69)/12)}
+/**
+ * Semitones above C for any spelling. The table covers the common names; a transposed hand-set drone can land on
+ * E♯, B♯, C♭, F♭ or a double accidental, which had no entry and gave NaN, and the drone crashed (decision 31).
+ * B♯ counts as 12 and C♭ as -1, so the octave number keeps meaning the written octave.
+ */
+function semitoneOf(note:string){
+  if(note in semitones)return semitones[note];
+  const letters:Record<string,number>={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  let value=letters[note[0]];if(value===undefined)return NaN;
+  for(const mark of note.slice(1))value+=mark==="♯"||mark==="#"?1:mark==="♭"||mark==="b"?-1:mark==="𝄪"?2:mark==="𝄫"?-2:0;
+  return value;
+}
+export function pitchFrequency(note:string,octave:number){return referenceA()*2**(((octave+1)*12+semitoneOf(note)-69)/12)}
 function useAudioEngine(){
   const [bpm,setBpmState]=useState(60),[metro,setMetro]=useState(false),[accent,setAccent]=useState(true),[beats,setBeats]=useState(4),[drones,setDrones]=useState<string[]>([]),[grid,setGrid]=useState<MetronomeGrid|null>(null),[audioEpoch,setAudioEpoch]=useState(0),[subdivision,setSubdivision]=useState<1|2|3|4>(1);
   // The tools panel's metronome options (lib/metronomeSetup.ts), used only while the panel started the click (toolMode).

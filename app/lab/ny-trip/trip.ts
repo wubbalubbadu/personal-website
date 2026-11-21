@@ -80,7 +80,7 @@ export const SPOTS: Spot[] = [
   { id: "windows", name: "Fifth Ave windows", emoji: "🪟", cat: "see", lat: 40.758, lng: -73.9772, area: "Midtown", blurb: "The department store holiday windows are usually up by Thanksgiving. Saks is across from the tree." },
   { id: "moma", name: "MoMA", emoji: "🖼️", cat: "see", lat: 40.7614, lng: -73.9776, area: "Midtown", blurb: "On 53rd St, a short walk from the hotel. Starry Night lives here." },
   { id: "carnegie", name: "Carnegie Hall", emoji: "🎻", cat: "see", lat: 40.7651, lng: -73.9799, area: "Midtown", blurb: "Two blocks away. Worth a look at what's on that weekend." },
-  { id: "topofrock", name: "Top of the Rock", emoji: "🌆", cat: "see", lat: 40.7593, lng: -73.9794, area: "Midtown", blurb: "The view with the Empire State in it. Sunset slots sell out." },
+  { id: "topofrock", name: "Top of the Rock", emoji: "🌆", cat: "see", lat: 40.7593, lng: -73.9794, area: "Midtown", blurb: "The view with the Empire State in it. Sunset that weekend is about 4:30 pm, and those slots sell out first." },
   { id: "empire", name: "Empire State", emoji: "🏙️", cat: "see", lat: 40.7484, lng: -73.9857, area: "Midtown", blurb: "34th St and 5th Ave. Pretty from the street too." },
   { id: "grand", name: "Grand Central", emoji: "⭐", cat: "see", lat: 40.7527, lng: -73.9772, area: "Midtown", blurb: "Look up at the star ceiling in the main hall. Try the whispering gallery by the Oyster Bar." },
   { id: "bryant", name: "Bryant Park Winter Village", emoji: "⛸️", cat: "shop", lat: 40.7536, lng: -73.9832, area: "Midtown", blurb: "Holiday market stalls and a free skating rink, usually open from late October." },
@@ -217,7 +217,10 @@ export function tripFromHash(hash: string): TripState | null {
   try {
     const bin = atob(m[1].replace(/-/g, "+").replace(/_/g, "/"));
     const s = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))) as TripState;
-    return s && s.v === 2 && Array.isArray(s.stops) ? s : null;
+    if (!s || s.v !== 2 || !Array.isArray(s.stops)) return null;
+    // Keep only stops the page can draw and sort; one bad stop should not break the whole shared plan.
+    const ok = (x: Stop) => !!x && typeof x.id === "string" && (x.day === 1 || x.day === 2) && typeof x.time === "string" && /^\d\d:\d\d$/.test(x.time) && typeof x.title === "string";
+    return { v: 2, stops: s.stops.filter(ok) };
   } catch {
     return null;
   }

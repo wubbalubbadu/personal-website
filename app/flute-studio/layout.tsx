@@ -10,6 +10,12 @@ import "./key-grid.css";
 import "./home-preview-cards.css";
 import "./studio-home.css";
 import "./components/preview-grid.css";
+// Shared by several client pages. Imported here once, not in each page: a CSS file imported by two or more client
+// modules became a CSS-only chunk whose empty JS file the build dropped while the RSC manifest still preloaded it,
+// five 404s on every studio page (decision 45). Keep these imports here only.
+import "./components/status-button.css";
+import "./components/tag-pill.css";
+import "./components/piece-chip.css";
 import {PracticeAudioProvider} from "./PracticeAudio";
 import PracticeToolDock from "./PracticeToolDock";
 import StudioNavigation from "./StudioNavigation";

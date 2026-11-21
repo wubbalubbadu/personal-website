@@ -107,8 +107,8 @@ export default function SamplingAliasing() {
 
       <p className="ll-widget__readout">
         {aliased
-          ? `↯ ALIASED — ${trueHz} Hz is sampled as ${Math.round(alias)} Hz`
-          : `clean — ${trueHz} Hz is at or below Nyquist (${nyquist} Hz)`}
+          ? `↯ ALIASED: ${trueHz} Hz is sampled as ${Math.round(alias)} Hz`
+          : `clean: ${trueHz} Hz is at or below Nyquist (${nyquist} Hz)`}
       </p>
       <p className="ll-widget__note">
         Tones are shifted into a hearable octave for playback; the point is the pitch relationship, not the absolute frequency.

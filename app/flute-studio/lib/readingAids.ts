@@ -23,7 +23,7 @@ function aidsFrom(value:unknown):ReadingAids|null{
   if(typeof v.noteDisplay!=="string"&&typeof v.accidentals!=="boolean"&&typeof v.fingering!=="boolean"&&typeof v.rhythmMode!=="string")return null;
   return {noteDisplay:typeof v.noteDisplay==="string"?v.noteDisplay:"off",accidentals:v.accidentals===true,fingering:v.fingering===true,
     // The old counting mode is gone: a saved "counts" now shows the beat sticks.
-    rhythmMode:typeof v.rhythmMode==="string"?(v.rhythmMode==="off"?"off":"bars"):"off",
+    rhythmMode:typeof v.rhythmMode==="string"?(v.rhythmMode==="off"?"off":v.rhythmMode==="eighths"?"eighths":"bars"):"off",
     namePlace:v.namePlace==="below"?"below":"above",nameScope:v.nameScope==="ledger"?"ledger":"all"};
 }
 function read():Stored{try{const value=JSON.parse(localStorage.getItem(READING_AIDS_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch{return {}}}

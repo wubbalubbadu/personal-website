@@ -20,7 +20,7 @@ export const symbolicGenerationUnit: Unit = {
   id: "symbolic-generation",
   title: "Symbolic Generation",
   blurb:
-    "The language-model machinery for generating symbolic music. Where language modelling started — n-grams, the curse of dimensionality, Bengio's neural LM — and then the Transformer: attention, positional encodings, and what it costs.",
+    "The language-model machinery for generating symbolic music. Where language modelling started (n-grams, the curse of dimensionality, Bengio's neural LM), and then the Transformer: attention, positional encodings, and what it costs.",
   chapters: [
     {
       id: "language-models",
@@ -52,24 +52,24 @@ export const symbolicGenerationUnit: Unit = {
           blocks: [
             {
               type: "prose",
-              text: "A vocabulary $V$ is the set of all tokens; a piece of language is a sequence $w = [w_1, \\dots, w_T] \\in V^T$. The goal is to model the joint distribution $P(w)$ — then you can **sample** it to generate new language. \"Generate text like a human\" (subjective) becomes \"estimate a probability distribution\" (objective).",
+              text: "A vocabulary $V$ is the set of all tokens; a piece of language is a sequence $w = [w_1, \\dots, w_T] \\in V^T$. The goal is to model the joint distribution $P(w)$; then you can **sample** it to generate new language. \"Generate text like a human\" (subjective) becomes \"estimate a probability distribution\" (objective).",
             },
             {
               type: "formula",
               tex: "P(w_1^T) = \\prod_{t=1}^{T} P(w_t \\mid w_1^{t-1})",
-              caption: "The chain rule. Directly modelling $P(w_1, \\dots, w_T)$ is infeasible — the sequence space has $|V|^T$ possibilities. Modelling $P(w_i \\mid w_{<i})$ instead means the next step has only $|V|$ options.",
+              caption: "The chain rule. Directly modelling $P(w_1, \\dots, w_T)$ is infeasible: the sequence space has $|V|^T$ possibilities. Modelling $P(w_i \\mid w_{<i})$ instead means the next step has only $|V|$ options.",
             },
             {
               type: "figure",
               figure: "next-token-dist",
-              caption: "\"The students opened their ___\" — a distribution over the whole vocabulary. `books` 0.2, `minds` 0.1, `giraffe` ~$10^{-6}$; the $|V|$ probabilities sum to 1.",
+              caption: "\"The students opened their ___\": a distribution over the whole vocabulary. `books` 0.2, `minds` 0.1, `giraffe` ~$10^{-6}$; the $|V|$ probabilities sum to 1.",
             },
             {
               type: "keypoints",
               title: "Where this shows up",
               items: [
-                "Grammar / spell check — $P(\\text{their} \\mid \\text{how many quizzes are})$ is low, $P(\\text{there} \\mid \\dots)$ is high.",
-                "Speech recognition — pick the transcription with the higher language-model probability among acoustically similar options.",
+                "Grammar / spell check: $P(\\text{their} \\mid \\text{how many quizzes are})$ is low, $P(\\text{there} \\mid \\dots)$ is high.",
+                "Speech recognition: pick the transcription with the higher language-model probability among acoustically similar options.",
               ],
             },
           ],
@@ -82,7 +82,7 @@ export const symbolicGenerationUnit: Unit = {
             {
               type: "formula",
               tex: "P(w_i \\mid w_{<i}) \\approx P(w_i \\mid w_{i-N+1}, \\dots, w_{i-1})",
-              caption: "The Markov assumption — the current token depends only on the last $N-1$. Unigram, bigram, trigram, …",
+              caption: "The Markov assumption: the current token depends only on the last $N-1$. Unigram, bigram, trigram, …",
             },
             {
               type: "formula",
@@ -117,7 +117,7 @@ export const symbolicGenerationUnit: Unit = {
 
         {
           id: "distributed-rep",
-          title: "The key idea — distributed representation",
+          title: "The key idea: distributed representation",
           blocks: [
             {
               type: "keypoints",
@@ -129,13 +129,13 @@ export const symbolicGenerationUnit: Unit = {
             },
             {
               type: "prose",
-              text: "**Why this beats the curse.** If \"dog\" and \"cat\" have similar feature vectors and the probability function is smooth, a small change in features causes only a small change in probability. So one sentence — \"The cat is walking in the bedroom\" — raises the probability of exponentially many *similar* sentences at once.",
+              text: "**Why this beats the curse.** If \"dog\" and \"cat\" have similar feature vectors and the probability function is smooth, a small change in features causes only a small change in probability. So one sentence, \"The cat is walking in the bedroom\", raises the probability of exponentially many *similar* sentences at once.",
             },
             {
               type: "aside",
               variant: "note",
               title: "Vs class-based n-grams (Brown+ 1992)",
-              text: "Class-based n-grams use discrete classes (a hard / soft partition). Bengio uses continuous real-valued vectors — a richer, finer-grained notion of similarity. And a high-dimensional vector can carry several unrelated properties at once: if dim 0 is IS_SPORTS_EQUIPMENT and dim 1 is IS_ANIMAL, then plant = [0,0], rabbit = [0,1], ball = [1,0], and bat = [1,1] (both).",
+              text: "Class-based n-grams use discrete classes (a hard / soft partition). Bengio uses continuous real-valued vectors: a richer, finer-grained notion of similarity. And a high-dimensional vector can carry several unrelated properties at once: if dim 0 is IS_SPORTS_EQUIPMENT and dim 1 is IS_ANIMAL, then plant = [0,0], rabbit = [0,1], ball = [1,0], and bat = [1,1] (both).",
             },
           ],
         },
@@ -155,7 +155,7 @@ export const symbolicGenerationUnit: Unit = {
             {
               type: "keypoints",
               items: [
-                "Established **neural parameterisation for statistical LMs** — \"use a neural net to do language modelling\" as a whole paradigm.",
+                "Established **neural parameterisation for statistical LMs**: \"use a neural net to do language modelling\" as a whole paradigm.",
                 "Its **distributed word representation** idea evolved directly into word2vec, GloVe, and modern Transformer token embeddings.",
               ],
             },
@@ -182,7 +182,7 @@ export const symbolicGenerationUnit: Unit = {
             {
               type: "figure",
               figure: "bengio-arch",
-              caption: "Similar *input* words get similar vectors in $C$; similar *output* words get similar rows in $U$. Similarity is encoded on both sides — that is why it generalises.",
+              caption: "Similar *input* words get similar vectors in $C$; similar *output* words get similar rows in $U$. Similarity is encoded on both sides; that is why it generalises.",
             },
           ],
         },
@@ -197,14 +197,14 @@ export const symbolicGenerationUnit: Unit = {
             },
             {
               type: "prose",
-              text: "That second term is the **same constant for every $j$**. So logits are not equal to log-probabilities — they differ by one global, unknown normalisation constant. That is exactly why we say \"the model outputs logits\", not \"the model outputs log-probs\".",
+              text: "That second term is the **same constant for every $j$**. So logits are not equal to log-probabilities; they differ by one global, unknown normalisation constant. That is exactly why we say \"the model outputs logits\", not \"the model outputs log-probs\".",
             },
           ],
         },
 
         {
           id: "training",
-          title: "Training — the NLL loss",
+          title: "Training: the NLL loss",
           blocks: [
             {
               type: "formula",
@@ -214,8 +214,8 @@ export const symbolicGenerationUnit: Unit = {
             {
               type: "keypoints",
               items: [
-                "**Average, not sum** — \"how accurate is the model per token, on average\". A sum just makes long sequences look worse without meaning the model is worse.",
-                "**Why log** — $\\arg\\max \\prod P = \\arg\\max \\sum \\log P$ mathematically, but multiplying many sub-1 probabilities underflows to 0. Logs turn the product into a sum.",
+                "**Average, not sum**: \"how accurate is the model per token, on average\". A sum just makes long sequences look worse without meaning the model is worse.",
+                "**Why log**: $\\arg\\max \\prod P = \\arg\\max \\sum \\log P$ mathematically, but multiplying many sub-1 probabilities underflows to 0. Logs turn the product into a sum.",
                 "Optimise with **SGD + backprop**: sample a batch, $\\theta \\leftarrow \\theta - \\alpha\\, \\partial\\mathcal{L}/\\partial\\theta$, from a random init.",
               ],
             },
@@ -223,7 +223,7 @@ export const symbolicGenerationUnit: Unit = {
               type: "aside",
               variant: "note",
               title: "A recurring theme",
-              text: "A lot of modern-ML technique is about numerical stability, not correctness — label smoothing, gradient clipping, mixed-precision training all fall in that bucket.",
+              text: "A lot of modern-ML technique is about numerical stability, not correctness: label smoothing, gradient clipping, mixed-precision training all fall in that bucket.",
             },
           ],
         },
@@ -241,9 +241,9 @@ export const symbolicGenerationUnit: Unit = {
               type: "keypoints",
               title: "But NLL wins in practice",
               items: [
-                "**Numerical stability** — no underflow from long products.",
-                "**Easier gradients** — log turns products into sums.",
-                "**It is cross-entropy** — NLL equals the cross-entropy between the true and predicted distributions, which unifies language modelling with classification.",
+                "**Numerical stability**: no underflow from long products.",
+                "**Easier gradients**: log turns products into sums.",
+                "**It is cross-entropy**: NLL equals the cross-entropy between the true and predicted distributions, which unifies language modelling with classification.",
               ],
             },
           ],
@@ -251,7 +251,7 @@ export const symbolicGenerationUnit: Unit = {
 
         {
           id: "evaluation",
-          title: "Evaluation — NLL, cross-entropy, perplexity",
+          title: "Evaluation: NLL, cross-entropy, perplexity",
           blocks: [
             {
               type: "formula",
@@ -262,8 +262,8 @@ export const symbolicGenerationUnit: Unit = {
               type: "keypoints",
               items: [
                 "Per-word NLL **is** cross-entropy in the LM setting (strictly, cross-entropy $\\ne$ NLL only in more general cases).",
-                "Units: $\\ln \\to$ **nats**, $\\log_2 \\to$ **bits**. The bits value is a lower bound on the average bits to encode the test set — Shannon: a language model's quality is its compression power.",
-                "**Perplexity** — \"how many equally-likely options does the model think it is choosing among?\" PPL 252 → guessing among 252. It is $1 / (\\text{geometric mean of the true tokens' predicted probabilities})$.",
+                "Units: $\\ln \\to$ **nats**, $\\log_2 \\to$ **bits**. The bits value is a lower bound on the average bits to encode the test set. Shannon: a language model's quality is its compression power.",
+                "**Perplexity**: \"how many equally-likely options does the model think it is choosing among?\" PPL 252 → guessing among 252. It is $1 / (\\text{geometric mean of the true tokens' predicted probabilities})$.",
               ],
             },
             {
@@ -280,21 +280,21 @@ export const symbolicGenerationUnit: Unit = {
           blocks: [
             {
               type: "prose",
-              text: "**Professor** — when you start training a neural language model, its perplexity should be about the **vocabulary size** (a random model spreads probability roughly uniformly). \"A really important sanity check that I feel is commonly overlooked.\"",
+              text: "**Professor**: when you start training a neural language model, its perplexity should be about the **vocabulary size** (a random model spreads probability roughly uniformly). \"A really important sanity check that I feel is commonly overlooked.\"",
             },
             {
               type: "discussion",
-              title: "Class discussion — worked numbers",
+              title: "Class discussion: worked numbers",
               qa: [
                 {
-                  q: "20-word vocab, uniform distribution — NLL and PPL?",
+                  q: "20-word vocab, uniform distribution: NLL and PPL?",
                   a: [
                     "$\\text{NLL} = -\\ln(1/20) = \\ln 20 \\approx 3$ nats.",
                     "$\\text{PPL} = e^{\\ln 20} = 20$.",
                   ],
                 },
                 {
-                  q: "Majority distribution — 100% on the most frequent word, 0% on all others. Average NLL?",
+                  q: "Majority distribution: 100% on the most frequent word, 0% on all others. Average NLL?",
                   a: [
                     "Meeting the common word (say 50% of the time): $-\\ln 1 = 0$.",
                     "Meeting any other word (the other 50%): $-\\ln 0 = +\\infty$.",
@@ -305,11 +305,11 @@ export const symbolicGenerationUnit: Unit = {
                   q: "DNA unigram: $P(A) = P(T) = 0.2$, $P(C) = P(G) = 0.3$. NLL and PPL vs uniform?",
                   a: [
                     "$\\text{NLL} = -[2(0.2 \\ln 0.2) + 2(0.3 \\ln 0.3)] = -[0.4(-1.609) + 0.6(-1.204)] \\approx 1.366$ nats.",
-                    "$\\text{PPL} = e^{1.366} \\approx 3.92$ — a bit below 4, the uniform value, because the distribution is slightly peaked.",
+                    "$\\text{PPL} = e^{1.366} \\approx 3.92$, a bit below 4, the uniform value, because the distribution is slightly peaked.",
                   ],
                 },
                 {
-                  q: "Brown corpus (~16k vocab), at random init — NLL and PPL?",
+                  q: "Brown corpus (~16k vocab), at random init: NLL and PPL?",
                   a: [
                     "Predictions are ≈ uniform $\\approx 1/|V|$, so $\\text{NLL} = \\ln 16000 \\approx 9.68$ nats and $\\text{PPL} \\approx 16{,}000$.",
                   ],
@@ -337,14 +337,14 @@ export const symbolicGenerationUnit: Unit = {
               tone: "result",
               items: [
                 "A standard 5-gram over the same vocab would need $|V|^5 = 16000^5 \\approx 10^{21}$ transition probabilities.",
-                "$5.6\\text{M}$ vs $10^{21}$ — that contrast *is* the whole point of the paper.",
+                "$5.6\\text{M}$ vs $10^{21}$: that contrast *is* the whole point of the paper.",
               ],
             },
             {
               type: "aside",
               variant: "intuition",
-              title: "One embedding per word — what about polysemy?",
-              text: "Two ways the model copes. The hidden layer adapts each word's contribution to its neighbours (context adaptation) — less structured than later RNN / attention, but present. And the embedding space is high-dimensional, so different senses can live on different axes.",
+              title: "One embedding per word: what about polysemy?",
+              text: "Two ways the model copes. The hidden layer adapts each word's contribution to its neighbours (context adaptation), less structured than later RNN / attention, but present. And the embedding space is high-dimensional, so different senses can live on different axes.",
             },
           ],
         },
@@ -355,17 +355,17 @@ export const symbolicGenerationUnit: Unit = {
           blocks: [
             {
               type: "prose",
-              text: "3 weeks on 40 CPUs — a very expensive experiment in 2003, a few GPU-hours today. Training a neural net at this scale was a frontier engineering feat at the time.",
+              text: "3 weeks on 40 CPUs: a very expensive experiment in 2003, a few GPU-hours today. Training a neural net at this scale was a frontier engineering feat at the time.",
             },
             {
               type: "keypoints",
               title: "Findings",
               items: [
-                "**Better PPL than the best n-gram** — Brown 312 → 252, AP 117 → 109.",
-                "**It uses longer context** — a 5-gram MLP (279) beats a 3-gram MLP (293), while n-grams gain almost nothing going 3 → 5 (sparsity).",
-                "**Hidden units help** — 5-gram, no hidden 310 → with hidden 268.",
-                "**Interpolating with a trigram still helps** — 276 → 252. \"The fact that simple averaging helps suggests the neural net and the trigram make errors in *different* places.\"",
-                "**Direct input→output connections** — converge faster (10 vs 20 epochs) but slightly worse final PPL. Without them the hidden layer is a tighter bottleneck, which may force better generalisation.",
+                "**Better PPL than the best n-gram**: Brown 312 → 252, AP 117 → 109.",
+                "**It uses longer context**: a 5-gram MLP (279) beats a 3-gram MLP (293), while n-grams gain almost nothing going 3 → 5 (sparsity).",
+                "**Hidden units help**: 5-gram, no hidden 310 → with hidden 268.",
+                "**Interpolating with a trigram still helps**: 276 → 252. \"The fact that simple averaging helps suggests the neural net and the trigram make errors in *different* places.\"",
+                "**Direct input→output connections**: converge faster (10 vs 20 epochs) but slightly worse final PPL. Without them the hidden layer is a tighter bottleneck, which may force better generalisation.",
               ],
             },
           ],
@@ -387,7 +387,7 @@ export const symbolicGenerationUnit: Unit = {
             {
               type: "keypoints",
               items: [
-                "**The problem with Bengio'03** — it only sees a fixed window of $N-1$ words. If something important sits outside that window, the model has already lost it.",
+                "**The problem with Bengio'03**: it only sees a fixed window of $N-1$ words. If something important sits outside that window, the model has already lost it.",
                 "**RNNs** update a hidden state recursively, so in principle they can carry an unbounded history.",
               ],
             },
@@ -406,7 +406,7 @@ export const symbolicGenerationUnit: Unit = {
             {
               type: "keypoints",
               items: [
-                "**Not for generation** — predicting the next token must not peek at the future, so a bidirectional model can't do next-token prediction.",
+                "**Not for generation**: predicting the next token must not peek at the future, so a bidirectional model can't do next-token prediction.",
                 "**For understanding tasks** (classification, named-entity recognition, QA) a bidirectional RNN uses context from *both* sides and does better.",
                 "That idea evolves directly into BERT's masked language modelling.",
               ],
@@ -427,7 +427,7 @@ export const symbolicGenerationUnit: Unit = {
             {
               type: "keypoints",
               items: [
-                "This turns **unconditional generation** into **conditional language modelling** — the frame for translation, summarisation, QA, dialogue.",
+                "This turns **unconditional generation** into **conditional language modelling**: the frame for translation, summarisation, QA, dialogue.",
                 "Applications: speech recognition ($x$ = audio, $y$ = transcript); machine translation ($x$ = Chinese, $y$ = Arabic).",
               ],
             },
@@ -453,10 +453,10 @@ export const symbolicGenerationUnit: Unit = {
               type: "keypoints",
               title: "The Transformer's answer",
               items: [
-                "**Drop recurrence** — context is built *entirely* from attention.",
-                "**Train in parallel** — an RNN must unroll step by step; a Transformer processes all positions at once.",
-                "**Positional encoding** — so the model still knows the order.",
-                "**Split encoder and decoder** — the encoder does self-attention; the decoder does self-attention *and* cross-attention onto the encoder's output.",
+                "**Drop recurrence**: context is built *entirely* from attention.",
+                "**Train in parallel**: an RNN must unroll step by step; a Transformer processes all positions at once.",
+                "**Positional encoding**, so the model still knows the order.",
+                "**Split encoder and decoder**: the encoder does self-attention; the decoder does self-attention *and* cross-attention onto the encoder's output.",
               ],
             },
             {
@@ -486,15 +486,15 @@ export const symbolicGenerationUnit: Unit = {
 
         {
           id: "pos-enc-idea",
-          title: "Positional encodings — the idea",
+          title: "Positional encodings: the idea",
           lede: "Attention is permutation-invariant, so order has to be injected.",
           blocks: [
             {
               type: "keypoints",
               title: "Naive attempts",
               items: [
-                "**Integer position** ($0, 1, 2, \\dots$) — unbounded, and no sense of *relative* distance.",
-                "**Normalise to $[0, 1]$ by sequence length** — but \"position 0.5\" is token 5 in a length-10 sequence and token 50 in a length-100 one, so the model never learns a consistent sense of position.",
+                "**Integer position** ($0, 1, 2, \\dots$): unbounded, and no sense of *relative* distance.",
+                "**Normalise to $[0, 1]$ by sequence length**, but \"position 0.5\" is token 5 in a length-10 sequence and token 50 in a length-100 one, so the model never learns a consistent sense of position.",
               ],
             },
             {
@@ -507,7 +507,7 @@ export const symbolicGenerationUnit: Unit = {
 
         {
           id: "pos-enc-clock",
-          title: "Positional encodings — the clock",
+          title: "Positional encodings: the clock",
           blocks: [
             {
               type: "figure",
@@ -518,8 +518,8 @@ export const symbolicGenerationUnit: Unit = {
               type: "keypoints",
               items: [
                 "Positional encoding does the same, with \"time\" → \"sequence position\" and \"hands\" → \"sine waves\".",
-                "**High-frequency waves** turn fast, so they encode fine position differences — \"the previous token\" vs \"this token\".",
-                "**Low-frequency waves** turn slowly (hundreds of tokens per cycle), so they encode coarse position — \"start of the sentence\" vs \"end\".",
+                "**High-frequency waves** turn fast, so they encode fine position differences: \"the previous token\" vs \"this token\".",
+                "**Low-frequency waves** turn slowly (hundreds of tokens per cycle), so they encode coarse position: \"start of the sentence\" vs \"end\".",
                 "For a repeating sequence like [day, night, day, night], some coordinate of the encoding ends up looking like $[0, 1, 0, 1]$.",
               ],
             },
@@ -539,23 +539,23 @@ export const symbolicGenerationUnit: Unit = {
               type: "keypoints",
               title: "Per-layer cost ($n$ = sequence length, $d$ = dim, $k$ = kernel, $r$ = restricted window)",
               items: [
-                "**Self-attention** — compute $O(n^2 d)$, sequential ops $O(1)$, max path length $O(1)$.",
-                "**Recurrent** — $O(n d^2)$, $O(n)$, $O(n)$.",
-                "**Convolutional** — $O(k n d^2)$, $O(1)$, $O(\\log_k n)$.",
-                "**Restricted self-attention** — $O(r n d)$, $O(1)$, $O(n/r)$.",
+                "**Self-attention**: compute $O(n^2 d)$, sequential ops $O(1)$, max path length $O(1)$.",
+                "**Recurrent**: $O(n d^2)$, $O(n)$, $O(n)$.",
+                "**Convolutional**: $O(k n d^2)$, $O(1)$, $O(\\log_k n)$.",
+                "**Restricted self-attention**: $O(r n d)$, $O(1)$, $O(n/r)$.",
               ],
             },
             {
               type: "aside",
               variant: "note",
               title: "The professor on O(n^2)",
-              text: "If you accept that any token can be relevant to any other token, O(n^2) is the information-theoretically unavoidable price. Every O(n) attention variant (Linformer, Performer, ...) is doing an approximation — assuming some token-pair dependencies can be ignored. Fine for specific tasks; lossy in the general case.",
+              text: "If you accept that any token can be relevant to any other token, O(n^2) is the information-theoretically unavoidable price. Every O(n) attention variant (Linformer, Performer, ...) is doing an approximation, assuming some token-pair dependencies can be ignored. Fine for specific tasks; lossy in the general case.",
             },
             {
               type: "keypoints",
               title: "Impact",
               items: [
-                "It created a consistent, predictable relationship between scale and performance — **scaling laws**.",
+                "It created a consistent, predictable relationship between scale and performance: **scaling laws**.",
                 "Despite the S4 / Mamba recurrent revival, the Transformer is still the dominant architecture in every applied field.",
               ],
             },
@@ -572,15 +572,15 @@ export const symbolicGenerationUnit: Unit = {
                 {
                   q: "The three ways a Transformer uses multi-head attention.",
                   a: [
-                    "**Cross-attention (encoder-decoder)** — decoder queries × encoder keys/values, so the decoder sees the whole input while generating each output token.",
-                    "**Self-attention (encoder)** — encoder queries × encoder keys/values, so every input position integrates the whole input.",
-                    "**Masked self-attention (decoder)** — decoder queries × decoder keys/values up to the current step, so position $i$ only sees $\\le i$.",
+                    "**Cross-attention (encoder-decoder)**: decoder queries × encoder keys/values, so the decoder sees the whole input while generating each output token.",
+                    "**Self-attention (encoder)**: encoder queries × encoder keys/values, so every input position integrates the whole input.",
+                    "**Masked self-attention (decoder)**: decoder queries × decoder keys/values up to the current step, so position $i$ only sees $\\le i$.",
                   ],
                 },
                 {
-                  q: "In Bengio'03 the word embeddings are learned with the model. Transformer embeddings are learned too — so why is the positional encoding a fixed formula?",
+                  q: "In Bengio'03 the word embeddings are learned with the model. Transformer embeddings are learned too, so why is the positional encoding a fixed formula?",
                   a: [
-                    "The \"right\" positional encoding is knowable **a priori** — we know sequence order matters, whether or not sinusoids are the best way to express it — so it can be handed to the model as an inductive bias.",
+                    "The \"right\" positional encoding is knowable **a priori**: we know sequence order matters, whether or not sinusoids are the best way to express it, so it can be handed to the model as an inductive bias.",
                     "Word *meanings* are not knowable a priori, so they have to be learned.",
                   ],
                 },
@@ -597,8 +597,8 @@ export const symbolicGenerationUnit: Unit = {
               type: "keypoints",
               tone: "warn",
               items: [
-                "**Symbolic music is non-uniform in time.** In text one word is one token. Music has rhythm, note durations, and several notes sounding at once — how do you even tokenise it? This is the core design question of a music LM.",
-                "**Very long sequences.** A 3-minute song at fine granularity can be tens of thousands of tokens. How does the model learn long-range structure — the verse / chorus / bridge shape?",
+                "**Symbolic music is non-uniform in time.** In text one word is one token. Music has rhythm, note durations, and several notes sounding at once. How do you even tokenise it? This is the core design question of a music LM.",
+                "**Very long sequences.** A 3-minute song at fine granularity can be tens of thousands of tokens. How does the model learn long-range structure, the verse / chorus / bridge shape?",
               ],
             },
           ],

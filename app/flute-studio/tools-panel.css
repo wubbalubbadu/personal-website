@@ -32,18 +32,15 @@
 .tp-tuner{padding:10px 12px 12px;border-radius:14px;background:#f6f7f4}
 .tp-tuner__top{display:flex;align-items:center;justify-content:space-between}
 .tp-tuner__note{border:0;background:transparent;padding:0;color:inherit;cursor:pointer;display:flex;align-items:baseline;border-radius:8px}
-.tp-tuner__note b{font-size:34px;font-weight:760;letter-spacing:-.03em;line-height:1}
+.tp-tuner__note b{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1}
 .tp-tuner__note sup{font-size:14px;font-weight:600;color:#73777f;margin-left:2px}
 /* Green hover on text removed (Nov 14): links stay ink, no colour change on hover. */
-.tp-listen{height:30px;padding:0 12px 0 9px;border:0;border-radius:999px;background:#fff;color:#45464f;font:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer;box-shadow:inset 0 0 0 1px #e1e2df}
-.tp-listen svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
-.tp-listen.is-on{background:#46633d;color:#fff;box-shadow:none}
 .tp-meter{position:relative;margin-top:12px;padding-bottom:22px}
 .tp-meter__track{position:relative;height:10px;border-radius:5px;background:#e7e8e4}
 .tp-meter__band{position:absolute;left:44%;right:44%;top:0;bottom:0;border-radius:5px;background:#d6e4cf}
 .tp-meter__center{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#9fa3aa}
 .tp-meter__needle{position:absolute;left:var(--cents-position,50%);top:-5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:#9fa3aa;transition:left .12s linear}
-.tp-meter__cents{position:absolute;top:18px;left:var(--cents-position,50%);transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:650;color:#73777f;font-variant-numeric:tabular-nums;transition:left .12s linear}
+.tp-meter__cents{position:absolute;top:18px;left:var(--cents-position,50%);transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:600;color:#73777f;font-variant-numeric:tabular-nums;transition:left .12s linear}
 .tp-tuner.is-idle .tp-meter__cents{left:50%!important}
 .tp-tuner.is-tuned .tp-meter__needle,.tp-tuner.is-tuned .tp-meter__cents{background-color:transparent;color:#4f8a45}
 .tp-tuner.is-tuned .tp-meter__needle{background:#4f8a45}
@@ -57,11 +54,9 @@
 .tp-notes button.is-on{background:#e4ecdf;color:#46633d;font-weight:400}
 .tp-notes button.is-heard{box-shadow:inset 0 0 0 2px #4f8a45}
 .tp-notes button.is-heard.is-flat,.tp-notes button.is-heard.is-sharp{box-shadow:inset 0 0 0 2px #c3881f}
-.tp-stop{height:22px;padding:0 8px;border:0;border-radius:999px;background:#edf1f5;color:#73777f;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 
 /* Steppers and chips. */
 /* Steppers here are the studio Stepper (components/Stepper.tsx); these only place them. */
-.tp-meter-step .stepper__value{min-width:30px}
 .tp-tempo{width:102px;flex:0 0 102px}
 .tp-tempo .stepper__value{min-width:28px}
 /* Three-digit tempos (140) were cropped: the row has no spare width, so the − and + give up 3px each (Nov 18). */
@@ -74,7 +69,8 @@
 .tp-play.is-on{background:#46633d;color:#fff}
 .tp-chip{height:30px;padding:0 10px;border:0;border-radius:999px;background:#edf1f5;color:#45464f;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .tp-chip:hover{background:#e2e8ef}
-.tp-chip.is-on{background:#e4ecdf;color:#46633d}
+/* Selected is purple (COMPONENTS.md); this used to be green and was overridden further down. */
+.tp-chip.is-on{background:#f1e5f5;color:#6d4585}
 /* The same native select used by Scale Studio, in the panel's existing grey chip.
    Its width does not change with 2/4, 2/2 or 12/8; the popup never participates in row layout. */
 .tp-meter-select{position:relative;display:inline-flex;flex:0 0 64px;width:64px}
@@ -103,15 +99,12 @@
    centred grey text with Retry as an inline text button, whose 32px height pushed the lines apart. */
 .tp-mic-note{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-size:13px;line-height:1.45;color:#5f6169;text-align:left}
 .tp-mic-note>span{flex:1;min-width:0}
-.tp-mic-note .tp-chip{flex:none;background:#fff;box-shadow:0 0 0 1px #e4e4e7}
-.tp-mic-note .tp-chip:hover{background:#f7f7f9}
+.tp-mic-note .tp-chip{flex:none;background:#fff;box-shadow:0 0 0 1px #ececef}
+.tp-mic-note .tp-chip:hover{background:#f4f6f9}
 
 /* Metronome "More" (MetronomeMore in PracticeToolDock): a text action with a chevron on its own line under the
    metronome row, then label + control rows like the drone row. Choices are the shared view switch (studio-shared),
    with the reader's subdivision glyphs (SubdivisionIcon) and the click-note glyphs drawn the same way. */
-.tp-metro .tp-more{flex:none;gap:2px;min-height:28px;padding:0;font-size:13px;margin-left:auto}
-.tp-more .chevron-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s ease}
-.tp-more[aria-expanded="true"] .chevron-icon{transform:rotate(180deg)}
 .tp-more__body{flex:0 0 100%;display:grid;gap:8px;min-width:0}
 .tp-more__body .view-switch button{height:28px;padding:0 10px}
 .tp-more__body .tp-glyphs button{display:grid;place-items:center;padding:0 7px}
@@ -130,17 +123,13 @@
 .tp-metro>.tp-beats,.tp-metro>.tp-beats__foot{flex:0 0 100%;min-width:0}
 .tp-hint{font-size:12px;font-weight:500;color:#73777f}
 .tp-beats__foot .text-action{min-height:28px;font-size:13px}
-@media(prefers-reduced-motion:reduce){.tp-more .chevron-icon,.tp-beats i{transition:none}}
+@media(prefers-reduced-motion:reduce){.tp-beats i{transition:none}}
 
 /* Sound and tuning options (lib/toolSounds.ts): a More under the tuner and the drones too, same text action and
    label + control rows as the metronome's. Choices are the shared view switch; volumes are a plain slider
    (.tp-volume, logged in COMPONENTS.md) in the selected purple. */
-.tp-drones .tp-more,.tp-tuner .tp-more{gap:2px;min-height:28px;padding:0;font-size:13px}
-.tp-drones .tp-more{margin-top:6px}
 .tp-drones .tp-more__body{margin-top:4px}
-.tp-tuner__foot{min-height:28px;margin-top:2px}
 .tp-tuner .tp-more__body{margin-top:2px}
-.tp-more__note{margin:0;line-height:1.4}
 .tp-volume{cursor:default}
 .tp-volume input{flex:0 1 180px;min-width:0;margin:0;accent-color:#6d4585;cursor:pointer}
 
@@ -154,11 +143,7 @@
 .tools-panel select:focus:not(:focus-visible){outline:none}
 
 /* Secondary text shares one scale; pitch names and the editable tempo retain their hierarchy. */
-.tools-panel .tp-more,.tools-panel .tp-meter__cents,.tools-panel .stepper--text .stepper__value,
-.tools-panel .tp-drone__foot .text-action{font-family:inherit;font-size:13px;font-weight:500;color:#73777f}
-.tp-tuner__foot .tp-more{order:1;margin-left:auto}
-.tp-drone__foot .tp-more{margin-left:auto;margin-top:0}
-.tp-drone__foot{margin-top:6px;min-height:28px}
+.tools-panel .tp-meter__cents,.tools-panel .stepper--text .stepper__value{font-family:inherit;font-size:13px;font-weight:500;color:#73777f}
 .tp-metro__foot{display:flex;align-items:center;gap:8px;flex:0 0 100%;min-width:0}
 .tp-metro__foot .tp-beats{flex:1;min-width:0}
 .tp-metro__foot .tp-beats__foot{flex:none}
@@ -169,9 +154,8 @@
    The tuner box holds information, so it is a square tile on the Home Tuner tile's green. Buttons (note keys,
    chips, play, Retry) keep their rounded shape: squaring controls was tried and rejected the same day. A chip that
    is on takes the selected purple, not green (COMPONENTS.md). */
-.tools-panel .tp-tuner{border-radius:3px;background:#eef4ec}
+.tools-panel .tp-tuner{background:#eef4ec}
 .tools-panel .tp-meter__track{background:rgba(41,42,51,.08)}
-.tools-panel .tp-chip.is-on{background:#f1e5f5;color:#6d4585}
 
 /* ---------- Nov 16, later: the panel reworked (layout A of the three shown) ----------
    Same order as before (tuner, drone, metronome). Each tool has one heading line with ONE options button at its
@@ -218,3 +202,5 @@
 .tools-panel .tp-more__body{gap:10px}
 .tools-panel .tp-round i.is-now{outline:0;background:#6d4585}
 .tools-panel .tp-round i.is-silent.is-now{background:#e4d3ec;box-shadow:none}
+/* Nov 19: the user asked for the tuner tile a little rounder than the 3px square tiles; an explicit exception. */
+html body .tools-panel .tp-tuner{border-radius:12px}

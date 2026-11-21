@@ -25,7 +25,6 @@
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,Arial,sans-serif;
   color:#292a33;text-align:left;
 }
-.account-menu__group{margin:0 0 6px;padding:0 10px;font-size:12px;font-weight:500;color:#8a8c93}
 .account-menu__choices{display:grid;gap:2px}
 .account-menu__item{
   text-decoration:none;box-sizing:border-box;
@@ -39,20 +38,18 @@
 /* On = the studio's selected purple on every page (it was green outside the reader and purple inside). */
 .account-menu .account-menu__item.is-on,.account-menu .account-menu__item.is-on:hover{background-color:var(--studio-on-bg,#eee7f2)!important;color:var(--studio-on-ink,#79588e);font-weight:500}
 .account-menu__item b{font-size:13px;font-weight:500;color:inherit}
-.account-menu__footnote{margin:6px 10px 0;font-size:12px;line-height:1.45;color:#9a9ca3}
-.account-menu__rule{margin:10px 0;border:0;border-top:1px solid #efeff1}
-.account-menu__about{margin:0;padding:0 10px;display:grid;gap:2px}
+.account-menu__footnote{color:#9a9ca3}
+.account-menu__about{gap:2px}
 .account-menu__about span{font-size:14px;font-weight:500}
 .account-menu__about small{font-size:12px;color:#9a9ca3}
 @media(max-width:760px){
   /* A plain icon in the slim phone bar, like the tuning fork beside it. */
   .account-menu__trigger{width:40px;height:40px;border:0;background:transparent;color:#45464f}
-  .account-menu__panel{position:fixed;top:52px!important;right:10px!important}
 }
 
-.account-menu__private{display:grid;gap:8px;padding:4px 12px 12px}.account-menu__private label{display:grid;gap:5px;font-size:12px}.account-menu__private input{width:100%;box-sizing:border-box;padding:9px;border:1px solid #dadbe0;border-radius:8px;font:inherit}.account-menu__private button{padding:9px;border:0;border-radius:8px;background:#e7eee3;color:#40553d;font:inherit;cursor:pointer}.account-menu__private p{margin:0;font-size:12px}
+.account-menu__private{display:grid;padding:4px 12px 12px}.account-menu__private label{gap:5px;font-size:12px}.account-menu__private input{width:100%;box-sizing:border-box;border:1px solid #dadbe0;border-radius:8px;font:inherit}.account-menu__private button{border:0;font:inherit;cursor:pointer}.account-menu__private p{margin:0;font-size:12px}
 
-html body .account-menu__private button{justify-self:start;padding:8px 18px;min-height:40px;border-radius:12px;background:#edf1f5!important;color:#494953!important;font-size:14px;font-weight:500}
+html body .account-menu__private button{justify-self:start;background:#edf1f5!important;color:#494953!important;font-weight:500}
 html body .account-menu__private button:hover:not(:disabled){background:#f4f6f9!important}
 .account-menu__private button:focus-visible{outline:2px solid #8c6aa1;outline-offset:2px}
 
@@ -70,7 +67,6 @@ html body .account-menu__private button{min-height:34px;height:34px;padding:6px 
   html:root body .account-menu__panel::before{content:"";position:absolute;top:10px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#d6d7db}
 }
 /* Same as the list menu: the chosen row is shown by its tick alone, and every row hovers the toolbar's #f4f6f9. */
-html body .account-menu .account-menu__item:hover{background-color:#f4f6f9!important}
 html body .account-menu .account-menu__item.is-on,html body .account-menu .account-menu__item.is-on:hover{background-color:transparent!important;color:#292a33!important;font-weight:400!important}
 html body .account-menu .account-menu__item.is-on:hover{background-color:#f4f6f9!important}
 
@@ -86,7 +82,7 @@ html body .account-menu .account-menu__item.is-on:hover{background-color:#f4f6f9
 .account-menu__group{margin:0!important;padding:0 2px!important;font-size:13px!important;font-weight:600!important;color:#292a33!important}
 html body .account-menu .account-menu__switch{display:flex;width:100%;box-sizing:border-box;gap:2px;padding:3px;border-radius:999px;background:#edf1f5}
 html body .account-menu .account-menu__switch>button{flex:1 1 0;min-width:0;height:30px;padding:0 8px;border:0;border-radius:999px;background:transparent!important;color:#6f7178;font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:default}
-html body .account-menu .account-menu__switch>button[aria-pressed="true"]{background:#fff!important;color:#292a33;box-shadow:0 1px 3px rgba(41,42,51,.12)}
+html body .account-menu .account-menu__switch>button[aria-pressed="true"]{background:#fff!important;color:#292a33;box-shadow:0 0 0 1px #e1e1e5,0 1px 3px rgba(41,42,51,.06)} /* the shared View switch look (Nov 20) */
 html body .account-menu .account-menu__item{padding:8px 2px;min-height:36px}
 html body .account-menu .account-menu__item:hover{background-color:transparent!important}
 .account-menu__footnote{margin:0!important;padding:0 2px;font-size:12px;line-height:1.4}
@@ -102,7 +98,6 @@ html body .account-menu .account-menu__private{padding:0}
   html body .account-menu .account-menu__switch>button{height:34px;font-size:14px}
   html body .account-menu .account-menu__item{font-size:15px}
 }
-html body .account-menu .account-menu__panel .account-menu__item{padding-left:2px!important;padding-right:2px!important}
 /* Wide enough for "Follows the music" in the switch. */
 @media(min-width:761px){.account-menu__panel{width:288px}}
 /* Nov 18, "fix indent and paddings": every heading, row, note and the about line start on the same left edge

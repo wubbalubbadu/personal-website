@@ -6,7 +6,6 @@ import type {ExerciseFocus} from "../../content/exercise-catalog";
 import {StatusButton} from "./components/StatusButton";
 import {OfflineBadge} from "./components/OfflineButton";
 import {useLanguage} from "./i18n/LanguageContext";
-import "./components/tag-pill.css";
 import {tagTone,BEGINNER_TONE,type TagTone} from "./lib/tagTone";
 import "./music-row.css";
 

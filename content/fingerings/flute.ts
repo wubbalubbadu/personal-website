@@ -79,7 +79,7 @@ const firstOctave: NoteFingerings[] = [
     pitch: "F♯4", names: ["F♯", "G♭"],
     fingerings: [
       std(["T", "L1", "L2", "L3", "R3", "REb"]),
-      { keys: ["T", "L1", "L2", "L3", "R2", "REb"], label: "Middle-finger F♯", zhLabel: "中指 F♯", kind: "alternate", use: "Mainly for trills and a few awkward leaps — not for ordinary playing, as the pitch is less stable.", zhUse: "主要用于颤音和个别不便的跳进，音准不如标准指法稳定，日常演奏不建议使用。" },
+      { keys: ["T", "L1", "L2", "L3", "R2", "REb"], label: "Middle-finger F♯", zhLabel: "中指 F♯", kind: "alternate", use: "Mainly for trills and a few awkward leaps, not for ordinary playing, as the pitch is less stable.", zhUse: "主要用于颤音和个别不便的跳进，音准不如标准指法稳定，日常演奏不建议使用。" },
     ],
   },
   { pitch: "G4", names: ["G"], fingerings: [std(["T", "L1", "L2", "L3", "REb"])] },
@@ -89,7 +89,7 @@ const firstOctave: NoteFingerings[] = [
     pitch: "B♭4", names: ["B♭", "A♯"],
     fingerings: [
       { keys: ["T", "L1", "R1", "REb"], label: "1-1", zhLabel: "1-1", kind: "standard", use: "The default, and the one to learn first. Works in any key, and lets a passage move between B♭ and B♮ without resetting the thumb.", zhUse: "默认指法，也是最先要学会的。任何调都能用，并且在同一乐句里 B♭ 与还原 B 交替时不必重新调整拇指。" },
-      { keys: ["TBb", "L1", "REb"], label: "Thumb B♭", zhLabel: "拇指 B♭", kind: "alternate", use: "For flat keys with no B♮ in sight — the thumb moves once and every B in the piece is flat.", zhUse: "适用于整段没有还原 B 的降号调：拇指换一次位置，全曲的 B 都是降 B。" },
+      { keys: ["TBb", "L1", "REb"], label: "Thumb B♭", zhLabel: "拇指 B♭", kind: "alternate", use: "For flat keys with no B♮ in sight: the thumb moves once and every B in the piece is flat.", zhUse: "适用于整段没有还原 B 的降号调：拇指换一次位置，全曲的 B 都是降 B。" },
       { keys: ["T", "L1", "RBb", "REb"], label: "Side lever", zhLabel: "侧键", kind: "alternate", use: "For fast B♮–B♭ movement, where neither the thumb nor 1-1 can switch in time.", zhUse: "用于 B 与降 B 的快速交替，此时拇指或 1-1 都来不及切换。" },
     ],
   },
@@ -131,7 +131,7 @@ const thirdOctave: NoteFingerings[] = [
     pitch: "E6", names: ["E"],
     fingerings: [
       std(["T", "L1", "L2", "R1", "R2", "REb"]),
-      { keys: ["T", "L1", "L2", "R1", "R2"], label: "Without E♭", zhLabel: "不按 E♭ 键", kind: "alternate", use: "Lifting the pinky flattens the note — useful when this E sits sharp.", zhUse: "松开小指会使音高降低，当这个 E 偏高时很有用。" },
+      { keys: ["T", "L1", "L2", "R1", "R2"], label: "Without E♭", zhLabel: "不按 E♭ 键", kind: "alternate", use: "Lifting the pinky flattens the note, useful when this E sits sharp.", zhUse: "松开小指会使音高降低，当这个 E 偏高时很有用。" },
     ],
   },
   { pitch: "F6", names: ["F"], fingerings: [std(["T", "L1", "L3", "R1", "REb"])] },

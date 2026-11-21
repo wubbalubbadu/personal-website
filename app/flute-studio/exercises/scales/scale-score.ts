@@ -352,17 +352,25 @@ export function scaleNotes(key:MajorKey,range:ScaleRange,typeId:ScaleTypeId="maj
     // octaves. Reversed ends are read either way round.
     const min=range==="custom"?Math.min(span.low,span.high):range==="full"?59:60;
     const max=range==="custom"?Math.max(span.low,span.high):range==="full"?98:96;
-    while(noteAt(spelled,low-1,type).midi>=min)low--;
+    // Melodic minor comes down on lowered 6th and 7th degrees, so a degree is inside only if both spellings are:
+    // C and D melodic minor used to walk down to B♭3 in "Low B to high D" (decision 32). The descending
+    // spelling is never higher, so it sets the floor and the ascending one sets the ceiling.
+    const lowest=(degree:number)=>Math.min(noteAt(spelled,degree,type).midi,noteAt(spelled,degree,type,true).midi);
+    const highest=(degree:number)=>Math.max(noteAt(spelled,degree,type).midi,noteAt(spelled,degree,type,true).midi);
+    while(lowest(low-1)>=min)low--;
     high=0;
-    while(noteAt(spelled,high+1,type).midi<=max)high++;
+    while(highest(high+1)<=max)high++;
     // The walk starts at the tonic and only ever moves outward, so the
     // tonic itself is assumed to sit inside the range. That holds for the
     // built-in ranges, which span the whole instrument, but a custom range
     // can begin above the tonic or end below it — trim any degree that
     // falls outside rather than letting the starting note escape.
-    while(low<=high&&noteAt(spelled,low,type).midi<min)low++;
-    while(high>=low&&noteAt(spelled,high,type).midi>max)high--;
+    while(low<=high&&lowest(low)<min)low++;
+    while(high>=low&&highest(high)>max)high--;
     ceiling=high;
+    // No degree of the scale fits (C major over C♯4 to C♯4): an empty run, not a note built from an undefined
+    // degree (it came out with a NaN pitch, decision 33). The engraver writes a measure rest for it.
+    if(low>high)return [];
   }
   // `up` marks which interval set a note is spelled from — only melodic
   // minor differs between the two, but the flag has to travel per note
@@ -429,7 +437,9 @@ export function scaleNotes(key:MajorKey,range:ScaleRange,typeId:ScaleTypeId="maj
     // Normally this opens on the tonic (degree 0). A custom range can
     // start above it, and then there is no tonic to open on — so it begins
     // at the lowest degree the range allows instead.
-    const opening=Math.max(low,0);
+    // It can also end below the tonic (G♭ major over B3 to E4): then it opens on the top degree, or the last climb
+    // back toward the tonic ran one note past the range (decision 33).
+    const opening=Math.min(Math.max(low,0),high);
     for(let i=opening;i<=high;i++)path.push({degree:i,up:true});
     for(let i=high-1;i>=low;i--)path.push({degree:i,up:false});
     for(let i=low+1;i<opening;i++)path.push({degree:i,up:true});

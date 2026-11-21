@@ -23,15 +23,14 @@
 @media(prefers-reduced-motion:reduce){.restored-reader .practice-bar .pitch-mode-trigger,.pitch-mode-label{animation:none}}
 
 /* ── Pitch row: Mark up's strip, in words ── */
-.reader-workspace .pitch-row{padding:2px 10px;background:#fff;border-bottom:1px solid #ededeb}
-.reader-workspace .pitch-row-surface{width:max-content;max-width:100%;min-height:48px;margin:0 auto;display:flex;align-items:center;gap:2px}
+.reader-workspace .pitch-row{background:#fff}
+.reader-workspace .pitch-row-surface{max-width:100%;min-height:48px;margin:0 auto;display:flex;align-items:center}
 .reader-workspace .pitch-row-surface>*{flex-shrink:0}
 .reader-workspace .pitch-row button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#41464b;font:500 13px var(--font,sans-serif);white-space:nowrap;cursor:pointer}
 .reader-workspace .pitch-row button:hover:not(:disabled){background:#f0f3f6}
 .reader-workspace .pitch-row button[aria-pressed=true],.reader-workspace .pitch-row button[aria-pressed=true]:hover{background:#cfe3ff;color:var(--tone-blue)}
 /* Start is a practice-bar tool (icon over label), like Record and Metronome. */
-.reader-workspace .pitch-row .pitch-start{flex-direction:column;justify-content:center;gap:1px;min-width:48px;height:44px;padding:2px 8px;border-radius:12px;color:#40553d;font-size:11px}
-.reader-workspace .pitch-row .pitch-start svg{width:20px;height:20px}
+.reader-workspace .pitch-row .pitch-start{justify-content:center;height:44px;padding:2px 8px;border-radius:12px;color:#40553d}
 .reader-workspace .pitch-row .pitch-start.is-on,.reader-workspace .pitch-row .pitch-start.is-on:hover{background:#fbe9e7;color:#a8392f}
 .reader-workspace .pitch-row .pitch-start.is-on svg{animation:pitchLive 1.4s ease-in-out infinite}
 @keyframes pitchLive{50%{opacity:.45}}
@@ -40,9 +39,7 @@
 .pitch-readout.is-live{font-style:normal;font-size:15px;font-variant-numeric:tabular-nums;color:#41464b}
 .pitch-readout.is-live b{font-weight:500;color:#111}
 .pitch-readout .grade-green{color:var(--tone-green)}.pitch-readout .grade-amber{color:var(--tone-amber)}.pitch-readout .grade-red{color:var(--tone-red)}
-.reader-workspace .pitch-row .divider{flex:0 0 1px;height:24px;background:#dedede;margin:0 6px}
 .reader-workspace .pitch-row .pitch-clear.is-confirming{color:var(--tone-red)}
-.reader-workspace .pitch-row .pitch-close{color:#727982}
 @media(prefers-reduced-motion:reduce){.reader-workspace .pitch-row .pitch-start.is-on svg{animation:none}}
 /* Scrolls sideways only when it has to; a scrolling row would clip tooltips. */
 @media(max-width:760px){.reader-workspace .pitch-row-surface{overflow-x:auto;scrollbar-width:none}.pitch-readout{width:12em;padding:0 8px;gap:8px}}
@@ -78,7 +75,7 @@
 .tone-notation .vf-stavenote{cursor:pointer}
 .tone-fingering{display:flex;flex-direction:column;align-items:center;gap:6px;width:150px;font-size:13px}
 .tone-fingering .flute-diagram{width:100%}
-.tone-closeup .tone-graph{flex:1 1 auto;min-height:0;border-top:1px solid #ededeb;padding-top:12px}
+.tone-closeup .tone-graph{flex:1 1 auto;min-height:0;padding-top:12px}
 
 /* ── Graph (shared by close-up and the dock) ── */
 .tone-graph-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px;font-size:13px}
@@ -92,11 +89,10 @@
 .tone-segment-labels{position:relative;height:22px}
 .tone-workspace .tone-segment-labels button{position:absolute;top:0;min-height:20px;padding:0;border-radius:4px;background:transparent;font:500 12px var(--font,sans-serif);color:#41464b;text-align:center;overflow:hidden;white-space:nowrap}
 .tone-workspace .tone-segment-labels button.is-selected{color:var(--tone-blue)}
-.tone-plot{display:block;width:100%;height:var(--plot-h,150px)}
-.tone-plot-band{fill:#e9efe5}.tone-plot-zero{stroke:#b3bcb0;stroke-width:1;vector-effect:non-scaling-stroke}
+.tone-plot{display:block;width:100%;height:var(--plot-h,150px)}.tone-plot-zero{stroke:#b3bcb0;stroke-width:1;vector-effect:non-scaling-stroke}
 .tone-plot-divider{stroke:#9aa0a6;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
 .tone-plot-selected{fill:#eaf2fc}
-.tone-plot-line{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;stroke:#9aa0a6}
+.tone-plot-line{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;stroke:#9aa0a6}
 .tone-plot-line.grade-green{stroke:#5d8a4f}.tone-plot-line.grade-amber{stroke:#c08a2a}.tone-plot-line.grade-red{stroke:#c0503f}
 .tone-time-axis{position:relative;height:18px;font-size:12px;color:var(--tone-muted);font-variant-numeric:tabular-nums}
 .tone-time-axis span{position:absolute;top:3px;transform:translateX(-50%)}
@@ -113,7 +109,7 @@
 .tone-analysis-empty{margin:0;padding:28px 0;text-align:center;font-size:13px;font-style:italic;color:var(--tone-muted)}
 
 /* ── Dock: the graph under the score, as a second paper on the same canvas ── */
-.tone-dock{--plot-h:110px;position:relative;box-sizing:border-box;height:100%;max-width:var(--reader-page-width,100%);margin:0 auto;overflow:auto;padding:12px 20px 10px;background:#fff;border-radius:16px}
+.tone-dock{position:relative;box-sizing:border-box;height:100%;max-width:var(--reader-page-width,100%);margin:0 auto;overflow:auto;padding:12px 20px 10px;background:#fff;border-radius:16px}
 .tone-workspace .tone-dock-close{position:absolute;top:6px;right:8px}
 
 @media(max-width:700px){.tone-closeup{padding:14px;min-height:0}.tone-closeup-music{flex-direction:column;gap:8px}.tone-fingering{width:120px}.tone-note-cards{margin-left:0}.tone-dock{padding:12px}}
@@ -162,7 +158,6 @@
 .reader-workspace .pitch-row .pitch-start{position:relative;transition:box-shadow .08s linear}
 .reader-workspace .pitch-row .pitch-start.is-on{box-shadow:0 0 0 calc(2px + var(--level,0) * 8px) #e0574a55}
 .reader-workspace .pitch-row .pitch-start.is-on::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#d23a2c;animation:pitchLive 1.4s ease-in-out infinite}
-.reader-workspace .pitch-row .pitch-start:not(.is-on){color:#8d8f96}
 @media(prefers-reduced-motion:reduce){.reader-workspace .pitch-row .pitch-start.is-on::after{animation:none}.reader-workspace .pitch-row .pitch-start{transition:none}}
 
 /* The pitch row is laid out exactly like the Mark up row: centred, the same padding and 2px gaps, 40px
@@ -177,7 +172,6 @@ html body .reader-workspace .pitch-row .pitch-start svg{width:18px;height:18px}
 html body .reader-workspace .pitch-row .pitch-start.is-on,html body .reader-workspace .pitch-row .pitch-start.is-on:hover{background:#fbe9e7;color:#a8392f}
 html body .reader-workspace .pitch-row .pitch-readout{font-style:normal;font-size:14px;color:#6e707a}
 html body .reader-workspace .pitch-row .pitch-readout.is-error{color:#a83d32}
-html body .reader-workspace .pitch-row .divider{height:24px;background:#dedede;margin:0 6px}
 /* Mic, like the toolbar's Record: icon and word, never a box. Listening = red, with the mic icon swelling with your
    level (it used to be a pink box with a growing outline ring, which read as a chunky button). */
 html body .reader-workspace .pitch-row .pitch-start.pitch-start,html body .reader-workspace .pitch-row .pitch-start.pitch-start:hover{background:transparent!important;box-shadow:none!important;border:0!important}
@@ -222,4 +216,18 @@ html body .reader-workspace .tone-compare .view-switch>button{border-radius:999p
   html:root body .pitch-row .pitch-row-surface>.pitch-readout{order:99;flex:1 0 100%!important;width:auto!important;min-width:0;height:auto!important;padding:0 4px 2px!important;font-size:13px!important;line-height:1.35;color:#6f7178;white-space:normal}
   html:root body .pitch-row .pitch-row-surface>.pitch-readout:empty{display:none}
   html:root body .pitch-row{height:auto!important}
+}
+/* Nov 19: UI hints are never italic (italic is kept for printed music terms only). */
+.tone-analysis-empty,.pitch-readout{font-style:normal!important}
+
+/* Nov 19 toolbar rework (desktop): the row was stretched to 720px with a filler gap, so Mic sat far left, its
+   words wrapped in a thin column and Close-up / Graph / Clear floated on the right. Now it is centred at its own
+   width like Mark up's row: Mic, a fixed-width status line (fixed so the row never shifts as the words change),
+   then the switches, Clear and ×, with one even gap between groups. */
+@media(min-width:761px){
+  html:root body .reader-workspace .pitch-row-surface:not(#_){width:max-content;max-width:100%;gap:4px}
+  html:root body .reader-workspace .pitch-row .divider:not(#_),html:root body .reader-workspace .pitch-row .divider:first-of-type:not(#_){flex:0 0 14px}
+  html:root body .reader-workspace .pitch-row .pitch-readout:not(#_){width:20em;padding:0 8px;font-size:13px;line-height:1.3;color:#6f7178}
+  html:root body .reader-workspace .pitch-row .pitch-readout.is-live:not(#_){font-size:15px;color:#41464b}
+  html:root body .reader-workspace .pitch-row .pitch-readout:has([role=alert]):not(#_){white-space:normal}
 }

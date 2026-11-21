@@ -158,7 +158,7 @@ export default function DotsTiesLesson(){
     if(stage<3){
       // The dotted quarter keeps the tied eighth's slot (hidden), so the eighth and half note after it do not move.
       const dot=stage===2&&!tied,map=[0,2,3],pattern=stage===0?QUARTER_EIGHTHS:TIED_QUARTER;
-      narration=stage===0?tr('The same works with shorter notes. A quarter note is 1 beat and an eighth note is 0.5 beat.','短一些的音符也一样。四分音符是 1 拍，八分音符是 0.5 拍。')
+      narration=stage===0?tr('The same works with shorter notes. A quarter note is 1 beat and an eighth note is half a beat, written 0.5.','短一些的音符也一样。四分音符是 1 拍，八分音符是半拍，写作 0.5 拍。')
         :dot?tr('Half of 1 beat is 0.5, so a dotted quarter lasts 1 + 0.5 = 1.5 beats: three half beats.','1 拍的一半是 0.5，所以附点四分音符有 1 + 0.5 = 1.5 拍，也就是三个半拍。')
         :tr('Tied, they make one sound of 1 + 0.5 = 1.5 beats.','连起来以后，是一个 1 + 0.5 = 1.5 拍的声音。');
       message=stage===0?tr('Tap between the first two notes to tie them.','点前两个音的中间，用延音线把它们连起来。'):stage===1?tr('Now tap the quarter note to write it with a dot.','现在点四分音符，换成附点的写法。'):dot?tr('Tap a note to hear its length, or the dot to compare the tied writing.','点音符听时值，或点附点比较延音线的写法。'):tr('Tap the quarter note to write it with a dot again.','点四分音符，再换成附点的写法。');

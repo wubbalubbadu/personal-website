@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useState,type ReactNode} from "react";
-import {activeBits,bitHistoryKey,bitHref,removeBit,setBitDone,type TrickyBit} from "../lib/trickyBits";
+import {barSpan,activeBits,bitHistoryKey,bitHref,removeBit,setBitDone,type TrickyBit} from "../lib/trickyBits";
 import {hasTrend,tempoPoints,useTempoHistory} from "../lib/tempoHistory";
 import {TempoTrend,shortDay} from "../components/TempoTrend";
 import {PracticeIcon} from "../components/PracticeIcon";
@@ -37,8 +37,8 @@ export function PassagesList({bits,titleOf,toneOf,zh,labels,heading,actions,firs
     const now=points.at(-1)?.bpm??(bit.tempos.length?Math.max(...bit.tempos):null);
     const tempo=now?`${now}${bit.goal&&!bit.done?` → ${bit.goal}`:""}`:bit.goal&&!bit.done?(zh?`目标 ${bit.goal}`:`Goal ${bit.goal}`):"";
     const when=bit.done?(zh?`${shortDay(dayOf(bit.done),zh)} 完成`:`Done ${shortDay(dayOf(bit.done),zh)}`):"";
-    const meta=[`${labels.bars} ${bit.label}`,tempo,when].filter(Boolean).join(" · ");
-    const name=zh?`《${title}》第 ${bit.label} 小节`:`${title}, bars ${bit.label}`;
+    const meta=[`${labels.bars} ${barSpan(bit.label,zh)}`,tempo,when].filter(Boolean).join(" · ");
+    const name=zh?`《${title}》第 ${barSpan(bit.label,zh)} 小节`:`${title}, bars ${barSpan(bit.label,zh)}`;
     // A tile like the Working on cards. "Done" is a small pill (no tick circle): it folds the passage away with its
     // tempos kept, and "Put back" brings it back. Trash shows on hover.
     return <ItemCard as="li" key={bit.id} className={bit.done?"working-card passages__tile is-done":"working-card passages__tile"} data-tone={toneOf?.(bit)}>

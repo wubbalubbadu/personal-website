@@ -167,3 +167,34 @@ export function GlyphSvg({ children, className, viewBox = ICON_VIEWBOX }: { chil
     </svg>
   );
 }
+
+/**
+ * One articulation pattern as a beamed group: the shared drawing behind Scale Studio's Articulation tiles and the
+ * Taffanel articulation tiles (Nov 20, so the two never drift apart). `marks` has one character per note:
+ * "(" starts a slur, "-" continues it, ")" ends it, "." staccato, "_" tenuto, anything else plain.
+ * A slur still open after the last note runs off the right edge: the pattern keeps slurring past what is drawn.
+ */
+export function ArticulationGlyph({ marks, beams = 1, className = "scale-book__preset-icon" }: { marks: string; beams?: 1 | 2; className?: string }) {
+  const n = marks.length, start = centeredStart(n), x = (i: number) => start + i * NOTE_SPACING;
+  const slurs: { from: number; to: number }[] = [];
+  let open = -1;
+  [...marks].forEach((m, i) => {
+    if (m === "(") open = i;
+    else if (m === ")" && open >= 0) { if (i > open) slurs.push({ from: x(open), to: x(i) }); open = -1; }
+  });
+  if (open >= 0) slurs.push({ from: x(open), to: x(n - 1) + NOTE_SPACING });
+  return (
+    <GlyphSvg className={className}>
+      {Array.from({ length: beams }, (_, level) => <Beam key={level} from={x(0)} to={x(n - 1)} level={level} />)}
+      {[...marks].map((m, i) => (
+        <g key={i}>
+          <Stem x={x(i)} />
+          <Notehead x={x(i)} />
+          {m === "." && <Staccato x={x(i)} />}
+          {m === "_" && <Tenuto x={x(i)} />}
+        </g>
+      ))}
+      {slurs.map((s, i) => <Slur key={i} from={s.from} to={s.to} />)}
+    </GlyphSvg>
+  );
+}

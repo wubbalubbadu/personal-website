@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useMemo,useRef,useState} from "react";
-import {composerInfo,pieceTitle,type ComposerInfo,type MusicItem} from "../../../content/music-library";
+import {composerInfo,composerBio,composerName,pieceAbout,pieceTitle,type ComposerInfo,type MusicItem} from "../../../content/music-library";
+import {composerFacts} from "../lib/composerFacts";
 import {Dialog} from "../components/Dialog";
 import "./composer-timeline.css";
 
@@ -10,7 +11,7 @@ import "./composer-timeline.css";
  * centuries, their pieces as dots at the year they were written, over bands
  * for the periods. It joins the catalog to content/composers.json by the
  * composer's name, so only composers with a birth year there get a row.
- * Folk tunes, pop songs and anyone without dates stay in the List view.
+ * Folk tunes, songs by bands and anyone without dates stay in the List view.
  */
 
 type Period={id:string;from:number;to:number;tone:string;en:string;zh:string};
@@ -22,17 +23,6 @@ const PERIODS:Period[]=[
   {id:"today",from:2000,to:2100,tone:"lavender",en:"Today",zh:"当代"},
 ];
 const periodAt=(year:number)=>PERIODS.find(p=>year>=p.from&&year<p.to)??PERIODS[PERIODS.length-1];
-
-/** Chinese for the words composers.json uses; anything else shows as written. */
-const ZH_WORDS:Record<string,string>={German:"德国",French:"法国",Russian:"俄国",Italian:"意大利",Belgian:"比利时",Austrian:"奥地利",English:"英国",American:"美国",
-  Baroque:"巴洛克",Classical:"古典主义",Romantic:"浪漫主义","Classical and Romantic":"古典主义与浪漫主义","Early modern":"早期现代"};
-/** "1685 to 1750 · German · Baroque", the same facts line as the reader's composer card. */
-export function composerFacts(info:ComposerInfo|undefined,zh:boolean){
-  if(!info)return "";
-  const word=(value?:string)=>value?(zh?ZH_WORDS[value]??value:value):null;
-  const life=info.born&&info.died?(zh?`${info.born} 至 ${info.died}`:`${info.born} to ${info.died}`):info.born?(zh?`生于 ${info.born}`:`Born ${info.born}`):null;
-  return [life,word(info.nationality),word(info.era)].filter(Boolean).join(" · ");
-}
 
 type Row={name:string;info:ComposerInfo;born:number;died:number;dated:MusicItem[];undated:MusicItem[]};
 
@@ -126,16 +116,16 @@ export default function ComposerTimeline({items,zh}:{items:MusicItem[];zh:boolea
         </div>
       </div>
     </div>
-    {leftOut>0&&<p className="composer-timeline__note">{zh?"民谣、流行歌，还有暂时没有作曲家年代的曲子，都在列表里。":"Folk tunes, pop songs and pieces we don't have composer dates for yet are in the List view."}</p>}
+    {leftOut>0&&<p className="composer-timeline__note">{zh?"民谣、乐队的歌，还有暂时没有作曲家年代的曲子，都在列表里。":"Folk tunes, songs by bands and pieces we don't have composer dates for yet are in the List view."}</p>}
 
-    {open&&<Dialog label={open.name} closeLabel={zh?"关闭":"Close"} onClose={()=>setOpen(null)} title={<h2>{open.name}</h2>} panelClassName="composer-card">
+    {open&&<Dialog label={open.name} closeLabel={zh?"关闭":"Close"} onClose={()=>setOpen(null)} title={<h2>{composerName(open.name,zh)}</h2>} panelClassName="composer-card">
       {composerFacts(open.info,zh)&&<p className="composer-card__facts">{composerFacts(open.info,zh)}</p>}
-      <p className="composer-card__bio">{open.info.bio}</p>
-      <h3>{zh?"曲库里的作品":"In the Library"}</h3>
-      <ul>{[...open.dated,...open.undated].map(item=><li key={item.id}>
+      <p className="composer-card__bio">{composerBio(open.info,zh)}</p>
+      {/* No "In the Library" heading (Nov 19): the piece links already say so; space sets them apart from the bio. */}
+      <ul aria-label={zh?"曲库里的作品":"In the Library"}>{[...open.dated,...open.undated].map(item=><li key={item.id}>
         {item.viewerPath?<Link href={item.viewerPath}>{pieceTitle(item,zh)}</Link>:<span>{pieceTitle(item,zh)}</span>}
         {item.year&&<small> ({item.year})</small>}
-        {item.about&&<p>{item.about}</p>}
+        {pieceAbout(item,zh)&&<p>{pieceAbout(item,zh)}</p>}
       </li>)}</ul>
     </Dialog>}
   </section>;

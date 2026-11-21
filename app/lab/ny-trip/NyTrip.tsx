@@ -246,7 +246,7 @@ export default function NyTrip() {
 
         <header className="nyt-top">
           <div className="nyt-title">
-            <span className="nyt-title__big">NYC trip</span>
+            <h1 className="nyt-title__big">NYC trip</h1>
             <span>Nov 28 and 29</span>
           </div>
           <div className="nyt-tools">

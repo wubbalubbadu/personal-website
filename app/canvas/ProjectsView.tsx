@@ -38,6 +38,7 @@ export default function ProjectsView({
         </p>
         {project.image ? (
           <div className="pj-shot">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a lazy plain img on purpose; moving to next/image means checking vinext's image route (worker/index.ts) on Cloudflare first. */}
             <img src={project.image} alt={`${project.name} preview`} loading="lazy" />
           </div>
         ) : null}

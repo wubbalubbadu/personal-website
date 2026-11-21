@@ -1,8 +1,11 @@
 /* Move to another device: see transfer/page.tsx. Cards come from practice-page.css. */
 .transfer-page__intro{margin:14px 0 0;max-width:620px;font-size:15px;line-height:1.55;color:#6b6d75}
-.transfer-page__grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.transfer-page__grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .transfer-card{display:grid;gap:14px}
-.transfer-card__hint{margin:0;font-size:14px;line-height:1.5;color:#85868e}
+/* Decision 18 (Nov 20, swappable: delete this line): Send and Receive stood 24px apart in height; side by side they now
+   end level, their contents still from the top. */
+.transfer-page__grid{align-items:stretch}.transfer-page__grid>.transfer-card{align-content:start}
+.transfer-card__hint{margin:0;font-size:14px;line-height:1.5;color:#6b6d76}
 .transfer-card__option{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
 .transfer-card__option input{margin:2px 0 0;width:17px;height:17px;accent-color:#678956}
 .transfer-card__option span{display:grid;gap:2px}
@@ -35,11 +38,11 @@
 .storage-card{grid-column:1/-1}
 .storage-list{list-style:none;margin:0;padding:0;display:grid}
 .storage-list>li+li{border-top:1px solid #edf1f5}
-.storage-list--pieces{margin:0 0 6px 16px;border-left:1px solid #edf1f5;padding-left:12px}
-.storage-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.storage-list--pieces{margin:0 0 6px 16px}
+.storage-row{display:flex;align-items:center;min-height:48px}
 .storage-row>span{display:grid;gap:2px}
 .storage-row b{font-size:15px;font-weight:600;color:#292a33}
-.storage-row small{font-size:13px;color:#85868e}
+.storage-row small{font-size:13px;color:#6b6d76}
 .storage-row__delete{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 8px;border:0;border-radius:10px;background:transparent;color:#9a9ca3;font:inherit;font-size:13px;cursor:pointer}
 .storage-row__delete svg{width:18px;height:18px}
 @media(hover:hover){.storage-row__delete:hover{color:#292a33}}
@@ -48,7 +51,7 @@
 .storage-row__months .chevron-icon{width:16px;height:16px;transition:transform .15s}
 .storage-row__months[aria-expanded="true"] .chevron-icon{transform:rotate(180deg)}
 .storage-row__confirm{margin:-4px 0 10px;font-size:13px;color:#a5372f}
-.storage-row>span{flex:1;min-width:0}
+.storage-row>span{min-width:0}
 .storage-row__months,.storage-row__delete span{white-space:nowrap}
 
 /* Nov 16: the intro sits under the title, not beside it (My Studio's header is a flex row for its clock). */

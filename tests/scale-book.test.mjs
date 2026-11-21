@@ -146,3 +146,34 @@ test('rhythms rotate across the book like articulations',()=>{
   assert.ok(parts[1].includes('<actual-notes>3</actual-notes>'));
   assert.ok(!parts[2].includes('<actual-notes>3</actual-notes>'));
 });
+
+test('melodic minor never goes below low B in the full range (decision 32)',()=>{
+  for(const id of ['C','D']){
+    const key=majorKeys.find(entry=>entry.id===id);
+    const notes=scaleNotes(key,'full','melodic');
+    assert.ok(notes.length>0);
+    assert.ok(Math.min(...notes.map(note=>note.midi))>=59,`${id} melodic minor reached ${Math.min(...notes.map(note=>note.midi))}`);
+    assert.ok(Math.max(...notes.map(note=>note.midi))<=98);
+  }
+});
+
+test('a narrow custom range that leaves out the tonic keeps every note inside it (decision 33)',()=>{
+  const out=[];
+  for(const [a,b] of [[59,64],[62,63],[70,77],[86,95]])for(const key of majorKeys)for(const type of scaleTypes){
+    if(type.id==='melodic')continue;
+    // A span with no note of the scale in it at all (D♭ augmented over D4 to E♭4) gives an empty run, so nothing to check.
+    for(const ending of ['none','hold'])for(const n of scaleNotes(key,'custom',type.id,'scale',ending,'tonic',{low:a,high:b}))if(n.midi<a||n.midi>b)out.push(`${key.id} ${type.id} ${a}-${b} ${ending}: ${name(n)}`);
+  }
+  assert.deepEqual(out,[]);
+  // G♭ major over B3 to E4: opens on the top note it can reach (E♭4), comes down, and climbs back without F4.
+  const gb=majorKeys.find(k=>k.id==='Gb');
+  assert.deepEqual(scaleNotes(gb,'custom','major','scale','none','tonic',{low:59,high:64}).map(n=>n.midi),[63,61,59,61]);
+});
+
+test('a custom range holding no note of the scale gives no notes, in every form (decision 33)',()=>{
+  const c=majorKeys[0],span={low:61,high:61};
+  for(const form of ['scale','arpeggio','thirds','dominantSeventh'])for(const ending of ['none','hold'])for(const start of ['tonic','lowest'])
+    assert.deepEqual(scaleNotes(c,'custom','major',form,ending,start,span),[],`${form} ${ending} ${start}`);
+  const db=majorKeys.find(k=>k.id==='Db');
+  assert.deepEqual(scaleNotes(db,'custom','major','scale','hold','tonic',span).map(n=>n.midi),[61,61],'D♭ major still has its one note');
+});

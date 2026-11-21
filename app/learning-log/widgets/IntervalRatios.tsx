@@ -75,7 +75,7 @@ export default function IntervalRatios() {
         </div>
       </div>
       <p className="ll-widget__note">
-        Root = C4 ≈ 261.6 Hz. The <b>¢</b> value is how far equal temperament sits from the pure ratio, in cents (100¢ = one semitone). The fifth is only 2¢ off — nearly free. The major third is a noticeable 14¢ flat in equal temperament.
+        Root = C4 ≈ 261.6 Hz. The <b>¢</b> value is how far equal temperament sits from the pure ratio, in cents (100¢ = one semitone). The fifth is only 2¢ off, nearly free. The major third is a noticeable 14¢ flat in equal temperament.
       </p>
     </div>
   );

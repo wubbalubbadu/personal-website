@@ -1,7 +1,7 @@
 import type { Unit } from "./types";
 
 /**
- * Unit 5 — "Suno — a guest lecture" (course §3, a transition chapter).
+ * Unit 5 — "Suno, a guest lecture" (course §3, a transition chapter).
  *
  * A survey lecture from Sara Adkins (Suno ML engineer + artist in residence):
  * why ML in music, how the architectures evolved, symbolic vs audio
@@ -14,7 +14,7 @@ import type { Unit } from "./types";
  */
 export const sunoLectureUnit: Unit = {
   id: "suno-lecture",
-  title: "Suno — a guest lecture",
+  title: "Suno, a guest lecture",
   blurb:
     "A guest lecture from Sara Adkins (Suno ML engineer + artist in residence). Why ML in music, how the architectures got here, symbolic vs audio, and the engineering reality of running a generative-music product at scale.",
   chapters: [
@@ -22,7 +22,7 @@ export const sunoLectureUnit: Unit = {
       id: "why-and-history",
       title: "Why ML in music, and how we got here",
       summary:
-        "Four things ML is good for in music. Then the historical arc — the core has always been 'use a rule to generate a sequence', and only the rules, the representation, and the generation mode changed.",
+        "Four things ML is good for in music. Then the historical arc: the core has always been 'use a rule to generate a sequence', and only the rules, the representation, and the generation mode changed.",
       slides: [
         {
           id: "use-cases",
@@ -31,10 +31,10 @@ export const sunoLectureUnit: Unit = {
             {
               type: "keypoints",
               items: [
-                "**Idea generation** — break writer's block with melody options; explore how to continue a phrase or connect two phrases; restyle one melody into another genre quickly.",
-                "**Polish & audition** — turn a hum or a tapped rhythm into a finished-sounding track (demo → product).",
-                "**Performance partners** — a model that 'hears what you play' and responds like an improv partner.",
-                "**Software instruments & timbre transfer** — replace pure synthesis (can sound fake) or sampling (expensive to produce); invent new timbres through inference controls.",
+                "**Idea generation**: break writer's block with melody options; explore how to continue a phrase or connect two phrases; restyle one melody into another genre quickly.",
+                "**Polish & audition**: turn a hum or a tapped rhythm into a finished-sounding track (demo → product).",
+                "**Performance partners**: a model that 'hears what you play' and responds like an improv partner.",
+                "**Software instruments & timbre transfer**: replace pure synthesis (can sound fake) or sampling (expensive to produce); invent new timbres through inference controls.",
               ],
             },
           ],
@@ -48,9 +48,9 @@ export const sunoLectureUnit: Unit = {
             {
               type: "keypoints",
               items: [
-                "**The rules** — handwritten → statistical (Markov) → neural (RNN / Transformer).",
-                "**The data representation** — symbolic notes → audio (waveform / spectrogram / compressed tokens).",
-                "**The generation mode** — token-by-token autoregression → whole-block diffusion.",
+                "**The rules**: handwritten → statistical (Markov) → neural (RNN / Transformer).",
+                "**The data representation**: symbolic notes → audio (waveform / spectrogram / compressed tokens).",
+                "**The generation mode**: token-by-token autoregression → whole-block diffusion.",
               ],
             },
             {
@@ -62,7 +62,7 @@ export const sunoLectureUnit: Unit = {
               type: "aside",
               variant: "note",
               title: "Brian Eno, *Generative Music 1* (1996)",
-              text: "Released on a floppy disk, made with SSEYO Koan Pro. \"All my ambient music is based on one idea: you can design a system, a set of rules, and once you start it, it keeps generating music for you.\" Sara's own work puts a performer and an algorithm in a loop, each reacting to the other — a second player shapes density / tempo with a MIDI controller, and some sections are left for the algorithm to solo.",
+              text: "Released on a floppy disk, made with SSEYO Koan Pro. \"All my ambient music is based on one idea: you can design a system, a set of rules, and once you start it, it keeps generating music for you.\" Sara's own work puts a performer and an algorithm in a loop, each reacting to the other: a second player shapes density / tempo with a MIDI controller, and some sections are left for the algorithm to solo.",
             },
           ],
         },
@@ -75,18 +75,18 @@ export const sunoLectureUnit: Unit = {
               type: "keypoints",
               title: "Markov chains",
               items: [
-                "Train on almost nothing — even a single song.",
-                "Short context — 1 to 3 notes.",
+                "Train on almost nothing: even a single song.",
+                "Short context: 1 to 3 notes.",
                 "Runs instantly.",
-                "Low quality — only learns surface patterns.",
+                "Low quality: only learns surface patterns.",
               ],
             },
             {
               type: "keypoints",
               title: "Deep learning",
               items: [
-                "Huge training data — 10 to 1000 hours, needs millions of labelled examples.",
-                "Long context — minutes, and growing.",
+                "Huge training data: 10 to 1000 hours, needs millions of labelled examples.",
+                "Long context: minutes, and growing.",
                 "Expensive to compute.",
                 "High quality, and it generalises.",
               ],
@@ -101,9 +101,9 @@ export const sunoLectureUnit: Unit = {
             {
               type: "keypoints",
               items: [
-                "ML training needs an **objective function** — a quantifiable good / bad signal. Classification and translation have a ground truth.",
+                "ML training needs an **objective function**: a quantifiable good / bad signal. Classification and translation have a ground truth.",
                 "Art does not. Aesthetics are subjective; taste differs by person.",
-                "\"Similarity to training examples\" *is* quantifiable — but it is not the same as *novel / catchy / good*.",
+                "\"Similarity to training examples\" *is* quantifiable, but it is not the same as *novel / catchy / good*.",
                 "Loss and \"sounds good\" have no direct mapping. In the end you listen.",
               ],
             },
@@ -116,7 +116,7 @@ export const sunoLectureUnit: Unit = {
       id: "representations-zoo",
       title: "Representations & the model zoo",
       summary:
-        "Symbolic vs audio — and how different their data sizes are. Neural audio codecs shrink audio into 50–100 tokens a second. Then MusicLM and Stable Audio as two points in the design space.",
+        "Symbolic vs audio, and how different their data sizes are. Neural audio codecs shrink audio into 50 to 100 tokens a second. Then MusicLM and Stable Audio as two points in the design space.",
       slides: [
         {
           id: "symbolic-vs-audio",
@@ -124,10 +124,10 @@ export const sunoLectureUnit: Unit = {
           blocks: [
             {
               type: "keypoints",
-              title: "Symbolic — MIDI / MusicXML / score",
+              title: "Symbolic: MIDI / MusicXML / score",
               items: [
                 "Compact: 1 minute, 4 voices, eighth-notes ≈ **5 KB**.",
-                "Easy to model — only a few tokens per second.",
+                "Easy to model: only a few tokens per second.",
                 "Loses timbre and performance detail.",
               ],
             },
@@ -136,7 +136,7 @@ export const sunoLectureUnit: Unit = {
               title: "Audio",
               items: [
                 "Waveform ≈ **10 MB / min** (stereo, 44.1 kHz).",
-                "Spectrogram ≈ **20 MB / min** (1024 window, 512 hop) — carries timbre and harmony, still huge.",
+                "Spectrogram ≈ **20 MB / min** (1024 window, 512 hop): carries timbre and harmony, still huge.",
                 "Early attempts: SampleRNN; Holly Herndon's *Proto* (2019) used a \"Spawn\" AI for an alien-sounding voice.",
               ],
             },
@@ -146,12 +146,12 @@ export const sunoLectureUnit: Unit = {
         {
           id: "neural-codecs",
           title: "Neural audio codecs",
-          lede: "The fix for audio's size — and the reason a Transformer can model music at all.",
+          lede: "The fix for audio's size, and the reason a Transformer can model music at all.",
           blocks: [
             {
               type: "keypoints",
               items: [
-                "Train an embedding network to learn a compression format. The embedding space also lets you compare chunk similarity — useful for retrieval, conditioning, and alignment.",
+                "Train an embedding network to learn a compression format. The embedding space also lets you compare chunk similarity, useful for retrieval, conditioning, and alignment.",
                 "**Encoder** → low-frame-rate discrete tokens. **RVQ quantizer** → codebook indices. **Decoder** → audio.",
                 "Bitrate: hi-fi MP3 ≈ 300 kbps, lossless WAV ≥ 1411 kbps; a neural codec reaches near-MP3 *subjective* quality at a **lower** bitrate.",
               ],
@@ -159,13 +159,13 @@ export const sunoLectureUnit: Unit = {
             {
               type: "figure",
               figure: "rvq-residual",
-              caption: "The RVQ stack again — each codebook quantizes the previous one's residual.",
+              caption: "The RVQ stack again: each codebook quantizes the previous one's residual.",
             },
             {
               type: "keypoints",
               tone: "result",
               items: [
-                "The payoff: the generative model now handles **50–100 tokens per second** instead of 44,100 samples.",
+                "The payoff: the generative model now handles **50 to 100 tokens per second** instead of 44,100 samples.",
               ],
             },
           ],
@@ -180,9 +180,9 @@ export const sunoLectureUnit: Unit = {
               type: "keypoints",
               title: "Three token types",
               items: [
-                "**MuLan tokens** — from a joint audio–text embedding, RVQ-quantized.",
-                "**Semantic tokens** — from w2v-BERT's intermediate layer, then k-means quantized.",
-                "**Acoustic tokens** — from a SoundStream encoder + RVQ.",
+                "**MuLan tokens**: from a joint audio-text embedding, RVQ-quantized.",
+                "**Semantic tokens**: from w2v-BERT's intermediate layer, then k-means quantized.",
+                "**Acoustic tokens**: from a SoundStream encoder + RVQ.",
               ],
             },
             {
@@ -195,7 +195,7 @@ export const sunoLectureUnit: Unit = {
               title: "Text conditioning",
               items: [
                 "Audio and text are mapped into **one shared embedding space** (MuLan), trained on (audio, text) pairs so matched pairs sit close together.",
-                "So you can prompt with **either** text or audio — both become a vector in the same space.",
+                "So you can prompt with **either** text or audio; both become a vector in the same space.",
               ],
             },
           ],
@@ -211,7 +211,7 @@ export const sunoLectureUnit: Unit = {
               items: [
                 "Text-promptable. Output length is **hard to control**.",
                 "Need discrete tokens in.",
-                "Generation is **sequential** — attention shapes what comes next.",
+                "Generation is **sequential**: attention shapes what comes next.",
                 "Memory-heavy.",
               ],
             },
@@ -221,7 +221,7 @@ export const sunoLectureUnit: Unit = {
               items: [
                 "Text-promptable. Output length is **usually fixed**.",
                 "Takes continuous input.",
-                "Generates a **whole block at once** — not strictly ordered.",
+                "Generates a **whole block at once**: not strictly ordered.",
                 "Compute-heavy.",
               ],
             },
@@ -239,7 +239,7 @@ export const sunoLectureUnit: Unit = {
       id: "building-a-platform",
       title: "Building a generative music platform",
       summary:
-        "The engineering reality — inference cost, evaluation you can't automate, bots, dataset bias. And the weird, delightful things users do with a model that has bugs.",
+        "The engineering reality: inference cost, evaluation you can't automate, bots, dataset bias. And the weird, delightful things users do with a model that has bugs.",
       slides: [
         {
           id: "challenges",
@@ -248,11 +248,11 @@ export const sunoLectureUnit: Unit = {
             {
               type: "keypoints",
               items: [
-                "**Inference efficiency** — hundreds of requests a second, no downtime allowed. Optimise inference speed aggressively or the GPU bill explodes; a core ML-team focus.",
-                "**Meaningful evaluation** — low loss ≠ catchy or interesting. Scoring \"good\", \"diverse\", \"cover quality\" still comes down to human listening plus internal metrics.",
-                "**Botting** — users fake play counts and steal API access.",
-                "**Diversity & bias** — the dataset skews Western; low-resource languages and niche genres are hard to evaluate (Suno leans on Discord community feedback).",
-                "**User guidance** — how do you teach people to use a complex AI tool?",
+                "**Inference efficiency**: hundreds of requests a second, no downtime allowed. Optimise inference speed aggressively or the GPU bill explodes; a core ML-team focus.",
+                "**Meaningful evaluation**: low loss ≠ catchy or interesting. Scoring \"good\", \"diverse\", \"cover quality\" still comes down to human listening plus internal metrics.",
+                "**Botting**: users fake play counts and steal API access.",
+                "**Diversity & bias**: the dataset skews Western; low-resource languages and niche genres are hard to evaluate (Suno leans on Discord community feedback).",
+                "**User guidance**: how do you teach people to use a complex AI tool?",
               ],
             },
           ],
@@ -265,9 +265,9 @@ export const sunoLectureUnit: Unit = {
             {
               type: "keypoints",
               items: [
-                "**\"The Shimmer\"** — Suno v4 had a bug producing a harsh ~12 kHz sizzle. Users loved it, called it \"Shimmer\" or \"Laser\", and tried to prompt for it on purpose.",
-                "**Weird genre combos** — users love combinations absent from the training data: \"1940s Techno\", \"Baroque Dubstep\".",
-                "**Negative prompting** — built to strip guitar or vocals. Users found that `[Negative: Music, Notes, Harmony, Melody]` makes the model collapse into interesting glitch / noise textures. Sara likes this too.",
+                "**\"The Shimmer\"**: Suno v4 had a bug producing a harsh ~12 kHz sizzle. Users loved it, called it \"Shimmer\" or \"Laser\", and tried to prompt for it on purpose.",
+                "**Weird genre combos**: users love combinations absent from the training data: \"1940s Techno\", \"Baroque Dubstep\".",
+                "**Negative prompting**: built to strip guitar or vocals. Users found that `[Negative: Music, Notes, Harmony, Melody]` makes the model collapse into interesting glitch / noise textures. Sara likes this too.",
               ],
             },
           ],
@@ -297,7 +297,7 @@ export const sunoLectureUnit: Unit = {
                 {
                   q: "Is this real creativity?",
                   a: [
-                    "**Sara** — today's models mostly **interpolate** existing genres and ideas. Nobody has yet seen real **extrapolation** — a genuinely new musical form outside the training distribution.",
+                    "**Sara**: today's models mostly **interpolate** existing genres and ideas. Nobody has yet seen real **extrapolation**: a genuinely new musical form outside the training distribution.",
                   ],
                 },
               ],

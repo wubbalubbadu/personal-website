@@ -2,7 +2,7 @@ import type { Note } from "./index";
 
 /**
  * VidMusician: Video-to-Music Generation with Semantic-Rhythmic Alignment via
- * Hierarchical Visual Features. Reading notes — the interesting move is doing
+ * Hierarchical Visual Features. Reading notes. The interesting move is doing
  * semantic *and* rhythmic conditioning on a fully frozen MusicGen, training
  * ~25M parameters instead of a backbone.
  */
@@ -26,8 +26,8 @@ export const vidMusician: Note = {
           type: "keypoints",
           title: "A soundtrack has to match two different things",
           items: [
-            "**Semantics** — theme, atmosphere, instrumentation. Slow-moving; a scene's *feel* changes over seconds, not frames.",
-            "**Rhythm** — accents and hits landing on cuts and strong motion. Needs near-frame-accurate placement.",
+            "**Semantics**: theme, atmosphere, instrumentation. Slow-moving; a scene's *feel* changes over seconds, not frames.",
+            "**Rhythm**: accents and hits landing on cuts and strong motion. Needs near-frame-accurate placement.",
             "Most prior V2M handles one or the other. Motion-driven methods (dance, gait) get rhythm but only for human-centred video, not ads or animation.",
           ],
         },
@@ -37,7 +37,7 @@ export const vidMusician: Note = {
           tone: "warn",
           items: [
             "The music quality people actually want lives in large text-to-music models (MusicGen). Retraining a backbone on V2M data is expensive and tends to lose it.",
-            "Prior conditioning is at the **cross-attention level only** — too coarse to place an accent on a specific music token without disturbing harmony and arrangement.",
+            "Prior conditioning is at the **cross-attention level only**, too coarse to place an accent on a specific music token without disturbing harmony and arrangement.",
           ],
         },
       ],
@@ -54,16 +54,16 @@ export const vidMusician: Note = {
         {
           type: "keypoints",
           items: [
-            "**Foundational model** — pretrained MusicGen: an autoregressive decoder over EnCodec tokens. Fully frozen.",
-            "**Semantic Conditioning Module** — global visual features → new cross-attention.",
-            "**Rhythm Conditioning Module** — local visual features → in-attention inside the self-attention stack.",
+            "**Foundational model**: pretrained MusicGen: an autoregressive decoder over EnCodec tokens. Fully frozen.",
+            "**Semantic Conditioning Module**: global visual features → new cross-attention.",
+            "**Rhythm Conditioning Module**: local visual features → in-attention inside the self-attention stack.",
           ],
         },
       ],
     },
     {
       id: "semantic",
-      title: "Semantic branch — video frames as pseudo-text",
+      title: "Semantic branch: video frames as pseudo-text",
       lede: "1 fps CLIP features, pushed through T5 so MusicGen reads them like a prompt.",
       blocks: [
         {
@@ -79,9 +79,9 @@ export const vidMusician: Note = {
           type: "keypoints",
           title: "Map into T5's text-embedding space",
           items: [
-            "**Embedding Manager $E(\\cdot)$** — a linear layer placing each $s_i$ in T5's input space.",
-            "**T5 encoder $T(\\cdot)$** — LoRA-tuned so it treats these *visual pseudo-tokens* as if they were text embeddings.",
-            "**Projector $P(\\cdot)$** — maps T5's output to the conditioning dimension MusicGen expects.",
+            "**Embedding Manager $E(\\cdot)$**: a linear layer placing each $s_i$ in T5's input space.",
+            "**T5 encoder $T(\\cdot)$**: LoRA-tuned so it treats these *visual pseudo-tokens* as if they were text embeddings.",
+            "**Projector $P(\\cdot)$**: maps T5's output to the conditioning dimension MusicGen expects.",
           ],
         },
         { type: "formula", tex: "F_S = P\\big(T(E(V_S))\\big)" },
@@ -97,14 +97,14 @@ export const vidMusician: Note = {
     },
     {
       id: "rhythm-signal",
-      title: "Rhythm branch — change is the signal",
+      title: "Rhythm branch: change is the signal",
       lede: "How do you tell a music token \"the picture just jumped here, put an accent\"?",
       blocks: [
         {
           type: "keypoints",
           title: "Extract",
           items: [
-            "Same video at **25 fps**, through the same CLIP-ViT — but keep the **patch** features, not `[CLS]`.",
+            "Same video at **25 fps**, through the same CLIP-ViT, but keep the **patch** features, not `[CLS]`.",
             "Patch features react sharply to motion inside a shot and to things entering or leaving frame. Their **rate of change** is what tracks rhythm.",
           ],
         },
@@ -121,7 +121,7 @@ export const vidMusician: Note = {
     },
     {
       id: "in-attention",
-      title: "Rhythm branch — in-attention, not cross-attention",
+      title: "Rhythm branch: in-attention, not cross-attention",
       blocks: [
         {
           type: "prose",
@@ -141,20 +141,20 @@ export const vidMusician: Note = {
           type: "aside",
           variant: "intuition",
           title: "Why Zero-Linear",
-          text: "It starts at zero, so at initialisation the rhythm branch is a no-op. It can only *gradually* learn to nudge timing — it never abruptly overwrites the backbone's harmony and arrangement.",
+          text: "It starts at zero, so at initialisation the rhythm branch is a no-op. It can only *gradually* learn to nudge timing; it never abruptly overwrites the backbone's harmony and arrangement.",
         },
       ],
     },
     {
       id: "training",
-      title: "Training — two stages, backbone frozen",
+      title: "Training: two stages, backbone frozen",
       blocks: [
         {
           type: "keypoints",
           items: [
             "MusicGen's autoregressive decoder is frozen the whole way through.",
-            "**Stage 1** — train the semantic module only.",
-            "**Stage 2** — add the rhythm module, initialised so $F_R^{(j)} = 0$, so Stage-1 semantics survive the hand-off.",
+            "**Stage 1**: train the semantic module only.",
+            "**Stage 2**: add the rhythm module, initialised so $F_R^{(j)} = 0$, so Stage-1 semantics survive the hand-off.",
           ],
         },
         {
@@ -175,8 +175,8 @@ export const vidMusician: Note = {
         {
           type: "keypoints",
           items: [
-            "**3839** video–music clips: promo videos, commercials, compilations, animation.",
-            "Deliberately *not* dance or performance footage — the point is to cover video where no human body is driving the rhythm.",
+            "**3839** video-music clips: promo videos, commercials, compilations, animation.",
+            "Deliberately *not* dance or performance footage: the point is to cover video where no human body is driving the rhythm.",
           ],
         },
         {

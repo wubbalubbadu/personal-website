@@ -5,11 +5,11 @@
 /* No ring or border, ever (Nov 14), matching the tempo pill. */
 .rep-pill:has(input:focus){background:#f7deeb}
 .rep-pill__mark{flex:none;width:14px;height:12px;margin-right:2px;fill:none;stroke:#b56a90;stroke-width:1.5;stroke-linecap:round}
-.rep-pill__step{width:18px;height:18px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#b56a90;font:600 13px/1 inherit;cursor:pointer;padding:0}
+.rep-pill__step{width:18px;height:18px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#b56a90;cursor:pointer;padding:0}
 .rep-pill__step:hover:not(:disabled),.rep-pill__step:focus-visible{outline:none;background:#f2cfe1;color:#8a3d63}
 .rep-pill__step:disabled{opacity:.35;cursor:default}
 .rep-pill__value{display:inline-flex;align-items:center;padding:0 1px}
-.rep-pill__value input{width:3ch;border:0;background:transparent;padding:0;font:700 13px/1 inherit;color:inherit;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;cursor:pointer}
+.rep-pill__value input{width:3ch;border:0;background:transparent;padding:0;color:inherit;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;cursor:pointer}
 .rep-pill__value input::-webkit-outer-spin-button,.rep-pill__value input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .rep-pill__value input:focus{outline:none;cursor:text}
 /* All-time count to the right of the pill (RepTotal): plain text in the pill's pink, no background. */

@@ -3,7 +3,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {STATUSES,STATUS_LABELS,STATUS_TONES,setStatus,useStatuses} from "../lib/musicStatus";
-import "./status-button.css";
 
 /**
  * How the studio keeps things (there is no star): put a piece, a book or an

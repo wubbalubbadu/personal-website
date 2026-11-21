@@ -1,16 +1,19 @@
 "use client";
 
 import "./learning-log.css";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { aiMusic } from "./content/ai-music";
 import { notes, noteIds, getNote, type Note } from "./content/notes";
 import { researchMaps, researchIds, getResearch } from "./content/research";
 import ResearchView from "./view/ResearchView";
 import ContentsPage from "./view/ContentsPage";
 import type { Chapter } from "./content/types";
-import { RichText } from "./view/rich";
-import Reader from "./view/Reader";
-import Slides from "./view/Slides";
+import { InlineText as RichText } from "./view/inline";
+// The reader and slides bring KaTeX, the figures and all the widgets. The hub and the course landing need none of
+// it, and the server always renders the hub (the hash routing starts at "index"), so both load on first open of a
+// chapter or note. Was one 594 kB chunk on every visit until Nov 20.
+const Reader = lazy(() => import("./view/Reader"));
+const Slides = lazy(() => import("./view/Slides"));
 import { useProgress } from "./view/useProgress";
 import { useNoteProgress } from "./view/useNoteProgress";
 
@@ -174,6 +177,7 @@ export default function LearningLog() {
         ) : null}
       </header>
 
+      <Suspense fallback={null}>
       {note ? (
         <NoteView key={note.id} note={note} mode={mode} index={slideIdx} onIndex={setIdx} onExit={goIndex} />
       ) : !chapter ? (
@@ -194,6 +198,7 @@ export default function LearningLog() {
           onExit={exitChapter}
         />
       )}
+      </Suspense>
     </div>
   );
 }

@@ -4,8 +4,6 @@ import Link from "next/link";
 import {openPracticeTool} from "../PracticeAudio";
 import {TunerPreview,MetronomePreview,DronePreview,TendencyPreview} from "../ToolPreviews";
 import {useLanguage} from "../i18n/LanguageContext";
-import "../home-preview-cards.css";
-import "../components/preview-grid.css";
 import "./tools.css";
 
 /**

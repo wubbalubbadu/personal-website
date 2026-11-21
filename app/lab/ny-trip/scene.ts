@@ -617,20 +617,32 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reduced: boolean }
 
     renderer.render(scene, camera);
 
-    for (const [id, el] of labels) {
+    // Declutter: named labels (hotel, station, the open pin, you) always show and go first; a plain
+    // emoji pin that would land on a label already placed hides until the camera gives it room.
+    const placed: { l: number; r: number; t: number; b: number }[] = [];
+    const order = [...labels].map(([id, el]) => ({ id, el, named: !!el.querySelector("b"), bw: el.offsetWidth, bh: el.offsetHeight }));
+    order.sort((a, b) => Number(b.named) - Number(a.named));
+    for (const { id, el, named, bw, bh } of order) {
       const p = labelAt.get(id);
-      if (!p) continue;
+      if (!p) { el.style.visibility = "hidden"; continue; }
       tmp.copy(p).project(camera);
-      const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
+      const x = ((tmp.x + 1) / 2) * w, y = ((1 - tmp.y) / 2) * h;
+      const box = { l: x - bw / 2, r: x + bw / 2, t: y - bh, b: y };
+      const onScreen = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
+      const pad = 4;
+      const crowded = !named && placed.some((o) => box.l < o.r - pad && box.r > o.l + pad && box.t < o.b - pad && box.b > o.t + pad);
+      const vis = onScreen && !crowded;
+      if (vis) placed.push(box);
       el.style.visibility = vis ? "" : "hidden";
-      el.style.transform = `translate3d(${((tmp.x + 1) / 2) * w}px, ${((1 - tmp.y) / 2) * h}px, 0) translate(-50%, -100%)`;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -100%)`;
     }
   }
   raf = requestAnimationFrame(frame);
 
   return {
     bindLabel(id, el) {
-      if (el) labels.set(id, el);
+      // Hidden until the first frame places it, so it never flashes in the top-left corner.
+      if (el) { el.style.visibility = "hidden"; labels.set(id, el); }
       else labels.delete(id);
     },
     setPins(pins) {

@@ -24,7 +24,6 @@
   .studio-route :is(.studio-main,.library-main,.exercise-hub,.practice-page,.studio-page,.theory-home,.fingering-chart,.roadmap-page,.breathing-lab){padding-top:calc(var(--phone-nav) + 14px)!important;padding-bottom:calc(40px + env(safe-area-inset-bottom))!important}
   .studio-route .home-content{padding-top:0!important}
   .studio-route :is(.library-page-header,.exercise-hub__header,.practice-page__header,.studio-page__head,.theory-home__header,.fingering-chart__header){padding-top:0!important}
-  .book-page__back{margin-top:0!important}
   /* Filter chips: one row you swipe, not three wrapped rows. */
   .studio-route .category-tabs{flex-wrap:nowrap!important;overflow-x:auto;margin-right:-16px;padding-right:16px}
   .studio-route .category-tabs button{flex:0 0 auto}
@@ -70,10 +69,10 @@
           the page controls (‹ 1/3 › ⤢) as one compact group on the right.
      The wrappers around these are display:contents on a phone, so the
      buttons are the bar's own flex items and `order` places them. */
-  body .restored-reader .practice-bar::after{content:"";order:7;flex-basis:100%;height:0}
+  body .restored-reader .practice-bar::after{order:7;flex-basis:100%;height:0}
   body .restored-reader .practice-bar .transport>button:not(.reader-tap){order:2}
   body .restored-reader .practice-bar .tempo-group{order:4}
-  body .restored-reader .practice-bar .tempo-group>.tool{font-size:0!important;min-width:0!important}
+  body .restored-reader .practice-bar .tempo-group>.tool{font-size:0!important}
   body .restored-reader .practice-bar .reader-tap{order:5}
   body .restored-reader .practice-bar .transport-menu{order:6}
   body .restored-reader .practice-bar .reader-popover-anchor{order:8}
@@ -205,8 +204,8 @@ html body .reader-settings-panel .scale-book__set.is-active .scale-book__set-ope
   html body .studio-route .lesson-shell .lesson-scene{justify-content:flex-start!important;padding-top:28px}
   html body .studio-route .lesson-shell .lesson-talk{margin-top:auto}
   html body .studio-route .lesson-shell .lesson-bubble{min-height:96px}
-  html body .studio-route .lesson-shell .lesson-next{background:#e7eee3!important;color:#40553d!important}
-  html body .studio-route .lesson-shell .lesson-next:hover{background:#dce8d7!important}
+  html body .studio-route .lesson-shell .lesson-next{background:#edf1f5!important;color:#292a33!important}
+  html body .studio-route .lesson-shell .lesson-next:hover{background:#e2e8ef!important}
 }
 
 /* The shorter Scales sheet: rows of choices swipe sideways instead of
@@ -231,7 +230,7 @@ html body .reader-settings-panel .scale-book__set.is-active .scale-book__set-ope
     display:grid!important;grid-template-columns:76px minmax(0,1fr);align-items:center;column-gap:8px;row-gap:10px;
   }
   body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__section-body>:not(.scale-book__field-label):not(.scale-book__field-label + *){grid-column:1/-1}
-  body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__section-body>.scale-book__field-label{margin:0!important;line-height:1.25;color:#85868e}
+  body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__section-body>.scale-book__field-label{margin:0!important;line-height:1.25;color:#6b6d76}
   body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__section-body>.scale-book__field-label+:is(.scale-book__ranges,.scale-book__sets){margin:0 -14px 0 0!important;padding:0 14px 2px 0!important}
   body .reader-settings-panel:has(.scale-book__phone-tabs) .reader-settings-reset{min-height:0!important}
 }
@@ -357,7 +356,7 @@ html body .restored-reader .markup-row-surface.annotation-toolbar .markup-icon{b
 @media(max-width:760px){
   /* The metronome's "on" is a rounded square inside the pill, not a block
      reaching its edges. */
-  html body .restored-reader .practice-bar .tempo-group>.tool{width:38px!important;flex:0 0 38px!important;padding:4px!important;background-clip:content-box!important;border-radius:14px!important}
+  html body .restored-reader .practice-bar .tempo-group>.tool{flex:0 0 38px!important;padding:4px!important;background-clip:content-box!important;border-radius:14px!important}
   html body .restored-reader .practice-bar .tempo-group>.tool.on{background-color:var(--studio-on-bg)!important;border-radius:14px!important}
 }
 @media(max-width:760px){
@@ -400,9 +399,9 @@ html body .restored-reader .markup-row-surface.annotation-toolbar .markup-icon{b
   html body .reader-settings-panel .scale-book__disclosure{font-size:0!important;width:8px;height:8px;border-right:1.6px solid #9a9ca3;border-bottom:1.6px solid #9a9ca3;transform:rotate(-45deg);margin-right:4px}
   html body .reader-settings-panel .scale-book__section-summary[aria-expanded="true"] .scale-book__disclosure{transform:rotate(45deg)}
   html body .reader-settings-panel .scale-book__section-body{padding:0 0 14px!important;margin:0!important}
-  html body .reader-settings-panel .scale-book__field-label{margin:10px 0 6px!important;padding:0!important;font-size:12.5px;color:#85868e}
+  html body .reader-settings-panel .scale-book__field-label{margin:10px 0 6px!important;padding:0!important;font-size:12.5px;color:#6b6d76}
   html body .reader-settings-panel .scale-book__section-body>.scale-book__field-label:first-child{margin-top:0!important}
-  html body .reader-settings-panel .scale-book__save-button:hover{background:#dce8d7!important}
+  html body .reader-settings-panel .scale-book__save-button:hover{background:#e2e8ef!important}
 }
 @media(min-width:761px){
   /* Sections had their own rounded corners, which bent the dividers into
@@ -425,10 +424,10 @@ html body .reader-settings-panel .scale-book__save{
 html body .reader-settings-panel .scale-book__save-field{flex:1;min-width:0;display:block!important}
 html body .reader-settings-panel .scale-book__save-field>span{display:none!important}
 html body .reader-settings-panel .scale-book__save-field input{width:100%;height:34px!important;border:0!important;background:transparent!important;padding:0!important;font-size:14px;color:#292a33;outline:0;box-shadow:none!important}
-html body .reader-settings-panel .scale-book__save-button{height:32px!important;padding:0 14px!important;border-radius:9px!important;align-self:center!important;background:#e7eee3!important;color:#40553d!important;font-size:13px!important;font-weight:500!important}
+html body .reader-settings-panel .scale-book__save-button{height:32px!important;padding:0 14px!important;border-radius:9px!important;align-self:center!important;background:#edf1f5!important;color:#292a33!important;font-size:13px!important;font-weight:500!important}
 html body .reader-settings-panel .reader-settings-reset{
   display:block!important;width:auto!important;height:auto!important;min-height:0!important;margin:10px 2px 0 auto!important;padding:2px 0!important;
-  border:0!important;border-radius:0!important;background:none!important;color:#85868e!important;font-size:12.5px!important;font-weight:500!important;
+  border:0!important;border-radius:0!important;background:none!important;color:#6b6d76!important;font-size:12.5px!important;font-weight:500!important;
 }
 
 /* Touch screens keep :hover on whatever was last tapped, which left the
@@ -438,7 +437,7 @@ html body .reader-settings-panel .reader-settings-reset{
   html body .restored-reader .practice-bar .reader-pages>button:hover{background-color:transparent!important}
 }
 @media(max-width:760px){
-  html body .reader-settings-panel:has(.scale-book__phone-tabs) .reader-settings-reset{background:none!important;height:auto!important;padding:2px 0!important;margin:8px 2px 0 auto!important;color:#85868e!important;font-size:12.5px!important}
+  html body .reader-settings-panel:has(.scale-book__phone-tabs) .reader-settings-reset{background:none!important;height:auto!important;padding:2px 0!important;margin:8px 2px 0 auto!important;color:#6b6d76!important;font-size:12.5px!important}
   html body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__save{padding:4px 4px 4px 12px!important;align-items:center!important}
   html body .reader-settings-panel:has(.scale-book__phone-tabs) :is(.scale-book__save-field input,.scale-book__save-button){height:34px!important}
 }
@@ -496,7 +495,7 @@ html body .recorder-pop header span{font-size:14px!important;font-weight:600;let
 html body .recorder-pop header button{width:28px;height:28px;border:0;background:none!important;color:#8a8d94;font-size:20px;line-height:1;cursor:pointer}
 html body .recorder-pop header button:hover{color:#292a33}
 html body .recorder-pop p{margin:0;font-size:13px!important;color:#6f7178!important;line-height:1.4}
-html body .recorder-pop small{font-size:12px!important;color:#85868e!important}
+html body .recorder-pop small{font-size:12px!important;color:#6b6d76!important}
 @media(max-width:760px){
   html body .recorder-pop{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;z-index:300!important}
 }
@@ -519,12 +518,12 @@ html body .recorder-pop small{font-size:12px!important;color:#85868e!important}
 @media(prefers-reduced-motion:reduce){.record-stop{animation:none}}
 html body .restored-reader .practice-bar .record-button.active{color:#c23a2d!important}
 html body .recorder-pop header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-html body .recorder-pop header small{font-size:13px!important;color:#85868e!important;font-variant-numeric:tabular-nums;margin:0!important}
+html body .recorder-pop header small{font-size:13px!important;color:#6b6d76!important;font-variant-numeric:tabular-nums;margin:0!important}
 html body .recorder-pop audio{width:100%;height:40px;margin:12px 0 10px}
 html body .recorder-pop .recorder-actions{display:flex;gap:8px}
 html body .recorder-pop .recorder-actions button{flex:1;height:40px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
 html body .recorder-pop .recorder-delete{background:#edf1f5;color:#b04a3c}
-html body .recorder-pop .recorder-save{background:#e7eee3;color:#40553d}
+html body .recorder-pop .recorder-save{background:#edf1f5;color:#292a33}
 html body .recorder-pop .recorder-note{display:block;margin-top:8px;text-align:center}
 
 /* Scales keeps its rainbow icon and word but loses the spinning border
@@ -588,8 +587,6 @@ html body .reader-settings-panel .scale-book__metronome>button.scale-book__row-t
 html body .reader-settings-panel .scale-book__metronome>button.scale-book__row-tool svg{width:18px!important;height:18px!important}
 html body .reader-settings-panel .scale-book__metronome>button.scale-book__row-tool.on{color:var(--studio-on-ink)!important;background:var(--studio-on-bg)!important;background-clip:content-box!important;padding:3px!important}
 html body .reader-settings-panel .scale-book__metronome>button:hover:not(:disabled){color:#292a33!important}
-html body .reader-settings-panel .scale-book__tempo-field input{width:38px!important;background:transparent!important;padding:0!important;font-size:15px!important;font-weight:600!important;color:#292a33!important;text-align:center}
-html body .reader-settings-panel .scale-book__tempo-field input:focus{outline:2px solid rgba(41,42,51,.2)!important;outline-offset:0}
 
 /* The playback cursor (components/playbackCursor.ts): a soft purple line
    that moves through the music while Listen plays. */
@@ -615,7 +612,7 @@ html body .reader-settings-panel .scale-book__save-new{background:#fff!important
   html:root body .restored-reader .practice-bar .tool-group{order:1!important}
   html:root body .restored-reader .practice-bar .transport>button.tool:not(.smart-drone-trigger){order:1!important}
   html:root body .restored-reader .practice-bar .score-recorder{order:2!important;margin:0!important}
-  html:root body .restored-reader .practice-bar .transport-pill{order:3!important;display:flex!important;align-items:center;gap:0;padding:2px;border-radius:14px;background:#edf1f5;flex:0 0 auto}
+  html:root body .restored-reader .practice-bar .transport-pill{order:3!important;display:flex!important;align-items:center;gap:0;background:#edf1f5;flex:0 0 auto}
   /* The pill ends row 1. */
   html:root body .restored-reader .practice-bar .transport-pill::after{content:none}
   html:root body .restored-reader .practice-bar>.transport::after{content:"";order:4;flex-basis:100%;height:0}
@@ -736,13 +733,13 @@ html:root body .restored-reader .reader-pages>button.tool{order:5!important}
   html:root body .restored-reader .practice-bar .reader-pages>button.tool{order:13!important;margin-left:6px!important}
 }
 @media(min-width:761px){
-  html:root body .restored-reader .reader-pages>span{min-width:0!important;width:auto!important;padding:0 4px!important;margin:0!important;flex:0 0 auto!important}
+  html:root body .restored-reader .reader-pages>span{width:auto!important;margin:0!important;flex:0 0 auto!important}
 }
 /* Phone, round four:
    - row 1: the metronome pill sits in the middle, Mark up/Record on its left, Drone on its right;
    - row 2: ‹ 1 / 3 › is the same grey pill as the top row's ‹ 1 / 15 › (same height, grey, corners, type); ⇡ and ⛶ stay plain icons. */
 @media(max-width:760px){
-  html:root body .restored-reader .practice-bar .transport-pill{margin-left:auto!important;margin-right:auto!important}
+  html:root body .restored-reader .practice-bar .transport-pill{margin-left:auto!important}
   html:root body .restored-reader .practice-bar .reader-pages>button[aria-label="Previous page"],html:root body .restored-reader .practice-bar .reader-pages>button[aria-label="上一页"],
   html:root body .restored-reader .practice-bar .reader-pages>button[aria-label="Next page"],html:root body .restored-reader .practice-bar .reader-pages>button[aria-label="下一页"],
   html:root body .restored-reader .practice-bar .reader-pages>span{height:36px!important;background:#edf1f5!important;align-self:center}
@@ -791,9 +788,6 @@ html:root body .restored-reader .practice-bar .reader-popover-anchor>button[aria
    [ Piano only | Piano + flute ] and a small round play button. */
 html:root body .reader-play-card .reader-panel-heading{display:none!important}
 html:root body .reader-play-card .reader-play-row{display:flex;align-items:center;gap:8px}
-html:root body .reader-play-card .reader-choice{flex:1;display:flex!important;gap:0!important;padding:2px;border-radius:12px;background:#edf1f5}
-html:root body .reader-play-card .reader-choice>button{flex:1;height:36px!important;min-height:0!important;margin:0!important;padding:0 10px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#45464f!important;font-size:14px!important;font-weight:500!important;white-space:nowrap}
-html:root body .reader-play-card .reader-choice>button[aria-pressed="true"]{background:var(--studio-on-bg,#eee7f2)!important;color:var(--studio-on-ink,#79588e)!important}
 html:root body .reader-play-card .reader-play-start{flex:0 0 40px;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:12px!important;display:grid!important;place-items:center;background:#edf1f5!important;color:#292a33!important;font-size:0!important}
 html:root body .reader-play-card .reader-play-start:hover:not(:disabled){background:#e2e8ef!important}
 html:root body .reader-play-card .reader-play-start.on{background:var(--studio-on-bg,#eee7f2)!important;color:var(--studio-on-ink,#79588e)!important}
@@ -846,7 +840,7 @@ html body .osmd-score .tricky-bar{fill:rgba(236,183,40,.2)}
   html:root body .restored-reader .practice-bar .tempo-group>.tool svg{width:20px!important;height:20px!important;flex-basis:20px!important}
   html:root body .restored-reader .practice-bar .tempo-group>.tool.on{background:var(--studio-on-bg,#eee7f2)!important;color:#79588e!important;border-radius:9px 0 0 9px!important}
   html:root body .restored-reader .practice-bar .tempo-group .tempo{height:38px!important;border-radius:0!important;padding:0 2px!important;gap:0!important}
-  html:root body .restored-reader .practice-bar .tempo .tempo-step{width:24px!important;height:38px!important;border-radius:0!important;background:transparent!important;color:#85868e!important}
+  html:root body .restored-reader .practice-bar .tempo .tempo-step{width:24px!important;height:38px!important;border-radius:0!important;background:transparent!important;color:#6b6d76!important}
   html:root body .restored-reader .practice-bar .tempo input{width:34px!important;color:#292a33!important;font-size:16px!important}
   html:root body .restored-reader .practice-bar .reader-tap{height:38px!important;padding:0 10px 0 6px!important;font-size:13px!important}
   html:root body .restored-reader .practice-bar :is(.tempo-group>.tool,.tempo .tempo-step,.reader-tap):hover:not(:disabled){color:#292a33!important}
@@ -871,7 +865,6 @@ html:root body .restored-reader .practice-bar .transport-pill :is(.tempo-group>.
 /* Drone shows only its label; the small note line underneath was clipped by the bar. */
 html:root body .restored-reader .practice-bar .drone-tool small{display:none!important}
 /* Scale Studio's header line (Major scales · Two octaves · 12 keys) is its title; it had room to be larger. */
-@media(min-width:761px){html:root body .restored-reader .topbar .scale-book__chapter-inline{font-size:15px!important}}
 /* Cursor, Apple-style: buttons and controls keep the normal arrow; the hand is
    only for links that take you somewhere. Drag handles and draggable notes keep
    their grab cursors (excluded below). */
@@ -883,7 +876,7 @@ html:root body :is(a[href].book-stepper__arrow,a[href].back,a[href].detail-heade
    on hover (only the chevron darkens), so the box stays one piece [ metronome ⌄ − 63 + Tap ].
    !important only to override the toolbar's popover-button rules above. */
 html:root body .restored-reader .practice-bar .tempo-group>.reader-popover-anchor{display:flex!important;align-self:center!important;margin:0!important}
-html:root body .restored-reader .practice-bar .tempo-group .metronome-options{display:grid!important;place-items:center!important;width:20px!important;min-width:20px!important;height:38px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:rgba(41,42,51,.05)!important;box-shadow:none!important;color:#85868e!important;transform:none!important;align-self:stretch!important}
+html:root body .restored-reader .practice-bar .tempo-group .metronome-options{display:grid!important;place-items:center!important;width:20px!important;min-width:20px!important;height:38px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:rgba(41,42,51,.05)!important;box-shadow:none!important;color:#6b6d76!important;transform:none!important;align-self:stretch!important}
 html:root body .restored-reader .practice-bar .tempo-group .metronome-options:hover,html:root body .restored-reader .practice-bar .tempo-group .metronome-options[aria-expanded="true"]{background:rgba(41,42,51,.05)!important;color:#292a33!important}
 html:root body .restored-reader .practice-bar .tempo-group .metronome-options svg{width:17px!important;height:17px!important;flex:0 0 17px!important;stroke-width:2.1}
 /* The Steady click buttons' padding; the icon's frame is cropped to the beat (SubdivisionIcon), so 26px of height is mostly notes. */
@@ -1011,7 +1004,6 @@ html body .reader-settings-panel .scale-book__set .scale-book__set-delete.scale-
    on the first row sits flush right, lined up with full screen below it. Score pages, Scale Studio and PDF pages. */
 @media(max-width:760px){
   html:root body .restored-reader .practice-bar.practice-bar{column-gap:0!important}
-  html:root body .restored-reader .practice-bar.practice-bar .transport-pill{margin-left:auto!important;margin-right:0!important}
   html:root body .restored-reader .practice-bar.practice-bar :is(.reader-view>.reader-popover-anchor,.drone-group,.reader-pages__top,.reader-pages__top+button,.reader-pages>button.tool){margin-left:auto!important;margin-right:0!important}
   html:root body .restored-reader .practice-bar.practice-bar .reader-view>.reader-popover-anchor:first-child{margin-left:0!important}
   html:root body .restored-reader .practice-bar.practice-bar .reader-pages>:is(span,button:not(.reader-pages__top):not(.tool)):not(.reader-pages__top+button){margin-left:0!important;margin-right:0!important}
@@ -1116,12 +1108,11 @@ html body .reader-settings-panel .scale-book__set .scale-book__set-delete.scale-
   html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool) :is(.transport>.tool,.transport-pill>.tool,.tempo-group>.tool,.drone-tool,.reader-view .tool,.phone-more__trigger):not(#_){width:32px!important;min-width:32px!important}
   html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool) .tempo .tempo-step:not(#_){width:22px!important;min-width:22px!important}
   html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool) .tempo :is(.tempo-field,input):not(#_){width:30px!important;min-width:30px!important}
-  html:root body .restored-reader .practice-bar.practice-bar:not(#_):has(.transport>.tool){padding-left:2px!important;padding-right:2px!important}
   html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool) .transport-pill:not(#_){padding-left:0!important;padding-right:0!important}
 
   /* The More sheet: plain rows, icon and name. */
   html:root body .phone-more__panel .phone-more__list{list-style:none;margin:0;padding:0 0 4px}
-  html:root body .phone-more__panel .phone-more__list button{display:flex;align-items:center;gap:14px;width:100%;height:48px;padding:0 4px;border:0;border-radius:0;background:transparent!important;color:#292a33;font:inherit;font-size:15px;font-weight:400;text-align:left}
+  html:root body .phone-more__panel .phone-more__list button{display:flex;align-items:center;gap:14px;width:100%;padding:0 4px;border:0;border-radius:0;background:transparent!important;color:#292a33;font:inherit;font-size:15px;font-weight:400;text-align:left}
   html:root body .phone-more__panel .phone-more__list span{display:grid;place-items:center;width:24px;height:24px;color:#5f6169}
   html:root body .phone-more__panel .phone-more__list svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   html:root body .phone-more__panel .phone-more__list svg[data-icon="record"]{fill:#d9584a;stroke:none}
@@ -1178,7 +1169,6 @@ html:root body .restored-reader .practice-bar .transport-pill :is(.tool,button):
   html:root body .restored-reader .practice-bar:not(#_):not(#_) .transport-pill .tempo-step{width:22px!important;min-width:22px!important}
   html:root body .restored-reader .practice-bar:not(#_):not(#_) .transport-pill :is(.tempo-field,input){width:32px!important;min-width:32px!important}
   html:root body .restored-reader .practice-bar:not(#_):not(#_) .transport-pill .metronome-options{width:18px!important;min-width:18px!important}
-  html:root body .restored-reader .practice-bar:not(#_):not(#_) :is(.tool,.phone-more__trigger):not(.transport-pill *){width:34px!important;min-width:34px!important}
   html:root body .restored-reader .workspace:not(:has(.topbar :is(.book-stepper,.format-switch)))>.practice-bar.practice-bar:not(#_):not(#_){padding-left:44px!important}
 }
 @media(max-width:760px){
@@ -1192,7 +1182,6 @@ html:root body .restored-reader .practice-bar .transport-pill :is(.tool,button):
    - The More sheet: 44px rows and no empty heading space, so Settings is never cut off at the bottom.
    - Every sheet: the first item starts right under the grip. */
 @media(max-width:760px){
-  html:root body .restored-reader .practice-bar:not(#_):not(#_) .scale-book__customize:is(:hover,:active,[aria-expanded="true"]),
   html:root body .restored-reader .practice-bar:not(#_):not(#_) .reader-popover-anchor>.tool:is(:hover,:active,[aria-expanded="true"]):not(.on){background:#edf1f5!important;background-color:#edf1f5!important;box-shadow:none!important}
   html:root body .reader-settings-panel.reader-settings-panel:has(.scale-book__phone-tabs){height:auto!important;max-height:74dvh!important}
   html:root body .reader-settings-panel .scale-panel .scale-book__section-body{gap:10px!important;padding-bottom:6px!important}
@@ -1217,4 +1206,50 @@ html:root body .restored-reader .practice-bar :is(.tool,button):focus{outline:no
 }
 @media(max-width:760px){
   html:root body .restored-reader .practice-bar:not(#_):not(#_):not(#_):not(:has(.transport>.tool)) :is(.tool,.phone-more__trigger):not(.transport-pill *){flex:0 0 34px!important;max-width:34px!important}
+}
+/* Nov 19: Listen (the first button straight in the transport pill) had no hover at all: the Nov 17 clear-all rule above
+   wiped it and only the tempo segments got theirs back. Same soft darkening as its neighbours. */
+@media(hover:hover) and (min-width:761px){html:root body .restored-reader .practice-bar .transport-pill>.tool:not(.on):not([aria-pressed="true"]):not(:disabled):not(#_):not(#_):not(#_):hover{background:rgba(41,42,51,.05)!important;background-color:rgba(41,42,51,.05)!important;color:#292a33!important}}
+/* Nov 19: every quiet panel action (.reader-settings-reset: Restore defaults, Hide or Show practice tempo on the page)
+   is the same small grey words at the panel's foot on every screen. A phone rule had turned the tempo one into a
+   slate button with green text. */
+html:root body .reader-settings-panel .reader-settings-reset.reader-settings-reset:not(#_){display:block!important;width:auto!important;height:auto!important;min-height:0!important;margin:10px 2px 0 auto!important;padding:2px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#6b6d76!important;font-size:12.5px!important;font-weight:500!important}
+@media(hover:hover){html:root body .reader-settings-panel .reader-settings-reset.reader-settings-reset:not(#_):hover{color:#292a33!important}}
+/* Tempos list rows: a little air between rows (they nearly touched). */
+html:root body .reader-settings-panel .scale-book__tempo-list.scale-book__tempo-list:not(#_){gap:6px!important}
+/* Nov 19: "+ Want to learn" after the reader title sat 4px from it, tighter than the dots between the title's own
+   words; give it the same breathing room. */
+html:root body .restored-reader .topbar .topbar-toolbar-slot+.status-button{margin-left:10px}
+
+/* Decision 13 (Nov 20, swappable: delete this block): tempo − and + were 26px wide, small for a finger. On touch
+   screens wider than a phone (iPad) they get 34px; desktop (mouse) and phones (row 1 is full) keep 26px. */
+@media(min-width:761px) and (pointer:coarse){
+  html:root body .restored-reader .practice-bar:not(#_) .tempo .tempo-step{width:34px!important;min-width:34px!important}
+}
+
+/* Nov 20: the narrowest phones (320px). The one reader row ran 33px past the screen, so the dots (More: Record,
+   tempo list, settings) could not be reached. Under 360px: 30px tool boxes, 31px Listen and metronome, slimmer tempo
+   steps and field, less edge padding. 375 and up are unchanged. Undo: delete this block. */
+@media(max-width:359px){
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_){padding-left:42px!important;padding-right:4px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tool,.phone-more__trigger):not(.transport-pill *){width:30px!important;min-width:30px!important;flex:0 0 30px!important;max-width:30px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_) .transport-pill>.tool,
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_) .tempo-group>.tool{width:31px!important;min-width:31px!important;flex:0 0 31px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_) .transport-pill .metronome-options{width:16px!important;min-width:16px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_) .transport-pill{margin-right:2px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_) .transport-pill .tempo-step{width:20px!important;min-width:20px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_) .transport-pill :is(.tempo-field,input){width:28px!important;min-width:28px!important}
+  /* Long tones (its own Pitch tool in front, eight items): 28px boxes and 18px steps, or the dots stay 23px off. */
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool){padding-left:40px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) :is(.tool,.phone-more__trigger):not(.transport-pill *),html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) .transport-pill>.tool,html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) .tempo-group>.tool{width:28px!important;min-width:28px!important;flex:0 0 28px!important;max-width:28px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) .transport-pill .tempo-step{width:18px!important;min-width:18px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) .transport-pill .metronome-options{width:14px!important;min-width:14px!important}
+}
+
+/* Nov 20, phone reader: tempo − / + were 22x36 and the metronome ▾ 18x16. They can't widen without crowding the row,
+   so each gets an invisible hit area 44px tall (and 2px wider each side). Nothing visible changes. Undo: delete. */
+@media(max-width:760px){
+  html body .practice-bar :is(.tempo-step,.metronome-options):not(#_){position:relative}
+  html body .practice-bar .tempo-step:not(#_)::before{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
+  html body .practice-bar .metronome-options:not(#_)::before{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
 }

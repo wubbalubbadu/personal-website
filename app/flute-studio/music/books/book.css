@@ -1,5 +1,8 @@
 /* A book's page: DetailHeader (components/detail-header.css), then its numbers. */
 .book-page__list{margin:8px 0 60px;border-bottom:1px solid #ececef}
+/* Decision 16 (Nov 20, swappable: delete this line): in a wide window the done tick sat about 1100px from the title;
+   the list stops at 760px, left-aligned with the header. */
+.book-page__list{max-width:760px}
 /* Nov 16: the Library row's exact measures (60px row, 16 / 600 title on a 20px line, 13px meta 4px under it, 9px
    above and below), and the done tick ends flush with the hairline like the Library's list dot. */
 .book-row{display:grid;grid-template-columns:minmax(0,1fr) 30px;column-gap:14px;align-items:center;border-top:1px solid #ececef}
@@ -11,9 +14,9 @@
 .book-page__list--plain{border-bottom:0}
 .book-page__list--plain .book-row{border-top:0}
 .book-page__list--plain .book-row__main{padding:9px 0}
-.book-row__copy small{display:block;margin-top:4px;color:#85868e;font-size:13px;line-height:1.3}
+.book-row__copy small{display:block;margin-top:4px;color:#6b6d76;font-size:13px;line-height:1.3}
 /* "Last opened" is grey words, not a green box. */
-body .book-page__list .book-row .tag-pill[data-tone]{height:auto;padding:0;background:transparent;color:#85868e;font-size:12px;font-weight:500}
+body .book-page__list .book-row .tag-pill[data-tone]{height:auto;padding:0;background:transparent;color:#6b6d76;font-size:12px;font-weight:500}
 .book-row__done{width:30px;height:30px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;color:#c7c8cd}
 @media (hover:hover) and (pointer:fine){.book-row__done:hover{background:#edf1f5;color:#8a8c93}}
 .book-row__done svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -21,12 +24,12 @@ body .book-page__list .book-row .tag-pill[data-tone]{height:auto;padding:0;backg
 .book-row__done[aria-pressed="true"] circle{fill:#e4ecdf}
 
 /* In the reader's header: "‹ No. 4 of 15 ›", to step through a book. */
-.book-stepper{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:0 4px;height:34px;border-radius:10px;background:#f4f4f5;color:#45464f;font-size:15px;font-weight:600;white-space:nowrap}
+.book-stepper{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:0 4px;height:34px;border-radius:10px;background:#edf1f5;color:#45464f;font-size:15px;font-weight:600;white-space:nowrap}
 .book-stepper__label{padding:0 4px;font-variant-numeric:tabular-nums}
 .book-stepper__arrow{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#686a72;text-decoration:none;line-height:1}
 /* The same drawn chevrons as the page turner, not typed characters. */
 .book-stepper__arrow svg{width:20px;height:20px;stroke-width:1.7}
-@media (hover:hover) and (pointer:fine){a.book-stepper__arrow:hover{background:#e7e7ea;color:#292a33}}
+@media (hover:hover) and (pointer:fine){a.book-stepper__arrow:hover{background:#e2e8ef;color:#292a33}}
 .book-stepper__arrow.is-off{opacity:.35}
 
 /* The page arrows sat right after the title, so they jumped sideways from one exercise to the next as the titles

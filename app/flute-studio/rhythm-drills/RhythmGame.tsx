@@ -6,6 +6,7 @@ import {useRhythmAudio} from '../theory/rhythm/useRhythmAudio';
 import {usePhoneNotation} from '../theory/usePhoneNotation';
 import {compileRhythm,gradeTaps,type TapMark} from '../theory/dots-and-ties/rhythmSequence';
 import {useLanguage} from '../i18n/LanguageContext';
+import DetailHeader from '../components/DetailHeader';
 import {barLength,fitsTier,makeTierRhythm,maxLength,shortestOf,tierTempo,TIERS,type DrillPattern,type Tier} from './drills';
 import realBarsJson from './real-bars.json';
 import '../theory/engraved-row.css';
@@ -122,7 +123,7 @@ export default function RhythmGame(){
     </div>
     <small>{tr(...tierInfo.includes)}</small>
   </div>;
-  if(!pattern||!data)return <main className="rd-game"><header className="rd-game__stats">{picker}</header></main>;
+  if(!pattern||!data)return <main className="rd-game"><DetailHeader title={tr('Rhythm drills','节奏训练')}/><header className="rd-game__stats">{picker}</header></main>;
 
   const judged=phase==='result';
   const top=pattern.top??4,clicks=Array.from({length:Math.round(span/pattern.beat)},(_,i)=>i);
@@ -140,6 +141,8 @@ export default function RhythmGame(){
   const padLabel=phase==='ready'?tr('Tap here or press any key to start','点这里或按任意键开始'):phase==='run'?(countIn>=0?tr('Count in','预备'):tr('Tap each note','每个音点一下')):tr('Tap or press any key for the next rhythm, R to try again','点一下或按任意键进入下一个节奏，按 R 再试一次');
 
   return <main className="rd-game">
+    {/* Nov 20: a page title like every other page (rule 9), the Technique map's DetailHeader without a back line. */}
+    <DetailHeader title={tr('Rhythm drills','节奏训练')}/>
     <header className="rd-game__stats">
       {picker}
       <div className="rd-game__stat"><b>{streak}</b><small>{tr('in a row','连续')}</small></div>

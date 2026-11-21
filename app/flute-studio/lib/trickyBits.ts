@@ -56,6 +56,10 @@ export const bitId=(pieceId:string,from:number,to:number)=>`${pieceId}:${from}-$
 export const findBit=(pieceId:string,from:number,to:number)=>readBits().find(bit=>bit.id===bitId(pieceId,from,to));
 
 /** Saves a range; saving the same range again keeps the original (and its history). The first tempo is the one on the metronome now. */
+/** A saved label ("12–15", printed bar numbers) as words for the screen: "12 to 15", or "12 至 15" in Chinese. The
+ *  label keeps its dash in storage (it syncs between devices); only what you read follows the no-dash copy rule. */
+export const barSpan=(label:string,zh:boolean)=>label.replace("–",zh?" 至 ":" to ");
+
 export function addBit(input:{pieceId:string;from:number;to:number;label:string;tempo?:number}){
   const id=bitId(input.pieceId,input.from,input.to),all=readBits();
   if(all.some(bit=>bit.id===id))return all.find(bit=>bit.id===id)!;

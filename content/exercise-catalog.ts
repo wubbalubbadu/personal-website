@@ -30,12 +30,6 @@ export type ExerciseEntry={
   techniques:string[];
   /** Exercises that are a page rather than a score have no printable part. */
   scorePath?:string|null;
-  /**
-   * The one tool in the list rather than a single drill — it earns the
-   * animated treatment in the hub. Keep this to a single entry; the effect
-   * only reads as "this one is different" while it is rare.
-   */
-  featured?:boolean;
 };
 
 export const exerciseCatalog:readonly ExerciseEntry[]=[
@@ -52,7 +46,6 @@ export const exerciseCatalog:readonly ExerciseEntry[]=[
     key:"Any key",
     description:"Major, minor, chromatic, whole-tone, diminished and augmented scales, as scales, arpeggios, seconds, thirds or fourths, across four flute ranges.",
     techniques:["scales","articulation","range"],
-    featured:true,
   },
   {
     id:"long-tones",
@@ -67,7 +60,6 @@ export const exerciseCatalog:readonly ExerciseEntry[]=[
     key:"C major",
     description:"A guided long-tone sequence for a centered sound and steady air.",
     techniques:["tone","air support","intonation"],
-    featured:true,
   },
   {
     id:"extended-techniques",
@@ -97,7 +89,6 @@ export const exerciseCatalog:readonly ExerciseEntry[]=[
     description:"Timed breathing sequences with a body view, for support and air control.",
     techniques:["breathing","air support"],
     scorePath:null,
-    featured:true,
   },
   {
     id:"tonguing-drills",

@@ -2,7 +2,7 @@ import type { Note } from "./index";
 
 /**
  * Video Echoed in Music (VeM): Semantic, Temporal, and Rhythmic Alignment for
- * Video-to-Music Generation. Reading notes — same goal as VidMusician but on a
+ * Video-to-Music Generation. Reading notes. Same goal as VidMusician but on a
  * latent-diffusion backbone, with a much deeper (three-level) video parse and a
  * masked cross-attention so each shot only conditions its own stretch of music.
  */
@@ -37,7 +37,7 @@ export const videoEchoedInMusic: Note = {
           type: "keypoints",
           tone: "result",
           items: [
-            "Those collapse onto **three levels** — Global, Storyboard, Frame.",
+            "Those collapse onto **three levels**: Global, Storyboard, Frame.",
             "Three modules: a **Hierarchical Video Parser** (perception), a **TB-Aligner + Adapter** (rhythm), and a **latent music diffusion** model (generation).",
             "Ships **TB-Match**, a dataset from e-commerce ads and short video, weighted toward rhythmic hit-points.",
           ],
@@ -46,7 +46,7 @@ export const videoEchoedInMusic: Note = {
     },
     {
       id: "global",
-      title: "Global level — what is this video about",
+      title: "Global level: what is this video about",
       blocks: [
         { type: "figure", figure: "v2m-three-levels", caption: "Each level of the parse maps to a different musical attribute and enters the diffusion model at a different place." },
         {
@@ -55,23 +55,23 @@ export const videoEchoedInMusic: Note = {
           items: [
             "**Qwen-VL-7B** → one global caption (\"A cinematic shot of a futuristic city with neon lights at night…\").",
             "**CLAP** text encoder → conditioning embedding $f_t^{C}$.",
-            "Sets **Theme / Atmosphere** for the whole score — sci-fi vs pastoral vs suspense.",
+            "Sets **Theme / Atmosphere** for the whole score: sci-fi vs pastoral vs suspense.",
           ],
         },
         {
           type: "keypoints",
-          title: "Music emotion recognition — training only",
+          title: "Music emotion recognition: training only",
           items: [
             "**Spleeter** → keep the instrumental stem.",
             "**MusicAgent** → up to 50 emotion / style tags (uplifting, tense, romantic, acoustic).",
-            "**CLAP** text encoder → $f_t^{T}$. Nudges **Instrumentation & Tonality** — an \"acoustic\" cue pushes toward guitar or piano, not synth.",
+            "**CLAP** text encoder → $f_t^{T}$. Nudges **Instrumentation & Tonality**; an \"acoustic\" cue pushes toward guitar or piano, not synth.",
           ],
         },
       ],
     },
     {
       id: "storyboard",
-      title: "Storyboard level — shot by shot",
+      title: "Storyboard level: shot by shot",
       blocks: [
         {
           type: "keypoints",
@@ -79,7 +79,7 @@ export const videoEchoedInMusic: Note = {
           items: [
             "**ResNet(2+1)D-18** finds shot boundaries by inter-frame dissimilarity → each shot's start $s_i$ and duration $d_i$.",
             "A learnable **continuous-time MLP** encodes those to $f_s^{story_i},\\, f_d^{story_i}$.",
-            "Tells the music *when* to change section — verse into chorus.",
+            "Tells the music *when* to change section, say verse into chorus.",
           ],
         },
         {
@@ -94,7 +94,7 @@ export const videoEchoedInMusic: Note = {
           type: "keypoints",
           title: "Visual features",
           items: [
-            "**MAViL** (Masked Audio-Video Learners) per shot → $f_v^{story_i}$, projected into a shared video–audio latent.",
+            "**MAViL** (Masked Audio-Video Learners) per shot → $f_v^{story_i}$, projected into a shared video-audio latent.",
             "MAViL was pretrained by aligning video with audio, so it pulls generated **timbre** toward the picture's texture.",
           ],
         },
@@ -141,7 +141,7 @@ export const videoEchoedInMusic: Note = {
     },
     {
       id: "tb-as",
-      title: "Frame level — is this cut also a beat?",
+      title: "Frame level: is this cut also a beat?",
       lede: "TB-As: Transition-Beat Aligner & Adapter.",
       blocks: [
         {
@@ -156,7 +156,7 @@ export const videoEchoedInMusic: Note = {
           type: "keypoints",
           title: "Aligner",
           items: [
-            "Supervision is the **intersection** $f_b^{frame} = f_b^{frame\\text{-}v} \\cap f_b^{frame\\text{-}m}$ — frames that are a cut *and* a beat.",
+            "Supervision is the **intersection** $f_b^{frame} = f_b^{frame\\text{-}v} \\cap f_b^{frame\\text{-}m}$: frames that are a cut *and* a beat.",
             "A **ResNet(2+1)D-18** learns to predict those \"transition-stomp\" frames from video alone. Frozen after training.",
           ],
         },
@@ -174,14 +174,14 @@ export const videoEchoedInMusic: Note = {
     },
     {
       id: "training",
-      title: "Training — three phases",
+      title: "Training: three phases",
       blocks: [
         {
           type: "keypoints",
           items: [
-            "**Phase 1** — pre-train the VAE (mel reconstruction) and the TB-Aligner (BCE) independently, then freeze both.",
-            "**Phase 2** — train the T-UNet + timing embedder on Global + Storyboard conditioning only, with TB-As bypassed. This is where SG-CAtt is learned. CLAP and MAViL stay frozen.",
-            "**Phase 3** — bring in the frozen Aligner, train just the TB-Adapter to bend accents onto the cuts. Music quality already exists from Phase 2, so this is only a nudge.",
+            "**Phase 1**: pre-train the VAE (mel reconstruction) and the TB-Aligner (BCE) independently, then freeze both.",
+            "**Phase 2**: train the T-UNet + timing embedder on Global + Storyboard conditioning only, with TB-As bypassed. This is where SG-CAtt is learned. CLAP and MAViL stay frozen.",
+            "**Phase 3**: bring in the frozen Aligner, train just the TB-Adapter to bend accents onto the cuts. Music quality already exists from Phase 2, so this is only a nudge.",
           ],
         },
       ],
@@ -194,10 +194,10 @@ export const videoEchoedInMusic: Note = {
           type: "keypoints",
           title: "Objective",
           items: [
-            "**Quality** — IS, FAD, KLD.",
-            "**Semantics** — CLAP score, LanguageBind score.",
-            "**Timing** — duration-weighted tw-CLAP / tw-LB.",
-            "**Rhythm** — BIoU (generated vs ground-truth beats), TBIoU (transitions vs beats within a 0.5 s window).",
+            "**Quality**: IS, FAD, KLD.",
+            "**Semantics**: CLAP score, LanguageBind score.",
+            "**Timing**: duration-weighted tw-CLAP / tw-LB.",
+            "**Rhythm**: BIoU (generated vs ground-truth beats), TBIoU (transitions vs beats within a 0.5 s window).",
           ],
         },
         { type: "formula", tex: "\\text{TBIoU} = \\dfrac{|T_v \\cap B_m|}{|T_v \\cup B_m|}", caption: "$T_v$ = video transition times, $B_m$ = music beat times." },
@@ -205,7 +205,7 @@ export const videoEchoedInMusic: Note = {
           type: "keypoints",
           title: "Human",
           items: [
-            "50 raters — 30 film / music experts, 20 not — over 16 videos.",
+            "50 raters (30 film / music experts, 20 not) over 16 videos.",
             "VeM against CMT, Diff-BGM, M2UGen, VidMuse, GVMGen. Top-1 preference plus MOS-Q (quality) and MOS-A (alignment).",
           ],
         },
@@ -215,7 +215,7 @@ export const videoEchoedInMusic: Note = {
           tone: "warn",
           items: [
             "Dense cuts against a steady beat period → you can't land every cut. Need the shared multimodal *change points*, not every transition.",
-            "Wants exposed knobs — mask and adapter strength as explicit parameters — and an edit-then-generate hybrid (RISE-style seamless cut-points, then generative fill).",
+            "Wants exposed knobs (mask and adapter strength as explicit parameters) and an edit-then-generate hybrid (RISE-style seamless cut-points, then generative fill).",
           ],
         },
       ],

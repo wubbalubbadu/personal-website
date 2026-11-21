@@ -130,7 +130,7 @@
 .roadmap-preview li.is-done svg { stroke-dashoffset: 0; }
 .roadmap-preview > span {
   font-size: 13px;
-  font-weight: 640;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -149,7 +149,7 @@
 /* Breathing Lab: stage tint (the demo is BreathingPreview). */
 .preview-card--breathing .preview-card__stage { background: var(--tint-sand); }
 
-/* Browse music: stage tint (the demo itself is MusicPreview). */
+/* Browse music: stage tint. */
 .preview-card--music .preview-card__stage {
   background: var(--tint-green);
 }
@@ -170,7 +170,7 @@
 .home-preview__group {
   margin: 0 0 14px;
   font-size: 20px;
-  font-weight: 650;
+  font-weight: 700; /* was 650 until Nov 20; DESIGN.md section heading is 20 / 700 */
   line-height: 1.15;
   letter-spacing: -0.025em;
   color: #292a33;
@@ -208,17 +208,17 @@
 @keyframes scale-preview-in { from { opacity: 0; } }
 .scale-preview__caption { margin: 2px 0 0; display: flex; gap: 8px; font-size: 14px; color: #71747e; }
 .scale-preview__caption i { font-style: normal; color: #b5b7bd; }
-.scale-preview__caption .is-changed { color: #46633d; font-weight: 650; animation: scale-preview-in 0.3s ease both; }
+.scale-preview__caption .is-changed { color: #46633d; font-weight: 600; animation: scale-preview-in 0.3s ease both; }
 @media (prefers-reduced-motion: reduce) { .scale-preview__fade, .scale-preview__caption .is-changed { animation: none; } }
 
 /* Long tones card: the real pitch graph's look (band, grid, colour by band, loudness shading). */
 .tone-preview { width: 100%; height: 100%; padding: 14px 24px 14px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; }
 .tone-preview__head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #6b7078; }
 .tone-preview__labels { display: flex; gap: 0; width: 100%; }
-.tone-preview__labels b { flex: 1; font-weight: 650; color: #c3c6cc; transition: color .3s; }
+.tone-preview__labels b { flex: 1; font-weight: 600; color: #c3c6cc; transition: color .3s; }
 .tone-preview__labels b.is-on { color: #292a33; }
 .tone-preview__live { flex: 0 0 auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tone-preview__live em { font-style: normal; font-weight: 650; }
+.tone-preview__live em { font-style: normal; font-weight: 600; }
 .tone-preview__live .is-in { color: #4f8a45; } .tone-preview__live .is-near { color: #c3881f; } .tone-preview__live .is-off { color: #c54a3d; }
 .tone-preview svg { flex: 1; min-height: 0; width: 100%; background: #fff; border-radius: 8px; }
 .tone-preview__band { fill: #edf3ea; }
@@ -251,7 +251,7 @@
 .music-demo__tip { position: absolute; top: 6px; transform: translateX(-50%); z-index: 1; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #fff; border: 1px solid #dedfd9; border-radius: 12px; box-shadow: 0 6px 18px rgba(41, 42, 51, .12); animation: scale-preview-in .3s ease .35s both; }
 .music-demo__tip b { font-size: 14px; font-weight: 700; color: #292a33; }
 .music-demo__tip .flute-diagram { width: 150px; height: auto; }
-.music-demo__drone { position: absolute; top: 12px; right: 18px; display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px; background: #fce7fd; color: #68466b; font-size: 12px; font-weight: 650; animation: scale-preview-in .3s ease both; }
+.music-demo__drone { position: absolute; top: 12px; right: 18px; display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px; background: #fce7fd; color: #68466b; font-size: 12px; font-weight: 600; animation: scale-preview-in .3s ease both; }
 .music-demo__drone i { width: 8px; height: 8px; border-radius: 50%; background: #d98ed3; box-shadow: 0 0 0 0 rgba(217, 142, 211, .6); animation: music-demo-pulse 1.3s ease-out infinite; }
 @keyframes music-demo-pulse { to { box-shadow: 0 0 0 9px rgba(217, 142, 211, 0); } }
 .music-demo__caption > span { display: inline-flex; gap: 8px; }
@@ -269,15 +269,15 @@
 
 /* Body & embouchure: note, register cue, and where it sits in the range. */
 .emb-demo__side { width: 190px; display: flex; flex-direction: column; gap: 6px; }
-.emb-demo__side b { font-size: 26px; font-weight: 740; letter-spacing: -.03em; color: #292a33; }
+.emb-demo__side b { font-size: 26px; font-weight: 700; letter-spacing: -.03em; color: #292a33; }
 .emb-demo__side p { margin: 0; font-size: 13px; line-height: 1.35; color: #53656a; animation: scale-preview-in .35s ease both; }
-.emb-demo__side p em { display: block; font-style: normal; font-size: 16px; font-weight: 650; color: #4b6378; }
+.emb-demo__side p em { display: block; font-style: normal; font-size: 16px; font-weight: 600; color: #4b6378; }
 .emb-demo__track { position: relative; height: 4px; margin-top: 6px; border-radius: 2px; background: #d7dde3; }
 .emb-demo__track i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #4b6378; transition: left .45s cubic-bezier(.2, .8, .2, 1); }
 
 /* Fingering and trill charts: the note beside the real diagram. */
 .finger-demo__side { flex: 1; min-width: 0; max-width: 200px; display: flex; flex-direction: column; gap: 8px; }
-.finger-demo__side b { font-size: 22px; font-weight: 740; letter-spacing: -.02em; color: #292a33; }
+.finger-demo__side b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: #292a33; }
 .finger-demo__side b span { font-weight: 400; color: #9aa0a6; }
 .finger-demo__side .flute-diagram { width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) { .emb-demo__track i { transition: none; } }
@@ -303,7 +303,6 @@
    no subtitles, tools smallest, so Home scrolls far less. The Tools, Learn and
    Exercises tab pages keep the sizes above. Nov 12.
    Practice is .practice-tiles, below. */
-:is(.practice-tiles, .learn-tiles, .tool-tiles) .preview-card__copy small { display: none; }
 
 /* Home tiles (Nov 12): Practice, Learn and Tools share one look. The tint
    fills the tile; the name is its own line at the top (never over the demo);
@@ -328,10 +327,10 @@
    Fingering, Trill and Embouchure drop their staff; the note name sits beside
    the flute diagram (or above the register cue and slider). Nov 12. */
 .learn-tiles :is(.finger-demo, .emb-demo) > svg { display: none; }
-.learn-tiles .finger-demo__side { flex: 1; max-width: 260px; flex-direction: row; align-items: center; gap: 14px; }
-.learn-tiles .finger-demo__side b, .learn-tiles .emb-demo__side b { flex: none; font-size: 24px; font-weight: 760; letter-spacing: -.03em; }
+.learn-tiles .finger-demo__side { flex: 1; flex-direction: row; align-items: center; gap: 14px; }
+.learn-tiles .finger-demo__side b, .learn-tiles .emb-demo__side b { flex: none; font-size: 24px; font-weight: 700; letter-spacing: -.03em; }
 .learn-tiles .finger-demo__side .flute-diagram { flex: 1; min-width: 0; }
-.learn-tiles .emb-demo__side { width: 100%; max-width: 220px; gap: 4px; }
+.learn-tiles .emb-demo__side { width: 100%; }
 .learn-tiles .emb-demo__side p { display: none; }
 /* Theory and Rhythm drills are one drawing each: fit the whole drawing in the 80px stage instead of cropping it. */
 .learn-tiles :is(.theory-demo > svg, .rd-preview svg) { display: block; height: 74px; max-height: 74px; width: auto; max-width: 100%; margin: 0 auto; } /* just the note and the slider, no vowel cue */
@@ -359,7 +358,6 @@
 /* One notation size in every tile: staff lines about 8.5px apart at the usual
    tile width (measured Nov 12). Scale Studio scales up to it; Long tones, a
    graph rather than notation, is held a little smaller so it does not dominate. */
-.practice-tiles .preview-card--scales { --demo-fit: 1; }
 .practice-tiles .preview-card--tones { --demo-fit: 0.85; }
 /* Captions name the demo's mode; at tile size they are noise. */
 .practice-tile__fit .scale-preview__caption, .practice-tile__fit .music-demo__caption, .practice-tile__fit .tone-preview__cards { display: none; }
@@ -377,10 +375,7 @@
 .tool-tiles .tool-demo { padding: 4px 12px; max-width: 240px; margin: 0 auto; gap: 6px; }
 .tool-tiles .tuner-demo__read b, .tool-tiles .drone-demo b { font-size: 24px; }
 .tool-tiles .tuner-demo__scale { display: none; }
-.tool-tiles .tuner-demo__ruler { height: 14px; }
-.tool-tiles .drone-demo svg { height: 32px; }
 .tool-tiles .metronome-demo { gap: 8px; }
-.tool-tiles .tendency-demo__cells i { height: 26px; }
 
 /* One four-column grid for every row from iPad up (Nov 12: three across felt too wide).
    Practice stays the tallest row; a narrow tile scales its demo down. */
@@ -394,7 +389,7 @@
 }
 
 /* Browse music tile: piece chips (piece-chip.css) and a link to the Library. */
-.music-picks { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 0 16px; max-width: 420px; }
+.music-picks { display: flex; flex-wrap: wrap; }
 .music-picks__all { align-self: center; padding: 0 4px; font-size: 13px; font-weight: 600; color: #292a33; text-decoration: none; }
 .practice-tiles .preview-card--music .preview-card__copy a { color: inherit; text-decoration: none; }
 /* The whole tile opens the Library: the title link stretches over the tile,
@@ -452,11 +447,10 @@
 .tool-tiles .tuner-demo__read em { font-size: 15px; }
 .tool-tiles .metronome-demo p { font-size: 15px; white-space: nowrap; }
 .tool-tiles .tendency-demo__names { display: none; }
-.tool-tiles .tendency-demo__cells i { height: 24px; border-radius: 3px; }
+.tool-tiles .tendency-demo__cells i { height: 24px; }
 .tool-tiles .drone-demo svg { height: 24px; }
 
 /* Browse music: chips start under the name's left edge with some air, instead of a centred block crowding it. */
-.practice-tiles .preview-card--music .preview-card__stage { align-items: flex-start; }
 .music-picks { justify-content: flex-start; align-content: flex-start; max-width: none; padding: 14px 12px 0; gap: 6px; }
 
 /* Narrow Browse music tiles (iPad portrait, phones): two titles, so All music stays inside the tile. */
@@ -483,7 +477,6 @@
 /* Ink (Nov 12): the Practice demos in black ink, same sizes and motion. Black lines, no colour, no white boxes.
    Long tones and Breathing draw their line at one fixed stroke (non-scaling), so the two weigh the same. */
 .practice-tiles { --ink: #1c1c22; }
-.practice-tiles .scale-preview__staff { stroke: var(--ink); stroke-width: 1.4; }
 .practice-tiles .tone-preview svg { background: transparent; border-radius: 0; overflow: visible; }
 .practice-tiles .tone-preview__band, .practice-tiles .tone-preview__volume { display: none; }
 .practice-tiles .tone-preview__grid { stroke: var(--ink); stroke-dasharray: 2 5; opacity: .35; }
@@ -569,3 +562,7 @@
 .tool-tiles .tendency-demo__cells i:is(.is-flat, .is-sharp) { background: rgba(28,28,34, calc(.15 + var(--lean, .5) * .55)); }
 .tool-tiles .tool-demo :is(.is-in, .is-near, .is-off) { color: var(--ink) !important; }
 .tool-tiles .tendency-demo__cells i.is-tune { background: rgba(28,28,34,.08); }
+
+/* Nov 20: Home's Learn row has five name tiles, so on phones (two across) the last one sat alone on its own row.
+   A lone last tile now spans the row. Swappable: delete this rule to go back. */
+@media (max-width: 760px) { .learn-tiles--names.preview-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }

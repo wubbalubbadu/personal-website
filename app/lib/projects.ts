@@ -61,9 +61,9 @@ slug: "cookie-flute-studio",
       "Cloudflare Workers",
     ],
     blurb:
-      "A practice studio for flutists where the sheet music is generated, not stored — scales, long tones and fingering charts computed from a model and engraved in the browser.",
+      "A practice studio for flutists where the sheet music is generated, not stored: scales, long tones and fingering charts computed from a model and engraved in the browser.",
     detail:
-      "Most practice apps ship sheet music as files. This one mostly doesn't have any. A scale, a long-tone exercise and a fingering chart are all the same kind of object — a rule about pitch — so the studio stores the rule and emits MusicXML on demand, then engraves it client-side with OpenSheetMusicDisplay. Changing the articulation pattern or the range re-generates the score rather than swapping a picture of one.\n\nThat decision is what makes the rest possible: every exercise is parameterised, nothing goes stale, and the same engine renders a twelve-key scale book, Moyse's De la sonorité and a four-octave trill chart. The work is mostly in the places where a general-purpose engraver and a practice tool disagree — pagination, enharmonic spelling, and what to do when a student's range doesn't match the book's.\n\nBuilt as a single Next.js app in TypeScript, deployed on Cloudflare Workers, fully bilingual (English/中文). Notation by OpenSheetMusicDisplay over VexFlow; audio, tuning and playback on the Web Audio API; the anatomy views in three.js.\n\nNext: score-following. The pitch tracker currently powers a standalone tuner; the work in progress is matching that live estimate against the engraved score note by note, so intonation feedback lands on the passage you actually played rather than as one number at the end — and an insights layer that aggregates it across sessions to surface the bars you keep missing.",
+      "Most practice apps ship sheet music as files. This one mostly doesn't have any. A scale, a long-tone exercise and a fingering chart are all the same kind of object (a rule about pitch), so the studio stores the rule and emits MusicXML on demand, then engraves it client-side with OpenSheetMusicDisplay. Changing the articulation pattern or the range re-generates the score rather than swapping a picture of one.\n\nThat decision is what makes the rest possible: every exercise is parameterised, nothing goes stale, and the same engine renders a twelve-key scale book, Moyse's De la sonorité and a four-octave trill chart. The work is mostly in the places where a general-purpose engraver and a practice tool disagree: pagination, enharmonic spelling, and what to do when a student's range doesn't match the book's.\n\nBuilt as a single Next.js app in TypeScript, deployed on Cloudflare Workers, fully bilingual (English/中文). Notation by OpenSheetMusicDisplay over VexFlow; audio, tuning and playback on the Web Audio API; the anatomy views in three.js.\n\nNext: score-following. The pitch tracker currently powers a standalone tuner; the work in progress is matching that live estimate against the engraved score note by note, so intonation feedback lands on the passage you actually played rather than as one number at the end, and an insights layer that aggregates it across sessions to surface the bars you keep missing.",
     image: "/projects/flute-studio.jpg",
     gallery: [
       {
@@ -116,25 +116,25 @@ slug: "cookie-flute-studio",
       {
         name: "A scale as data, not a file",
         blurb:
-          "Each scale type is an interval set, a letter-class sequence, a chord and a reach — which generalises past seven notes per octave, so chromatic, whole-tone, diminished and augmented scales fall out of the same generator rather than needing hand-written exceptions. Accidentals are spelled by direction of travel (flats descending, sharps ascending) because a chromatic scale has no key signature to infer them from.",
+          "Each scale type is an interval set, a letter-class sequence, a chord and a reach, which generalises past seven notes per octave, so chromatic, whole-tone, diminished and augmented scales fall out of the same generator rather than needing hand-written exceptions. Accidentals are spelled by direction of travel (flats descending, sharps ascending) because a chromatic scale has no key signature to infer them from.",
         tech: ["MusicXML generation", "Enharmonic spelling"],
       },
       {
         name: "Engraving the browser wasn't designed for",
         blurb:
-          "Page-turn mode measures the rendered systems and computes page offsets itself, since OSMD's own pagination assumes fixed paper. Line breaks are rebalanced by measuring how many notes the first system actually fits, then re-emitting the XML with explicit breaks — the naive pass wraps at one measure per line because the container hasn't been laid out at its real width yet.",
+          "Page-turn mode measures the rendered systems and computes page offsets itself, since OSMD's own pagination assumes fixed paper. Line breaks are rebalanced by measuring how many notes the first system actually fits, then re-emitting the XML with explicit breaks. The naive pass wraps at one measure per line because the container hasn't been laid out at its real width yet.",
         tech: ["OpenSheetMusicDisplay", "VexFlow", "Layout measurement"],
       },
       {
         name: "Vector PDF export",
         blurb:
-          "Downloading a book spins up a second OSMD instance off-screen, engraves at a fixed traditional staff size, and maps each A4 page 1:1 onto a PDF page — so the file carries the engraver's margins rather than the print stylesheet's. Output is vector, not screenshots, and flate compression takes a twelve-page book from 1.4 MB to 247 KB.",
+          "Downloading a book spins up a second OSMD instance off-screen, engraves at a fixed traditional staff size, and maps each A4 page 1:1 onto a PDF page, so the file carries the engraver's margins rather than the print stylesheet's. Output is vector, not screenshots, and flate compression takes a twelve-page book from 1.4 MB to 247 KB.",
         tech: ["svg2pdf", "jsPDF", "Off-screen rendering"],
       },
       {
         name: "Pitch tracking",
         blurb:
-          "The tuner runs a difference-function pitch estimator over the Web Audio time-domain buffer, gated on RMS so room noise doesn't register, then median-filters the last few frames and requires consecutive agreeing frames before it commits to a note — with hysteresis, so a held pitch doesn't flicker between neighbours at the boundary.",
+          "The tuner runs a difference-function pitch estimator over the Web Audio time-domain buffer, gated on RMS so room noise doesn't register, then median-filters the last few frames and requires consecutive agreeing frames before it commits to a note, with hysteresis so a held pitch doesn't flicker between neighbours at the boundary.",
         tech: ["Web Audio API", "Autocorrelation", "Signal smoothing"],
       },
       {
@@ -161,7 +161,7 @@ slug: "cookie-flute-studio",
     tech: ["Next.js", "TypeScript", "Web Audio API", "SVG"],
     blurb: "My class notes, rebuilt as an interactive textbook you can read or click through.",
     detail:
-      "An experiment in what a textbook can be. I take lecture notes from a course and rebuild them as a two-mode guide — a flowing reader and a keyboard-driven slide deck over the same content model — with collapsible asides, self-check quizzes, and localStorage progress. The first entry is a CMU deep-learning-for-music course: digital-audio fundamentals with hand-built Web Audio demos (sampling and aliasing, additive synthesis, a live spectrogram), then the theory of latent generative models.",
+      "An experiment in what a textbook can be. I take lecture notes from a course and rebuild them as a two-mode guide (a flowing reader and a keyboard-driven slide deck over the same content model) with collapsible asides, self-check quizzes, and localStorage progress. The first entry is a CMU deep-learning-for-music course: digital-audio fundamentals with hand-built Web Audio demos (sampling and aliasing, additive synthesis, a live spectrogram), then the theory of latent generative models.",
     image: "/projects/learning-log.jpg",
     externalHref: "/learning-log",
     preview:
@@ -176,7 +176,7 @@ slug: "cookie-flute-studio",
     name: "SKUY",
     size: "standard",
     status: "Archived",
-    year: "2022–2024",
+    year: "2022 to 2024",
     role: "Lead backend engineer",
     tech: ["React Native", "Flask", "PostgreSQL", "Firebase"],
     blurb: "A mobile community and news app built around Northwestern student life.",

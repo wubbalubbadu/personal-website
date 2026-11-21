@@ -1,7 +1,7 @@
 /* Tag pills, shared by the Library and Exercises rows. Words instead of an
    icon: a row can carry several, and each one says something. */
 .tag-pills{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-.tag-pill{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:#edf1f5;color:#5f6169;font-size:12px;font-weight:560;white-space:nowrap}
+.tag-pill{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:#edf1f5;color:#5f6169;font-size:12px;font-weight:500;white-space:nowrap}
 /* Tag tints (lib/tagTone.ts), the technique roadmap's six region colours.
    The Library chips use the same pairs. */
 .tag-pill[data-tone="sage"]{background:#e4ecdf;color:#46633d}
@@ -24,7 +24,6 @@ html body .tag-pill.tag-pill::before{content:"";width:7px;height:7px;border-radi
 html body .tag-pill.tag-pill[data-tone="sage"]::before{background:#6c8f5f}
 html body .tag-pill.tag-pill[data-tone="sand"]::before{background:#b08a45}
 html body .tag-pill.tag-pill[data-tone="blue"]::before{background:#6f8aa3}
-html body .tag-pill.tag-pill[data-tone="pink"]::before{background:#a9739f}
 html body .tag-pill.tag-pill[data-tone="lavender"]::before{background:#8a7aa8}
 html body .tag-pill.tag-pill[data-tone="coral"]::before{background:#b47a63}
 html body .tag-pill.tag-pill[data-tone="soon"]{color:#9a9ba2!important}
@@ -34,7 +33,6 @@ html body .tag-pills{column-gap:14px}
    step of the tile tint, so a tag, its Library chip and a tile it colours read as one family. */
 html body .tag-pill.tag-pill[data-tone="lilac"]::before{background:#9277c9}
 html body .tag-pill.tag-pill[data-tone="pink"]::before{background:#d27aa8}
-html body .tag-pill.tag-pill.tag-pill[data-tone="sage"]::before{background:#6da15c}
 html body .tag-pill.tag-pill[data-tone="slate"]::before{background:#6b93c4}
 /* Nov 18 (second pass): each tag its own tone (lib/tagTone), Learn tile tints plus neighbours. Replaces the four-tone block above. */
 html body .tag-pill.tag-pill.tag-pill[data-tone="lilac"]::before{background:#9070d0}

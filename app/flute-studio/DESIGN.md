@@ -19,7 +19,7 @@ green button, uppercase dark filter tabs, 78px rows) was removed; it is in git h
 |---|---|---|
 | Ink | `#292a33` | Primary text, links, the main action's label |
 | Body grey | `#45464f` / `#55575f` | Secondary text. Never lighter than `#6f717a` for anything you must read |
-| Meta grey | `#85868e` | The 13px line under a row title, counts, captions |
+| Meta grey | `#6b6d76` | The 13px line under a row title, counts, captions. Was `#85868e` (3.6:1 on white) until Nov 20, decision 47; the odd last digit marks the swap so it can be undone with one replace |
 | Canvas and surfaces | `#fff` | Pages, cards, panels |
 | Hairline | `#ececef` | Between rows of a list and around a card. Nowhere else |
 | Slate | `#edf1f5`, hover `#e2e8ef`, lighter `#f4f6f9` | Every control fill (buttons, steppers, search, view switch, icon buttons) and slate tiles |
@@ -42,15 +42,20 @@ Font everywhere: `-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro T
 |---|---|---|
 | Page title | 28 / 700, line 1.15, -0.02em | Every page `<h1>`, starting 24px from the left and 92px down. One shared rule at the end of `studio-shared.css` lists the page headers; add new ones there |
 | Big number | 48 to 54 / 700, -0.035 to -0.055em | Tuner note, tempo, selected pitch |
-| Section heading | 20 / 700 | 26px under the section above, 8 to 10px over its content |
+| Section heading | 20 / 700 | 26px under the section above, 8 to 10px over its content. `.home-preview__group`; Exercises' Saved sets heading matches |
 | Row title | 16 / 600 on a 20px line | The one list row |
-| Row meta | 13 / 400, `#85868e`, 4px under the title | |
+| Row meta | 13 / 400, `#6b6d76`, 4px under the title | |
+| Card label | 12.5 / 500, `#6b6d76`, sentence case | `.card-label`, inside cards and panels only |
 | Body | 14 to 15 / 400, line 1.4 | |
 | Control label | 13 to 15 / 600 | Buttons, switches |
 | Setting label | 14 / 400 | "In", "Hold", "Tempo" beside a stepper: sentence case, never uppercase |
 
-Use few bold weights: 700 for titles, 600 for row titles and controls, 400 for the rest. No 650 to 770 in-betweens.
+Use few weights: 700 for titles and section headings, 600 for row titles and controls, 500 only for small words of
+13px and under (card labels, View switch segments, chips), 400 for the rest. No 650 to 800 in-betweens.
 No uppercase labels.
+
+Nov 20: every off-scale weight in the studio CSS was mapped onto these four. Left: two big clock numbers at a
+light 450 (mock audition count, My Studio timer) and Cookie's pomodoro clock. Don't add new in-betweens.
 
 ## Shape
 
@@ -71,7 +76,7 @@ content have a shadow: popovers and sheets (ReaderPopover), the practice tools p
 
 - Page container: `padding: 64px 24px <bottom>` under the fixed 64px header; phones (760px and under) 16px sides.
 - Tiles pad 10 12 12. Panels in one row share a height (`align-items: stretch`).
-- The list row is 60px: `grid-template-columns: minmax(0,1fr) 30px`, padding 9px 0, the trailing tick or status in
+- The list row is 60px (no hover fill; on a mouse the words darken, COMPONENTS.md rule 6): `grid-template-columns: minmax(0,1fr) 30px`, padding 9px 0, the trailing tick or status in
   the 30px column. A row action (trash, a menu) sits right after the row's words, not at the far right.
 - If a page scrolls because of padding, the padding is wrong.
 
@@ -85,7 +90,8 @@ selected purple.
 **Stepper** (`components/Stepper.tsx`): slate, radius 12, 36px tall, value 16 / 600 tabular; small is 28px, radius
 10. Signs answer to a 44px square on touch screens.
 
-**View switch** (`.view-switch`): a capsule holding two or more choices, the chosen one white on slate. Use it for
+**View switch** (`.view-switch`): a slate capsule holding two or more choices, 13 / 500; the chosen one white with a
+`#e1e1e5` 1px ring drawn as a box-shadow (it is part of the white segment, not a border on the control). Use it for
 tabs and On / Off pairs too.
 
 **Icon button:** transparent, no border, 36 to 42px; hover is a slate shape behind it.

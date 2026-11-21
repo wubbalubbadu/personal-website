@@ -1,4 +1,4 @@
-.score-recorder{position:relative}.record-button{height:34px;border:1px solid #d7d9d2;border-radius:17px;background:white;padding:0 12px;font-size:8px;font-weight:700}.record-button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e45d46;margin-right:5px}.record-button.active{background:#fae2dc;border-color:#e7a495;color:#a64334}.record-button.active i{animation:practicePulse 1s infinite}.recorder-pop{position:absolute;z-index:190;right:0;top:42px;width:310px;background:white;border:1px solid #d7d9d2;border-radius:10px;box-shadow:0 15px 40px #263d3238;padding:13px}.recorder-pop header{display:flex;justify-content:space-between;align-items:center}.recorder-pop header span{font-size:6px;letter-spacing:.15em;color:#777a70}.recorder-pop header button{border:0;background:transparent}.input-level{height:38px;display:flex;align-items:center;justify-content:center;gap:3px;margin:10px 0;background:#f3f5f1;border-radius:6px}.input-level i{width:4px;border-radius:3px;background:#496e5c;transition:height .08s}.recorder-pop p{text-align:center;font-size:8px;color:#777a70}.recorder-pop audio{width:100%;height:34px}.recorder-pop small{display:block;text-align:center;font-size:6px;color:#888;margin-top:8px}.record-error{color:#a64334!important}
+.score-recorder{position:relative}.record-button{height:34px;border:1px solid #d7d9d2;border-radius:17px;background:white;padding:0 12px;font-size:8px;font-weight:700}.record-button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e45d46;margin-right:5px}.record-button.active{background:#fae2dc;border-color:#e7a495;color:#a64334}.record-button.active i{animation:practicePulse 1s infinite}.recorder-pop{position:absolute;z-index:190;right:0;top:42px;width:310px;background:white;border:1px solid #d7d9d2;border-radius:10px;box-shadow:0 15px 40px #263d3238;padding:13px}.recorder-pop header{display:flex;justify-content:space-between;align-items:center}.recorder-pop header span{font-size:6px;letter-spacing:.15em;color:#777a70}.recorder-pop header button{border:0;background:transparent}.recorder-pop p{text-align:center;font-size:8px;color:#777a70}.recorder-pop audio{width:100%;height:34px}.recorder-pop small{display:block;text-align:center;font-size:6px;color:#888;margin-top:8px}
 
 html body .recorder-pop.recorder-pop--floating{position:fixed!important;left:var(--record-panel-left)!important;top:var(--record-panel-top)!important;right:auto!important;bottom:auto!important;z-index:320!important;box-sizing:border-box;width:320px!important;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}
 .recorder-pop--floating header{cursor:move;touch-action:none;user-select:none}
@@ -28,16 +28,26 @@ html:root body .restored-reader .practice-bar .score-recorder>button.tool.record
   font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 .recording-playback{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;margin:12px 0}
-.recording-playback .recording-playback__toggle{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:#edf1f5;color:#45464f;cursor:pointer}
+.recording-playback .recording-playback__toggle{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;cursor:pointer}
 .recording-playback__toggle svg{width:20px;height:20px}
 .recording-playback__timeline{min-width:0}
 .recording-playback input[type="range"]{display:block;appearance:none;-webkit-appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer}
 .recording-playback input::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:#dedfe3}
 .recording-playback input::-moz-range-track{height:4px;border-radius:999px;background:#dedfe3}
-.recording-playback input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border:0;border-radius:50%;background:#678956}
-.recording-playback input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#678956}
+.recording-playback input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border:0;border-radius:50%}
+.recording-playback input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%}
 .recording-playback input:disabled{opacity:.45;cursor:default}
 .recording-playback__time{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:#71747e;font-variant-numeric:tabular-nums}
 .recording-playback :is(button,input):focus-visible{outline:2px solid #678956;outline-offset:3px}
 .recording-playback__error{grid-column:1/-1}
-@media(hover:hover){.recording-playback .recording-playback__toggle:hover{background:#e6e8eb}}
+/* Nov 19 "match the rest of the app": the playback slider uses the studio's purple (as the volume slider does),
+   not green; the play toggle is a soft round button like the reader's; Save is the grey action button, Delete a
+   quiet red word. */
+html body .recording-playback input::-webkit-slider-thumb{background:#6d4585}
+html body .recording-playback input::-moz-range-thumb{background:#6d4585}
+html body .recording-playback .recording-playback__toggle{border-radius:999px;background:#edf1f5;color:#292a33}
+html body .recording-playback .recording-playback__toggle:hover{background:#e2e8ef}
+html body .recorder-pop .recorder-actions button{height:36px;padding:0 14px;border:0;border-radius:12px;font-size:14px;font-weight:500}
+html body .recorder-pop .recorder-actions .recorder-save{background:#edf1f5;color:#292a33}
+html body .recorder-pop .recorder-actions .recorder-save:hover{background:#e2e8ef}
+html body .recorder-pop .recorder-actions .recorder-delete{background:none;color:#a2402d;padding-left:0}

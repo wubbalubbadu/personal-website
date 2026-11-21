@@ -4,7 +4,7 @@ import {useEffect,useState} from "react";
 import {Dialog} from "../components/Dialog";
 import {PracticeIcon} from "../components/PracticeIcon";
 import {usePracticeAudio} from "../PracticeAudio";
-import {type BitReps,type TrickyBit} from "../lib/trickyBits";
+import {barSpan,type BitReps,type TrickyBit} from "../lib/trickyBits";
 import {useLanguage} from "../i18n/LanguageContext";
 import {BitPractice} from "./BitPractice";
 
@@ -28,16 +28,16 @@ export default function TrickyBitDialog({bit,reps,piece,position,total,onClose,o
   // Closing the dialog stops the metronome it started.
   const close=()=>{if(metronomeOn&&audio.metro)audio.toggleMetro();onClose()};
 
-  return <Dialog width="wide" panelClassName={ready?"tricky-dialog__panel":"tricky-dialog__panel is-waiting"} label={`${piece.title}, ${text.bars} ${bit.label}`} closeLabel={text.close} onClose={close}
+  return <Dialog width="wide" panelClassName={ready?"tricky-dialog__panel":"tricky-dialog__panel is-waiting"} label={`${piece.title}, ${text.bars} ${barSpan(bit.label,lang==="zh")}`} closeLabel={text.close} onClose={close}
     title={<div className="tricky-dialog__heading">
       <div className="tricky-dialog__pager">
         <button type="button" className="has-tip" data-tip={text.previous} aria-label={text.previous} disabled={total<2} onClick={()=>onStep(-1)}><PracticeIcon name="previous"/></button>
         <span>{position} / {total}</span>
         <button type="button" className="has-tip" data-tip={text.next} aria-label={text.next} disabled={total<2} onClick={()=>onStep(1)}><PracticeIcon name="next"/></button>
       </div>
-      <div className="tricky-dialog__title"><strong>{piece.title}</strong><span>{text.bars} {bit.label}</span></div>
+      <div className="tricky-dialog__title"><strong>{piece.title}</strong><span>{text.bars} {barSpan(bit.label,lang==="zh")}</span></div>
     </div>}>
-    <BitPractice bit={bit} reps={reps} scorePath={piece.scorePath} label={`${piece.title} ${bit.label}`} zh={lang==="zh"}
+    <BitPractice bit={bit} reps={reps} scorePath={piece.scorePath} label={`${piece.title} ${barSpan(bit.label,lang==="zh")}`} zh={lang==="zh"}
       metronomeOn={metronomeOn} onMetronome={setMetronomeOn} onReady={()=>setReady(true)}/>
     <footer><Link href={piece.href}>{text.openPiece}</Link></footer>
   </Dialog>;

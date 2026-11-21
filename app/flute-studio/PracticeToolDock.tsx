@@ -635,7 +635,7 @@ export default function PracticeToolDock() {
                 {/* The reading rides under the needle, so the eye stays on one spot. */}
                 <span className="tp-meter__cents">{signalActive?`${reading.cents>0?"+":""}${Math.round(reading.cents)}¢`:listening?tunerMessage:""}</span>
               </div>
-              {micProblem&&<div className="tp-mic-note"><MicBlocked zh={zh} unavailable={micProblem==="unavailable"}/><button type="button" className="tp-chip" onClick={tuner}>{zh?"重试":"Retry"}</button></div>}
+              {micProblem&&<div className="tp-mic-note"><MicBlocked zh={zh} unavailable={micProblem==="unavailable"}/><button type="button" className="text-action" onClick={tuner}>{zh?"重试":"Retry"}</button></div>}
               {tunerMore&&<div className="tp-more__body">
                 <div className="tp-row">
                   <span className="tp-label">{zh?"标准音":"Tune to"}</span>

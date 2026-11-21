@@ -1,55 +1,27 @@
 /* Uses DESIGN.md's Library typography, soft tool controls, and white surfaces. */
 .scale-book__chapter-inline { display:flex; align-items:center; gap:12px; font-size:13px; color:#71747e; white-space:nowrap; }
-.scale-book__chapter-inline .scale-book__customize { padding:8px 14px; font-size:13px; font-weight:650; gap:8px; }
 .scale-reader__tempo { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .scale-book__tempo-label { display:flex; flex-direction:column; gap:1px; line-height:1.25; }
 .scale-book__tempo-label b { font-weight:600; }
 .scale-book__tempo-label small { color:#a5a7ad; font-size:11px; font-weight:400; }
 .scale-book__ranges { display:flex; flex-wrap:wrap; gap:0 22px; margin-top:8px; }
-.scale-book__line-option { display:flex; gap:10px; align-items:center; min-height:34px; cursor:pointer; }
-.scale-reader .scale-book__panel-body { gap:2px; margin-top:18px; }
+.scale-reader .scale-book__panel-body { gap:2px; }
 .scale-reader .scale-book__keys { margin-top:6px; grid-template-columns:repeat(4,1fr); gap:0 8px; }
-.scale-book__order { display:flex; gap:18px; margin-top:8px; }
 .scale-book { max-width:1400px; margin:0 auto; padding:64px 24px 130px; color:#292a33; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif; }
-.scale-book__header { display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.scale-book__back { color:#71747e; font-size:14px; text-decoration:none; }
-.scale-book h1 { margin:12px 0 0; font-size:42px; line-height:1.04; font-weight:780; letter-spacing:-.04em; }
+.scale-book h1 { margin:12px 0 0; font-size:42px; line-height:1.04; font-weight:700; letter-spacing:-.04em; }
 .scale-book button { font-family:inherit; cursor:pointer; }
 .scale-book button:disabled { opacity:.35; cursor:default; }
 .scale-book button:focus-visible,.scale-book a:focus-visible,.scale-book select:focus-visible,.scale-book input:focus-visible { outline:3px solid #678956; outline-offset:3px; }
-.scale-book__customize { display:flex; align-items:center; gap:12px; padding:12px 16px; background:#e7eee3; color:#40553d; border:1px solid #d7e1d2; border-radius:12px; font-size:14px; font-weight:680; }
-.scale-book__customize:hover { background:#dce8d7; }
 .scale-book__others-toggle{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:8px 2px;border:0;background:transparent;color:#555b61;font:inherit;font-size:13px;font-weight:500;line-height:1.3;text-align:left;cursor:pointer}
 .scale-book__others-toggle>span:first-of-type:not(:last-child){display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:10px;background:#e8eee5;color:#40553d;font-size:11px}
-.scale-book__others-toggle>span:last-child{margin-left:auto;color:#85868e;font-size:20px;line-height:1}
-.scale-book__other-types{margin-top:6px}
-.scale-book__other-note{margin:8px 0 0;color:#777a80;font-size:11px;line-height:1.4}
-.scale-book__chapter { margin:38px 0 22px; display:flex; align-items:baseline; flex-wrap:wrap; gap:12px 20px; }
-.scale-book__chapter h2 { margin:0; font-size:24px; line-height:1.15; font-weight:700; letter-spacing:-.025em; }
-.scale-book__chapter p { margin:0; color:#71747e; font-size:14px; }
-.scale-book__paper { background:#fff; border-radius:20px; box-shadow:0 8px 28px rgba(41,42,51,.055); padding:12px 28px; }
-.scale-book__scale { padding:22px 0 12px; border-bottom:1px solid #eeeef0; scroll-margin-top:90px; }
-.scale-book__scale:last-child { border-bottom:0; }
-.scale-book__scale-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:0 8px; }
-.scale-book__scale h3 { margin:0; font-size:20px; font-weight:700; letter-spacing:-.02em; }
+.scale-book__others-toggle>span:last-child{margin-left:auto;color:#6b6d76;font-size:20px;line-height:1}
 .scale-book__metronome { display:flex; align-items:center; gap:2px; }
 .scale-book__metronome button { border:0; border-radius:12px; background:transparent; color:#71747e; min-width:40px; min-height:40px; font-size:16px; }
 .scale-book__metronome button:hover { background:#f4f6f9; }
-.scale-book__tempo { font-size:14px; font-variant-numeric:tabular-nums; min-width:60px; text-align:center; white-space:nowrap; }
-.scale-book__metronome .scale-book__play { background:#e7eee3; color:#40553d; margin-left:8px; font-size:12px; }
-.scale-book__metronome .scale-book__play[aria-pressed="true"] { background:#dce8d7; box-shadow:inset 0 0 0 2px #678956; }
-.scale-book__scale[data-playing] h3 { color:#46633d; }
-.scale-book__notation { min-height:138px; padding-top:4px; }
-.scale-book__notation>div { width:100%; min-height:130px; }
-.scale-book__notation svg { display:block; }
-.scale-book__empty { padding:36px 8px; color:#71747e; font-size:14px; }
-.scale-book__panel { position:fixed; inset:80px 16px 16px auto; margin:0; width:340px; max-width:calc(100vw - 32px); max-height:calc(100dvh - 96px); height:fit-content; padding:24px; border:0; border-radius:22px; color:#292a33; background:white; box-shadow:0 9px 28px rgba(41,42,51,.1); }
-.scale-book__panel::backdrop { background:rgba(41,42,51,.16); }
-.scale-book__panel-close { position:absolute; top:14px; right:14px; display:grid; place-items:center; border:0; background:transparent; border-radius:12px; width:44px; height:44px; color:#5a5c63; font-size:28px; line-height:1; }
 .scale-book__panel-body { display:grid; gap:28px; margin-top:4px; font-size:14px; }
 .scale-book__section { border-bottom:1px solid #eeeef0; }
 .scale-book__section:last-of-type { border-bottom:0; }
-.scale-book__section-summary { display:flex; align-items:center; gap:8px; width:100%; border:0; background:none; padding:12px 0; font:600 15px inherit; color:#292a33; text-align:left; }
+.scale-book__section-summary { display:flex; align-items:center; gap:8px; width:100%; border:0; background:none; padding:12px 0;  color:#292a33; text-align:left; }
 .scale-book__disclosure { display:inline-block; font-size:11px; color:#a5a7ad; transition:transform .15s ease; }
 .scale-book__section-summary[aria-expanded="true"] .scale-book__disclosure { transform:rotate(90deg); }
 .scale-book__section-body { padding-bottom:18px; }
@@ -58,12 +30,10 @@
 .scale-book__keys { display:grid; grid-template-columns:repeat(3,1fr); column-gap:12px; }
 .scale-book__keys label { display:flex; gap:10px; align-items:center; min-height:44px; cursor:pointer; }
 .scale-book__keys input { width:16px; height:16px; margin:0; accent-color:#678956; }
-.scale-book__range { display:grid; gap:12px; font-weight:600; }
-.scale-book__range select { width:100%; padding:12px; border:0; border-radius:12px; background:#edf1f5; color:#292a33; font-family:inherit; font-size:14px; font-weight:400; }
-.scale-book__rotation-hint { margin:0 0 10px; color:#71747e; font-size:12.5px; font-style:italic; }
+.scale-book__rotation-hint { margin:0 0 10px; color:#71747e; font-size:12.5px; }
 .scale-book__preset-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
 .scale-book__preset { position:relative; display:flex; align-items:center; justify-content:center; border:0; border-radius:10px; background:#edf1f5; color:#292a33; padding:2px 0; min-height:44px; }
-.scale-book__preset:hover { background:#e7e7ea; }
+.scale-book__preset:hover { background:#e2e8ef; }
 .scale-book__preset.selected { background:#dce8d7; box-shadow:inset 0 0 0 2px #678956; color:#40553d; }
 /* Four tiles a row, like the key grid above them: the notation fills most of each tile, 2px padding. */
 .scale-book__preset-icon { display:block; width:68px; height:38px; }
@@ -79,25 +49,15 @@
 @media(max-width:760px){
   .scale-book { padding:24px 16px 130px; }
   .scale-book h1 { font-size:36px; }
-  .scale-book__chapter { margin-top:28px; }
-  .scale-book__paper { padding:4px 8px; }
-  .scale-book__scale-heading { padding:0 4px; }
-  .scale-book__scale h3 { font-size:16px; }
   .scale-book__metronome button { min-width:36px; min-height:44px; }
-  .scale-book__panel { top:76px; }
   .scale-book__chapter-inline span { display:none; }
 }
 @media print {
-  .studio-navigation,.scale-book__customize,.scale-book__back,.scale-book__panel,.scale-book__metronome button { display:none!important; }
+  .studio-navigation,.scale-book__metronome button { display:none!important; }
   .scale-book { padding:0; max-width:none; }
-  .scale-book__paper { padding:0; box-shadow:none; }
-  .scale-book__scale { break-inside:avoid; }
 }
 
 /* Centered modal uses the established Studio card and soft-button treatment. */
-.scale-reader .scale-book__panel{inset:0;margin:auto;width:360px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 48px);height:fit-content;border:0;border-radius:22px;box-shadow:0 9px 28px rgba(41,42,51,.1);padding:20px}
-.scale-reader .scale-book__panel-close{position:sticky;top:0;margin-left:auto;width:auto;min-width:64px;height:44px;font-size:14px;border-radius:12px;background:white;z-index:2;cursor:pointer}
-.scale-reader .scale-book__panel-close:hover{background:white}
 .scale-reader .scale-book__panel-body{margin-top:8px}
 
 /* Practice tempos printed above each exercise's name on the page (View ▸
@@ -222,7 +182,7 @@
 html:root body .reader-settings-panel .scale-panel .scale-book__section-body.scale-book__section-body{display:flex!important;flex-direction:column;align-items:stretch;gap:18px}
 html:root body .reader-settings-panel .scale-panel .scale-book__group{display:flex;flex-direction:column;gap:8px;min-width:0}
 html:root body .reader-settings-panel .scale-panel .scale-book__group[data-scale-group]{margin:0 -6px;padding:4px 6px}
-html:root body .reader-settings-panel .scale-panel .scale-book__group-label{margin:0;font-size:11px;font-weight:600;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:#85868e}
+html:root body .reader-settings-panel .scale-panel .scale-book__group-label{margin:0;line-height:1.3}
 html:root body .reader-settings-panel .scale-panel .scale-book__options{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-rows:1fr;gap:5px;margin:0}
 html:root body .reader-settings-panel .scale-panel .scale-book__options--wide{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
 html:root body .reader-settings-panel .scale-panel .scale-book__keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:0}
@@ -262,3 +222,10 @@ html:root body .reader-settings-panel .scale-panel .scale-book__group[data-scale
 html:root body .reader-settings-panel .scale-panel .scale-book__group[data-scale-group="keys"]>.scale-book__key-actions{margin:0!important;gap:2px}
 html:root body .reader-settings-panel .scale-panel .scale-book__group[data-scale-group="keys"]>.scale-book__key-actions button{height:24px!important;padding:0 6px!important;margin:0!important;font-size:13px!important;font-weight:500!important;color:#6f717a!important}
 html:root body .reader-settings-panel .scale-panel .scale-book__group[data-scale-group="keys"]>.scale-book__key-actions button:hover{color:#292a33!important}
+/* Nov 19: no italic UI text. */
+.scale-book__rotation-hint{font-style:normal}
+
+/* Taffanel articulation tiles (KeyExerciseViewer): None + 8 as a 3 x 3 grid, the book's number small in the corner. */
+.scale-book__preset-grid--three { grid-template-columns:repeat(3,1fr); }
+.scale-book__preset-number { position:absolute; top:3px; left:7px; font-style:normal; font-size:11px; line-height:1; color:#71747e; }
+.scale-book__preset.selected .scale-book__preset-number { color:inherit; }

@@ -12,7 +12,7 @@ import type { Chapter } from "./types";
  */
 export const jukeboxChapter: Chapter = {
   id: "jukebox",
-  title: "Jukebox — a codec language model",
+  title: "Jukebox, a codec language model",
   summary:
     "The first model to generate realistic music audio in broad styles with artist / genre / lyrics control. A concrete instance of two-stage latent generation: a hierarchy of VQ-VAEs for the codec, a cascade of sparse Transformers for the prior.",
   slides: [
@@ -23,22 +23,22 @@ export const jukeboxChapter: Chapter = {
       blocks: [
         {
           type: "prose",
-          text: "**Jukebox** (OpenAI, 2020) is the first model to generate realistic *music audio* — not MIDI, not a piano roll, actual waveform — across broad acoustic styles, with **novel control inputs**: artist, genre, timing, and lyrics.",
+          text: "**Jukebox** (OpenAI, 2020) is the first model to generate realistic *music audio* (not MIDI, not a piano roll, actual waveform) across broad acoustic styles, with **novel control inputs**: artist, genre, timing, and lyrics.",
         },
         {
           type: "keypoints",
           title: "Where it sits",
           items: [
-            "On the technical map it is a **codec language model** — §1.1's two-stage recipe with *discrete* latents and an autoregressive prior.",
+            "On the technical map it is a **codec language model**: §1.1's two-stage recipe with *discrete* latents and an autoregressive prior.",
             "In the generative-AI timeline: 2020, after Music Transformer (2019) and MuseNet, before the diffusion wave (Riffusion, 2022).",
-            "Predecessors were **narrow**: WaveNet (van den Oord+ 2016) — unconditional; Hawthorne+ 2019 — MIDI-conditioned piano only.",
+            "Predecessors were **narrow**: WaveNet (van den Oord+ 2016), unconditional; Hawthorne+ 2019, MIDI-conditioned piano only.",
           ],
         },
         {
           type: "aside",
           variant: "note",
           title: "Why cover it right after the latents blog",
-          text: "Jukebox is the cleanest worked example of \"compress to a latent, then model the latent.\" Every abstract knob from §1.1 — rate, curation, modelability, the two decoupled stages — shows up here as a concrete design decision.",
+          text: "Jukebox is the cleanest worked example of \"compress to a latent, then model the latent.\" Every abstract knob from §1.1 (rate, curation, modelability, the two decoupled stages) shows up here as a concrete design decision.",
         },
       ],
     },
@@ -55,7 +55,7 @@ export const jukeboxChapter: Chapter = {
         },
         {
           type: "keypoints",
-          title: "a · Can't compute — 算力贵",
+          title: "a · Can't compute: 算力贵",
           tone: "warn",
           items: [
             "Sequence length is enormous, so training and sampling cost climb steeply with clip duration.",
@@ -64,11 +64,11 @@ export const jukeboxChapter: Chapter = {
         },
         {
           type: "keypoints",
-          title: "b · Can't learn — 学不会",
+          title: "b · Can't learn: 学不会",
           tone: "warn",
           items: [
-            "Modeling raw audio introduces **extreme long-range dependency** — the paper's stated *key bottleneck* — so high-level musical semantics (melody, section structure) are computationally very hard to capture.",
-            "The model also has to span every scale at once — timbre and transients up to global coherence — while staying diverse. That widens the learning problem further.",
+            "Modeling raw audio introduces **extreme long-range dependency**: the paper's stated *key bottleneck*, so high-level musical semantics (melody, section structure) are computationally very hard to capture.",
+            "The model also has to span every scale at once, from timbre and transients up to global coherence, while staying diverse. That widens the learning problem further.",
           ],
         },
       ],
@@ -76,14 +76,14 @@ export const jukeboxChapter: Chapter = {
 
     {
       id: "two-stage",
-      title: "Core idea — split generation into two stages",
+      title: "Core idea: split generation into two stages",
       blocks: [
         {
           type: "keypoints",
           title: "Stage 1 · Representation",
           items: [
             "Use a **VQ-VAE** to compress raw audio $x$ into a discrete token sequence $z$.",
-            "Goal — throw away information the ear does not care about, keep most of the musical content, and so shrink the compute and learning cost of the next stage.",
+            "Goal: throw away information the ear does not care about, keep most of the musical content, and so shrink the compute and learning cost of the next stage.",
             "Train a **hierarchy of discrete autoencoders** at increasing resolution: Top 128×, Middle 32×, Bottom 8× downsampling.",
             "Encode the whole training set with each autoencoder → three levels of discrete codes.",
           ],
@@ -108,7 +108,7 @@ export const jukeboxChapter: Chapter = {
 
     {
       id: "vqvae",
-      title: "Stage 1 — the Music VQ-VAE",
+      title: "Stage 1: the Music VQ-VAE",
       lede: "Based on VQ-VAE-2. Encode a length-T waveform into a length-S sequence of codebook indices.",
       blocks: [
         {
@@ -125,7 +125,7 @@ export const jukeboxChapter: Chapter = {
           type: "keypoints",
           title: "Representation & notation",
           items: [
-            "**Hop length** $= T / S$ — how many raw samples each token covers. Bigger hop → fewer tokens → each token spans more time.",
+            "**Hop length** $= T / S$: how many raw samples each token covers. Bigger hop → fewer tokens → each token spans more time.",
             "**Codebook size** $K = 2048$ per level.",
             "Encoder $E(x)$ emits a continuous latent $h$; the **bottleneck** quantizes each $h_s$ to its nearest codebook vector $e_{z_s}$; the decoder $D(e)$ rebuilds the waveform.",
           ],
@@ -147,7 +147,7 @@ export const jukeboxChapter: Chapter = {
           title: "Hierarchy collapse",
           tone: "warn",
           items: [
-            "In a single multi-level VQ-VAE the **bottom level reconstructs almost perfectly, fast** — so the model dumps all the information there and the upper levels go unused or collapse entirely.",
+            "In a single multi-level VQ-VAE the **bottom level reconstructs almost perfectly, fast**, so the model dumps all the information there and the upper levels go unused or collapse entirely.",
             "The model is *lazy*: if looking only at the detail level already rebuilds the sound, the top-level tokens become waste paper.",
           ],
         },
@@ -157,7 +157,7 @@ export const jukeboxChapter: Chapter = {
           tone: "result",
           items: [
             "Train **three independent VQ-VAEs** with different hop lengths, one per prior.",
-            "Top / Middle / Bottom hop = **128 / 32 / 8**. So the top token rate is $44100 / 128 \\approx 345$ Hz — the lowest rate, the longest time span per token.",
+            "Top / Middle / Bottom hop = **128 / 32 / 8**. So the top token rate is $44100 / 128 \\approx 345$ Hz: the lowest rate, the longest time span per token.",
           ],
         },
         {
@@ -172,10 +172,10 @@ export const jukeboxChapter: Chapter = {
             {
               q: "Why not train just one 8× (finest) VQ-VAE and subsample its tokens to get the 32× and 128× streams?",
               a: [
-                "Different compression rates can produce **fundamentally different representations** — subsampling is not a substitute for a purpose-trained low-rate codec.",
+                "Different compression rates can produce **fundamentally different representations**: subsampling is not a substitute for a purpose-trained low-rate codec.",
                 "The 8× tokens are optimized to carry short-time detail (timbre texture, transients); their \"semantic unit\" is fine-grained.",
                 "Subsampled coarse tokens tend to **alias / lose information**, and they do not naturally line up with the slower-varying structure (harmonic progression, section outline).",
-                "You end up with tokens that *look* sparser but were never shaped for coarse modeling — Stage 2 can actually get harder.",
+                "You end up with tokens that *look* sparser but were never shaped for coarse modeling, so Stage 2 can actually get harder.",
               ],
             },
           ],
@@ -185,14 +185,14 @@ export const jukeboxChapter: Chapter = {
 
     {
       id: "stage1-tricks",
-      title: "Stage-1 engineering — codebook collapse & high frequencies",
+      title: "Stage-1 engineering: codebook collapse & high frequencies",
       blocks: [
         {
           type: "keypoints",
           title: "Codebook collapse",
           items: [
             "Many codes stop being used, so effective codebook capacity drops.",
-            "**Fix — random restarts:** if a code's average usage falls below a threshold, reset it to a random encoder output from the current batch, forcing it back to life.",
+            "**Fix, random restarts:** if a code's average usage falls below a threshold, reset it to a random encoder output from the current batch, forcing it back to life.",
           ],
         },
         {
@@ -202,12 +202,12 @@ export const jukeboxChapter: Chapter = {
         {
           type: "formula",
           tex: "L_{\\text{spec}} = \\mathbb{E}_x\\!\\left[\\; \\sum_i \\big\\lVert\\, |\\text{STFT}_i(x)| - |\\text{STFT}_i(\\hat{x})| \\,\\big\\rVert_2 \\;\\right]",
-          caption: "Multi-resolution spectral loss — compare magnitude spectra at several window sizes.",
+          caption: "Multi-resolution spectral loss: compare magnitude spectra at several window sizes.",
         },
         {
           type: "keypoints",
           items: [
-            "**Phase is ignored on purpose.** Phase is messy and hard to learn, and the ear is barely sensitive to small phase shifts — but very sensitive to the **magnitude** (energy) distribution.",
+            "**Phase is ignored on purpose.** Phase is messy and hard to learn, and the ear is barely sensitive to small phase shifts, but very sensitive to the **magnitude** (energy) distribution.",
             "Matching magnitude only gives the model room to focus on rebuilding **timbre and harmonic structure**.",
             "It acts like a high-pass compensation: the decoder is forced to produce the high-frequency oscillation that gives real instruments their texture.",
           ],
@@ -223,7 +223,7 @@ export const jukeboxChapter: Chapter = {
 
     {
       id: "priors",
-      title: "Stage 2 — priors & upsamplers",
+      title: "Stage 2: priors & upsamplers",
       lede: "One factorization of p(z), trained as three separate models.",
       blocks: [
         {
@@ -240,7 +240,7 @@ export const jukeboxChapter: Chapter = {
           type: "keypoints",
           items: [
             "Sampling: $z_T' \\sim P_T(z_T)$, then $z_M' \\sim P_M(z_M \\mid z_T')$, then $z_B' \\sim P_B(z_B \\mid z_M', z_T')$. Output audio $= \\text{Dec}_B(z_B')$.",
-            "The intermediate $z_T'$ and $z_M'$ are **discarded** — byproducts. Their own decoders exist but are only used for debugging / listening.",
+            "The intermediate $z_T'$ and $z_M'$ are **discarded**: byproducts. Their own decoders exist but are only used for debugging / listening.",
           ],
         },
       ],
@@ -248,7 +248,7 @@ export const jukeboxChapter: Chapter = {
 
     {
       id: "context-length",
-      title: "Why a cascade — the context-length argument",
+      title: "Why a cascade: the context-length argument",
       blocks: [
         {
           type: "prose",
@@ -257,20 +257,20 @@ export const jukeboxChapter: Chapter = {
         {
           type: "keypoints",
           items: [
-            "$P_T(z_T)$ — 8192 tokens $\\approx$ **23.7 s** of audio.",
-            "$P_M(z_M \\mid z_T)$ — 8192 tokens $\\approx$ **5.9 s**.",
-            "$P_B(z_B \\mid z_M, z_T)$ — 8192 tokens $\\approx$ **1.5 s**.",
+            "$P_T(z_T)$: 8192 tokens $\\approx$ **23.7 s** of audio.",
+            "$P_M(z_M \\mid z_T)$: 8192 tokens $\\approx$ **5.9 s**.",
+            "$P_B(z_B \\mid z_M, z_T)$: 8192 tokens $\\approx$ **1.5 s**.",
           ],
         },
         {
           type: "prose",
-          text: "Train a bottom-level LM alone and it only ever sees ~1.5 s — no chance of learning long-range musical structure. The cascade spends a fixed compute budget learning **long structure at the top**, then fills in detail level by level.",
+          text: "Train a bottom-level LM alone and it only ever sees ~1.5 s, no chance of learning long-range musical structure. The cascade spends a fixed compute budget learning **long structure at the top**, then fills in detail level by level.",
         },
         {
           type: "keypoints",
           title: "Architecture details",
           items: [
-            "**Sparse attention** (Child+ 2019): plain self-attention will not fit 8192 tokens, so reshape the 1-D sequence to 2-D (e.g. 128×64) and stack axis-aligned patterns — previous-row / current-row / column.",
+            "**Sparse attention** (Child+ 2019): plain self-attention will not fit 8192 tokens, so reshape the 1-D sequence to 2-D (e.g. 128×64) and stack axis-aligned patterns: previous-row / current-row / column.",
             "**Upsampler conditioning:** the level-above tokens pass through a conditioning network (a deep residual WaveNet), get strided-conv upsampled to the current length, and are added to the token embeddings as an extra positional / conditioning signal.",
           ],
         },
@@ -279,7 +279,7 @@ export const jukeboxChapter: Chapter = {
 
     {
       id: "conditioning",
-      title: "Conditioning — artist, genre, timing, lyrics",
+      title: "Conditioning: artist, genre, timing, lyrics",
       lede: "The control signal c is live through the whole cascade; still only the bottom codes get decoded.",
       blocks: [
         {
@@ -292,7 +292,7 @@ export const jukeboxChapter: Chapter = {
           title: "Artist / genre",
           items: [
             "Closed-vocabulary labels, embedded and added to every position's token embedding (or fed as an extra conditioning input).",
-            "**Observation:** the artist embedding dominates genre. Prompt a country singer with a hip-hop / punk genre and it still comes out country — genre struggles to pull it away.",
+            "**Observation:** the artist embedding dominates genre. Prompt a country singer with a hip-hop / punk genre and it still comes out country; genre struggles to pull it away.",
             "Voice / style is a **strong** condition; genre is a **weak** one. Controllability is captured by whatever factor the model has learned to correlate with most strongly.",
           ],
         },
@@ -301,7 +301,7 @@ export const jukeboxChapter: Chapter = {
           title: "Timing",
           items: [
             "Total song duration, chunk offset, and relative chunk offset.",
-            "The top prior knows *how far into the song it is*, so it can imitate beginnings, middles, and ends — the intro → verse → bridge → outro macro-shape.",
+            "The top prior knows *how far into the song it is*, so it can imitate beginnings, middles, and ends: the intro → verse → bridge → outro macro-shape.",
           ],
         },
         {
@@ -310,8 +310,8 @@ export const jukeboxChapter: Chapter = {
           items: [
             "Without lyrics conditioning the model sings **melodically shaped babbling**. Recognizable words need it made explicit.",
             "Hard because lyric-to-vocal alignment is loose (melisma, rhythm), and in the target audio the vocal is **mixed with the accompaniment**, not isolated.",
-            "**Solution:** forced alignment to find each chunk's lyric span; a character-level lyrics encoder (pretrained, then attached); the top prior becomes a **seq2seq** model — encoder-decoder attention lets the music tokens attend to the lyrics encoder.",
-            "**Training:** train the lyrics-free top prior first, then *model surgery* — splice in the lyrics encoder / cross-attention (about two more weeks), with the new modules **zero-initialized** so they start as an identity and do not wreck the existing music model.",
+            "**Solution:** forced alignment to find each chunk's lyric span; a character-level lyrics encoder (pretrained, then attached); the top prior becomes a **seq2seq** model: encoder-decoder attention lets the music tokens attend to the lyrics encoder.",
+            "**Training:** train the lyrics-free top prior first, then *model surgery*: splice in the lyrics encoder / cross-attention (about two more weeks), with the new modules **zero-initialized** so they start as an identity and do not wreck the existing music model.",
           ],
         },
         {
@@ -321,7 +321,7 @@ export const jukeboxChapter: Chapter = {
               q: "Why inject lyrics at the top prior rather than a lower level?",
               a: [
                 "The top level carries the longer-timescale semantics and structure, which is where lyric content belongs.",
-                "Aligning lyrics against low-level tokens means extremely long sequences and much more alignment noise — harder to train.",
+                "Aligning lyrics against low-level tokens means extremely long sequences and much more alignment noise, so it is harder to train.",
               ],
             },
           ],
@@ -338,7 +338,7 @@ export const jukeboxChapter: Chapter = {
           title: "Criticisms",
           tone: "warn",
           items: [
-            "**No real evaluation** — no quantitative metrics, no third-party qualitative study. Human listening only.",
+            "**No real evaluation**: no quantitative metrics, no third-party qualitative study. Human listening only.",
             "**Slow.** \"The current model takes around an hour to generate 1 minute of top-level tokens\"; upsampling adds ~8 hours and runs sequentially.",
           ],
         },
@@ -356,8 +356,8 @@ export const jukeboxChapter: Chapter = {
             {
               q: "Audio quality (perceptual)",
               a: [
-                "**FAD** — Fréchet Audio Distance.",
-                "Multi-resolution spectral statistics; bandwidth coverage — does the top end collapse?",
+                "**FAD**: Fréchet Audio Distance.",
+                "Multi-resolution spectral statistics; bandwidth coverage (does the top end collapse?)",
               ],
             },
             {
@@ -381,7 +381,7 @@ export const jukeboxChapter: Chapter = {
               ],
             },
             {
-              q: "Inference is too slow — what would speed it up?",
+              q: "Inference is too slow: what would speed it up?",
               a: [
                 "A three-stage **parallel pipeline**: as soon as stage i−1 has produced enough context, stage i starts decoding, instead of waiting for the whole level to finish.",
               ],

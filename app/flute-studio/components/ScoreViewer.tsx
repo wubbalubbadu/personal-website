@@ -20,7 +20,7 @@ import {ReaderPopover} from "./ReaderPopover";
 import {PassageGuide} from "./PassageGuide";
 import type {PassageRhythm} from "./RhythmTap";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {AnnotationLayer} from "./AnnotationLayer";
 import { createPortal } from "react-dom";
 import type { MusicSheetCalculator, OpenSheetMusicDisplay as OSMDType } from "opensheetmusicdisplay";
@@ -29,6 +29,7 @@ import { useRecents } from "../lib/storage";
 import {readAids,saveAids,type AidsKind,type ReadingAids} from "../lib/readingAids";
 import { deriveScoreEvents, resolveKeyAccidentals } from "./deriveScoreEvents";
 import type { ComposerInfo } from "../../../content/music-library";
+import { composerFacts } from "../lib/composerFacts";
 import {readScoreFacts,keySignatureFromFifths,keySignatureFromNotes,timeSignatureText,metronomeText,performanceTermText,directionStyle,directionRuns,tuckMetronomeMarks,printedTempoAnchor,hideStackedMetronomeMarks,alignDynamicLines,clearRehearsalMarks,spaceMetronomeMarks,METRONOME_TUCK_SHIFT,type ScoreFacts} from "./scoreTheory";
 import {measureBeatOffsets,meterGrid} from "./rhythmGrid";
 import {installGhostNoteFix} from "../lib/ghostNoteFix";
@@ -76,7 +77,7 @@ import type { ArticulationMode } from "./notePatterns";
  */
 export type ScoreViewerConfig={title:string;composer:string;
   /** What tapping the composer's name shows: a short bio and a line about this piece. */
-  story?:{composer?:ComposerInfo;year?:number;about?:string;tempoHint?:string};
+  story?:{composer?:ComposerInfo;/** The composer as the card heads it, with the Chinese name in Chinese; else the plain name. */name?:string;year?:number;about?:string;tempoHint?:string};
   asset:string;id:string;backHref:string;backLabel?:string;/** Bars (measure positions) to have selected when the piece opens, e.g. from a saved Tricky bit. */initialBars?:{from:number;to:number};/** Open the close-up on those bars too, ready to practise. */initialCloseup?:boolean;/** The Tricky bit being edited: the next bar selection saved with the bookmark moves it instead of adding a new one. */changeBit?:string;/** Short visible name beside the back arrow on a phone (a book piece's composer, "Köhler"). */backName?:string;practiceGuide?:boolean;
   /** Which list entry the list button changes, when not this score's own id (a book's numbers share the book's). */
   accompaniment?:{asset:string;readingPartId:string;kind:"piano"|"chords"};smartDrone?:DroneChange[];/** The reader can move the whole piece into another key (View > Key). Library pieces only: exercises build their own keys. */transposable?:boolean;smartDroneCountInBeats?:number;hideRehearsalMarks?:boolean;sempreStaccatoFromMeasure?:number;pulsePerMeasure?:boolean;listId?:string;/** false when the page tracks its own tempos (Scale Studio): skip the reader's per-score tempo memory. */rememberTempo?:boolean;/** The tempo-history key for playback on this page (lib/tempoHistory.ts); default piece:<id>. An excerpt passage passes its RepPill key so both land on one line. */tempoHistoryKey?:string;/** No Want-to-learn button in the top bar: a collection that keeps it on its own list page instead (Cookie's scale routine). */hideListStatus?:boolean;pdfPath?:string;defaultTempo?:number;pitches?:(string|null)[];events?:{p:string|null;d:number;tied?:boolean;articulation?:ArticulationMode;slurContinuation?:boolean;level?:number;dynamics?:DynamicPoint[];accent?:boolean;trill?:string}[];measureStarts?:number[];subtitle?:string;tempoHint?:string;displayPitches?:(string|null)[];noteKeySignatures?:string[][];syllables?:(string|null)[]};
@@ -87,7 +88,9 @@ export type ScoreViewerConfig={title:string;composer:string;
  * fingering, four "third octave" entries that were copies of first-octave
  * ones — which is what happens when one screen keeps its own copy.
  */
-type RhythmMode = "off"|"bars";
+/** Beat sticks: off, one per beat ("bars", the saved name since October), or one per beat plus a thinner one on every
+ *  eighth in between (Nov 20, TODO "Rhythm sticks option"). */
+type RhythmMode = "off"|"bars"|"eighths";
 type NoteDisplay = "off"|"names"|"solfege";
 /**
  * Splits each exercise across systems evenly, measured in NOTES.
@@ -451,7 +454,7 @@ function staffSpaceMm(stage:HTMLElement){
   return spaceInViewUnits*(PAGE_MM.width/viewWidth);
 }
 
-export type OverlayVisibility={names:boolean;solfege:boolean;accidentals:boolean;tonguing:boolean;sticks:boolean};
+export type OverlayVisibility={names:boolean;solfege:boolean;accidentals:boolean;tonguing:boolean;sticks:boolean;eighths?:boolean};
 /** What a host needs to place its own marks on the engraving. */
 export type ScoreMarksContext={root:HTMLDivElement|null;version:number;magnify:number;controls:ReaderControls};
 /** Where overlay() appends while a pass is running: a fragment, so a whole pass is one DOM write, and the bar being laid out, so a later pass can redo just some bars. */
@@ -655,7 +658,9 @@ const anchors:{t:number;x:number}[]=[];group.forEach(node=>{const eventIndex=Num
 measureUnits=content||fullBar;anchors.push({t:measureUnits,x:right});const top=frame?frame.top-54:(measureBox?.top??Math.min(...group.map(n=>noteBox.get(n)!.top)))-rootBox.top-7;for(const [k,target] of plan.offsets.entries()){const left=[...anchors].reverse().find(a=>a.t<=target)??anchors[0],next=anchors.find(a=>a.t>=target)??anchors.at(-1)!,ratio=next.t===left.t?0:(target-left.t)/(next.t-left.t);const stick=overlay(root,"beat-stick","",left.x+(next.x-left.x)*ratio,top);stick.style.setProperty("--staff-h",`${frame?frame.bottom-frame.top:40}px`);
 // Each stick says how long its own beat lasts, whatever the meter: red is always a quarter (so 7/8 as 3+2+2 reads
 // dotted quarter, quarter, quarter), sand a dotted quarter, blue an eighth, teal anything shorter, green a half or more.
-const beatQuarters=((plan.offsets[k+1]??plan.barLength)-target)/unitsPerBeat;stick.dataset.beat=beatQuarters>=1.99?"long":Math.abs(beatQuarters-1.5)<.01?"dotted":Math.abs(beatQuarters-1)<.01?"quarter":Math.abs(beatQuarters-.5)<.01?"eighth":"short"}}}
+const beatQuarters=((plan.offsets[k+1]??plan.barLength)-target)/unitsPerBeat;stick.dataset.beat=beatQuarters>=1.99?"long":Math.abs(beatQuarters-1.5)<.01?"dotted":Math.abs(beatQuarters-1)<.01?"quarter":Math.abs(beatQuarters-.5)<.01?"eighth":"short"
+// Every eighth: a thin stick on each eighth inside a beat longer than one, in the beat's own colour (Nov 20).
+if(visible.eighths){const end=plan.offsets[k+1]??plan.barLength,step=unitsPerBeat/2;for(let at=target+step;at<end-.001;at+=step){const l=[...anchors].reverse().find(a=>a.t<=at)??anchors[0],n=anchors.find(a=>a.t>=at)??anchors.at(-1)!,r=n.t===l.t?0:(at-l.t)/(n.t-l.t);const sub=overlay(root,"beat-stick beat-stick--eighth","",l.x+(n.x-l.x)*r,top);sub.style.setProperty("--staff-h",`${frame?frame.bottom-frame.top:40}px`);sub.dataset.beat=stick.dataset.beat}}}}}
 
 export function placePracticeOverlays(...args:Parameters<typeof placePracticeOverlaysInner>){
   const root=args[0],fragment=document.createDocumentFragment();
@@ -929,14 +934,14 @@ export type ReaderControls={
  * The composer card: who wrote this and where the piece comes from. Plain
  * facts only, written in content/composers.json and the catalog's `about`.
  */
-function StoryCard({composer,title,story,style,onClose}:{composer:string;title:string;story:NonNullable<ScoreViewerConfig["story"]>;style:React.CSSProperties;onClose:()=>void}){
+function StoryCard({composer,title,story,style,zh,onClose}:{composer:string;title:string;story:NonNullable<ScoreViewerConfig["story"]>;style:React.CSSProperties;zh:boolean;onClose:()=>void}){
   const info=story.composer;
   useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==="Escape")onClose()};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key)},[onClose]);
-  const facts=[info?.born&&info?.died?`${info.born} to ${info.died}`:info?.born?`Born ${info.born}`:null,info?.nationality,info?.era].filter(Boolean).join(" · ");
+  const facts=composerFacts(info,zh);
   return <div className="story-card" style={style} role="dialog" aria-label={composer}>
-    <strong>{composer}</strong>{facts&&<small>{facts}</small>}
-    {info?.bio&&<p>{info.bio}</p>}
-    {story.about&&<p className="story-card__piece"><b>{title}{story.year?` (${story.year})`:""}</b> {story.about}</p>}
+    <strong>{story.name??composer}</strong>{facts&&<small>{facts}</small>}
+    {info?.bio&&<p>{zh?info.zhBio??info.bio:info.bio}</p>}
+    {story.about&&<p className="story-card__piece"><b>{story.year?title.endsWith(")")?`${title.slice(0,-1)}${zh?"，":", "}${story.year})`:`${title} (${story.year})`:title}</b> {story.about}</p>}
     {story.tempoHint&&<p>{story.tempoHint}</p>}
   </div>;
 }
@@ -991,6 +996,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   const [accompanimentMode,setAccompanimentMode]=useState<'off'|'piano'|'both'>('piano'),[pianoLoading,setPianoLoading]=useState(false),[pianoError,setPianoError]=useState('');
   const playbackAccompaniment=useRef<'off'|'piano'|'both'>('off');
   const accompanimentNotes=useRef<AccompanimentNote[]>([]),pianoSamples=useRef<Map<number,AudioBuffer>|null>(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the accompaniment's asset and reading part change together, with the piece; the asset is the key.
   useEffect(()=>{let current=true;accompanimentNotes.current=[];if(config.accompaniment)fetch(config.accompaniment.asset).then(r=>{if(!r.ok)throw new Error('Could not load accompaniment');return r.text()}).then(xml=>{if(current)accompanimentNotes.current=readAccompaniment(xml,config.accompaniment!.readingPartId).notes}).catch(error=>{if(current)setPianoError(error.message)});return()=>{current=false}},[config.accompaniment?.asset]);
   // The Drone button's two jobs, picked in its menu: hold a note you tap, or follow the music bar by bar
   // (the piece's hand-set drone if it has one, otherwise the longest-held pitch of each bar). Remembered per piece.
@@ -1009,6 +1015,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   // Metronome options (the ▾ beside it): subdivide each beat into eighths or sixteenths (remembered per piece), and
   // "steady" for a plain click that ignores the score (remembered for all pieces).
   const [subdivision,setSubdivisionState]=useState<1|2|3|4>(1),subdivisionRef=useRef<1|2|3|4>(1);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- setEngineSubdivision comes from usePracticeAudio and is not memoised; listing it would reset the click to 1 on every render.
   useEffect(()=>{setEngineSubdivision(subdivision);return()=>setEngineSubdivision(1)},[subdivision]);
   const [steadyClick,setSteadyState]=useState(true);
   const [countLength,setCountLength]=useState(4),[countBar,setCountBar]=useState(2);
@@ -1024,6 +1031,21 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   },[tempoDraft,bpm]);
   const {record}=useRecents("music");
   const {title,composer,asset,id,backHref,pdfPath}=config;
+  // Bars joined by invisible barlines (bar-style none: every Scale Studio scale, written without bar lines) are one
+  // unit to the eye, so a tap selects the whole run, not a hidden fragment of it (Nov 19, chromatic scales). A lone
+  // fermata bar that closes a run joins it. Only generated XML carries this; fetched pieces return no groups.
+  const hiddenBarGroups=useMemo(()=>{
+    if(!asset||!asset.trimStart().startsWith("<"))return [] as {from:number;to:number}[];
+    const groups:{from:number;to:number}[]=[];let start=1;
+    [...asset.matchAll(/<measure\b[\s\S]*?<\/measure>/g)].forEach((match,index)=>{
+      if(/<barline location="right">\s*<bar-style>none<\/bar-style>/.test(match[0]))return;
+      const bar=index+1,last=groups.at(-1);
+      if(bar>start)groups.push({from:start,to:bar});
+      else if(last&&last.to===bar-1&&/<fermata\b/.test(match[0]))last.to=bar;
+      start=bar+1;
+    });
+    return groups;
+  },[asset]);
   // Names the back button's actual destination (e.g. "‹ Library") instead of
   // a bare arrow sitting next to the piece title, which reads as "back into
   // this piece" when it really navigates away from it. config.backLabel can
@@ -1251,13 +1273,14 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   const selectedMeasureRef=useRef<number|null>(null);selectedMeasureRef.current=selectedMeasure;
   // A bar pulse and an eighth-note pulse use different tempo units. Do not
   // apply a saved ratio from the old eighth-note interpretation to this bar.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once per piece: the config fields belong to the piece id, and initializeScore is recreated every render.
   useEffect(()=>{tempoSectionRef.current=1;initializeScore(config.pulsePerMeasure?`${id}:bar-pulse`:id,config.defaultTempo??60,config.rememberTempo!==false)},[id]);
   // An unmetered book has no bar lines, so there is no downbeat for the
   // metronome to lean on — a stressed beat every four clicks implies a 4/4
   // that is not there.
   useEffect(()=>{setAccent(!unmetered)},[unmetered,setAccent]);
   function cycleNoteDisplay(){setNoteDisplay(current=>current==="off"?"names":current==="names"?"solfege":"off")}
-  function cycleRhythm(){setRhythmMode(current=>current==="off"?"bars":"off")}
+  function cycleRhythm(){setRhythmMode(current=>current==="off"?"bars":current==="bars"?"eighths":"off")}
 
   useEffect(()=>{record(id)},[id,record]);
   // Listen counts as playing what is on the page (Scale Studio's warm-up rotation listens for it).
@@ -1388,6 +1411,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   useEffect(()=>setTheoryTip(null),[zh]);
   // Re-label the engraved SVG when language changes, including later incremental pages.
   useEffect(()=>{const root=scoreRef.current;if(root)addTheoryTargets(root,config.noteKeySignatures,scoreFactsRef.current,sequenceRef.current.measureStarts,zh)},[zh,layoutVersion,config.noteKeySignatures]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- selection is derived from selectedMeasure and rangeEnd, which are listed; placeRangeUi is recreated every render.
   useEffect(()=>{const root=scoreRef.current;if(!root)return;markPlayStart(root,selection?.from??null,selection?.to??null);placeRangeUi()},[selectedMeasure,rangeEnd,layoutVersion]);
   const trickySignature=showTricky?pieceBits.map(bit=>bit.id).join("|"):"";
   useEffect(()=>{
@@ -1735,6 +1759,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     document.documentElement.classList.toggle("score-focus-mode",focusMode);
     computePages();
     return()=>{document.documentElement.classList.remove("score-focus-mode")};
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- computePages is recreated every render; this must run only when focus mode toggles.
   },[focusMode]);
   useEffect(()=>{
     function navigate(event:KeyboardEvent){
@@ -1748,6 +1773,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     }
     document.addEventListener("keydown",navigate);
     return()=>document.removeEventListener("keydown",navigate);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- goToPage is recreated every render; pageIndex is the value it reads.
   },[pageIndex]);
   // Manual scrolling only updates the indicator. It never triggers a page turn.
   useEffect(()=>{
@@ -1769,6 +1795,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     scroller.addEventListener("wheel",interrupt,{passive:true});scroller.addEventListener("touchstart",interrupt,{passive:true});
     scroller.addEventListener("scroll",onScroll,{passive:true});
     return()=>{window.clearTimeout(settleTimer);scroller.removeEventListener("scroll",onScroll);scroller.removeEventListener("wheel",interrupt);scroller.removeEventListener("touchstart",interrupt)};
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read refs; rememberPosition is recreated every render.
   },[]);
 
   // Keep engraving width fixed while magnifying; preserve the point under the gesture.
@@ -1818,6 +1845,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     function gestureEnd(){if(!annotatingRef.current)settle()}
     el.addEventListener("wheel",wheel,{passive:false});el.addEventListener("touchstart",start,{passive:false});el.addEventListener("touchmove",move,{passive:false});el.addEventListener("touchend",end);el.addEventListener("touchcancel",end);el.addEventListener("gesturestart",gestureStart,{passive:false});el.addEventListener("gesturechange",gestureChange,{passive:false});el.addEventListener("gestureend",gestureEnd);
     return()=>{window.clearTimeout(commit);el.removeEventListener("wheel",wheel);el.removeEventListener("touchstart",start);el.removeEventListener("touchmove",move);el.removeEventListener("touchend",end);el.removeEventListener("touchcancel",end);el.removeEventListener("gesturestart",gestureStart);el.removeEventListener("gesturechange",gestureChange);el.removeEventListener("gestureend",gestureEnd)};
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- added once; applyMagnify only uses refs, a state setter and the memoised follow.browse.
   },[]);
 
   useEffect(()=>{let mounted=true;let backgroundTimer=0;const reminders=accidentals;
@@ -1938,9 +1966,10 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
           requestAnimationFrame(()=>{backgroundTimer=window.setTimeout(drawMore,0)});
         }
       },0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reloads only when the music itself changes (asset, accidentals, transposition); the rest is fixed per piece, read through refs, or kept current by the effects below.
       } catch(e){setError(e instanceof Error?e.message:t.scoreViewer.engravingFailed);setLoading(false);} } load(); return()=>{mounted=false;window.clearTimeout(backgroundTimer)};},[asset,accidentals,transposition.semitones,transposition.octave]);
   useEffect(()=>{const root=scoreRef.current;if(!root)return;root.dataset.noteDisplay=noteDisplay;root.classList.toggle("show-accidentals",accidentals);root.dataset.rhythm=activeRhythmMode;root.dataset.tonguing=tonguing?"on":"off";
-    const next={names:noteDisplay==="names",solfege:noteDisplay==="solfege",accidentals,tonguing,sticks:activeRhythmMode==="bars"};
+    const next={names:noteDisplay==="names",solfege:noteDisplay==="solfege",accidentals,tonguing,sticks:activeRhythmMode!=="off",eighths:activeRhythmMode==="eighths"};
     const previous=overlayVisibilityRef.current;
     overlayVisibilityRef.current=next;
     // Turning a row on now has to build it, since it is no longer built
@@ -1949,6 +1978,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     // Labels on every note need room between the notes; ledger-line labels alone do not.
     const room=(next.names||next.solfege)&&nameScope==="all"?1.2:1;
     if(room!==labelSpacing.current){labelSpacing.current=room;if(!loading&&osmdRef.current){rememberPosition();layoutScore()}}
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- nameScope has its own effect below ([namePlace,nameScope]); layoutScore and placeLabels are that render's.
     if(changed&&!loading&&osmdRef.current)placeLabels();},[noteDisplay,accidentals,activeRhythmMode,tonguing,loading]);
   // Placement or which notes: redo the labels, re-engraving only when the room between the notes changes.
   useEffect(()=>{
@@ -1968,12 +1998,23 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     const timer=window.setTimeout(()=>setShowSpinner(true),450);
     return()=>window.clearTimeout(timer);
   },[loading]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- each runs when its own setting changes, so it calls that render's layoutScore, which is current.
   useEffect(()=>{sizePreferenceRef.current=sizePreference;rememberPosition();layoutScore()},[sizePreference]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- each runs when its own setting changes, so it calls that render's layoutScore, which is current.
   useEffect(()=>{pageWidthRef.current=pageWidth;rememberPosition();layoutScore()},[pageWidth]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- each runs when its own setting changes, so it calls that render's layoutScore, which is current.
   useEffect(()=>{systemSpacingRef.current=systemSpacing;rememberPosition();layoutScore()},[systemSpacing]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- each runs when its own setting changes, so it calls that render's layoutScore, which is current.
   useEffect(()=>{extraSystemSpacingRef.current=extraSystemSpacing;rememberPosition();layoutScore()},[extraSystemSpacing]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- each runs when its own setting changes, so it calls that render's layoutScore, which is current.
   useEffect(()=>{noteSpacingRef.current=noteSpacing;rememberPosition();layoutScore()},[noteSpacing]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on a zoom change with that render's computePages.
   useEffect(()=>{if(osmdRef.current)computePages()},[magnify]);
+  // The resize observer below is set up once, so it calls the latest layout functions through this ref. It used to keep
+  // the first render's, which read the first render's lineBreak: after a resize, "Start on a new line" in Scale Studio
+  // and Long tones fell back to "Continue from previous" (24 lines became 20 at 1100px; Nov 20).
+  const layoutLatest=useRef({layoutScore,computePages});
+  layoutLatest.current={layoutScore,computePages};
   useEffect(()=>{
     const scroller=scoreScrollRef.current;if(!scroller)return;
     let timer=0,lastWidth=scroller.clientWidth,lastHeight=scroller.clientHeight;
@@ -1981,13 +2022,14 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       const {clientWidth:width,clientHeight:height}=scroller;
       if(width===lastWidth&&height===lastHeight)return;
       const widthChanged=width!==lastWidth;lastWidth=width;lastHeight=height;window.clearTimeout(timer);
-      timer=window.setTimeout(()=>{if(widthChanged||(pageWidthRef.current==="spread"&&scroller.clientWidth>=1000))layoutScore();else computePages()},180);
+      timer=window.setTimeout(()=>{if(widthChanged||(pageWidthRef.current==="spread"&&scroller.clientWidth>=1000))layoutLatest.current.layoutScore();else layoutLatest.current.computePages()},180);
     });observer.observe(scroller);
     return()=>{window.clearTimeout(timer);observer.disconnect()};
   },[]);
   // Playback shares the studio's one AudioContext with the metronome, so the
   // beat grid handed to it is on the same clock. It is not ours to close:
   // leaving the page stops our notes and hands the metronome back.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- unmount-only cleanup; alignMetronome is setGrid and stopMetro calls setMetro (PracticeAudio.tsx), state setters, so the first render's copies do the same.
   useEffect(()=>()=>{playbackTimers.current.forEach(window.clearTimeout);playbackNodes.current.forEach(o=>{try{o.stop()}catch{/* ended */}});smartTimers.current.forEach(window.clearTimeout);smartNodes.current.forEach(o=>{try{o.stop()}catch{/* ended */}});alignMetronome(null);/* The metronome lives in the studio-wide audio engine, so leaving the music has to stop it. */stopMetro()},[]);
   const audio=getAudio;
   // Report real tempo CHANGES only. This effect also re-runs whenever the
@@ -2032,6 +2074,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   useEffect(()=>{
     if(!smartRunning||smartLastBpm.current===bpm)return;
     scheduleAutoDrone(smartEventRef.current??sequenceRef.current.measureStarts[(selectedMeasure??defaultStartMeasure())-1]??0,false);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- scheduleAutoDrone is recreated every render; reschedule only when the tempo or the auto drone changes.
   },[bpm,smartRunning]);
   /**
    * A light electric-piano voice. The old sine wave with continuous vibrato
@@ -2234,9 +2277,9 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   // Re-measure after engraving or zoom changes; the audio timeline stays intact.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- scheduled audio and zoom read refs
   },[playing,smartRunning,loading,layoutVersion,magnify]);
-  // Now playing: the bar under the cursor gets the selection's soft purple (the selection itself hides while
-  // playing), so the place reads at a glance, not only from the thin line. Redrawn per bar, not per note.
-  const nowPlayingEvent=playing?playingEvent:smartRunning?smartEvent:null;
+  // Following you: the bar the app thinks you're on gets the selection's soft purple, so a lag reads at a
+  // glance. Listen playback doesn't tint (the cursor line is enough there; the user found the tint noisy).
+  const nowPlayingEvent=smartRunning&&!playing?smartEvent:null;
   const nowPlayingBar=nowPlayingEvent===null?null:measureForEvent(nowPlayingEvent,sequenceRef.current.measureStarts);
   useEffect(()=>{
     const root=scoreRef.current;if(!root)return;
@@ -2587,6 +2630,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the section refs as they are when playback or the number changes
   },[playing,bpm]);
   // Tapping a bar also moves the playhead there, so it is still where Play starts after the bar is let go.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- applySectionMeter is recreated every render; this follows the tapped bar only.
   useEffect(()=>{if(selectedMeasure!==null)playheadRef.current=sequenceRef.current.measureStarts[selectedMeasure-1]??null;applySectionMeter(selectedMeasure??1)},[selectedMeasure]);
   // Every reader notice (the .drone-hint pill: drone tip, notices, the recorder's mic message) sits just under the
   // toolbar, in the gap above the sheet, so it never covers the music. The toolbar's height changes with width and rows.
@@ -2704,6 +2748,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
         }
       });
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- initialCloseup and practiceGuide are fixed per piece, like initialBars; the close-up opens once the layout exists.
   },[loading,layoutVersion,config.initialBars]);
   function playRange(loop:boolean){
     const current=selectionRef.current;if(!current||current.to<current.from)return;
@@ -3069,6 +3114,10 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       const bit=pieceBits.find(b=>measure>=b.from&&measure<=b.to);
       if(bit){setRange(bit.from,bit.to);setFingerTip(null);return}
     }
+    if(measure!==null&&!(selection&&measure>=selection.from&&measure<=selection.to)){
+      const run=hiddenBarGroups.find((g:{from:number;to:number})=>measure>=g.from&&measure<=g.to);
+      if(run){playheadRef.current=sequenceRef.current.measureStarts[run.from-1]??playheadRef.current;setRange(run.from,run.to);setFingerTip(null);return}
+    }
     // A bar inside the selection clears it, and so does a tap off the bars; any other bar becomes the new single bar.
     // A tap on a bar moves the playhead there even when it lets the selection go, so Play still starts at that bar.
     if(measure!==null)playheadRef.current=sequenceRef.current.measureStarts[measure-1]??playheadRef.current;
@@ -3210,6 +3259,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       const index=Number(node.dataset.event),written=node.dataset.noteName&&node.dataset.noteOctave?node.dataset.noteName+node.dataset.noteOctave:node.dataset.pitch;
       if(index>=first&&index<=last&&written&&spell(written)===target)node.classList.add('smart-drone-active');
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- authoredDrone is a new array every render; a transposition change re-engraves and bumps layoutVersion, which is listed.
   },[smartRunning,smartEvent,layoutVersion,config.smartDrone]);
 
   const readerControls:ReaderControls={bpm,setTempo:setBpm,metronome:metro,toggleMetronome:toggleMetro,playing,playFromEvent,playingFrom,playingEvent,download:downloadPdf,exporting};
@@ -3244,14 +3294,15 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   }
   // Tap a note or follow the music: one studio-wide setting (lib/droneMode), in Settings and, on wider screens, in
   // the drone's ▾ menu. A phone has no ▾ (Nov 17), so the toolbar fits one row; it changes it in Settings.
-  const droneModeRow=()=><div className="reader-setting-row"><div className="reader-row-head"><span>{zh?"持续音":"Drone"}</span></div>
-    <div className="view-switch panel-switch" role="group" aria-label={zh?"持续音":"Drone"}><button aria-pressed={droneMode==="tap"} onClick={()=>setDroneMode("tap")}>{zh?"点击音符":"Tap a note"}</button><button aria-pressed={droneMode==="auto"} onClick={()=>setDroneMode("auto")}>{zh?"跟随乐谱":"Follows the music"}</button></div></div>;
   const droneOn=droneMode==="auto"?smartRunning||trackDrone:droneArmed||drones.length>0;
   const droneControls=<>          <div className="transport-menu drone-group">
             <button aria-label={droneMode==="auto"?(smartRunning||trackDrone?(zh?"停止自动持续音":"Stop auto drone"):(zh?"开始自动持续音":"Start auto drone")):t.scoreViewer.drone} aria-pressed={droneOn} data-tip={droneMode==="auto"?(smartRunning||trackDrone?(zh?"停止":"Stop"):(zh?"预备拍后跟随乐谱":"Follows the music after a count-in")):droneArmed?undefined:t.scoreViewer.droneTip} className={droneOn?"tool on has-tip drone-tool":"tool has-tip drone-tool"} onMouseLeave={event=>{delete event.currentTarget.dataset.tipOff}} onClick={event=>{/* The tip explains the button; right after pressing it, it only gets in the way. */event.currentTarget.dataset.tipOff="";if(droneMode==="auto"){toggleAutoDrone();return}if(droneArmed)stopAllDrones();else flashDroneHint();setDroneArmed(!droneArmed)}}><PracticeIcon name="drone"/>{t.scoreViewer.drone}<small>{droneMode==="auto"?(zh?"自动":"Auto"):drones.length?drones.join("+"):droneArmed?t.scoreViewer.droneOn:t.scoreViewer.droneOff}</small></button>
-            <ReaderPopover label={zh?"持续音选项":"Drone options"} className="drone-options" trigger={<ChevronIcon/>}>
-              {/* Tap a note to hold it, or let the drone follow the music bar by bar. Remembered per piece. */}
-              {droneModeRow()}
+            <ReaderPopover label={zh?"持续音选项":"Drone options"} className="drone-options" panelClassName="reader-play-card" trigger={<ChevronIcon/>}>
+              {/* Tap a note to hold it, or let the drone follow the music bar by bar. Remembered per piece.
+                  Laid out like the piano card: the mode switch with its own play button, so picking "Follows the
+                  music" here starts it here, not by closing the menu and pressing Drone again (Nov 19). */}
+              <div className="reader-play-row"><div className="view-switch panel-switch" role="group" aria-label={zh?"持续音":"Drone"}><button aria-pressed={droneMode==="tap"} onClick={()=>setDroneMode("tap")}>{zh?"点击音符":"Tap a note"}</button><button aria-pressed={droneMode==="auto"} onClick={()=>setDroneMode("auto")}>{zh?"跟随乐谱":"Follows the music"}</button></div>
+                {droneMode==="auto"&&<button className={`reader-play-start${smartRunning||trackDrone?" on":""}`} aria-label={smartRunning||trackDrone?(zh?"停止自动持续音":"Stop auto drone"):(zh?"开始自动持续音":"Start auto drone")} onClick={toggleAutoDrone}><PracticeIcon name={smartRunning||trackDrone?'pause':'play'}/></button>}</div>
               {droneMode==="auto"&&<p className="reader-setting-note">{config.smartDrone?(zh?"使用这首曲子设定好的持续音。":"Uses this piece's own drone notes."):(zh?"每小节持续时间最长的音；全是休止的小节不发声。":"Each bar's longest-held note. Bars of rests stay silent.")}</p>}
             </ReaderPopover>
           </div></>;
@@ -3291,7 +3342,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
             <div className="reader-setting-row reader-setting-row--stack"><span>{zh?"在谱面上显示":"Show on the page"}</span>
             <div className="reader-display-options">
         <button data-tip={t.scoreViewer.noteDisplayTip} className={noteDisplay!=="off"?"tool on has-tip":"tool has-tip"} onClick={cycleNoteDisplay}><span><PracticeIcon name="noteNames"/></span>{noteDisplay==="off"?t.scoreViewer.noteDisplay:noteDisplay==="names"?t.scoreViewer.noteNames:t.scoreViewer.solfege}</button>
-        {!unmetered&&<button data-tip={t.scoreViewer.rhythmDisplay} className={rhythmMode!=="off"?"tool on has-tip":"tool has-tip"} onClick={cycleRhythm}><span><PracticeIcon name="beatSticks"/></span>{t.scoreViewer.rhythm}</button>}
+        {!unmetered&&<button data-tip={t.scoreViewer.rhythmDisplay} className={rhythmMode!=="off"?"tool on has-tip":"tool has-tip"} onClick={cycleRhythm}><span><PracticeIcon name="beatSticks"/></span>{rhythmMode==="off"?t.scoreViewer.rhythm:rhythmMode==="bars"?t.scoreViewer.rhythmBeats:t.scoreViewer.rhythmEighths}</button>}
         <button data-tip={t.scoreViewer.accidentalsTip} className={accidentals?"tool on has-tip":"tool has-tip"} onClick={()=>setAccidentals(!accidentals)}><span><PracticeIcon name="sharp"/></span>{t.scoreViewer.accidentals}</button>
         <button data-tip={t.scoreViewer.fingeringTip} className={fingering?"tool on has-tip":"tool has-tip"} onClick={()=>setFingering(!fingering)}><span><PracticeIcon name="fingeringKeys"/></span>{t.scoreViewer.fingering}</button>
 <button data-tip={t.scoreViewer.musicalTermsTip} className={theoryEnabled?"tool on has-tip":"tool has-tip"} aria-pressed={theoryEnabled} onClick={()=>setTheoryEnabled(v=>!v)}><span><PracticeIcon name="termF"/></span>{zh?"音乐术语":"Musical terms"}</button>
@@ -3345,9 +3396,9 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
         return <span key={key} className="passage-practice-mark" style={{left:pin.x,top:pin.y}}><TempoPill label={zh?`${bars}的速度`:`Tempo for ${bars}`} tempo={bpm} onChange={setBpm} history={`passage:${config.id}:${key}`} sounding={soundingPin===key&&(steadyClick?metro&&!metroHeld&&!playing:rangeMode==="click")} onSound={()=>{setSoundingPin(key);loopRangeClicks(pin)}}/><RepPill item={{key:`passage:${config.id}:${key}`,title:zh?`${title} ${bars}`:`${title}, ${bars}`,kind:"piece"}} tempo={bpm} zh={zh}/><CloseButton className="passage-practice-mark__close" label={zh?"收起速度和计数":"Hide tempo and count"} onClick={()=>{if(rangeMode==="click"&&soundingPin===key)stopPlayback();setPracticePins(practicePins.filter(p=>!samePin(p,pin)))}}/></span>;
       }),marksLayer)}{scoreMarks&&marksLayer&&createPortal(scoreMarks({root:scoreRef.current,version:layoutVersion,magnify,controls:readerControls}),marksLayer)}{ladder&&ladderAt&&marksLayer&&createPortal(<TempoLadderCard key={`${ladder.key}:${ladder.start}:${ladder.target}`} options={ladder} tempo={bpm} zh={zh} style={{left:ladderAt.x,top:ladderAt.y,transform:ladderAt.below?"none":undefined}}
         rep={{key:ladder.key,title:ladder.title,kind:ladder.key.startsWith("tricky:")?"tricky-bit":"piece"}} onTempo={ladderTempo} onClose={closeLadder}/>,marksLayer)}{paperTop&&paperTopAt&&marksLayer&&createPortal(<div className="score-paper-top score-paper-top--beside-tempo" ref={paperTopRef} style={{left:paperTopAt.x,top:paperTopAt.y}}>{paperTop}</div>,marksLayer)}<AnnotationLayer key={memoryId} id={memoryId} active={annotating} layoutReady={!loading} layoutVersion={layoutVersion} toolbar={annotationToolbar} zh={zh} onClose={()=>setAnnotating(false)} zoom={magnify} onZoom={zoomAnnotations}/>
-      </div>{droneArmed&&droneHint&&<div className="drone-hint" role="status">{t.scoreViewer.droneTip}</div>}{notice&&<div className="drone-hint" role="status">{notice}</div>}{follow.showResume&&<ResumeFollowingPill direction={follow.direction} zh={zh} onResume={follow.resume}/>}{!ladder&&rangeBarAt&&isRange&&!(closeup&&selection&&closeup.from===selection.from&&closeup.to===selection.to)&&<div className="range-bar" role="toolbar" aria-label={zh?"所选小节":"Selected bars"} style={{left:rangeBarAt.x+rangeBarNudge.x,top:rangeBarAt.y+rangeBarNudge.y}} onPointerDown={dragRangeBar} onClickCapture={e=>{if(rangeBarDragged.current){rangeBarDragged.current=false;e.preventDefault();e.stopPropagation()}}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" ")e.stopPropagation()}} onClick={e=>e.stopPropagation()}>{/* Icons only, each named by its tooltip. ▶ plays just these bars once; Listen in the toolbar plays on from them. */}<button type="button" className={rangeMode==="once"?"has-tip on":"has-tip"} data-tip={rangeMode==="once"?(zh?"停止":"Stop"):(zh?"播放所选小节":"Play selection")} aria-label={rangeMode==="once"?(zh?"停止":"Stop"):(zh?"播放所选小节":"Play selection")} onClick={()=>playRange(false)}><PracticeIcon name={rangeMode==="once"?"pause":"play"}/></button><button type="button" className={rangeMode==="loop"?"has-tip on":"has-tip"} data-tip={zh?"循环所选小节":"Loop selection"} aria-label={zh?"循环所选小节":"Loop selection"} aria-pressed={rangeMode==="loop"} onClick={()=>playRange(true)}><PracticeIcon name="loop"/></button>{config.practiceGuide&&<button type="button" className="has-tip" data-tip={zh?"近看":"Close-up"} aria-label={zh?"近看所选小节":"Close-up of selected bars"} onClick={openCloseup}><PracticeIcon name="zoom"/></button>}{config.practiceGuide&&(()=>{const saved=!!selection&&trickyBits.some(bit=>bit.id===bitId(config.id,selection.from,selection.to)),label=saved?(zh?"已存入精练小节，点按移除":"Saved to Tricky bits. Tap to remove"):(zh?"存入精练小节":"Save to Tricky bits");return <button type="button" className={saved?"has-tip on":"has-tip"} data-tip={label} aria-label={label} aria-pressed={saved} onClick={toggleTrickyBit}><PracticeIcon name={saved?"bookmarkFilled":"bookmark"}/></button>})()}{config.practiceGuide&&selection&&(()=>{const on=practicePins.some(p=>samePin(p,selection)),label=on?(zh?"收起速度和计数":"Hide tempo and count"):(zh?"为这几小节加速度和计数":"Tempo and count for these bars");return <button type="button" className={on?"has-tip on":"has-tip"} data-tip={label} aria-label={label} aria-pressed={on} onClick={()=>setPracticePins(on?practicePins.filter(p=>!samePin(p,selection)):[...practicePins,{from:selection.from,to:selection.to}])}><PracticeIcon name="tempo"/></button>})()}{config.practiceGuide&&selection&&(()=>{const bit=trickyBits.find(entry=>entry.id===bitId(config.id,selection.from,selection.to));return <ReaderPopover className="has-tip" label={zh?"速度阶梯":"Tempo ladder"} trigger={<PracticeIcon name="ladder"/>} open={ladderSetupOpen} onOpenChange={setLadderSetupOpen}><TempoLadderSetup key={`${selection.from}-${selection.to}`} initial={{start:bpm,target:bit?.goal&&bit.goal>bpm?bit.goal:bpm+10}} zh={zh} onStart={startLadder}/></ReaderPopover>})()}</div>}{aside&&<div className="score-aside">{aside}</div>}</div>{stage&&<div className="reader-stage">{typeof stage==="function"?stage({fingering}):stage}</div>}{(dock||closeupOpen)&&<div className="reader-dock">{closeup&&<PassageGuide key={`${closeup.from}-${closeup.to}`} rhythm={passageRhythm(closeup.from,closeup.to)} xml={guideXml.current} events={sequenceRef.current.events.slice(sequenceRef.current.measureStarts[closeup.from-1]??0,sequenceRef.current.measureStarts[closeup.to]??sequenceRef.current.events.length)} from={closeup.from} to={closeup.to} numbers={closeup.numbers} quarterBpm={bpm*(config.pulsePerMeasure?((scoreFactsRef.current?.measures[closeup.from-1]?.beats??4)*4/(scoreFactsRef.current?.measures[closeup.from-1]?.beatType??4)):tempoSectionAt(closeup.from)?.beat??1)} sempreStaccato={config.sempreStaccatoFromMeasure!==undefined&&closeup.from>=config.sempreStaccatoFromMeasure} title={title} initialDisplay={{names:noteDisplay,accidentals,rhythm:activeRhythmMode==="bars"}} onClose={()=>setCloseup(null)}/>}{dock}</div>}
+      </div>{droneArmed&&droneHint&&<div className="drone-hint" role="status">{t.scoreViewer.droneTip}</div>}{notice&&<div className="drone-hint" role="status">{notice}</div>}{follow.showResume&&<ResumeFollowingPill direction={follow.direction} zh={zh} onResume={follow.resume}/>}{!ladder&&rangeBarAt&&isRange&&!(closeup&&selection&&closeup.from===selection.from&&closeup.to===selection.to)&&<div className="range-bar" role="toolbar" aria-label={zh?"所选小节":"Selected bars"} style={{left:rangeBarAt.x+rangeBarNudge.x,top:rangeBarAt.y+rangeBarNudge.y}} onPointerDown={dragRangeBar} onClickCapture={e=>{if(rangeBarDragged.current){rangeBarDragged.current=false;e.preventDefault();e.stopPropagation()}}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" ")e.stopPropagation()}} onClick={e=>e.stopPropagation()}>{/* Icons only, each named by its tooltip. ▶ plays just these bars once; Listen in the toolbar plays on from them. */}<button type="button" className={rangeMode==="once"?"has-tip on":"has-tip"} data-tip={rangeMode==="once"?(zh?"停止":"Stop"):(zh?"播放所选小节":"Play selection")} aria-label={rangeMode==="once"?(zh?"停止":"Stop"):(zh?"播放所选小节":"Play selection")} onClick={()=>playRange(false)}><PracticeIcon name={rangeMode==="once"?"pause":"play"}/></button><button type="button" className={rangeMode==="loop"?"has-tip on":"has-tip"} data-tip={zh?"循环所选小节":"Loop selection"} aria-label={zh?"循环所选小节":"Loop selection"} aria-pressed={rangeMode==="loop"} onClick={()=>playRange(true)}><PracticeIcon name="loop"/></button>{config.practiceGuide&&<button type="button" className="has-tip" data-tip={zh?"近看":"Close-up"} aria-label={zh?"近看所选小节":"Close-up of selected bars"} onClick={openCloseup}><PracticeIcon name="zoom"/></button>}{config.practiceGuide&&(()=>{const saved=!!selection&&trickyBits.some(bit=>bit.id===bitId(config.id,selection.from,selection.to)),label=saved?(zh?"已存入精练小节，点按移除":"Saved to Tricky bits. Tap to remove"):(zh?"存入精练小节":"Save to Tricky bits");return <button type="button" className={saved?"has-tip on":"has-tip"} data-tip={label} aria-label={label} aria-pressed={saved} onClick={toggleTrickyBit}><PracticeIcon name={saved?"bookmarkFilled":"bookmark"}/></button>})()}{config.practiceGuide&&selection&&(()=>{const on=practicePins.some(p=>samePin(p,selection)),label=on?(zh?"收起速度和计数":"Hide tempo and count"):(zh?"为这几小节加速度和计数":"Tempo and count for these bars");return <button type="button" className={on?"has-tip on":"has-tip"} data-tip={label} aria-label={label} aria-pressed={on} onClick={()=>setPracticePins(on?practicePins.filter(p=>!samePin(p,selection)):[...practicePins,{from:selection.from,to:selection.to}])}><PracticeIcon name="tempo"/></button>})()}{config.practiceGuide&&selection&&(()=>{const bit=trickyBits.find(entry=>entry.id===bitId(config.id,selection.from,selection.to));return <ReaderPopover className="has-tip" label={zh?"速度阶梯":"Tempo ladder"} trigger={<PracticeIcon name="ladder"/>} open={ladderSetupOpen} onOpenChange={setLadderSetupOpen}><TempoLadderSetup key={`${selection.from}-${selection.to}`} initial={{start:bpm,target:bit?.goal&&bit.goal>bpm?bit.goal:bpm+10}} zh={zh} onStart={startLadder}/></ReaderPopover>})()}</div>}{aside&&<div className="score-aside">{aside}</div>}</div>{stage&&<div className="reader-stage">{typeof stage==="function"?stage({fingering}):stage}</div>}{(dock||closeupOpen)&&<div className="reader-dock">{closeup&&<PassageGuide key={`${closeup.from}-${closeup.to}`} rhythm={passageRhythm(closeup.from,closeup.to)} xml={guideXml.current} events={sequenceRef.current.events.slice(sequenceRef.current.measureStarts[closeup.from-1]??0,sequenceRef.current.measureStarts[closeup.to]??sequenceRef.current.events.length)} from={closeup.from} to={closeup.to} numbers={closeup.numbers} quarterBpm={bpm*(config.pulsePerMeasure?((scoreFactsRef.current?.measures[closeup.from-1]?.beats??4)*4/(scoreFactsRef.current?.measures[closeup.from-1]?.beatType??4)):tempoSectionAt(closeup.from)?.beat??1)} sempreStaccato={config.sempreStaccatoFromMeasure!==undefined&&closeup.from>=config.sempreStaccatoFromMeasure} title={title} initialDisplay={{names:noteDisplay,accidentals,rhythm:activeRhythmMode!=="off"}} onClose={()=>setCloseup(null)}/>}{dock}</div>}
 
-    </section>{theoryTip&&<div className="theory-tip" style={clampTip(theoryTip.x,theoryTip.y,280,150,"below")}><strong>{theoryTip.title}</strong><p>{theoryTip.text}</p></div>}{storyCard&&config.story&&<StoryCard composer={composer} title={title} story={config.story} style={clampTip(storyCard.x,storyCard.y,340,260,"below")} onClose={()=>setStoryCard(null)}/>}{beatTip&&!fingerTip&&<div className="beat-tip" role="tooltip" style={{left:beatTip.x,top:beatTip.y}}>{beatTip.text}</div>}{fingerTip&&<div className={fingering?"flute-tip finger-chart":"flute-tip note-info-tip"} style={clampTip(fingerTip.x,fingerTip.y,fingering?262:200,fingering?(fingeringsForMidi(midiForPitch(fingerTip.pitch))?.fingerings.length??1)*66+18:56,"above")}>{(noteDisplay!=="off"||fingering)&&<strong>{noteDisplay==="solfege"?fingerTip.solfege:fingerTip.name}<sup>{fingerTip.octave}</sup></strong>}{fingering&&(()=>{
+    </section>{theoryTip&&<div className="theory-tip" style={clampTip(theoryTip.x,theoryTip.y,280,150,"below")}><strong>{theoryTip.title}</strong><p>{theoryTip.text}</p></div>}{storyCard&&config.story&&<StoryCard composer={composer} title={title} story={config.story} zh={zh} style={clampTip(storyCard.x,storyCard.y,340,260,"below")} onClose={()=>setStoryCard(null)}/>}{beatTip&&!fingerTip&&<div className="beat-tip" role="tooltip" style={{left:beatTip.x,top:beatTip.y}}>{beatTip.text}</div>}{fingerTip&&<div className={fingering?"flute-tip finger-chart":"flute-tip note-info-tip"} style={clampTip(fingerTip.x,fingerTip.y,fingering?262:200,fingering?(fingeringsForMidi(midiForPitch(fingerTip.pitch))?.fingerings.length??1)*66+18:56,"above")}>{(noteDisplay!=="off"||fingering)&&<strong>{noteDisplay==="solfege"?fingerTip.solfege:fingerTip.name}<sup>{fingerTip.octave}</sup></strong>}{fingering&&(()=>{
         // Every way to play the note, each with its name, drawn on the card itself: nothing to click, so the card can close the moment the pointer moves on.
         const entry=fingeringsForMidi(midiForPitch(fingerTip.pitch));
         if(!entry)return <div className="finger-diagram"><em className="finger-diagram__none">{t.scoreViewer.noFingering}</em></div>;

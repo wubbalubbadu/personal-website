@@ -21,7 +21,7 @@ const titleCase=(text:string)=>text.replace(/\b[a-z]/g,letter=>letter.toUpperCas
 const keyLabelFor=(key:MajorKey,typeId:ScaleTypeId)=>keyForType(key,typeById(typeId)).label;
 import {type ArticulationGroup,type ArticulationMode,type ArticulationPresetId,type ArticulationSelection,type RhythmChoice,type SyllableScheme,articulationPresetIds,articulationPresetSelection,defaultArticulationSelection,resolveArticulationPattern,resolveArticulation,resolveRhythm,resolveSyllable,selectionsEqual,isMixedArticulation,marksStaccato} from "../../components/notePatterns";
 import {markSetPlayed,deleteScaleSet,describeSet,typeWordFor,findScaleSet,readScaleSets,saveScaleSet,scaleSetsEvent,type ScaleSet,type ScaleSetConfig} from "./saved-sets";
-import {AugmentationDot,Beam,BeamHook,GlyphSvg,NOTE_SPACING,Notehead,Slur,Staccato,Stem,SyllableText,Tenuto,TupletNumber,centeredStart} from "./notationGlyphs";
+import {ArticulationGlyph,AugmentationDot,Beam,BeamHook,GlyphSvg,NOTE_SPACING,Notehead,Stem,SyllableText,TupletNumber,centeredStart} from "./notationGlyphs";
 import "./scale-book.css";
 
 /**
@@ -143,27 +143,14 @@ const tonguingLabels:Record<TonguingPresetId,{en:string;zh:string}>={
 function ArticulationIcon({selection}:{selection:ArticulationSelection}){
   const pattern:ArticulationGroup[]=selection.kind==="whole"?[{size:4,mode:selection.mode}]:selection.groups;
   const n=Math.min(6,Math.max(2,pattern.reduce((sum,g)=>sum+Math.max(0,g.size),0)));
-  const start=centeredStart(n);
   const mixed=isMixedArticulation(pattern);
-  const notes=Array.from({length:n},(_,i)=>({x:start+i*NOTE_SPACING,mode:resolveArticulation(pattern,i).mode}));
-  const slurRuns:{x1:number;x2:number}[]=[];
-  let open:{x1:number;x2:number}|null=null;
-  notes.forEach(note=>{
-    if(note.mode==="slur"){if(open){open.x2=note.x}else{open={x1:note.x,x2:note.x};slurRuns.push(open)}}
-    else open=null;
-  });
-  return <GlyphSvg className="scale-book__preset-icon">
-    <Beam from={notes[0].x} to={notes[n-1].x}/>
-    <Beam from={notes[0].x} to={notes[n-1].x} level={1}/>
-    {notes.map((note,i)=><g key={i}>
-      <Stem x={note.x}/>
-      <Notehead x={note.x}/>
-      {marksStaccato(note.mode,mixed)&&<Staccato x={note.x}/>}
-      {note.mode==="tenuto"&&<Tenuto x={note.x}/>}
-    </g>)}
-    {/* A one-note "run" is not a slur — a slur needs something to slur to. */}
-    {slurRuns.filter(run=>run.x2>run.x1).map((run,i)=><Slur key={i} from={run.x1} to={run.x2}/>)}
-  </GlyphSvg>;
+  const modes=Array.from({length:n},(_,i)=>resolveArticulation(pattern,i).mode);
+  // Shared with the Taffanel tiles (ArticulationGlyph). A one-note "run" is not a slur: a slur needs something to slur to.
+  const marks=modes.map((mode,i)=>{
+    if(mode==="slur"){const prev=modes[i-1]==="slur",next=modes[i+1]==="slur";return !prev&&next?"(":prev&&next?"-":prev?")":" "}
+    return marksStaccato(mode,mixed)?".":mode==="tenuto"?"_":" ";
+  }).join("");
+  return <ArticulationGlyph marks={marks} beams={2}/>;
 }
 
 /** Same glyph language as ArticulationIcon, with T/K syllables under each note instead of a mark — triplet-grouped shows 3 notes (one full T-K-T cycle) instead of 4. */
@@ -585,6 +572,7 @@ export default function ScaleStudio(){
       }
     }
     setLoaded(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the URL and saved preferences once on open; rerunning on a language switch would undo the panel.
   },[]);
   useEffect(()=>{
     // A set deleted elsewhere (the Exercises hub, another tab) stops being the one open here, and its name goes with it.

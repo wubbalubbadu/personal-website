@@ -9,7 +9,7 @@
  *
  * Each of these draws its own subject instead: the flute's keys, a trill
  * sign, an aperture, a route, a tuning needle, a metronome, a sustained
- * tone. Same 24px grid and stroke weight as StudioItemIcon so they sit in
+ * tone. A 24px grid and one stroke weight (as the retired StudioItemIcon had) so they sit in
  * the identical tile without looking like a different set.
  *
  * Shared by Resources and the home page's quick tools, which previously

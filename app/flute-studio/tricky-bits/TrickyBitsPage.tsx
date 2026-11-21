@@ -5,9 +5,10 @@ import {useRouter,useSearchParams} from "next/navigation";
 import {Suspense,useEffect,useMemo,useRef,useState} from "react";
 import {musicLibrary as publicMusic,musicBooks} from "../../../content/music-library";
 import {usePrivateMusic} from "../lib/privateMusic";
-import {activeBits,bitHref,removeBit,setBitDone,totalReps,useTrickyBits,type TrickyBit} from "../lib/trickyBits";
+import {barSpan,activeBits,bitHref,removeBit,setBitDone,totalReps,useTrickyBits,type TrickyBit} from "../lib/trickyBits";
 import {useLanguage} from "../i18n/LanguageContext";
 import {PracticeIcon} from "../components/PracticeIcon";
+import {tagTone} from "../lib/tagTone";
 import TrickyPreview from "./TrickyPreview";
 import TrickyBitDialog from "./TrickyBitDialog";
 import {BitPractice} from "./BitPractice";
@@ -62,9 +63,11 @@ function Page(){
   const library=useMemo(()=>[...publicMusic,...privateMusic.items],[privateMusic.items]);
   const describe=(bit:TrickyBit)=>{
     const item=library.find(entry=>entry.id===bit.pieceId);
-    if(!item)return {title:bit.pieceId,composer:"",scorePath:null as string|null,state:"missing" as const};
+    if(!item)return {title:bit.pieceId,composer:"",scorePath:null as string|null,state:"missing" as const,tone:undefined as string|undefined};
     const book=item.book?musicBooks.find(entry=>entry.id===item.book!.id):undefined;
-    return {title:book?`${book.title} ${item.title}`:item.title,composer:item.composer,scorePath:item.scorePath,state:"ok" as const};
+    // The tile takes its piece's first tag colour, the same as Working on and the Practice page's tricky bits.
+    const tag=item.tags?.find(entry=>entry.trim());
+    return {title:book?`${book.title} ${item.title}`:item.title,composer:item.composer,scorePath:item.scorePath,state:"ok" as const,tone:tag?tagTone(tag):undefined};
   };
   // Grouped by piece, pieces in the order they were first saved.
   const groups=useMemo(()=>{
@@ -94,20 +97,20 @@ function Page(){
           return <section key={pieceId} className="tricky-group">
             <h2>{first.title}{first.composer&&<small>{first.composer}</small>}</h2>
             {view==="continuous"?<div className="tricky-sheet">{list.map(bit=>{const piece=describe(bit);return <article key={bit.id} className="tricky-sheet__bit">
-              <header><b>{text.bars} {bit.label}</b><Link href={pieceLink(bit)}>{text.openPiece}</Link></header>
+              <header><b>{text.bars} {barSpan(bit.label,zh)}</b><Link href={pieceLink(bit)}>{text.openPiece}</Link></header>
               {piece.scorePath
-                ?<BitPractice bit={bit} reps={reps[bit.id]} scorePath={piece.scorePath} label={`${first.title} ${bit.label}`} zh={zh}
+                ?<BitPractice bit={bit} reps={reps[bit.id]} scorePath={piece.scorePath} label={`${first.title} ${barSpan(bit.label,zh)}`} zh={zh}
                   metronomeOn={metronomeFor===bit.id} onMetronome={on=>setMetronomeFor(on?bit.id:null)} onReady={()=>markSettled(`sheet:${bit.id}`)}/>
                 :<p className="tricky-card__note">{locked(piece,bit)?text.locked:text.missing}</p>}
             </article>})}</div>:
             <div className="tricky-grid">
               {list.map(bit=>{
                 const piece=describe(bit),tempos=[...bit.tempos].sort((a,b)=>a-b),count=totalReps(reps[bit.id]);
-                return <ItemCard as="article" key={bit.id} className="tricky-card">
-                  <button type="button" className="tricky-card__open" onClick={()=>setOpenId(bit.id)} aria-label={`${first.title}, ${text.bars} ${bit.label}`}>
-                    <div className="tricky-card__bars">{text.bars} {bit.label}</div>
+                return <ItemCard as="article" key={bit.id} className="tricky-card" data-tone={piece.tone}>
+                  <button type="button" className="tricky-card__open" onClick={()=>setOpenId(bit.id)} aria-label={`${first.title}, ${text.bars} ${barSpan(bit.label,zh)}`}>
+                    <div className="tricky-card__bars">{text.bars} {barSpan(bit.label,zh)}</div>
                     {piece.scorePath
-                      ?<TrickyPreview scorePath={piece.scorePath} from={bit.from} to={bit.to} label={`${first.title} ${text.bars} ${bit.label}`} onSettled={()=>markSettled(`card:${bit.id}`)}/>
+                      ?<TrickyPreview scorePath={piece.scorePath} from={bit.from} to={bit.to} label={`${first.title} ${text.bars} ${barSpan(bit.label,zh)}`} onSettled={()=>markSettled(`card:${bit.id}`)}/>
                       :<p className="tricky-card__note">{locked(piece,bit)?text.locked:text.missing}</p>}
                     <div className="tricky-card__meta">
                       <span>{tempos.length?`${tempos.at(-1)}${bit.goal?` → ${bit.goal}`:""}`:bit.goal?`${text.goal} ${bit.goal}`:""}</span>
@@ -129,10 +132,10 @@ function Page(){
       {ready&&doneBits.length>0&&<details className="tricky-done">
         <summary>{zh?`练好了 (${doneBits.length})`:`Done (${doneBits.length})`}</summary>
         <ul>{doneBits.map(bit=>{const piece=describe(bit);return <li key={bit.id}>
-          <Link href={pieceLink(bit)}><b>{piece.title}</b> <small>{text.bars} {bit.label}</small></Link>
+          <Link href={pieceLink(bit)}><b>{piece.title}</b> <small>{text.bars} {barSpan(bit.label,zh)}</small></Link>
           <button type="button" className="text-action" onClick={()=>setBitDone(bit.id,false)}>{zh?"再练练":"Back to practising"}</button>
           <button type="button" className={armed===bit.id?"tricky-done__delete is-armed":"tricky-done__delete"}
-            aria-label={armed===bit.id?(zh?`再点一下删除《${piece.title}》第 ${bit.label} 小节`:`Tap again to delete ${piece.title}, bars ${bit.label}`):(zh?`删除《${piece.title}》第 ${bit.label} 小节`:`Delete ${piece.title}, bars ${bit.label}`)}
+            aria-label={armed===bit.id?(zh?`再点一下删除《${piece.title}》第 ${barSpan(bit.label,zh)} 小节`:`Tap again to delete ${piece.title}, bars ${barSpan(bit.label,zh)}`):(zh?`删除《${piece.title}》第 ${barSpan(bit.label,zh)} 小节`:`Delete ${piece.title}, bars ${barSpan(bit.label,zh)}`)}
             onClick={()=>{if(armed!==bit.id){setArmed(bit.id);return}removeBit(bit.id);setArmed(null)}}><PracticeIcon name="delete"/></button>
         </li>})}</ul>
       </details>}

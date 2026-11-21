@@ -12,17 +12,15 @@
 .dt-hit:focus-visible{stroke:#678956;stroke-width:2;stroke-dasharray:4 4}
 
 /* Counts, ticks when a step is about parts of a beat, and one neutral bracket for the note being taught. */
-.dt-count{font:600 22px var(--font,sans-serif);text-anchor:middle;fill:#85868e;transition:fill .1s}
+.dt-count{font:600 22px var(--font,sans-serif);text-anchor:middle;fill:#6b6d76;transition:fill .1s}
 .dt-count.is-lit{fill:#b9362e}
 .dt-line{stroke:#d9d6cf;stroke-width:2}
 .dt-tick{stroke:#b5b1aa;stroke-width:2;stroke-linecap:round}
-.dt-tick.is-beat{stroke:#85868e}
+.dt-tick.is-beat{stroke:#6b6d76}
 .dt-tick.is-bar{stroke:#1b1b1f}
 .dt-tick.is-lit{stroke:#b9362e;stroke-width:4}
-.dt-label{font:400 18px var(--font,sans-serif);text-anchor:middle;fill:#71747e}
-.dt-label.is-done{fill:#46633d;font-weight:600}
 .dt-bracket{animation:dt-fade .25s ease both}
-.dt-bracket path{fill:none;stroke:#85868e;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.dt-bracket path{fill:none;stroke:#6b6d76;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .dt-bracket text{font:500 17px var(--font,sans-serif);text-anchor:middle;fill:#71747e}
 .dt-bracket.is-done text{fill:#46633d;font-weight:600}
 
@@ -41,7 +39,7 @@
 .dt-tap-spot:focus-visible{box-shadow:0 0 0 2px #678956}
 .dt-cookie-home{display:flex;align-items:center;justify-content:center;width:96px;height:96px}
 .dt-tap-say{position:relative;padding:8px 14px;border-radius:16px;background:#faf5ec;color:#453526;font-size:15px;font-weight:500;white-space:nowrap}
-.dt-tap-say small{display:block;font-size:12px;font-weight:400;color:#85868e}
+.dt-tap-say small{display:block;font-size:12px;font-weight:400;color:#6b6d76}
 @media(hover:none){.dt-tap-say small{display:none}}
 .dt-tap-say::before{content:"";position:absolute;left:-6px;top:50%;width:12px;height:12px;background:#faf5ec;transform:translateY(-50%) rotate(45deg);border-radius:2px}
 .dt-tap-spot:not(:has(.dt-cookie-home:not(:empty))) .dt-tap-say{visibility:hidden}
@@ -49,7 +47,7 @@
 @keyframes dt-fade{from{opacity:0}}
 
 @media(min-width:761px){
-  .studio-route .theory-shell.lesson-shell.dt-lesson{padding:68px 32px 12px;--scene-h:clamp(220px,31vh,300px)}
+  .studio-route .theory-shell.lesson-shell.dt-lesson{padding:68px 32px 12px}
   .dt-lesson .lesson-talk{padding-bottom:8px}
 }
 @media(max-width:760px){
@@ -58,7 +56,7 @@
   .dt-scene-content,.dt-practice{gap:4px}
   /* The staff is drawn smaller on a phone; the words under it stay readable. */
   .dt-count{font-size:26px}
-  .dt-label,.dt-bracket text{font-size:23px}
+  .dt-bracket text{font-size:23px}
   .dt-tap-spot{height:84px}
   .dt-practice-controls{gap:4px}
   .dt-practice .engraved-row{min-height:150px}
@@ -86,9 +84,9 @@
 .dt-equation text{font:400 28px var(--font,sans-serif);text-anchor:middle}
 
 /* Question, responses and navigation have separate stable rows. */
-.dt-lesson .lesson-bubble:has(.measures-choices){display:grid;grid-template-columns:1fr;text-align:center;gap:12px}
+.dt-lesson .lesson-bubble:has(.measures-choices){display:grid;grid-template-columns:1fr;text-align:center}
 .dt-lesson .lesson-bubble:has(.measures-choices)>p{width:100%;max-width:none;text-align:center}
-.dt-lesson .lesson-bubble:has(.measures-choices) .lesson-actions{display:grid;grid-template-columns:1fr;width:100%;justify-items:center;margin:0}
+.dt-lesson .lesson-bubble:has(.measures-choices) .lesson-actions{display:grid;width:100%;justify-items:center;margin:0}
 .dt-lesson .lesson-bubble .measures-choices{justify-content:center}
 .dt-lesson .lesson-bubble .lesson-action-slot{justify-self:end}
 .lesson-shell.dt-lesson .dt-note-question button:hover{background:transparent}
@@ -97,7 +95,7 @@
 .dt-dot-reference svg{width:90px;height:120px;fill:currentColor}
 .dt-dot-reference strong{font-size:16px;font-weight:500;white-space:nowrap}
 .dt-dot-reference small{color:#71747e}
-.dt-duration-join path{fill:none;stroke:#85868e;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.dt-duration-join path{fill:none;stroke:#6b6d76;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .dt-duration-join text{font:500 19px var(--font,sans-serif);text-anchor:middle;fill:#71747e}
 .dt-transformed .engraved-row__tie{animation:dt-tie-draw .75s ease both;transform-box:fill-box}
 .dt-added-dot{animation:dt-dot-in .5s ease both;transform-box:fill-box;transform-origin:center}
@@ -116,11 +114,10 @@
 .dt-span-bridge{stroke-dasharray:10;stroke-dashoffset:10;transition:stroke-dashoffset .55s ease}
 .is-joined .dt-span-seam{transform:scaleY(0)}
 .is-joined .dt-span-bridge{stroke-dashoffset:0}
-.dt-duration-join .dt-span-sum{font-size:17px}
 /* Native focus is suppressed for pointer interactions only; keyboard focus stays visible. */
 .lesson-shell.dt-lesson button:focus:not(:focus-visible){outline:none;box-shadow:none}
 .lesson-shell.dt-lesson button:focus-visible{outline:2px solid #678956;outline-offset:3px}
-@media(max-width:600px){.dt-lesson .lesson-bubble:has(.measures-choices) .lesson-actions{grid-template-columns:1fr auto}.dt-lesson .lesson-bubble .measures-choices{grid-column:1}.dt-lesson .lesson-bubble .lesson-action-slot{grid-column:2}}
+@media(max-width:600px){.dt-lesson .lesson-bubble .measures-choices{grid-column:1}.dt-lesson .lesson-bubble .lesson-action-slot{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.dt-span-seam,.dt-span-bridge{transition:none}.dt-transformed .engraved-row__tie,.dt-added-dot{animation:none}}
 
 /* One geometry for every state: no question-specific heights or content-driven centering. */

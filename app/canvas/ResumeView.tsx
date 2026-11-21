@@ -59,7 +59,7 @@ export default function ResumeView({ onOpenProjects }: { onOpenProjects?: () => 
             <div className="rz-role-head">
               <strong>{ed.degree}</strong>
               <span className="rz-role-when">
-                {ed.start} – {ed.end}
+                {ed.start} to {ed.end}
               </span>
             </div>
             <div className="rz-role-org">
@@ -78,7 +78,7 @@ export default function ResumeView({ onOpenProjects }: { onOpenProjects?: () => 
             <div className="rz-role-head">
               <strong>{role.role}</strong>
               <span className="rz-role-when">
-                {role.start} – {role.end}
+                {role.start} to {role.end}
               </span>
             </div>
             <div className="rz-role-org">

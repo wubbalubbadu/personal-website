@@ -32,10 +32,10 @@ export default function RateDistortion() {
   const mod = modelability(f);
   const regime =
     f <= 4
-      ? { label: "TSR too small — barely compressed", note: "latent keeps almost everything, even noise. Reconstruction is near-perfect but the generator drowns in redundancy." }
+      ? { label: "TSR too small: barely compressed", note: "latent keeps almost everything, even noise. Reconstruction is near-perfect but the generator drowns in redundancy." }
       : f >= 22
-        ? { label: "TSR too large — over-compressed", note: "heavy information loss, blurry output. Generation is trivial because there is little structure left to learn." }
-        : { label: "Goldilocks", note: "enough detail survives to reconstruct well, few enough dimensions that the prior is learnable. Stable Diffusion lives at f = 8–16." };
+        ? { label: "TSR too large: over-compressed", note: "heavy information loss, blurry output. Generation is trivial because there is little structure left to learn." }
+        : { label: "Goldilocks", note: "enough detail survives to reconstruct well, few enough dimensions that the prior is learnable. Stable Diffusion lives at f = 8 to 16." };
 
   const px = (v: number) => PAD + v * (W - 2 * PAD);
   const py = (v: number) => H - PAD - v * (H - 2 * PAD);

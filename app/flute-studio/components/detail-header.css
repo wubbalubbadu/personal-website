@@ -7,7 +7,7 @@
 @media (hover:hover) and (pointer:fine){.detail-header__back:hover{color:#292a33}}
 .detail-header__title{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 .detail-header__title h1{margin:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:#292a33}
-.detail-header__meta{margin:6px 0 0;color:#85868e;font-size:14px}
+.detail-header__meta{margin:6px 0 0;color:#6b6d76;font-size:14px}
 .detail-header__about{max-width:640px;margin:12px 0 0;color:#5f6169;font-size:15px;line-height:1.55}
 
 /* The list button as a status pill: round, a little lower than the tab pages' controls, words kept. */

@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Gitignored private source material (not part of the site); its scripts are one-off tools.
+    ".private-music/**",
   ]),
   eslint.configs.recommended,
   ...tseslint.configs.recommended,

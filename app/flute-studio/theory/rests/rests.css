@@ -11,17 +11,13 @@
 .rests-hit.is-inviting{animation:rests-invite 1.6s ease-in-out 2}
 .rests-count,.rests-caption{font-family:inherit;text-anchor:middle;fill:#71747e;font-size:18px;font-weight:400}
 .rests-count{font-size:22px;font-weight:500}
-.rests-pulse{fill:#85868e;transform-box:fill-box;transform-origin:center;animation:rests-pulse .3s ease-out}
+.rests-pulse{fill:#6b6d76;transform-box:fill-box;transform-origin:center;animation:rests-pulse .3s ease-out}
 .rests-tap{fill:#b65a3c}.rests-tap.is-right{fill:#678956}
 .rests-connection{stroke:#678956;stroke-width:3;fill:none;pointer-events:none;stroke-linecap:round}
-.rests-connection.is-drawing{stroke:#79588e}
 .rests-match{touch-action:none}
-.rests-span{fill:none;stroke:#85868e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.rests-span{fill:none;stroke:#6b6d76;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .rests-span.is-wrong{stroke:#b65a3c;stroke-width:4}
-.rests-span-hit{fill:transparent;stroke:transparent;rx:12px}
 .rests-split-target[role=button]{cursor:pointer;outline:none}
-.rests-split-target[role=button] .rests-span-hit{fill:#f3f0e9;fill-opacity:.65}
-.rests-split-target:focus-visible .rests-span-hit{stroke:#79588e}
 .rests-split-in{animation:rests-split .3s ease both}
 .rests-count-in{animation:rests-reveal .25s ease both}
 .rests-drag-ghost{fill:#79588e;opacity:.7;pointer-events:none}

@@ -7,8 +7,6 @@ import LongTonePreview from "./LongTonePreview";
 import TrickyPreview from "./tricky-bits/TrickyPreview";
 import MusicSweep from "./MusicSweep";
 import BreathingPreview from "./BreathingPreview";
-import "./home-preview-cards.css";
-import "./components/preview-grid.css";
 
 // Pieces shown on the Browse music tile: a spread from Baroque to K-pop.
 // Browse music shows the opening of the Badinerie, engraved (TrickyPreview).

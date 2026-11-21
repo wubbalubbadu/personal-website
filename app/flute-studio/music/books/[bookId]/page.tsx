@@ -3,7 +3,7 @@
 import DetailHeader from "../../../components/DetailHeader";
 import {StatusButton} from "../../../components/StatusButton";
 import {useParams} from "next/navigation";
-import {bookPieces,composerName,musicBooks,pieceTitle} from "../../../../../content/music-library";
+import {bookPieces,composerName,musicBooks,pieceAbout,pieceTitle} from "../../../../../content/music-library";
 import {ExerciseBook,useBookDoneText} from "../../../components/ExerciseBook";
 import {useLanguage} from "../../../i18n/LanguageContext";
 import "../../../exercises/exercises.css";
@@ -26,13 +26,13 @@ export default function BookPage(){
       <DetailHeader backHref="/flute-studio/music" backLabel={t.library.title} title={pieceTitle(book,zh)}
         status={<StatusButton id={book.id} zh={zh}/>}
         meta={<>{composerName(book.composer,zh)}{book.year?` · ${book.year}`:""} · {doneText}</>}>
-        {book.about&&<p className="detail-header__about">{book.about}</p>}
+        {book.about&&<p className="detail-header__about">{pieceAbout(book,zh)}</p>}
       </DetailHeader>
 
       <ExerciseBook bookId={bookId} label={book.title} zh={zh} items={pieces.map(piece=>{
         const n=piece.book!.number;
         return {number:n,href:piece.viewerPath!,title:zh?`第 ${n} 首`:`No. ${n}`,
-          detail:[piece.book!.opening,piece.book!.time,piece.book!.bars?(zh?`${piece.book!.bars} 小节`:`${piece.book!.bars} bars`):""].filter(Boolean).join(" · ")};
+          detail:[zh&&piece.book!.opening==="All keys"?"所有调":piece.book!.opening,piece.book!.time,piece.book!.bars?(zh?`${piece.book!.bars} 小节`:`${piece.book!.bars} bars`):""].filter(Boolean).join(" · ")};
       })}/>
     </div>
   </main>;

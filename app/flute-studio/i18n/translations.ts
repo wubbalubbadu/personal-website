@@ -60,7 +60,6 @@ const en = {
     aboutVersion: "Version 1.0",
   },
   home: {
-    eyebrow: "YOUR STUDIO",
     greeting: (period: "morning" | "afternoon" | "evening") =>
       `Good ${period}, Haylie.`,
     continuePracticing: "Practicing",
@@ -117,7 +116,7 @@ const en = {
     addFocusAria: "Add a task to today's practice plan",
     initialPlan: [
       "Warm up with long tones",
-      "Work measures 9–16",
+      "Work bars 9 to 16",
       "Finish with one slow run",
     ],
     durationSec: (n: number) => `${n} sec`,
@@ -135,7 +134,6 @@ const en = {
     empty: "Nothing saved yet.",
   },
   library: {
-    eyebrow: "Music",
     title: "Library",
     materialsCount: (n: number) => `${n} materials`,
     intro: "Search, filter, and save music for practice.",
@@ -169,7 +167,6 @@ const en = {
     filtersAria: "Library filters",
   },
   exercises: {
-    eyebrow: "Practice tools",
     title: "Exercises",
     studiesCount: (n: number) => `${n} focused studies`,
     intro: "Here's all sorts of my favorite exercises! My usual routine: technique for 30 minutes, tone for 20, then extended techniques to finish.",
@@ -204,7 +201,6 @@ const en = {
     saveSession: "Save session",
   },
   practiceData: {
-    eyebrow: "PRACTICE DATA",
     title: "Your practice activity",
     sessionsRecorded: (n: number) => `${n} sessions recorded`,
     minutesToday: "minutes today",
@@ -276,6 +272,8 @@ const en = {
     tonguing: "Tonguing",
     tonguingTip: "Show T/K tonguing syllables above staccato and tongued notes",
     rhythm: "Rhythm",
+    rhythmBeats: "Beats",
+    rhythmEighths: "Every eighth",
     rhythmDisplay: "Rhythm display",
     rhythmOff: "Off",
     rhythmCounts: "1 e + a counts",
@@ -303,7 +301,7 @@ const en = {
     chooseDronePitch: "Choose a drone pitch",
     octave: "Octave",
     stopAll: "Stop all",
-    droneHint: "Drone is on — tap any note on the page to add or remove its drone.",
+    droneHint: "Drone is on. Tap any note on the page to add or remove its drone.",
     undo: "Undo",
     redo: "Redo",
     useColor: (color: string) => `Use ${color}`,
@@ -360,23 +358,22 @@ const en = {
     theoryLessons: [
       { title: "The staff & notes", text: "Music is written on five lines called the staff. Notes in the spaces spell F-A-C-E; notes on the lines spell E-G-B-D-F. Flute music always reads in treble clef." },
       { title: "Accidentals", text: "A sharp (♯) raises a note a half step, a flat (♭) lowers it a half step, and a natural (♮) cancels either one. A key signature places these at the start of the staff so you don't need to mark every note." },
-      { title: "Note & rest values", text: "A whole note lasts 4 beats in common time. It splits evenly into 2 half notes, 4 quarter notes, or 8 eighth notes — every rest has a matching shape and the same length." },
+      { title: "Note & rest values", text: "A whole note lasts 4 beats in common time. It splits evenly into 2 half notes, 4 quarter notes, or 8 eighth notes. Every rest has a matching shape and the same length." },
       { title: "Time signatures", text: "The top number of a time signature tells you how many beats are in a measure; the bottom number tells you which note gets one beat. 4/4 is most common; 3/4 feels like a waltz; 6/8 groups in twos." },
-      { title: "Dotted notes", text: "A dot after a note adds half its value again — a dotted half note (3 beats) equals a half note plus a quarter note. A double dot adds three-quarters of the original value." },
+      { title: "Dotted notes", text: "A dot after a note adds half its value again: a dotted half note (3 beats) equals a half note plus a quarter note. A double dot adds three-quarters of the original value." },
     ],
     exercises: [
       { text: "Play a two-octave G major scale slowly, listening for even tone across the break.", href: "/flute-studio/exercises/scales" },
       { text: "Long tones: hold each note of a C major scale for 8 counts, aiming for a steady, centered sound.", href: "/flute-studio/exercises/scales" },
       { text: "Run through Mystery of Love at half tempo, focusing on smooth slurs.", href: "/flute-studio/music/mystery-of-love" },
       { text: "Warm up with 5 minutes of long tones before you start today's practice." },
-      { text: "Practice the octave leap in your scales — aim for a seamless register change.", href: "/flute-studio/exercises/scales" },
+      { text: "Practice the octave leap in your scales, and aim for a seamless register change.", href: "/flute-studio/exercises/scales" },
       { text: "Tongue every note of a scale cleanly at a slow, steady tempo.", href: "/flute-studio/exercises/scales" },
       { text: "Play a scale with the metronome, adding a little speed each time through.", href: "/flute-studio/exercises/scales" },
       { text: "Browse the library and sight-read one line of something new.", href: "/flute-studio/music" },
     ],
   },
   practicePage: {
-    eyebrow: "Your practice",
     title: "My Studio",
     calendarTitle: "This month",
     calendarDaysPractised: (n: number) => `${n} day${n === 1 ? "" : "s"} practised`,
@@ -400,7 +397,6 @@ const en = {
     notesLabel: "Notes",
   },
   roadmap: {
-    eyebrow: "Flute skill map",
     title: "Technique map",
     learnedCount: (n: number, total: number) => `${n} of ${total} marked`,
     markLearned: "Mark as known",
@@ -515,7 +511,6 @@ const zh: typeof en = {
     aboutVersion: "版本 1.0",
   },
   home: {
-    eyebrow: "我的工作室",
     greeting: (period) => {
       const label = period === "morning" ? "早上好" : period === "afternoon" ? "下午好" : "晚上好";
       return `${label}，Haylie。`;
@@ -574,7 +569,7 @@ const zh: typeof en = {
     addFocusAria: "为今天的练习计划添加任务",
     initialPlan: [
       "用长音热身",
-      "练习第 9–16 小节",
+      "练习第 9 至 16 小节",
       "以一遍慢速通奏结束",
     ],
     durationSec: (n) => `${n} 秒`,
@@ -592,7 +587,6 @@ const zh: typeof en = {
     empty: "还没有收藏任何曲谱。",
   },
   library: {
-    eyebrow: "曲谱",
     title: "曲库",
     materialsCount: (n) => `${n} 份曲谱`,
     intro: "搜索、筛选并收藏练习用的曲谱。",
@@ -626,7 +620,6 @@ const zh: typeof en = {
     filtersAria: "曲库筛选",
   },
   exercises: {
-    eyebrow: "练习工具",
     title: "练习",
     studiesCount: (n) => `${n} 项专项练习`,
     intro: "这里是我最爱的练习合集！我的日常安排：技巧 30 分钟，音色 20 分钟，再加一点特殊技巧收尾。",
@@ -661,7 +654,6 @@ const zh: typeof en = {
     saveSession: "保存记录",
   },
   practiceData: {
-    eyebrow: "练习数据",
     title: "你的练习记录",
     sessionsRecorded: (n) => `已记录 ${n} 次练习`,
     minutesToday: "今日分钟数",
@@ -733,6 +725,8 @@ const zh: typeof en = {
     tonguing: "吐音",
     tonguingTip: "在断音和吐音音符上方显示 T/K 吐音音节",
     rhythm: "节奏",
+    rhythmBeats: "每拍",
+    rhythmEighths: "每个八分音符",
     rhythmDisplay: "节奏显示",
     rhythmOff: "关闭",
     rhythmCounts: "1 e + a 拍号计数",
@@ -817,9 +811,9 @@ const zh: typeof en = {
     theoryLessons: [
       { title: "五线谱与音符", text: "音乐记写在五条线组成的五线谱上。间上的音符从下到上是 F-A-C-E；线上的音符是 E-G-B-D-F。长笛谱一律使用高音谱号。" },
       { title: "变音记号", text: "升号（♯）将音升高半音，降号（♭）将音降低半音，还原号（♮）取消升号或降号的效果。调号把这些符号写在五线谱开头，这样就不必逐个音符标注。" },
-      { title: "音符与休止符时值", text: "在常见的 4/4 拍中，一个全音符持续 4 拍，可以均分为 2 个二分音符、4 个四分音符或 8 个八分音符——每种休止符也有对应的形状和相同的时长。" },
+      { title: "音符与休止符时值", text: "在常见的 4/4 拍中，一个全音符持续 4 拍，可以均分为 2 个二分音符、4 个四分音符或 8 个八分音符。每种休止符也有对应的形状和相同的时长。" },
       { title: "拍号", text: "拍号的上方数字表示每小节有多少拍，下方数字表示以哪种音符为一拍。4/4 拍最常见；3/4 拍有圆舞曲的感觉；6/8 拍以两拍一组的方式律动。" },
-      { title: "附点音符", text: "音符后面加一个附点，会让它的时值增加一半——附点二分音符（3 拍）等于一个二分音符加一个四分音符。双附点则增加原时值的四分之三。" },
+      { title: "附点音符", text: "音符后面加一个附点，会让它的时值增加一半：附点二分音符（3 拍）等于一个二分音符加一个四分音符。双附点则增加原时值的四分之三。" },
     ],
     exercises: [
       { text: "缓慢演奏两个八度的 G 大调音阶，留意音区转换时音色是否均匀。", href: "/flute-studio/exercises/scales" },
@@ -833,7 +827,6 @@ const zh: typeof en = {
     ],
   },
   practicePage: {
-    eyebrow: "练习记录",
     calendarTitle: "本月",
     calendarDaysPractised: (n: number) => `练习了 ${n} 天`,
     calendarMinutes: (n: number) => `共 ${n} 分钟`,
@@ -857,7 +850,6 @@ const zh: typeof en = {
     notesLabel: "练习笔记",
   },
   roadmap: {
-    eyebrow: "长笛技巧地图",
     title: "技巧地图",
     learnedCount: (n: number, total: number) => `已标记 ${n} / ${total}`,
     markLearned: "标记为已掌握",

@@ -2,47 +2,20 @@
 .practice-page{height:100vh;overflow-y:auto;background:#fff;color:#292a33;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;padding:64px 24px 130px;scrollbar-gutter:stable}
 .practice-page__content{max-width:1120px;margin:0 auto}
 .practice-page__header{padding:50px 4px 40px}
-.practice-page__header>p:first-child{margin:0 0 8px;color:#678956;font-size:12px;font-weight:720;letter-spacing:.08em;text-transform:uppercase}
-.practice-page__header h1{margin:0;font-size:42px;line-height:1.04;font-weight:780;letter-spacing:-.04em}
+.practice-page__header>p:first-child{margin:0 0 8px;color:#678956;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.practice-page__header h1{margin:0;font-size:42px;line-height:1.04;font-weight:700;letter-spacing:-.04em}
 .practice-page__intro{margin:16px 0 0;color:#6d6f76;font-size:16px;line-height:1.55;max-width:640px}
 .practice-page__grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start;margin-bottom:24px}
 .practice-card{background:#fff;border:0;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(41,42,51,.08)}
-.practice-card h2{margin:0;font-size:20px;font-weight:720;letter-spacing:-.02em}
+.practice-card h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
 .practice-card__heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .routine-count{flex:0 0 auto;height:24px;padding:0 10px;border-radius:12px;background:#e5ece1;color:#506f43;font-size:12px;font-weight:700;display:grid;place-items:center;white-space:nowrap}
-.practice-card__intro{margin:6px 0 16px;font-size:13px;color:#85868e;line-height:1.5}
-.practice-card__empty{margin:16px 0 0;font-size:14px;color:#85868e;line-height:1.5}
-
-.focus-card{text-align:center}
-.focus-card__mode{display:inline-flex;height:24px;padding:0 12px;border-radius:12px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#dcebd9;color:#3f5d39;margin-top:14px}
-.focus-card__mode.break{background:#f7e1f8;color:#68466b}
-.focus-card__clock{margin:14px 0 0;font-size:52px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.focus-card__duration{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
-.focus-card__duration span{min-width:56px;font-size:13px;font-weight:600;color:#5a5c63;font-variant-numeric:tabular-nums}
-.focus-card__duration button{width:26px;height:26px;border:1px solid #e2e2e6;border-radius:50%;background:#fff;color:#5a5c63;font-size:15px;line-height:1;cursor:pointer}
-.focus-card__duration button:hover:not(:disabled){background:#f4f6f9}
-.focus-card__duration button:disabled{opacity:.35;cursor:default}
-.focus-card__actions{display:grid;grid-template-columns:44px 1fr;gap:10px;margin-top:20px}
-.focus-card__reset,.focus-card__primary{height:44px;border:0;border-radius:14px;cursor:pointer;font-size:14px;font-weight:650}
-.focus-card__reset{display:grid;place-items:center;background:#edf1f5;color:#5a5c63}
-.focus-card__reset:hover{background:#e2e8ef}
-.focus-card__primary{background:#678956;color:#fff}
-.focus-card__primary:hover{background:#557747}
-.focus-card>small{display:block;margin-top:14px;font-size:12px;color:#85868e}
-
-.history-card{width:100%}
-.history-list{display:grid;gap:20px;margin-top:14px}
-.history-day header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
-.history-day header strong{font-size:15px;font-weight:650}
-.history-day header span{font-size:12px;color:#85868e;white-space:nowrap}
-.history-day ul{list-style:none;margin:0;padding:0;background:#f8f8f7;border-radius:14px;overflow:hidden}
-.history-day li{padding:11px 14px;border-bottom:1px solid #eceeec}
-.history-day li:last-child{border-bottom:0}
-.history-day__row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.history-day__title{font-size:14px;font-weight:600}
-.history-day__meta{font-size:12px;color:#85868e;white-space:nowrap}
-.history-day__note{margin:6px 0 0;font-size:13px;line-height:1.5;color:#5a5c63}
-.history-day__note>span{color:#678956;font-weight:650}
+.practice-card__intro{margin:6px 0 16px;font-size:13px;color:#6b6d76;line-height:1.5}
+.practice-card__empty{margin:16px 0 0;font-size:14px;color:#6b6d76;line-height:1.5}
+.history-day__title{font-weight:600}
+.history-day__meta{color:#6b6d76;white-space:nowrap}
+.history-day__note{margin:6px 0 0;line-height:1.5;color:#5a5c63}
+.history-day__note>span{color:#678956;font-weight:600}
 
 @media(max-width:820px){
   .practice-page__grid{grid-template-columns:1fr}
@@ -59,62 +32,51 @@
 
 /* Recently opened / Saved — compact lists, since they are a way back to
    something rather than a thing to read. */
-.studio-mini-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; }
-.studio-mini-list li + li { border-top: 1px solid #edf1f5; }
-.studio-mini-list a {
-  display: grid; gap: 2px; padding: 9px 4px;
-  color: inherit; text-decoration: none; border-radius: 8px;
-}
-.studio-mini-list a:hover { background: #f4f7f2; }
-.studio-mini-list a.is-disabled { pointer-events: none; opacity: 0.5; }
-.studio-mini-list strong { font-size: 13.5px; font-weight: 600; }
-.studio-mini-list small { font-size: 12px; color: #85868e; }
 
 /* Practice at a glance. Four numbers in a quiet row — the old version set
    them at 34px bold, which made arithmetic the loudest thing on a page
    whose subject is your playing. */
-.stats-card { margin-bottom: 24px; }
 .stats-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .stats-row li { display: grid; gap: 3px; }
 .stats-row b { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .stats-row b span { margin-left: 3px; font-size: 12px; font-weight: 500; color: #9a9ca3; letter-spacing: 0; }
-.stats-row small { font-size: 12px; color: #85868e; }
+.stats-row small { font-size: 12px; color: #6b6d76; }
 @media (max-width: 700px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
 
 /* Pitch tendencies: a 12-column map (one column per pitch class, one row per
    octave). Blue leans flat, orange leans sharp, green is in tune; the
    stronger the tint, the further off. Blank cells are notes not yet played. */
 .pitch-card{margin-bottom:24px;scroll-margin-top:80px}
-.pitch-card__meta{font-size:13px;color:#85868e;font-variant-numeric:tabular-nums}
+.pitch-card__meta{font-size:13px;color:#6b6d76;font-variant-numeric:tabular-nums}
 .pitch-card .practice-card__empty a{color:#205a9a;font-weight:500;text-decoration:none}
 .pitch-map{margin-top:18px;display:grid;gap:4px;overflow-x:auto}
-.pitch-map__row{display:grid;grid-template-columns:28px repeat(12,minmax(44px,1fr));gap:4px;min-width:600px}
-.pitch-map__head span{font-size:12px;color:#85868e;text-align:center}
-.pitch-map__octave{align-self:center;font-size:12px;color:#85868e;text-align:right;padding-right:4px}
-.pitch-map__cell{height:44px;border-radius:8px;display:grid;place-content:center;justify-items:center;gap:0;background:#f4f5f2;font-variant-numeric:tabular-nums;cursor:default}
-.pitch-map__cell b{font-size:13px;font-weight:600;line-height:1.1}
-.pitch-map__cell small{font-size:10px;opacity:.75}
+.pitch-map__row{display:grid;gap:4px}
+.pitch-map__head span{font-size:12px;color:#6b6d76;text-align:center}
+.pitch-map__octave{align-self:center;font-size:12px;color:#6b6d76;text-align:right;padding-right:4px}
+.pitch-map__cell{border-radius:8px;display:grid;place-content:center;justify-items:center;gap:0;background:#f4f5f2;font-variant-numeric:tabular-nums;cursor:default}
+.pitch-map__cell b{font-weight:600;line-height:1.1}
+.pitch-map__cell small{opacity:.75}
 .pitch-map__cell.is-empty{background:transparent;border:1px dashed #e1e2dd}
 .pitch-map__cell.is-outside{visibility:hidden}
 .pitch-map__cell.is-tune{background:#e5efe0;color:#40553d}
 .pitch-map__cell.is-flat{background:color-mix(in srgb,#6b9ae0 calc(var(--lean)*60%),#eef3fa);color:#173e6e}
 .pitch-map__cell.is-sharp{background:color-mix(in srgb,#e8925a calc(var(--lean)*60%),#fbf0e7);color:#6b300a}
-.pitch-map__legend{display:flex;align-items:center;gap:14px;margin-top:6px;padding-left:32px;font-size:12px;color:#85868e}
+.pitch-map__legend{display:flex;align-items:center;gap:14px;margin-top:6px;padding-left:32px;font-size:12px;color:#6b6d76}
 .pitch-map__legend span{display:flex;align-items:center;gap:5px}
 .pitch-map__legend span::before{content:'';width:12px;height:12px;border-radius:3px}
 .pitch-map__legend .is-flat::before{background:#4f86cf}.pitch-map__legend .is-tune::before{background:#b9d3ad}.pitch-map__legend .is-sharp::before{background:#dc7b3c}
 .pitch-map__legend small{margin-left:auto;font-size:12px}
 .pitch-card__insights{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px;padding-top:18px;border-top:1px solid #efefec}
-.pitch-card__insights h3{margin:0 0 10px;font-size:14px;font-weight:650}
+.pitch-card__insights h3{margin:0 0 10px;font-weight:600}
 .pitch-card__focus,.pitch-card__habits{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .pitch-card__focus li{display:flex;gap:12px;align-items:baseline;font-size:14px}
 .pitch-card__focus b{min-width:3em;font-weight:600}
 .pitch-card__focus span{color:#6d6f76;font-variant-numeric:tabular-nums}
 .pitch-card__habits li{display:grid;gap:2px;font-size:14px}
 .pitch-card__habits li.is-warn{color:#8d5814}
-.pitch-card__habits small{font-size:13px;color:#6d6f76}
+.pitch-card__habits small{color:#6d6f76}
 @media(max-width:700px){.pitch-card__insights{grid-template-columns:1fr}.pitch-map__legend small{display:none}}
-.pitch-card__hint{margin:-6px 0 10px;font-size:13px;color:#85868e}
+.pitch-card__hint{margin:-6px 0 10px;font-size:13px;color:#6b6d76}
 .pitch-card__subhead{margin-top:18px!important}
 .pitch-card__focus.is-fixed b{color:#40553d}
 .pitch-map__cell b i{font-style:normal;font-weight:500}
@@ -122,44 +84,20 @@
 
 /* My Studio follows the app's quiet card hierarchy: work first, data below. */
 .practice-page__content> :is(.studio-work,.studio-data,.studio-tracker){margin-bottom:28px}
-.studio-status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
-.studio-return-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
-.studio-data-grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(260px,1fr) minmax(200px,.8fr);gap:0;align-items:stretch}
-.studio-data-grid .stats-card{margin:0;display:flex;flex-direction:column}
-.studio-data-grid .stats-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;flex:1;align-content:center}
-.studio-tracker{display:grid;gap:16px}
-.studio-tracker-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:16px;align-items:start}
 .practice-page .practice-card{border:0;border-radius:var(--studio-card-radius);padding:22px;box-shadow:var(--studio-card-shadow)}
 .practice-page .practice-card h2{font-size:16px;font-weight:600;line-height:1.4;letter-spacing:0}
-.practice-page .studio-section-title{font-size:18px;font-weight:600;line-height:1.4;margin:0 0 12px;letter-spacing:0}
-.studio-status-card h2 a{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
-.studio-status-card h2 a:hover{color:#79588e}
-.practice-page .studio-mini-list a{padding:10px 8px;margin-inline:-8px}
-.practice-page .studio-mini-list a:hover{background:#edf1f5}
-.practice-page .practice-card__empty{font-size:13px;margin-top:12px;color:#71747e}
+.practice-page .practice-card__empty{margin-top:12px;color:#71747e}
 .practice-page .practice-card__empty a{color:#79588e;text-decoration:none}
-.practice-page .focus-card__clock{font-size:44px;font-weight:600}
-.practice-page .focus-card__primary{background:#eee7f2;color:#79588e;font-weight:500}
-.practice-page .focus-card__primary:hover{background:#e5d9ee}
-.practice-page .focus-card__reset:focus-visible,.practice-page .focus-card__primary:focus-visible{outline:2px solid #79588e;outline-offset:2px}
-@media(max-width:900px){.studio-status-grid{grid-template-columns:1fr}.studio-data-grid,.studio-tracker-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.studio-return-grid{grid-template-columns:1fr}.practice-page .practice-card{padding:16px}}
+@media(max-width:600px){.practice-page .practice-card{padding:16px}}
 
 .practice-page .calendar-card__nav button{width:32px;height:32px;display:grid;place-items:center}
 .practice-page .calendar-card__nav svg{width:16px;height:16px}
 .practice-page .calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
 .practice-page .calendar-grid__cell{width:100%}
-@media(max-width:1050px){.studio-data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-data-grid .stats-card{grid-column:1/-1}.studio-data-grid .stats-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.studio-data-grid{grid-template-columns:1fr}.studio-data-grid .stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Shared card hierarchy: headings start on the same baseline; values occupy the body. */
-.practice-page .studio-data-grid .practice-card h2{margin:0;min-height:32px;display:flex;align-items:center;text-align:left}
-.practice-page .focus-card{display:flex;flex-direction:column}
-.practice-page .focus-card__clock{margin-top:20px}
-.practice-page .focus-card>small{margin-top:auto;padding-top:16px;color:#666975;font-size:13px}
-.practice-page .stats-row small,.practice-page .stats-row b span{color:#666975;font-size:13px}
+.practice-page .stats-row small,.practice-page .stats-row b span{color:#666975}
 .practice-page .stats-row li{gap:6px}
-.practice-page .studio-mini-list li:last-child a{padding-bottom:0}
 .practice-page .calendar-grid__weekday{color:#666975;font-weight:500;font-size:11px}
 .practice-page .calendar-grid__cell{color:#626570;font-weight:500;font-size:12px}
 .practice-page .calendar-grid__cell[data-level="1"]{color:#4d6448}
@@ -168,16 +106,8 @@
 .practice-page .calendar-card__summary{color:#666975}
 
 /* The same continuous shelf surface used on Home. Only links are interactive. */
-.studio-status-grid,.studio-data-grid{background:#fff;border-radius:var(--studio-card-radius);box-shadow:var(--studio-card-shadow);overflow:hidden}
 .practice-page :is(.studio-status-grid,.studio-data-grid)>.practice-card{border-radius:0;box-shadow:none}
 .practice-page :is(.studio-status-grid,.studio-data-grid)>.practice-card+.practice-card{border-left:1px solid #eeefec}
-.studio-return-grid{gap:20px;margin-top:20px}
-.practice-page .studio-mini-list a:hover{background:#f8faf7}
-.practice-page .routine-count{height:auto;padding:0;background:none;color:#71747e;font-size:13px;font-weight:400}
-@media(max-width:1050px){.practice-page .studio-data-grid>.stats-card{border-left:0;border-top:1px solid #eeefec}}
-@media(max-width:900px){.practice-page .studio-status-grid>.practice-card+.practice-card{border-left:0;border-top:1px solid #eeefec}}
-
-@media(max-width:600px){.practice-page .studio-data-grid>.practice-card+.practice-card{border-left:0;border-top:1px solid #eeefec}}
 
 /* ---- My Studio, regrouped like Home: Your shelf, Practice insights, Your practice. ----
    Mostly white. Colour is kept to the small status dots and the pitch map; selection and hover are neutral grey, not green. */
@@ -186,21 +116,6 @@
 .practice-page .practice-page__header{padding-bottom:28px}
 
 /* The shelf: Home's shelf surface. Every piece on a list shows; each column grows with its list. */
-.practice-page .studio-shelf{margin:0 0 16px;align-items:stretch}
-.practice-page .studio-shelf--two{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
-.practice-page .studio-shelf .continue-section{min-height:0;padding:18px 20px 20px}
-.practice-page .studio-shelf .continue-section p{margin-bottom:10px}
-.practice-page .studio-shelf .continue-section p a{color:inherit;text-decoration:none}
-.practice-page .studio-shelf .continue-section p a:hover{color:#292a33}
-.practice-page .studio-shelf .status-dot{width:13px;height:13px}
-.practice-page .studio-shelf ul{gap:2px}
-.practice-page .studio-shelf li :is(a,span){display:block;margin:0 -10px;padding:8px 10px;border-radius:10px;color:inherit;text-decoration:none}
-.practice-page .studio-shelf li a:hover{background:#f4f6f9}
-.practice-page .studio-shelf li span.is-disabled{opacity:.5}
-.practice-page .studio-shelf li b{display:block;font-size:14px;font-weight:600;line-height:1.3}
-.practice-page .studio-shelf li small{display:block;margin-top:2px;font-size:12px;color:#85868e}
-.practice-page .studio-shelf a:focus-visible{outline:2px solid #b8bac2;outline-offset:1px}
-@media(max-width:700px){.practice-page .studio-shelf--two{grid-template-columns:1fr}}
 
 /* Pitch tendencies: the clear action is quiet text at the end of the card, with an inline confirm. */
 .pitch-card__clear{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:20px;padding-top:14px;border-top:1px solid #efefec;font-size:13px;color:#71747e}
@@ -212,11 +127,10 @@
 
 /* Your practice routine. A step is one row: check, the step, and its delete right beside it (shown on hover or focus, always on touch).
    One field adds steps: type your own and press Enter, or pick a matching exercise or piece from the suggestions under it. */
-.routine-card .practice-card__heading{align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.practice-page .routine-count{height:auto;padding:0;background:none;color:#71747e;font-size:13px;font-weight:400}
+.practice-page .routine-count{height:auto;padding:0;background:none;color:#71747e;font-weight:400}
 .routine-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:2px}
 .routine-list li{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 6px;border-radius:12px}
-.routine-list li:hover{background:#f7f7f8}
+.routine-list li:hover{background:#f4f6f9}
 .routine-list__check{position:relative;flex:0 0 auto;width:24px;height:24px;cursor:pointer}
 .routine-list__check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .routine-list__check span{width:22px;height:22px;border:1.5px solid #c7c8cc;border-radius:50%;display:grid;place-items:center;color:transparent;font-size:12px;font-weight:700;box-sizing:border-box}
@@ -224,23 +138,22 @@
 .routine-list__check input:focus-visible+span{outline:2px solid #b8bac2;outline-offset:2px}
 .routine-list__text{flex:0 1 auto;min-width:0;font-size:14px;line-height:1.4;word-break:break-word;color:inherit;text-decoration:none}
 .routine-list li.done .routine-list__text{color:#98999f;text-decoration:line-through}
-.routine-delete{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:10px;background:transparent;color:#85868e;cursor:pointer;opacity:0;transition:opacity .12s ease}
+.routine-delete{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:10px;background:transparent;color:#6b6d76;cursor:pointer;opacity:0;transition:opacity .12s ease}
 .routine-list li:hover .routine-delete,.routine-delete:focus-visible{opacity:1}
 .routine-delete:hover{color:#292a33}
 .routine-delete:focus-visible{outline:2px solid #b8bac2;outline-offset:1px}
 .routine-delete svg{width:17px;height:17px}
 @media(hover:none){.routine-delete{opacity:1}}
-.routine-add{display:flex;align-items:center;gap:10px;height:46px;margin:0;padding:0 6px 0 14px;border-radius:12px;background:#f4f6f9;color:#85868e}
+.routine-add{display:flex;align-items:center;gap:10px;height:46px;margin:0;padding:0 6px 0 14px;border-radius:12px;background:#f4f6f9;color:#6b6d76}
 .routine-add>svg{flex:0 0 auto;width:17px;height:17px}
 .routine-add input{flex:1;min-width:0;height:100%;border:0;background:transparent;outline:0;font:inherit;font-size:14px;color:#292a33}
 .routine-add:focus-within{box-shadow:inset 0 0 0 1.5px #c9cbd1}
 .routine-add button{flex:0 0 auto;height:34px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:#292a33;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(41,42,51,.08)}
-.routine-add button:hover{background:#fafafa}
+.routine-add button:hover{background:#f4f6f9}
 .routine-suggestions{list-style:none;margin:6px 0 0;padding:6px;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(41,42,51,.1)}
 .routine-suggestions button{display:block;width:100%;padding:9px 10px;border:0;border-radius:10px;background:transparent;text-align:left;font:inherit;font-size:14px;color:inherit;cursor:pointer}
 .routine-suggestions button:hover,.routine-suggestions button.is-active{background:#f4f6f9}
-.routine-suggestions small{display:block;margin-top:2px;font-size:12px;color:#85868e}
-.routine-card .practice-card__empty{margin-top:12px}
+.routine-suggestions small{display:block;margin-top:2px;color:#6b6d76}
 
 /* Pitch tendencies: the map on the left with square cells, what to work on and your habits on the right. */
 .pitch-card__body{display:grid;grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:auto 1fr;column-gap:32px;margin-top:18px}
@@ -262,9 +175,6 @@
 @media(max-width:700px){.pitch-card__body>.pitch-card__side{grid-template-columns:1fr}.pitch-map__row{min-width:500px}}
 
 /* Readable sizes on My Studio: body text 14 to 16px, meta 13px (the old 11 to 12px lines were too small). */
-.practice-page .studio-shelf li b{font-size:15px}
-.practice-page .studio-shelf li small,.practice-page .studio-shelf .continue-section>small{font-size:13px}
-.practice-page .studio-shelf .continue-section p{font-size:12px}
 .practice-page .practice-card__empty{font-size:14px}
 .practice-page .pitch-card__meta,.pitch-card__hint,.pitch-card__clear,.pitch-card__clear button{font-size:14px}
 .pitch-map__legend,.pitch-map__legend small,.pitch-map__head span,.pitch-map__octave{font-size:13px}
@@ -273,46 +183,33 @@
 .pitch-card__habits small{font-size:14px}
 .practice-page .stats-row b{font-size:26px}
 .practice-page .stats-row small,.practice-page .stats-row b span{font-size:14px}
-.practice-page .focus-card>small,.practice-page .calendar-card__summary{font-size:14px}
+.practice-page .calendar-card__summary{font-size:14px}
 .practice-page .routine-count{font-size:14px}
 .routine-list__text,.routine-add input,.routine-suggestions button{font-size:15px}
 .routine-suggestions small{font-size:13px}
-.history-day header strong{font-size:16px}
-.history-day header span,.history-day__meta{font-size:13px}
+.history-day__meta{font-size:13px}
 .history-day__title{font-size:15px}
 .history-day__note{font-size:14px}
 /* The timer's reset, said in words. */
-.practice-page .focus-card__actions{grid-template-columns:auto 1fr}
-.practice-page .focus-card__reset{padding:0 16px;font:inherit;font-size:14px;font-weight:600}
 /* The summary has no heading of its own: four labelled numbers say what they are. */
-.practice-page .studio-data-grid .stats-card .stats-row{align-content:center}
 .pitch-card__body>p.pitch-card__side{display:block}
 
 /* Start practicing: the timer (with what this session is for) beside the routine; your shelf below. */
-.studio-start{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:20px;align-items:stretch;margin-bottom:20px}
-.studio-start .routine-card,.studio-start .focus-card{margin:0}
 .suggest-field{position:relative}
 .suggest-field .routine-suggestions{position:absolute;left:0;right:0;top:100%;z-index:5}
-.focus-card .suggest-field{margin-top:14px;text-align:left}
-.focus-card__name{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;min-height:46px;font-size:16px;font-weight:600}
-.focus-card__name button{width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:#85868e;font-size:18px;line-height:1;cursor:pointer}
-.focus-card__name button:hover{color:#292a33}
-.practice-page .focus-card__clock{margin-top:14px}
-.studio-start+.studio-shelf{margin-top:0}
-@media(max-width:820px){.studio-start{grid-template-columns:1fr}}
 
 /* Practice insights: the month (pick a day) beside that day's sessions and the running totals. */
-.studio-month{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:stretch;margin-bottom:20px}
+.studio-month{display:grid;gap:20px;align-items:stretch;margin-bottom:20px}
 .studio-month .calendar-card{margin:0;border-radius:var(--studio-card-radius);box-shadow:var(--studio-card-shadow)}
 .studio-day{display:flex;flex-direction:column}
 .studio-day__total{font-size:14px;color:#71747e}
 .studio-day__list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:2px}
-.studio-day__list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid #edf1f5}
+.studio-day__list li{display:grid;gap:2px 12px;padding:10px 0;border-bottom:1px solid #edf1f5}
 .studio-day__list li:last-child{border-bottom:0}
 .studio-day__list .history-day__note{grid-column:1/-1;margin:2px 0 0}
 .studio-day .stats-row{margin-top:auto;padding-top:20px;border-top:1px solid #edf1f5;grid-template-columns:repeat(4,minmax(0,1fr))}
 .studio-day .practice-card__empty{margin:14px 0 20px}
-@media(max-width:760px){.studio-month{grid-template-columns:1fr}.studio-day .stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.studio-day .stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* The page title, section titles and cards share one left edge. */
 .practice-page .practice-page__header{padding-left:0;padding-right:0}
@@ -327,19 +224,19 @@
 @media(max-width:760px){.studio-month{grid-template-columns:1fr}.studio-month .calendar-card .calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
 
 /* Today's practice: one card. The clock (what you are on, the time, Start/Next/Finish) on the left, the steps on the right. */
-.practice-today{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:0;padding:0!important;margin-bottom:20px;overflow:visible}
+.practice-today{gap:0;padding:0!important;margin-bottom:20px;overflow:visible}
 .practice-today__clock{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 24px 26px;border-right:1px solid #eeefec}
 .practice-today__clock h2{align-self:stretch;text-align:left}
 .practice-today__now{margin:22px 0 0;min-height:22px;font-size:16px;font-weight:600;line-height:1.35}
-.practice-today__now span{margin-right:6px;font-size:13px;font-weight:600;color:#85868e}
+.practice-today__now span{margin-right:6px;font-size:13px;font-weight:600;color:#6b6d76}
 .practice-today__time{margin-top:6px;font-size:52px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
 .practice-today__total{margin-top:4px;font-size:14px;color:#71747e;font-variant-numeric:tabular-nums}
 .practice-today__clock .suggest-field{align-self:stretch;margin-top:16px;text-align:left}
-.practice-today__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:auto;padding-top:20px;align-self:stretch}
+.practice-today__actions{display:flex;justify-content:center;gap:8px;margin-top:auto;padding-top:20px;align-self:stretch}
 .practice-today__actions button{height:44px;padding:0 16px;border:0;border-radius:13px;background:#edf1f5;color:#3d3f47;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.practice-today__actions button:hover{background:#e8e8ec}
-.practice-today__actions .practice-today__primary{flex:1;background:#e7eee3;color:#40553d}
-.practice-today__actions .practice-today__primary:hover{background:#dce8d7}
+.practice-today__actions button:hover{background:#e2e8ef}
+.practice-today__actions .practice-today__primary{flex:1;background:#edf1f5;color:#292a33}
+.practice-today__actions .practice-today__primary:hover{background:#e2e8ef}
 .practice-today__actions button:focus-visible{outline:2px solid #b8bac2;outline-offset:2px}
 .practice-today__steps{padding:24px 24px 26px;min-width:0}
 .practice-today__steps h3{margin:0;font-size:16px;font-weight:600}
@@ -350,7 +247,7 @@
 .routine-list li.is-current{background:#f4f6f9}
 .routine-list li.is-current .routine-list__check span{border-color:#292a33}
 .practice-today .routine-list{margin-bottom:12px}
-@media(max-width:760px){.practice-today{grid-template-columns:1fr}.practice-today__clock{border-right:0;border-bottom:1px solid #eeefec}}
+@media(max-width:760px){.practice-today__clock{border-right:0;border-bottom:1px solid #eeefec}}
 
 /* The full list shows when you click in; it scrolls rather than running down the page. */
 .routine-suggestions{max-height:300px;overflow-y:auto}
@@ -360,7 +257,7 @@
 .practice-today .routine-list__check span{width:22px;height:22px}
 .practice-today .routine-list__text{flex:1 1 auto}
 .practice-today .routine-delete{margin-left:auto;width:34px;height:34px;color:#9a9ca3}
-.practice-today .routine-delete:hover{color:#5a5c63;background:#ebebee}
+.practice-today .routine-delete:hover{color:#5a5c63;background:#edf1f5}
 .practice-today .routine-delete svg{width:16px;height:16px}
 
 /* Today's practice: the clock card on the left, the steps on the right (back to the two-part card). */
@@ -377,35 +274,35 @@
 .studio-day__delete svg{width:16px;height:16px}
 @media(hover:none){.studio-day__delete{opacity:1}}
 .studio-day__undo{margin:12px 0 0;padding:8px 12px;border-radius:10px;background:#f4f6f9;font-size:14px;color:#5a5c63}
-.studio-day__undo button{margin-left:6px;padding:0;border:0;background:none;font:inherit;font-weight:650;color:#292a33;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.studio-day__undo button{margin-left:6px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:#292a33;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 
 .practice-today__clock .session-review{align-self:stretch;margin:16px 0 4px;padding:14px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #ececef}
 
 /* Deadlines (lib/deadlines.ts): the + button by the title, Coming up cards with a pill per piece, Past folded away. */
 .practice-page .practice-page__header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .practice-page__add-deadline{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:#edf1f5;color:#5f6169;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.practice-page__add-deadline:hover{background:#e7e7ea;color:#292a33}
+.practice-page__add-deadline:hover{background:#e2e8ef;color:#292a33}
 .practice-page .deadlines{margin:0 0 16px}
 .deadline-card{margin:0 0 10px;padding:16px 20px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #ececef}
 .deadline-card__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.deadline-card__name{padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:650;color:#292a33;text-align:left;cursor:pointer}
+.deadline-card__name{padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:600;color:#292a33;text-align:left;cursor:pointer}
 /* green name hover removed (Nov 14) */
 .deadline-card__end{display:inline-flex;align-items:baseline;gap:14px;flex:none}
 .deadline-card__when{flex:none;font-size:12.5px;font-weight:600;color:#765d31;background:#f3ead6;padding:3px 10px;border-radius:999px}
 .deadline-card__pieces{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
 .deadline-card__pieces .tag-pill{height:28px;padding:0 12px;font-size:13px;text-decoration:none}
 .deadline-card__pieces a.tag-pill:hover{filter:brightness(.96)}
-.deadlines--past summary{margin:0 0 10px;padding:4px 0;font-size:13px;font-weight:600;color:#85868e;cursor:pointer}
+.deadlines--past summary{margin:0 0 10px;padding:4px 0;font-size:13px;font-weight:600;color:#6b6d76;cursor:pointer}
 .deadlines--past .deadline-card{opacity:.7}
 .deadline-dialog__row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;margin-bottom:16px}
 .deadline-dialog__row label,.deadline-dialog__label{display:grid;gap:6px;margin:0;font-size:12.5px;font-weight:600;color:#6f7078}
 .deadline-dialog__row input{height:40px;padding:0 12px;border:1px solid #e1e1e5;border-radius:12px;font:inherit;font-size:15px;color:#292a33;background:#fff}
 .deadline-dialog__label{margin-bottom:6px}
 .deadline-dialog__pieces{display:grid;gap:2px;margin:0 0 8px;padding:0;list-style:none}
-.deadline-dialog__pieces li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px 6px 10px;border-radius:10px;background:#f7f7f8}
+.deadline-dialog__pieces li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px 6px 10px;border-radius:10px}
 .deadline-dialog__pieces span{font-size:14px;font-weight:600}
-.deadline-dialog__pieces small{margin-left:8px;font-weight:400;color:#85868e}
-.deadline-dialog__pieces button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:none;color:#85868e;cursor:pointer}
+.deadline-dialog__pieces small{margin-left:8px;font-weight:400;color:#6b6d76}
+.deadline-dialog__pieces button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:none;color:#6b6d76;cursor:pointer}
 .deadline-dialog__pieces button:hover{color:#292a33}
 .deadline-dialog__error{margin:8px 0 0;font-size:13px;color:#a2402d}
 .deadline-dialog__actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
@@ -416,60 +313,29 @@
 
 /* Working on as cards (Edit shows a remove button on each), then the folded lists: tricky bits, want, learned, recent. */
 .practice-page .working{margin:0 0 18px}
-.working__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.working__edit{height:30px;padding:0 12px;border:0;border-radius:999px;background:none;color:#292a33;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.working__edit:hover,.working__edit[aria-pressed="true"]{background:#e4ecdf}
 .working__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .working-card .working-card__meta{margin-top:6px;color:#6f7078}
 .working-card .tag-pill{margin-top:8px}
-.working-card__remove{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:999px;background:#edf1f5;color:#5f6169;cursor:pointer}
-.working-card__remove:hover{background:#f4e4de;color:#825747}
-.studio-folds{display:grid;margin:0 0 28px;border-top:1px solid #ececef}
-.studio-fold{border-bottom:1px solid #ececef}
-.studio-fold summary{display:flex;align-items:center;gap:8px;padding:14px 4px;font-size:15px;font-weight:600;color:#292a33;cursor:pointer;list-style:none}
-.studio-fold summary::-webkit-details-marker{display:none}
-.studio-fold summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:1.7px solid #9a9ba2;border-bottom:1.7px solid #9a9ba2;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
-.studio-fold[open] summary::after{transform:rotate(225deg) translateY(-2px)}
-.studio-fold summary small{font-size:13px;font-weight:500;color:#9a9ba2}
-.studio-fold__list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 16px;margin:0 0 6px;padding:0;list-style:none}
-.studio-fold__list :is(a,span){display:block;padding:8px 6px;border-radius:10px;color:inherit;text-decoration:none}
-.studio-fold__list a:hover{background:#f4f6f9}
-.studio-fold__list span.is-disabled{opacity:.5}
-.studio-fold__list b{display:block;font-size:14px;font-weight:600;line-height:1.3}
-.studio-fold__list small{display:block;margin-top:2px;font-size:12.5px;color:#85868e}
-.studio-fold__more{display:inline-block;margin:0 6px 14px;color:#292a33;font-size:13px;font-weight:600;text-decoration:none}
 @media(max-width:560px){.working__grid{grid-template-columns:1fr 1fr;gap:8px}}
 .working__grid.is-tidying .working-card>:is(a,span){padding-right:44px}
 
 /* Today's practice, October 2026: the clock is one strip across the top, the routine fills the width under it.
    The routine reads like a notes app checklist: no grey rows, a hairline under each item, two columns when wide. */
-.practice-page .practice-today{display:block}
-.practice-page .practice-today__clock{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 24px;text-align:left;padding:20px 24px;border-right:0;border-bottom:1px solid #eeefec}
+.practice-page .practice-today__clock{flex-direction:row;flex-wrap:wrap;text-align:left;border-right:0;border-bottom:1px solid #eeefec}
 .practice-page .practice-today__what{flex:1 1 220px;min-width:0}
-.practice-page .practice-today__clock h2{margin:0;font-size:16px}
-.practice-page .practice-today__now{margin:4px 0 0;min-height:0;font-size:15px}
-.practice-page .practice-today__time{margin:0;font-size:40px;display:flex;align-items:baseline;gap:10px}
-.practice-page .practice-today__total{margin:0;font-size:13px;font-weight:500;letter-spacing:0}
-.practice-page .practice-today__actions{flex:0 0 auto;margin:0;padding:0;align-self:center}
+.practice-page .practice-today__clock h2{margin:0}
+.practice-page .practice-today__now{min-height:0}
+.practice-page .practice-today__time{margin:0;display:flex;align-items:baseline;gap:10px}
+.practice-page .practice-today__total{margin:0;letter-spacing:0}
+.practice-page .practice-today__actions{flex:0 0 auto;margin:0}
 .practice-page .practice-today__actions .practice-today__primary{flex:none;min-width:120px}
 .practice-page .practice-today__clock .session-review{flex-basis:100%}
-.practice-page .practice-today__steps{padding:18px 24px 14px}
-.practice-page .practice-today .routine-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:0;margin:0}
-.practice-page .practice-today .routine-list li{min-height:46px;padding:0 2px;border-radius:0;border-bottom:1px solid #edf1f5;background:none}
+.practice-page .practice-today .routine-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:0}
+.practice-page .practice-today .routine-list li{border-radius:0;border-bottom:1px solid #edf1f5}
 .practice-page .practice-today .routine-list li:hover,.practice-page .practice-today .routine-list li.is-current{background:none}
-.practice-page .practice-today .routine-list li.is-current .routine-list__text{font-weight:600}
-.practice-page .practice-today .routine-delete:hover{background:none;color:#292a33}
-.practice-page .routine-list__add{border-bottom:0!important}
-.practice-page .routine-list__add .suggest-field{flex:1;min-width:0}
-.practice-page .routine-list__add .routine-add{height:46px;padding:0;background:none;border-radius:0;box-shadow:none}
-.practice-page .routine-list__add .routine-add:focus-within{box-shadow:none}
-.practice-page .routine-list__add .routine-add>svg{width:22px;color:#9a9ca3}
-.practice-page .routine-list__add .routine-add input::placeholder{color:#a3a4ab}
+.practice-page .practice-today .routine-delete:hover{color:#292a33}
 @media(max-width:700px){
   .practice-page .practice-today .routine-list{grid-template-columns:1fr}
-  .practice-page .practice-today__clock{padding:16px 18px}
-  .practice-page .practice-today__time{font-size:34px}
-  .practice-page .practice-today__steps{padding:14px 18px 10px}
 }
 
 /* Section heads with their one action (+ Deadline), shelves with a real heading and a count, cards that lift like the
@@ -478,30 +344,21 @@
 .section-head__action{flex:none;padding:0;border:0;background:none;color:#292a33;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .section-head__action:hover{color:#292a33}
 .practice-page .shelf{margin:0 0 22px}
-.practice-page .shelf__title small{margin-left:8px;font-size:15px;font-weight:500;color:#9a9ba2;letter-spacing:0}
+.practice-page .shelf__title small{margin-left:8px;font-weight:500;color:#9a9ba2;letter-spacing:0}
 .practice-page .shelf__title button{display:inline-flex;align-items:baseline;padding:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
 .practice-page .shelf__title button i{align-self:center;width:8px;height:8px;margin-left:12px;border-right:2px solid #9a9ba2;border-bottom:2px solid #9a9ba2;transform:rotate(45deg) translateY(-3px);transition:transform .15s}
 .practice-page .shelf__title button[aria-expanded="true"] i{transform:rotate(225deg) translateY(-1px)}
 .practice-page .shelf__title button:not([aria-expanded="true"]){color:#6f7078}
 
-.practice-page .working-card:has(.working-card__remove)>:is(a,span){padding-right:44px}
-.practice-page .working-card__remove{top:10px;right:8px;width:32px;height:32px;border-radius:10px;background:none;color:#9a9ca3;opacity:0;transition:opacity .12s ease}
-.practice-page .working-card:hover .working-card__remove,.practice-page .working-card__remove:focus-visible{opacity:1}
-.practice-page .working-card__remove:hover{background:none;color:#292a33}
-.practice-page .working-card__remove svg{width:16px;height:16px}
-@media(hover:none){.practice-page .working-card__remove{opacity:1}}
-
 /* Second pass after review: bordered white cards with no lift (a lift reads well only on tinted cards), fewer bold
    weights, a quieter clock number, and the routine's Open link. */
 .practice-page .shelf__title small{font-size:14px}
 
-.practice-page .working-card__pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.practice-page .working-card__pills{display:flex;flex-wrap:wrap;gap:6px}
 .practice-page .working-card__pills .tag-pill{margin:0}
 .practice-page .deadline-card__name{font-weight:600}
-.practice-page .practice-today__clock h2{font-weight:600}
-.practice-page .practice-today__now{font-weight:500}
-.practice-page .practice-today__time{font-size:30px;font-weight:450;letter-spacing:.01em;color:#3d3f47}
-.practice-page .practice-today .routine-list li.is-current .routine-list__text{font-weight:inherit;color:#292a33}
+.practice-page .practice-today__time{letter-spacing:.01em}
+.practice-page .practice-today .routine-list li.is-current .routine-list__text{color:#292a33}
 .practice-page .practice-today .routine-list li.is-current .routine-list__check span{border-color:#46633d;border-width:2px}
 .practice-page .routine-list__text{padding:12px 0;border:0;background:none;font:inherit;font-size:15px;color:inherit;text-align:left;cursor:pointer}
 .practice-page .routine-list__open{flex:none;font-size:13px;font-weight:600;color:#292a33;text-decoration:none;opacity:0;transition:opacity .12s}
@@ -511,9 +368,7 @@
 .practice-page .shelf__title button[aria-expanded="true"] .chevron-icon{transform:rotate(180deg)}
 
 /* The clock's controls as one soft pill (the approved floating-control look): white, hairline border, round icon buttons. */
-.practice-page .practice-today__actions{display:inline-flex;gap:2px;padding:3px;border:1px solid #d4d5da;border-radius:999px;background:#fff;box-shadow:0 3px 10px rgba(41,42,51,.08)}
 .practice-page .practice-today__actions button,.practice-page .practice-today__actions .practice-today__primary{flex:none;display:grid;place-items:center;width:38px;min-width:0;height:38px;padding:0;border:0;border-radius:999px;background:transparent;color:#292a33}
-.practice-page .practice-today__actions button:hover{background:#edf1f5}
 .practice-page .practice-today__actions svg{width:18px;height:18px}
 
 /* Repetitions (lib/repLog.ts): the day's list in the day panel, and the all-time "Most practised" card. */
@@ -531,7 +386,7 @@
 .most-practised__rank{font-size:13px;font-weight:600;color:#9a9ba2;font-variant-numeric:tabular-nums}
 .most-practised__title{font-size:15px;color:#292a33;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .most-practised b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
-.most-practised b small{font-size:13px;font-weight:400;color:#85868e}
+.most-practised b small{font-size:13px;font-weight:400;color:#6b6d76}
 
 /* Pitch tendencies, smaller: fixed 36px square cells instead of columns that stretch across the page, the map only as
    wide as itself, the notes beside it taking the rest, and the flat / in tune / sharp key on the right. */
@@ -552,7 +407,6 @@
 .practice-page .working-card__pills{margin-top:6px}
 .practice-page .working-card__pills .tag-pill{height:20px;padding:0 7px;font-size:11.5px}
 .practice-page .working-card:has(.working-card__remove)>:is(a,span){padding-right:32px}
-.practice-page .working-card__remove{top:6px;right:4px;width:28px;height:28px}
 
 /* Piece chips moved to components/piece-chip.css (Home's Today card uses them too). */
 /* Tricky bits on My Studio: one card per piece, its bars listed inside. */
@@ -586,9 +440,6 @@
 
 /* Routine marks, neutral (no colour meaning to decode): a thin grey ring; the step you're on is the same ring, darker;
    a ticked step is a light grey disc with a dark check. */
-.practice-page .practice-today .routine-list__check span{border:1.5px solid #c7c8cc}
-.practice-page .practice-today .routine-list li.is-current .routine-list__check span{border:1.5px solid #45464f}
-.practice-page .practice-today .routine-list li.done .routine-list__check span{background:#ebebee;border-color:#ebebee;color:#45464f}
 
 /* List stacks (Want to learn, Learned, Recently opened): a row of piles. The top card shows with two edges peeking out
    behind it when there is more; the title links to the full list; the pile opens a grid below (animated by the
@@ -603,7 +454,7 @@
 .list-stack__pile.has-more::before{left:20px;right:20px;bottom:0}
 .list-stack__card{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;padding:12px 14px 13px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #e2e8ef;transition:box-shadow .15s}
 .list-stack__card b{font-size:15px;font-weight:600;color:#292a33;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.list-stack__card small{font-size:13px;color:#85868e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-stack__card small{font-size:13px;color:#6b6d76;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list-stack__pile:hover .list-stack__card{box-shadow:0 0 0 1px #c9cbd1}
 .list-stack__pile:hover.has-more::after{transform:translateY(2px)}
 .list-stack__pile:hover.has-more::before{transform:translateY(4px)}
@@ -616,6 +467,9 @@
 ::view-transition-old(*):only-child{animation:list-stack-out .2s ease both}
 @keyframes list-stack-in{from{opacity:0;transform:translateY(-12px) scale(.94)}}
 @keyframes list-stack-out{to{opacity:0;transform:translateY(-8px) scale(.96)}}
+/* Decision 17 (Nov 20, swappable: delete this line): with two lists the third column stood empty; two now share the
+   row. One list alone keeps its one-column width rather than becoming a full-width pile. */
+@media(min-width:761px){.practice-page .list-stacks:has(> .list-stack:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.practice-page .list-stacks{grid-template-columns:1fr}}
 /* Phone: the twelve-note map fits the card instead of running off the right edge (12 fixed 36px columns are about
    490px). Columns share the width, cells stay square; the count is left to the cell's label and the ✓ ("ends in
@@ -667,37 +521,28 @@
 .getting-faster li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #f4f6f9}
 .getting-faster li:last-child{border-bottom:0}
 .getting-faster__title{min-width:0;font-size:15px;color:#292a33;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.getting-faster__title small{display:block;font-size:12px;color:#85868e}
+.getting-faster__title small{display:block;font-size:12px;color:#6b6d76}
 .getting-faster b{font-size:15px;font-weight:600;color:#2f5d99;font-variant-numeric:tabular-nums;white-space:nowrap}
-.getting-faster b span[aria-hidden]{font-weight:400;color:#85868e}
+.getting-faster b span[aria-hidden]{font-weight:400;color:#6b6d76}
 @media(max-width:520px){.getting-faster .tempo-trend--small{width:64px}}
 
 /* Tricky bits in My Studio (PassagesList.tsx): one checklist across pieces, the Routine's rows (circle, words, trash),
    on a white card. The piece's name over its bars and tempo; a small tempo line once there are two days of it. Done
    passages fold under "Done", greyed and struck through like a ticked routine step. */
-.practice-page .passages__list{margin:0;padding:6px 8px;border-radius:18px;background:#fff;box-shadow:var(--studio-card-shadow,0 0 0 1px #ececef)}
-.practice-page .passages__list li{min-height:56px}
-.practice-page .passages__main{flex:1 1 auto;min-width:0;display:grid;gap:2px;padding:6px 0;color:inherit;text-decoration:none}
-.practice-page .passages__main b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.practice-page .passages__main small{font-size:13px;color:#85868e;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* green hover removed (Nov 14) */
 .practice-page .passages__trend{flex:0 0 auto;display:grid;place-items:center}
-.practice-page .passages__list li.done .passages__main b{color:#98999f;text-decoration:line-through}
-.practice-page .passages__list li.done .routine-list__check span{background:#ebebee;border-color:#ebebee;color:#45464f}
 .practice-page .passages__done{margin-top:12px}
-.practice-page .passages__done summary{width:max-content;padding:4px 0;font-size:13px;font-weight:600;color:#85868e;cursor:pointer}
+.practice-page .passages__done summary{width:max-content;padding:4px 0;font-size:13px;font-weight:600;color:#6b6d76;cursor:pointer}
 .practice-page .passages__done[open] summary{margin-bottom:8px}
 /* Touch has no hover: the trash stays visible there. */
-@media(hover:none){.practice-page .passages__list .routine-delete{opacity:1}}
 /* Trash asks once: armed, it turns red and stays shown until the second tap or a few seconds pass. */
-.practice-page .passages__list .routine-delete.is-armed{opacity:1;color:#c0392b}
 
 /* ── Today's practice, November 14: two separate square tiles in the home page's style ─────────────────────────────
    Her pick after two mockups. A small clock tile on the left (it is only a timer, so it stays small) and the
    routine tile beside it. Tint fills each tile; 3px corners; no shadow, no dividers, no underlines. Text is ink,
    never grey: the smaller line is set apart by size and weight alone, like print. Add is the last line of the
    list, on the left under the steps, and its picker shows about ten one-line rows. */
-html body .practice-page .practice-today{display:grid;grid-template-columns:minmax(200px,248px) minmax(0,1fr);gap:10px;align-items:start;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible}
+html body .practice-page .practice-today{display:grid;grid-template-columns:minmax(200px,248px) minmax(0,1fr);gap:10px;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible}
 html body .practice-page .practice-today__clock,html body .practice-page .practice-today__steps{border:0!important;border-radius:3px;box-shadow:none}
 html body .practice-page .practice-today__clock{background:#edf1f5;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 12px}
 html body .practice-page .practice-today__what{grid-column:1 / -1}
@@ -705,26 +550,18 @@ html body .practice-page .practice-today__clock h2{font-size:16px;font-weight:60
 html body .practice-page .practice-today__now{margin:2px 0 0;font-size:13.5px;font-weight:400;color:#292a33}
 html body .practice-page .practice-today__now span{margin-right:5px;font-size:13.5px;font-weight:400;color:#292a33}
 html body .practice-page .practice-today__now span::after{content:":"}
-html body .practice-page .practice-today__time{font-size:30px;font-weight:600;color:#292a33;line-height:1;flex-wrap:wrap}
+html body .practice-page .practice-today__time{font-weight:600;color:#292a33;line-height:1;flex-wrap:wrap}
 html body .practice-page .practice-today__total{font-size:12.5px;font-weight:400;color:#292a33}
 html body .practice-page .practice-today__clock .session-review{grid-column:1 / -1}
 html body .practice-page .practice-today__steps{background:#f2eef8;padding:14px 16px 10px}
 html body .practice-page .practice-today__steps h3{font-size:16px;font-weight:600}
-html body .practice-page .practice-today__steps .practice-card__heading{margin-bottom:4px}
 html body .practice-page .practice-today .routine-count{font-size:13.5px;font-weight:400;color:#292a33}
-html body .practice-page .practice-today .routine-list{display:block;margin:0}
-html body .practice-page .practice-today .routine-list li{min-height:38px;padding:0;border:0!important;background:none}
-html body .practice-page .practice-today .routine-list__text{padding:8px 0;font-size:14.5px;color:#292a33}
+html body .practice-page .practice-today .routine-list li{padding:0;border:0!important;background:none}
 html body .practice-page .practice-today .routine-list li.done .routine-list__text{color:#292a33;opacity:.55}
 html body .practice-page .practice-today .routine-list__check span{border:1.5px solid #292a33}
 html body .practice-page .practice-today .routine-list li.done .routine-list__check span{background:#292a33;border-color:#292a33;color:#fff}
-html body .practice-page .practice-today .routine-list__open{font-size:13.5px;font-weight:500;color:#292a33}
-html body .practice-page .practice-today .routine-delete{color:#292a33;opacity:.55}
+html body .practice-page .practice-today .routine-delete{color:#292a33}
 html body .practice-page .practice-today .routine-delete:hover{opacity:1;background:none}
-html body .practice-page .routine-list__add .routine-add{height:38px}
-html body .practice-page .routine-list__add .routine-add>svg{width:22px;color:#292a33}
-html body .practice-page .routine-list__add .routine-add input{font-size:14.5px;color:#292a33}
-html body .practice-page .routine-list__add .routine-add input::placeholder{color:#292a33;opacity:.6}
 /* The picker: one line per item (name left, kind right), 13.5px, tall enough for about ten. */
 html body .practice-page .routine-suggestions{max-height:min(396px,60vh);padding:6px;border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(41,42,51,.12);max-width:420px}
 html body .practice-page .routine-suggestions button{padding:8px 10px;border-radius:7px;font-size:13.5px;color:#292a33}
@@ -734,7 +571,7 @@ html body .practice-page .routine-suggestions button:hover,html body .practice-p
 @media(max-width:700px){
   html body .practice-page .practice-today{grid-template-columns:1fr}
 }
-html body .practice-page .practice-today__actions button{background:#fff!important;box-shadow:none!important;border:0!important;color:#292a33}
+html body .practice-page .practice-today__actions button{box-shadow:none!important;border:0!important}
 
 /* ── Today's practice, printed (November 14, her pick A) ──────────────────────────────────────────────────────────
    Tile names sit top-left like the home tiles (15px / 600, 12px from the edges). The routine is a numbered list,
@@ -789,8 +626,6 @@ body .studio-route .practice-page:not(.transfer-page) :is(.working,.shelf){margi
 body .studio-route .practice-page:not(.transfer-page) .list-stacks{margin-top:18px;margin-bottom:0}
 
 /* Tricky bits: rows on the page, not a floating white panel. */
-body .studio-route .practice-page .passages__list{padding:0;background:transparent;box-shadow:none;border-top:1px solid #ececef;border-bottom:1px solid #ececef;border-radius:0}
-body .studio-route .practice-page .passages__list li{min-height:48px;padding:0}
 
 /* The tiles. */
 body .studio-route .practice-page:not(.transfer-page) :is(.calendar-card,.studio-day,.time-split,.most-practised,.pitch-card){border:0;box-shadow:none;border-radius:3px;padding:10px 12px 12px}
@@ -833,10 +668,6 @@ html body .practice-page .practice-today{align-items:stretch}
 
 /* Tricky bits (Nov 16): the trash sits right after the passage's words, not at the far right edge of the page
    ("never a good design"); no grey band on hover. */
-body .studio-route .practice-page .passages__list li{background:transparent}
-body .studio-route .practice-page .passages__list li:hover{background:transparent}
-body .studio-route .practice-page .passages__list .passages__main{flex:0 1 auto}
-body .studio-route .practice-page .passages__list .routine-delete{margin-left:4px;margin-right:auto}
 
 /* Nov 18, "too many font sizes": the Today and routine tiles use three sizes only. Headings 15/600, every other line
    14 (400 for text, 500 for actions), the clock 26/600. Start never underlines; hover darkens nothing it doesn't need to. */
@@ -848,14 +679,14 @@ html body .practice-page .practice-today__actions button:hover,html body .practi
 html body .practice-page .working-card__list .status-button__trigger{border-radius:999px!important}
 /* Nov 18, "begin can be a white pill, next step can be grey, too many text styles": the two tiles use the Library's
    text set. Title 15/600 ink. Secondary (the next-step line, 0 / 1, step numbers, Open) 14/400 in the Library's
-   grey #85868e. A step's name 14/500 ink (the current one too: the tile marks it, not bold). Start is a white pill,
+   grey #6b6d76. A step's name 14/500 ink (the current one too: the tile marks it, not bold). Start is a white pill,
    like the chosen segment of a switch. The clock stays the one big number. */
-html body .practice-page .practice-today :is(.practice-today__now,.practice-today__now *,.routine-count,.routine-list__check span,.routine-list__open){color:#85868e!important;font-weight:400!important}
+html body .practice-page .practice-today :is(.practice-today__now,.practice-today__now *,.routine-count,.routine-list__check span,.routine-list__open){color:#6b6d76!important;font-weight:400!important}
 html body .practice-page .practice-today .routine-list :is(li,li.is-current) .routine-list__text{font-size:14px!important;font-weight:500!important;color:#292a33!important}
 html body .practice-page .practice-today .practice-today__actions button{height:32px!important;padding:0 14px!important;border-radius:999px!important;background:#fff!important;color:#292a33!important;box-shadow:0 1px 3px rgba(41,42,51,.12)!important}
 html body .practice-page .practice-today .practice-today__actions button:hover{background:#fff!important;color:#000!important}
 /* Nov 18: the next-step line reads like a composer line (12.5px, 400, grey), as on the piece cards below. */
-html body .practice-page .practice-today :is(.practice-today__now.practice-today__now,.practice-today__now.practice-today__now *){font-size:12.5px!important;font-weight:400!important;color:#85868e!important}
+html body .practice-page .practice-today :is(.practice-today__now.practice-today__now,.practice-today__now.practice-today__now *){font-size:12.5px!important;font-weight:400!important;color:#6b6d76!important}
 /* Audition dialog: the piece list sits in the flow under its field, so the dialog grows and scrolls instead of
    cropping it. Fields are slate fills with no outline, like every other field in the studio. */
 html body .deadline-dialog :is(.deadline-dialog__row input,.routine-add){height:40px;border:0!important;border-radius:12px;background:#edf1f5!important;box-shadow:none!important}
@@ -864,7 +695,7 @@ html body .deadline-dialog .routine-add input{font-size:15px;color:#292a33}
 html body .deadline-dialog .suggest-field .routine-suggestions{position:static!important;max-height:220px;max-width:none!important;margin:4px 0 0;padding:4px;border-radius:12px;background:#fff;box-shadow:none!important}
 html body .deadline-dialog .routine-suggestions button{padding:8px 10px;border-radius:9px;font-size:14px;color:#292a33}
 html body .deadline-dialog .routine-suggestions button span{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-html body .deadline-dialog .routine-suggestions small{display:inline;margin:0;font-size:12.5px;font-weight:400;color:#85868e;opacity:1}
+html body .deadline-dialog .routine-suggestions small{display:inline;margin:0;font-size:12.5px;font-weight:400;color:#6b6d76;opacity:1}
 html body .deadline-dialog .routine-suggestions button:is(:hover,.is-active){background:#f2eef8}
 html body .deadline-dialog__pieces li{background:#edf1f5}
 /* Nov 18: the list stacks are tiles too. The sheets behind the top card are paler slate; an open stack turns lilac. */
@@ -873,19 +704,17 @@ html body .practice-page .list-stack__pile.has-more:is(::before,::after){box-sha
 html body .practice-page .list-stack__pile.has-more::after{background:#f3f5f8}
 html body .practice-page .list-stack__pile.has-more::before{background:#f8f9fb}
 html body .practice-page .list-stack__pile:hover .list-stack__card.list-stack__card{background:#e2e8ef!important}
-html body .practice-page .list-stack.is-open .list-stack__card.list-stack__card{background:#f1e5f5!important}
 /* Nov 18: Tricky bits are tiles in the Working on grid, not a ruled checklist. The tick circle became a small
    "Done" pill at the tile's bottom left (darker slate, soft rounded = a button); trash shows on hover, top right. */
 html body .practice-page .passages__tile{display:flex;flex-direction:column}
 html body .practice-page .passages__tile>.item-card__body{flex:1;padding-right:40px}
 html body .practice-page .passages__tile .item-card__body small{font-variant-numeric:tabular-nums}
 html body .practice-page .passages__tile .passages__trend{margin-top:6px}
-html body .practice-page .passages__done-pill{align-self:flex-start;height:26px;margin:0 0 12px 14px;padding:0 11px;border:0;border-radius:999px;background:#dfe5ec;color:#292a33;font:inherit;font-size:12.5px;font-weight:500}
-html body .practice-page .passages__done-pill:hover{background:#d3dbe4}
+html body .practice-page .passages__done-pill{align-self:flex-start;height:26px;margin:0 0 12px 14px;padding:0 11px;border:0;border-radius:999px;color:#292a33;font:inherit;font-size:12.5px;font-weight:500}
 html body .practice-page .passages__trash{position:absolute;top:6px;right:4px;width:28px;height:28px;margin:0!important;opacity:0}
 html body .practice-page .passages__tile:hover .passages__trash,html body .practice-page .passages__trash:focus-visible,html body .practice-page .passages__trash.is-armed{opacity:1}
 @media(hover:none){html body .practice-page .passages__trash{opacity:1}}
-html body .practice-page .passages__tile.is-done b{color:#85868e}
+html body .practice-page .passages__tile.is-done b{color:#6b6d76}
 html body .practice-page .passages__grid{margin:0;padding:0}
 /* Nov 18: a stack's top card wears its piece's tag tint too (an open stack stays lilac). */
 html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="lilac"]{background:#f2eef8!important}
@@ -896,7 +725,6 @@ html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack_
 html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="teal"]{background:#e9f5f4!important}
 html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="butter"]{background:#f9f3e1!important}
 html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="periwinkle"]{background:#eff0fb!important}
-html body .practice-page .list-stack:not(.is-open) .list-stack__pile:hover .list-stack__card[data-tone]{filter:brightness(.97)}
 /* The Done pill shades whatever tint its tile wears, instead of a fixed slate. */
 html body .practice-page .passages__done-pill{background:rgba(41,42,51,.07)}
 html body .practice-page .passages__done-pill:hover{background:rgba(41,42,51,.12)}
@@ -904,7 +732,7 @@ html body .practice-page .passages__done-pill:hover{background:rgba(41,42,51,.12
    word, Delete a red word at the left. Labels 13 / 500 grey, field text 15 / 400 like every other field. */
 html body .deadline-dialog :is(.deadline-dialog__row label,.deadline-dialog__label){font-size:13px;font-weight:500;color:#6f717a}
 html body .deadline-dialog .deadline-dialog__row input{font-size:15px;font-weight:400;color:#292a33}
-html body .deadline-dialog .deadline-dialog__row input[type="date"].is-empty:not(:focus){color:#85868e}
+html body .deadline-dialog .deadline-dialog__row input[type="date"].is-empty:not(:focus){color:#6b6d76}
 html body .deadline-dialog .deadline-dialog__actions{align-items:center;gap:4px}
 html body .deadline-dialog .deadline-dialog__actions button{height:38px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:500}
 html body .deadline-dialog .deadline-dialog__actions .deadline-dialog__save{background:#edf1f5;color:#292a33}
@@ -915,3 +743,19 @@ html body .deadline-dialog .deadline-dialog__actions .deadline-dialog__delete{pa
 /* Nov 18: the clock and Start share one 32px line, centred on each other (the clock sat lower than the pill). */
 html body .practice-page .practice-today__clock>.practice-today__time{display:flex;align-items:center;align-self:end;height:32px;line-height:1}
 html body .practice-page .practice-today__clock>.practice-today__actions{align-self:end;align-items:center;height:32px;padding:0!important}
+/* Nov 18 "too much purple": the two big panels leave lilac to the Classical tiles. Routine is sage beside the slate
+   Today card, the day panel pink beside the slate calendar. Same Learn tile tints. */
+html body .practice-page .practice-today__steps .routine-adder .routine-add button{background:#fff}
+/* Lilac stays Classical's: an open stack darkens its own tint a step, and suggestion rows hover slate. */
+html body .practice-page .list-stack.is-open .list-stack__card.list-stack__card{background:#e2e8ef!important}
+html body .practice-page .list-stack.is-open .list-stack__card.list-stack__card[data-tone]{filter:brightness(.95)}
+html body .practice-page .routine-suggestions button:is(:hover,.is-active),html body .deadline-dialog .routine-suggestions button:is(:hover,.is-active){background:#edf1f5}
+/* Nov 20, option B ("still too many colours"): colour lives only in Working on and Tricky bits. The folded
+   list stacks, their open cards, the routine and the day panel go home slate. Swappable: delete this block
+   to get the tinted stacks back (option A), see TODO.md. */
+html body .practice-page .list-stack.list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone]{background:#edf1f5!important}
+html body .practice-page .list-stack:not(.is-open) .list-stack__pile:hover .list-stack__card[data-tone]{filter:brightness(.97)}
+html body .practice-page .list-stack.is-open .list-stack__card.list-stack__card[data-tone]{background:#e2e8ef!important}
+html body .practice-page .list-stack__open .item-card.item-card.working-card[data-tone]{background:#edf1f5}
+html body .practice-page .practice-today__steps.practice-today__steps{background:#edf1f5}
+body .studio-route .practice-page:not(.transfer-page) .studio-day.studio-day{background:#edf1f5}

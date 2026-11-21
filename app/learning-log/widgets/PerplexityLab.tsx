@@ -95,7 +95,7 @@ export default function PerplexityLab() {
       <p className="ll-widget__note">
         Uniform over these {K} symbols would give H = ln {K} = {Math.log(K).toFixed(2)} nats and PPL = {K}.
         {hasZero
-          ? " A symbol at 0% only survives here because it never actually occurs — evaluate on it and NLL is +∞."
+          ? " A symbol at 0% only survives here because it never actually occurs. Evaluate on it and NLL is +∞."
           : ""}
       </p>
     </div>

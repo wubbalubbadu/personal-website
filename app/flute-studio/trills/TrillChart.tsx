@@ -27,7 +27,8 @@ function TrillRow({ trill, zh, highestStep, phoneHidden }: { trill: Trill; zh: b
   const touch = useTouchScreen();
   const [variant, setVariant] = useState(0);
   const fingering = variant ? trill.alternatives![variant-1] : trill;
-  const [playing, setPlaying] = useState(false);
+  // The trill plays by itself (Nov 19: no Animate button); picking one note holds it, Trill starts it again.
+  const [playing, setPlaying] = useState(true);
   const [upper, setUpper] = useState(false);
   const [inspected, setInspected] = useState<FluteKeyId | null>(null);
   const [reduced, setReduced] = useState(false);
@@ -40,9 +41,7 @@ function TrillRow({ trill, zh, highestStep, phoneHidden }: { trill: Trill; zh: b
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => setUpper(value => !value), 650);
-    const hide = () => { if (document.hidden) setPlaying(false); };
-    document.addEventListener('visibilitychange', hide);
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', hide); };
+    return () => clearInterval(timer);
   }, [playing]);
   const moving = movingKeys(fingering);
   const down = upper ? fingering.upperKeys : fingering.lowerKeys;
@@ -54,13 +53,13 @@ function TrillRow({ trill, zh, highestStep, phoneHidden }: { trill: Trill; zh: b
       <p className="trill-row__interval">{intervalName(trill.interval, zh)}</p>
       <h2><PitchName value={trill.base}/><span className="trill-row__between"> ↔ </span><PitchName value={trill.upper}/></h2>
       {!trill.unavailable && <div className="trill-row__controls">
-        <button type="button" className="trill-row__animate" onClick={() => { setUpper(false); setPlaying(!playing); }} disabled={reduced} aria-pressed={playing}>{playing ? (zh ? '暂停' : 'Pause') : (zh ? '演示' : 'Animate')}</button>
-        <div className="view-switch trill-row__states" role="group" aria-label={zh ? '查看单个指法' : 'Inspect each fingering'}>
-          {[false,true].map(state => <button type="button" key={String(state)} aria-pressed={upper === state} onClick={() => { setPlaying(false); setUpper(state); }}><PitchName value={state ? trill.upper : trill.base}/></button>)}
+        <div className="view-switch trill-row__states" role="group" aria-label={zh ? '查看指法' : 'Inspect the fingering'}>
+          {!reduced && <button type="button" aria-pressed={playing} onClick={() => setPlaying(true)}>{zh ? '交替' : 'Trill'}</button>}
+          {[false,true].map(state => <button type="button" key={String(state)} aria-pressed={!playing && upper === state} onClick={() => { setPlaying(false); setUpper(state); }}><PitchName value={state ? trill.upper : trill.base}/></button>)}
         </div>
       </div>}
       {trill.alternatives && <div className="chart-choices" role="group" aria-label={zh ? '指法版本' : 'Fingering version'}>
-        {[zh ? '主要指法' : 'Primary', ...trill.alternatives.map(v => zh ? v.zhLabel : v.label)].map((name,i) => <button type="button" key={name} aria-pressed={variant === i} onClick={() => {setVariant(i);setPlaying(false);setUpper(false);setInspected(null);}}>{name}</button>)}
+        {[zh ? '主要指法' : 'Primary', ...trill.alternatives.map(v => zh ? v.zhLabel : v.label)].map((name,i) => <button type="button" key={name} aria-pressed={variant === i} onClick={() => {setVariant(i);setUpper(false);setInspected(null);}}>{name}</button>)}
       </div>}
       {fingering.requires && <p className="chart-now__requires">{fingering.requires === 'b-foot' ? (zh ? '需要 B 尾管' : 'Needs a B foot') : (zh ? 'C 尾管版本' : 'C-foot version')}</p>}
       {fingering.harmonic && <p className="chart-now__requires">{zh ? '泛音指法' : 'Harmonic fingering'}</p>}

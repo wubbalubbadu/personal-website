@@ -9,9 +9,9 @@ import "./detail-header.css";
  * everything below start on the same left edge as the tab pages. A status (the list pill) sits on the title's line,
  * right after it. `meta` is one grey line under the title (composer, count, date).
  */
-export default function DetailHeader({backHref,backLabel,title,status,meta,children}:{backHref:string;backLabel:string;title:ReactNode;status?:ReactNode;meta?:ReactNode;children?:ReactNode}){
+export default function DetailHeader({backHref,backLabel,title,status,meta,children}:{backHref?:string;backLabel?:string;title:ReactNode;status?:ReactNode;meta?:ReactNode;children?:ReactNode}){
   return <header className="detail-header">
-    <Link className="detail-header__back" href={backHref}><BackChevron/><span>{backLabel}</span></Link>
+    {backHref&&<Link className="detail-header__back" href={backHref}><BackChevron/><span>{backLabel}</span></Link>}
     <div className="detail-header__title"><h1>{title}</h1>{status}</div>
     {meta&&<p className="detail-header__meta">{meta}</p>}
     {children}

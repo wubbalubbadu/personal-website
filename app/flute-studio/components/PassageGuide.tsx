@@ -72,7 +72,7 @@ export function PassageGuide({xml,events,from,to,quarterBpm,numbers,onClose,semp
   // Your bars, centred in their grey card with no "Original" label: every mode shows them first, so the card says it.
   const original=(marks?:Parameters<typeof PracticeNotation>[0]['marks'],onNote?:(event:number)=>void)=><div className="passage-guide__row passage-guide__row--original">{player('original',source.xml,'original',sempreStaccato,false,display,marks?{marks,onNote:onNote!}:undefined)}</div>;
   return <section className="passage-guide" aria-label={zh?"乐谱近看":"Music close-up"}>
-    <header className="passage-guide__heading"><h2>{`${zh?"小节":"Bars"} ${numbers?.from??low}–${numbers?.to??high}`}</h2>
+    <header className="passage-guide__heading"><h2>{(()=>{const a=numbers?.from??low,b=numbers?.to??high;return a===b?`${zh?"第":"Bar "}${a}${zh?" 小节":""}`:(zh?`第 ${a} 至 ${b} 小节`:`Bars ${a} to ${b}`)})()}</h2>
       <div className="passage-guide__modes view-switch" role="group" aria-label={zh?"练习":"Practice"}>{(['technique','pitch',...(rhythm?['rhythm']:[])] as Mode[]).map(m=><button type="button" key={m} aria-pressed={mode===m} onClick={()=>choose(m)}>{m==='technique'?(zh?'技巧':'Technique'):m==='pitch'?(zh?'音准':'Pitch'):(zh?'节奏':'Rhythm')}</button>)}</div>
       <div className="passage-guide__options">{toggles.map(x=><button type="button" key={x.glyph} className="passage-guide__icon has-tip" data-tip={x.label} aria-label={x.label} aria-pressed={x.on} onClick={x.onClick}><PracticeIcon name={x.glyph}/></button>)}</div>
       {/* Mark up's close button: same icon, size and colour, no hover fill. */}<CloseButton className="passage-guide__close markup-close" label={zh?"关闭近看":"Close close-up"} onClick={onClose}/></header>

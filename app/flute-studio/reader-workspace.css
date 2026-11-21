@@ -1,34 +1,20 @@
 /* Reader styles are scoped to avoid changing the studio's other workspaces. */
 .reader-workspace{height:100dvh!important;min-height:0}
-.reader-workspace .workspace{display:grid!important;grid-template-columns:174px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"tools document" "tools header" "tools markup" "tools score";margin-left:0!important;padding-top:64px!important;min-height:0;width:100%!important}
-.reader-tools{grid-area:tools;display:flex;flex-direction:column;gap:3px;padding:12px 10px;overflow:auto;border-right:1px solid var(--line);background:#fafbf9;min-height:0}
-.reader-tools hr{border:0;border-top:1px solid var(--line);margin:10px 0;width:100%}
-.reader-group-label{font-size:12px;color:#71747e;padding:4px 8px}
-.reader-tool,.reader-workspace .reader-aids .tool{display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px!important;width:100%;min-width:0;min-height:44px;height:auto!important;padding:8px!important;border:0;border-radius:5px!important;background:transparent;color:#41464b!important;font-size:14px!important;text-align:left;cursor:pointer}
-.reader-tool svg,.reader-aids .tool>span{width:24px;flex:0 0 24px;text-align:center}
-.reader-aids .tool>span{font-size:20px!important}
-.reader-aids{display:grid;gap:3px}
+.reader-workspace .workspace{display:grid!important;grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"tools document" "tools header" "tools markup" "tools score";margin-left:0!important;padding-top:64px!important;min-height:0;width:100%!important}
 .reader-workspace button:hover{transform:none!important;background-color:#eef2eb}
 .reader-workspace button:active{transform:none!important}
-.reader-tools .has-tip:after{display:none}
-.reader-document{grid-area:document;min-width:0;display:flex;align-items:center;gap:12px;padding:2px 12px;min-height:38px;border-bottom:1px solid #ededeb;font-size:13px}
-.reader-document a{color:#60666c;text-decoration:none;white-space:nowrap;padding:8px 0}
-.reader-document strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.reader-document button{border:0;background:transparent;color:#526a47;padding:8px;min-height:36px;cursor:pointer}
-.reader-header{grid-area:header;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;background:rgba(250,251,249,.88);border-bottom:1px solid #e6e8e2;z-index:15;flex-wrap:wrap}
-.reader-playback,.reader-pages,.reader-view{display:flex;align-items:center;gap:4px;min-width:0}
-.reader-header button:not(.transport-menu button){display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:8px;border:0;border-radius:5px;background:transparent;color:#41464b;font:inherit;font-size:14px;cursor:pointer}
+.reader-header{grid-area:header;display:flex;align-items:center;gap:8px;padding:4px 10px;background:rgba(250,251,249,.88);border-bottom:1px solid #e6e8e2;z-index:15;flex-wrap:wrap}
+.reader-pages,.reader-view{display:flex;align-items:center;gap:4px;min-width:0}
+.reader-header button:not(.transport-menu button){display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:8px;border:0;background:transparent;color:#41464b;font:inherit;font-size:14px;cursor:pointer}
 .reader-header button:disabled{opacity:.32;cursor:default}
-.reader-pages>span{font-size:14px;font-variant-numeric:tabular-nums;min-width:54px;text-align:center}
-.reader-bpm{display:flex;align-items:center;gap:4px;font-size:12px;color:#71747e}
-.reader-bpm input,.dock-bpm input{width:60px;min-height:36px;border:1px solid #d8dcd3;border-radius:4px;padding:4px;font:inherit;font-size:16px;color:#292a33;background:white;text-align:center}
+.reader-pages>span{font-size:14px;font-variant-numeric:tabular-nums;text-align:center}
 .reader-workspace .score-scroll{grid-area:score;min-width:0;min-height:0;padding:12px!important;scrollbar-width:none;overscroll-behavior:contain;background:#eeefeb!important;overflow:auto;scroll-behavior:auto}
-.reader-workspace .score-paper.engraved{box-sizing:border-box;max-width:none!important;min-width:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important;padding:36px 48px 64px!important;min-height:100%;zoom:1;transform:scale(var(--viewer-magnify,1))!important;transform-origin:0 0}
+.reader-workspace .score-paper.engraved{box-sizing:border-box;max-width:none!important;min-width:0!important;margin:0!important;box-shadow:none!important;padding:36px 48px 64px!important;min-height:100%;zoom:1;transform:scale(var(--viewer-magnify,1))!important;transform-origin:0 0}
 .reader-workspace .custom-score-heading{margin:0 0 24px!important}
 .reader-workspace .custom-score-heading h1{font-size:25px}
 .reader-workspace .osmd-score{min-height:0}
 .reader-workspace .markup-row{grid-area:markup;height:auto;min-height:0}
-.reader-workspace .markup-row-surface{position:static;box-shadow:none;border-bottom:1px solid var(--line);padding:4px 10px;justify-content:flex-start;flex-wrap:wrap}
+.reader-workspace .markup-row-surface{position:static;border-bottom:1px solid var(--line);justify-content:flex-start}
 .reader-workspace .markup-icon{width:auto;min-width:44px;height:44px;border-radius:5px;gap:4px;display:flex;padding:6px;font-size:14px}
 .reader-workspace .swatch{width:28px;height:28px}
 /* Touch and pen belong to the canvas while mark-up is on: without this
@@ -42,19 +28,12 @@
    taken by the scroller and the control never moves. */
 .reader-settings-panel input[type="range"],
 .reader-setting-row input[type="range"]{touch-action:none}
-.reader-workspace .score-note__remove{width:30px;height:30px;right:-15px;top:-15px;font-size:20px;border-radius:7px}
-.reader-workspace .notation-setting{display:grid;gap:6px;font-size:13px;padding:8px}
-.notation-setting select{width:100%;font-size:14px;padding:7px;border:1px solid var(--line);background:white;border-radius:4px}
-.running-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#46633d}
-.reader-tools .scale-book__chapter-inline>span{display:none}
-.reader-tools .scale-book__customize{width:100%;min-height:44px;border:1px solid #d8dcd3;border-radius:5px;background:white;box-shadow:none;font-size:14px;text-align:left;padding:8px}
 .studio-route:has(.reader-workspace)~.dock-launcher{display:none!important}
 html.score-focus-mode .reader-workspace .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"header" "markup" "score";padding-top:0!important}
-html.score-focus-mode .reader-tools,html.score-focus-mode .reader-document{display:none}
-@media(max-width:900px){.reader-workspace .workspace{grid-template-columns:154px minmax(0,1fr)}.reader-header{gap:2px}.reader-playback button span{font-size:12px}.reader-workspace .score-paper.engraved{padding:16px 12px 40px!important}}
-@media(max-width:760px){.reader-workspace{height:calc(100dvh - 76px)!important}.reader-workspace .workspace{padding-top:0!important}.reader-header button:not(.transport-menu button){min-width:46px;min-height:46px}.reader-document{gap:8px}.reader-header{padding:2px 6px}.reader-playback{flex:1}.reader-view{margin-left:auto}}
-@media(max-width:599px){.reader-workspace .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"document" "header" "tools" "markup" "score"}.reader-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;gap:2px;border-right:0;border-bottom:1px solid var(--line);max-height:220px}.reader-tool,.reader-workspace .reader-aids .tool{font-size:12px!important;gap:3px!important;padding:5px!important;min-height:42px;flex-direction:column;justify-content:center!important;text-align:center}.reader-tools hr{grid-column:1/-1;margin:2px}.reader-group-label{display:none}.reader-aids{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}.reader-tools>.reader-tool:has(svg),.reader-tools>.scale-book__chapter-inline{min-width:0}.reader-tools>.notation-setting{grid-column:2/-1}.reader-tools>.reader-tool:last-of-type{grid-column:1/3;flex-direction:row}.reader-tools>.scale-book__chapter-inline{grid-column:3/-1}.reader-tools .scale-book__customize{font-size:12px;min-height:40px}.reader-workspace .score-scroll{padding:4px!important}.reader-workspace .score-paper.engraved{padding:12px 6px 32px!important}.reader-workspace .custom-score-heading h1{font-size:21px}.reader-pages{order:3;justify-content:center;flex:1 0 100%}}
-@media(hover:none){.reader-workspace .has-tip:after{display:none!important}.reader-workspace .score-note__remove{width:44px;height:44px}.reader-workspace .markup-icon{min-height:46px}}
+@media(max-width:900px){.reader-workspace .workspace{grid-template-columns:154px minmax(0,1fr)}.reader-header{gap:2px}.reader-workspace .score-paper.engraved{padding:16px 12px 40px!important}}
+@media(max-width:760px){.reader-workspace{height:calc(100dvh - 76px)!important}.reader-workspace .workspace{padding-top:0!important}.reader-header button:not(.transport-menu button){min-width:46px;min-height:46px}.reader-header{padding:2px 6px}.reader-view{margin-left:auto}}
+@media(max-width:599px){.reader-workspace .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"document" "header" "tools" "markup" "score"}.reader-workspace .score-scroll{padding:4px!important}.reader-workspace .score-paper.engraved{padding:12px 6px 32px!important}.reader-workspace .custom-score-heading h1{font-size:21px}.reader-pages{order:3;justify-content:center;flex:1 0 100%}}
+@media(hover:none){.reader-workspace .has-tip:after{display:none!important}.reader-workspace .markup-icon{min-height:46px}}
 @media(prefers-reduced-motion:reduce){.reader-workspace *{scroll-behavior:auto!important;transition:none!important}}
 
 .reader-pages[data-mode="scroll"]{display:none}
@@ -62,23 +41,19 @@ html.score-focus-mode .reader-tools,html.score-focus-mode .reader-document{displ
 
 /* Annotation reference: white capsule, blue active tool, circular ink swatches.
    Scoped to markup only; do not restyle other reader controls here. */
-.reader-workspace .markup-row{padding:8px 12px;z-index:30;background:transparent}
-.reader-workspace .markup-row-surface{width:max-content;max-width:100%;min-height:58px;margin:0 auto;box-sizing:border-box;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:6px 10px;background:#fff;border:1px solid #c7c9c7;border-radius:20px;box-shadow:0 1px 4px #00000018;overflow-x:auto;scrollbar-width:thin}
-.reader-workspace .markup-row .markup-icon{flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:8px;border:0;border-radius:12px;background:transparent;color:#111;font-size:25px;line-height:1}
-.reader-workspace .markup-row .markup-icon svg{width:24px;height:24px;stroke-width:1.6}
+.reader-workspace .markup-row{z-index:30;background:transparent}
+.reader-workspace .markup-row-surface{width:max-content;max-width:100%;margin:0 auto;box-sizing:border-box;display:flex;flex-wrap:nowrap;align-items:center;background:#fff;overflow-x:auto;scrollbar-width:thin}
+.reader-workspace .markup-row .markup-icon{flex:0 0 44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:#111;line-height:1}
+.reader-workspace .markup-row .markup-icon svg{stroke-width:1.6}
 .reader-workspace .markup-row .markup-icon.chosen{background:#cfe3ff!important;color:#205a9a!important}
 .reader-workspace .markup-row .markup-icon:hover:not(:disabled){background:#f0f3f6}
 .reader-workspace .markup-row .markup-icon:disabled{color:#9c9c9c;opacity:1}
-.reader-workspace .markup-row .swatch{flex:0 0 30px;width:30px;height:30px;margin:0 2px;border:2px solid #cecece;border-radius:50%;box-shadow:none;cursor:pointer}
+.reader-workspace .markup-row .swatch{flex:0 0 30px;margin:0 2px;border:2px solid #cecece;border-radius:50%;box-shadow:none;cursor:pointer}
 .reader-workspace .markup-row .swatch.chosen{box-shadow:0 0 0 2px #111;border-color:#111}
-.reader-workspace .markup-row .divider{flex:0 0 1px;height:30px;border:0;background:#dedede;margin:0 8px}
-.reader-workspace .markup-row .markup-close{position:sticky;right:-10px;flex:0 0 auto;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:white;color:#111;font-size:18px;cursor:pointer}
+.reader-workspace .markup-row .divider{flex:0 0 1px;border:0;background:#dedede}
+.reader-workspace .markup-row .markup-close{position:sticky;right:-10px;flex:0 0 auto;border:0;border-radius:12px;background:white;color:#111;cursor:pointer}
 .reader-workspace .markup-row .has-tip:after{display:none}
-.reader-workspace .markup-row .sticky-swatch{width:20px;height:20px;transform:none;border:1.6px solid currentColor;background:none;border-radius:2px}
 /* Keep both parts of the metronome control on the same baseline. */
-.reader-header .reader-metro{display:flex;align-items:center;flex:0 0 auto;gap:0;height:44px}
-.reader-header .reader-metro>button{height:44px;min-height:44px;align-self:center}
-.reader-header .reader-metro>.metro-options-button{min-width:24px;width:24px;padding:4px}
 
 .reader-workspace .markup-row .history-control{color:#999}
 .reader-workspace .markup-row .history-control:hover:not(:disabled){color:#222}
@@ -86,23 +61,12 @@ html.score-focus-mode .reader-tools,html.score-focus-mode .reader-document{displ
 /* Compact controls follow the existing rounded Studio buttons. */
 .reader-workspace .workspace{grid-template-columns:104px minmax(0,1fr)}
 .reader-workspace[data-aids-expanded="false"] .workspace{grid-template-columns:44px minmax(0,1fr)}
-.reader-tools{padding:8px 6px;background:white;gap:6px}
-.reader-tools .aids-collapse{align-self:flex-end;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:10px;background:#f3f5f1;color:#71747e;cursor:pointer}
-.reader-tools[data-expanded="false"] .reader-aids,.reader-tools[data-expanded="false"] .reader-customize{display:none}
-.reader-workspace .reader-aids .tool{flex-direction:column;justify-content:center!important;gap:4px!important;min-height:62px;padding:7px 4px!important;border-radius:14px!important;font-size:12px!important;text-align:center}
-.reader-workspace .reader-aids .tool>span{font-size:25px!important;width:auto;flex:0 0 auto}
-.reader-customize{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
-.reader-customize .scale-book__chapter-inline{display:block}
-.reader-customize .scale-book__customize{border:0;border-radius:13px;background:#e7eee3;color:#40553d;text-align:center;justify-content:center;font-size:12px;line-height:1.4;padding:10px 6px;white-space:normal}
 .reader-header{justify-content:flex-start}
 .reader-header button:not(.transport-menu button){border-radius:12px}
 .reader-pages{margin-left:auto;gap:2px;flex:none;order:0}
 .reader-pages>button{background:#f0f2ed}
 .reader-pages>span{margin:0 10px;min-width:44px}
 .reader-view{position:relative;margin-left:6px}
-.reader-bpm{align-items:baseline;gap:5px;font-size:20px}
-.reader-bpm input{width:52px;border:0;background:transparent;font-size:24px;color:#40553d;padding:0;text-align:left}
-.reader-bpm small{font-size:11px;color:#71747e}
 .reader-workspace .score-paper.engraved{border-radius:16px!important}
 .reader-workspace .markup-row{padding:2px 10px}
 .reader-workspace .markup-row-surface{min-height:44px;border:0;border-radius:0;box-shadow:none;padding:0;gap:2px}
@@ -111,71 +75,42 @@ html.score-focus-mode .reader-tools,html.score-focus-mode .reader-document{displ
 .reader-workspace .markup-row .swatch{width:25px;height:25px;flex-basis:25px}
 .reader-workspace .markup-row .divider{height:24px;margin:0 6px}
 .reader-workspace .markup-row .markup-close{font-size:14px;min-height:40px;padding:0 10px}
-.reader-header .view-settings-backdrop{position:fixed;inset:0;width:100%;height:100%;border-radius:0;z-index:90;background:transparent;cursor:default}
-.reader-header .view-settings-backdrop:hover{background:transparent}
-.reader-view-settings{position:absolute;top:calc(100% + 10px);right:0;z-index:91;width:290px;max-width:calc(100vw - 24px);box-sizing:border-box;display:grid;gap:20px;padding:18px;background:white;border:1px solid #e4e5e0;border-radius:20px;box-shadow:0 10px 30px #292a3320;color:#292a33}
-.view-settings-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.view-settings-heading strong{font-size:16px}
-.reader-header .view-settings-heading button{min-width:32px;min-height:32px;padding:4px}
-.reader-view-settings>label{display:grid;gap:10px;font-size:14px}
-.reader-view-settings input[type="range"]{width:100%;accent-color:#678956}
-.reader-header .view-reset{font-size:13px;background:#edf1f5;min-height:36px}
-@media(max-width:760px){.reader-pages{margin-left:auto;flex:none;order:0}.reader-playback{flex:none;flex-wrap:wrap}.reader-view-settings{position:fixed;top:110px;right:12px}.reader-tools .aids-collapse{width:40px;height:40px}.reader-workspace[data-aids-expanded="false"] .workspace{grid-template-columns:48px minmax(0,1fr)}}
-@media(max-width:599px){.reader-workspace .workspace,.reader-workspace[data-aids-expanded="false"] .workspace{grid-template-columns:minmax(0,1fr)}.reader-tools{display:flex;flex-direction:column;max-height:180px}.reader-tools .aids-collapse{align-self:flex-start}.reader-aids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%}.reader-customize{padding:0;margin:0;border:0;align-self:flex-start}.reader-customize .scale-book__customize{padding:6px 12px}.reader-workspace .reader-aids .tool{min-height:58px;font-size:11px!important}.reader-view-settings{top:100px}.reader-workspace .markup-row-surface{margin:0}}
+@media(max-width:760px){.reader-pages{margin-left:auto;flex:none;order:0}.reader-workspace[data-aids-expanded="false"] .workspace{grid-template-columns:48px minmax(0,1fr)}}
+@media(max-width:599px){.reader-workspace .workspace,.reader-workspace[data-aids-expanded="false"] .workspace{grid-template-columns:minmax(0,1fr)}.reader-workspace .markup-row-surface{margin:0}}
 
 /* Reuse DESIGN.md / PracticeToolDock tabs, rather than a reader-only toggle. */
-.reader-header .reader-mode-tabs{display:flex;gap:8px;padding:0;background:none;border:0}
-.reader-header .reader-mode-tabs button{height:36px;min-height:36px;flex:1;padding:0 13px;border:0;border-radius:14px;background:#edf1f5;color:#5a5c63;font-size:12px;font-weight:650}
-.reader-header .reader-mode-tabs button.selected{background:#292a33!important;color:#fff!important}
-.reader-document .reader-save,.reader-document>a{border-radius:12px;color:#5a5c63;min-height:42px;display:flex;align-items:center;justify-content:center}
-.reader-document .reader-save{width:42px;height:42px;padding:10px}
-.reader-document .reader-save:hover,.reader-document>a:hover{background:#f4f6f9}
-.reader-document>a{padding:0 8px}
-.reader-tools .scale-book__customize{background:#e7eee3;color:#40553d;border:1px solid #d7e1d2;border-radius:13px;font-size:12px;font-weight:680;cursor:pointer}
-.reader-tools .scale-book__customize:hover{background:#dce8d7;box-shadow:none}
-.reader-view-settings{border:0;box-shadow:0 9px 28px rgba(41,42,51,.1)}
-.reader-header .view-settings-heading button:hover{background:transparent}
 
 /* Preserve the original inline drone picker instead of inheriting header controls. */
-.reader-header .audio-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:48px;height:44px;border:0;border-radius:12px;background:transparent;color:#5a5c63;font-size:11px;cursor:pointer}
-.reader-header .audio-tool>span{font-size:18px;line-height:18px}
-.reader-header .audio-tool small{font-size:10px;line-height:11px}
-.reader-header .audio-tool.active{background:#e4ecdf;color:#36572d}
-.reader-header .transport-pop{left:0;right:auto;max-width:calc(100vw - 32px)}
 
 /* Historical horizontal reader layout (a24249b), retaining reader view controls. */
 .restored-reader .workspace{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto minmax(0,1fr)!important;grid-template-areas:"document" "header" "markup" "score"!important}
-.restored-reader .topbar{grid-area:document;position:relative;inset:auto;width:auto;min-height:58px;height:auto;padding:10px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:white}
+.restored-reader .topbar{grid-area:document;position:relative;inset:auto;width:auto;height:auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:white}
 .restored-reader .topbar>div{display:flex;align-items:center;gap:12px}
-.restored-reader .practice-bar{grid-area:header;position:relative;inset:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 18px;background:white}
+.restored-reader .practice-bar{grid-area:header;position:relative;inset:auto;display:flex;align-items:center;background:white}
 .restored-reader .practice-bar .tool-group{display:flex;gap:8px;flex-wrap:wrap}
-.restored-reader .practice-bar .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:64px;height:64px;padding:8px;border:0;border-radius:14px;background:transparent;color:var(--muted);font-size:11px}
-.restored-reader .practice-bar .tool>span{font-size:26px;line-height:28px}
-.restored-reader .practice-bar .tool.on{background:#dcebd7;color:#405f37}
-.restored-reader .transport{display:flex;align-items:center;gap:14px}
-.restored-reader .restored-view-controls{padding:0;border:0;background:transparent;gap:8px}
+.restored-reader .practice-bar .tool{border:0;background:transparent;color:var(--muted)}
+.restored-reader .practice-bar .tool.on{background:#dcebd7}
+.restored-reader .transport{display:flex;align-items:center}
+.restored-reader .restored-view-controls{padding:0;border:0;background:transparent}
 .restored-reader .topbar-toolbar-slot{display:flex}
 /* An empty slot is still a flex child, and the row's 12px gap was being
    paid for it — which is the odd hole between the star and the download
    arrow on a piece that has no toolbar of its own. */
 .topbar-toolbar-slot:empty{display:none!important}
-.restored-reader .transport-pop{right:0;left:auto}
 html.score-focus-mode .restored-reader .workspace{grid-template-rows:auto auto auto minmax(0,1fr)!important;padding-top:0!important}
-@media(max-width:760px){.restored-reader .topbar>div{flex-wrap:wrap}.restored-reader .transport{flex-wrap:wrap}.restored-reader .practice-bar{padding:8px}.restored-reader .practice-bar .tool{min-width:54px}}
+@media(max-width:760px){.restored-reader .topbar>div{flex-wrap:wrap}.restored-reader .transport{flex-wrap:wrap}}
 .restored-reader .practice-bar>.tool-group,.restored-reader .topbar-toolbar-slot{display:flex!important}
-.restored-reader .practice-bar{justify-content:space-between!important;height:auto!important;min-height:88px;overflow:visible!important}
+.restored-reader .practice-bar{height:auto!important;overflow:visible!important}
 /* Compact reader chrome; settings share the original drone popover's surface. */
 body:has(.restored-reader) .studio-navigation{display:none!important}
 .restored-reader .workspace{padding-top:0!important}
 .restored-reader .topbar{min-height:48px!important;padding:4px 16px!important}
 .restored-reader .topbar>div:first-child{flex:0 0 auto}
-.restored-reader .topbar>div:last-child{flex:1;justify-content:flex-end}
-.restored-reader .topbar-toolbar-slot{margin-right:auto}
+.restored-reader .topbar>div:last-child{flex:1}
 /* 4px, matching the gap inside .tool-group and .transport: the bar's gap
    is only ever seen at the seam between those two groups, and anything
    wider makes one join in an otherwise even run look double. */
-.restored-reader .practice-bar{min-height:48px!important;padding:2px 16px!important;gap:4px;flex-wrap:nowrap}
-.restored-reader .practice-bar .tool{height:44px;min-width:44px;padding:4px;font-size:11px;gap:0}
+.restored-reader .practice-bar{min-height:48px!important;flex-wrap:nowrap}
 .restored-reader .practice-bar .tool>span{font-size:20px;line-height:22px}
 /* Not space-between + an auto-margin anymore: on a wide window that combo
    dumped 100% of the leftover width into one gap right after the transport
@@ -183,11 +118,10 @@ body:has(.restored-reader) .studio-navigation{display:none!important}
    together on the left with one normal gap instead — any leftover width
    just becomes quiet empty space at the row's right edge, not a gap in the
    middle of the controls. */
-.restored-reader .practice-bar{justify-content:flex-start!important;gap:20px}
+.restored-reader .practice-bar{justify-content:flex-start!important}
 /* The whole row (transport controls + recorder + page-nav + customize/view
    settings) is a lot to fit on one line — compact everything a bit more
    rather than let it wrap to a second row, which reflows the page oddly. */
-.restored-reader .reader-view{gap:4px}
 .restored-reader .score-paper.engraved{width:var(--score-layout-width,var(--reader-page-width))!important;max-width:none!important;margin:0!important}
 /* The engraving fades back IN; it does not blink. Every settings change in
    Scale Studio re-engraves the whole book, and a hard visibility flip made
@@ -213,16 +147,12 @@ body:has(.restored-reader) .studio-navigation{display:none!important}
 .reader-display-options .tool:hover{background:rgba(41,42,51,.1)}
 .reader-display-options .tool.on{background:#e4ecdf;color:#40553d}
 .reader-display-options .tool.on:hover{background:#dce8d7}
-.reader-settings-panel .reader-settings-reset{display:block;margin:10px 0 0 auto;padding:4px;border:0;background:transparent!important;color:#71747e;font-size:12px;cursor:pointer}
+.reader-settings-panel .reader-settings-reset{display:block;padding:4px;border:0;background:transparent!important;color:#71747e;font-size:12px;cursor:pointer}
 .reader-settings-panel .scale-book__panel-body{margin:0;gap:0}
 .reader-settings-panel .scale-book__section{border:0}
-@media(max-width:760px){.restored-reader .scale-book__chapter-inline span{display:inline!important}.restored-reader .topbar>div{gap:6px}.restored-reader .practice-bar{flex-wrap:wrap}.restored-reader .restored-view-controls{margin-left:auto}}
+@media(max-width:760px){.restored-reader .scale-book__chapter-inline span{display:inline!important}.restored-reader .topbar>div{gap:6px}.restored-reader .restored-view-controls{margin-left:auto}}
 .restored-reader .topbar-toolbar-slot{margin-right:0!important}
 .restored-reader .topbar>div:last-child{justify-content:flex-start}
-.reader-settings-panel .reader-terms{border:0;border-radius:8px;background:rgba(41,42,51,.06);padding:8px;font:inherit;color:#71747e;cursor:pointer}
-.reader-settings-panel .reader-terms:hover{background:rgba(41,42,51,.1)}
-.reader-settings-panel .reader-terms.on{background:#e4ecdf;color:#40553d}
-.reader-settings-panel .reader-terms.on:hover{background:#dce8d7}
 .reader-settings-panel .scale-book__section-summary{font-size:14px}
 .reader-settings-panel{z-index:240}
 /* Focus mode hides the topbar (back/title/save/download) and drops back to
@@ -236,23 +166,17 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
    under them (the has-tip default) runs off-screen — anchor from the
    button's right edge instead so it only ever grows leftward. !important
    to beat viewer-fixes.css's own !important transform on .has-tip:after. */
-.restored-reader .studio-save.has-tip:after,.restored-reader .reader-view .has-tip:after,.restored-reader .reader-pages .has-tip:after{left:auto!important;right:0!important;transform:none!important}
+.restored-reader .reader-view .has-tip:after,.restored-reader .reader-pages .has-tip:after{left:auto!important;right:0!important;transform:none!important}
 /* Mirror image of the fix above: Mark up sits at the far LEFT edge, so a
    tooltip centered under it runs off the left of the screen instead —
    anchor from the button's left edge so it only ever grows rightward. */
 .restored-reader .tool-group .has-tip:after{left:0!important;right:auto!important;transform:none!important}
 .reader-popover-anchor>button:hover{background:rgba(41,42,51,.1)!important}
 .reader-popover-anchor>button[aria-expanded="true"]{background:#e4ecdf!important;color:#40553d}
-.reader-choice{display:flex;gap:6px}
-.reader-choice button{min-height:36px;padding:6px 14px;border:0;border-radius:14px;background:rgba(41,42,51,.06);color:#5a5c63;font-size:12px;cursor:pointer}
-.reader-choice button:hover{background:rgba(41,42,51,.1)}
-.reader-choice button[aria-pressed="true"]{background:#e4ecdf;color:#40553d}
-.reader-choice button[aria-pressed="true"]:hover{background:#dce8d7}
-.reader-settings-panel .scale-book__section-summary{min-height:40px;padding:8px;border-radius:12px;font-weight:600;background:transparent;cursor:pointer}
+.reader-settings-panel .scale-book__section-summary{min-height:40px;border-radius:12px;font-weight:600;background:transparent;cursor:pointer}
 .reader-settings-panel .scale-book__section-summary:hover{background:transparent}
 .reader-settings-panel .scale-book__section-summary[aria-expanded="true"]{background:transparent;color:#292a33}
 .reader-settings-panel .scale-book__section{margin-bottom:4px}
-.reader-settings-panel .scale-book__section-body{padding:10px 8px}
 /* One chip style everywhere a value is picked from a short list in this
    panel — Keys, Range, Order, the new-lines toggle, AND the Articulation/
    Rhythm presets — matching the drone picker's own .pitch-grid button
@@ -266,10 +190,10 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .reader-settings-panel .scale-book__preset{min-height:40px}
 .reader-settings-panel .scale-book__preset .scale-book__preset-custom-badge{background:#71747e}
 .reader-settings-panel .scale-book__preset.selected .scale-book__preset-custom-badge{background:#40553d;color:#fff}
-.reader-settings-panel .scale-book__ranges,.reader-settings-panel .scale-book__order{display:flex;flex-wrap:wrap;gap:8px}
+.reader-settings-panel .scale-book__ranges{flex-wrap:wrap}
 /* These are wide, full-text rows (not a compact grid like Keys) — true
    pill radius, matching Page layout's own selector chips exactly. */
-.reader-settings-panel .scale-book__ranges .scale-book__chip,.reader-settings-panel .scale-book__order .scale-book__chip,.scale-book__line-option.scale-book__chip{min-height:36px;padding:6px 14px;text-align:left;border-radius:12px}
+.reader-settings-panel .scale-book__ranges .scale-book__chip{border-radius:12px}
 /* Keys is the same 12 pitches as the drone picker, so it gets the exact
    same grid — 6 columns, 32px-tall buttons — not a bigger 4-column one. */
 .reader-settings-panel .scale-book__keys{grid-template-columns:repeat(6,1fr);gap:5px}
@@ -277,15 +201,14 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .score-spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;position:relative;align-items:start}
 .score-spread>svg{max-width:100%;height:auto;background:white;box-shadow:0 1px 6px #292a3314}
 .restored-reader[data-layout="spread"] .score-paper.engraved{background:transparent!important;padding:12px!important}
-.reader-choice{flex-wrap:wrap}
-.score-spread>div:has(>svg){background:white;border-radius:12px;box-shadow:0 1px 6px #292a3314;overflow:hidden}
+.score-spread>div:has(>svg){background:white;overflow:hidden}
 .score-spread>div>svg{display:block;max-width:100%;height:auto}
 @media(max-width:999px){.restored-reader[data-layout="spread"] .score-paper.engraved{background:white!important}}
 /* Facing pages touch at the spine; engraving supplies the inside margins. */
 .score-spread{column-gap:0;row-gap:24px}
 .score-spread>div:has(>svg){border-radius:0;box-shadow:none}
 .score-spread>div:has(>svg):nth-child(even){border-left:1px solid #e5e5e0}
-.score-spread[data-odd-pages="true"]::after{content:"";display:block;background:white;border-left:1px solid #e5e5e0;aspect-ratio:210/297}
+.score-spread[data-odd-pages="true"]::after{content:"";display:block;background:white;border-left:1px solid #e5e5e0}
 .score-spread[data-single-page="true"]{display:block;width:50%!important;margin-inline:auto!important}
 .score-spread[data-single-page="true"]::after{display:none}
 /* Fit the complete book to the reading viewport; its title is engraved on page one. */
@@ -306,7 +229,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 /* A .tool's label is a bare text node next to the icon, so it can't be
    targeted directly — keep the whole button from wrapping "Mark up" or
    "Scales" onto a second line instead. */
-.restored-reader .practice-bar .tool{white-space:nowrap;padding-left:8px;padding-right:8px}
+.restored-reader .practice-bar .tool{padding-left:8px;padding-right:8px}
 
 /* ── Practice bar: one button recipe, one row ──────────────────────────
    Mark up, Play, Record, Tap, Metronome, Drone, Scales, View and Full are
@@ -315,20 +238,19 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
    pins .workspace .tool (min-width 74) and .workspace .record-button
    (42x42, font-size 0 — which would eat the new label) that way. */
 .restored-reader .practice-bar{gap:14px!important;padding:5px 14px!important}
-.restored-reader .practice-bar .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;width:auto!important;min-width:0!important;height:50px!important;padding:5px 10px!important;border-radius:12px!important;gap:2px!important;font-size:10.5px!important;font-weight:500!important;line-height:1.2!important;white-space:nowrap}
+.restored-reader .practice-bar .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;width:auto!important;min-width:0!important;height:50px!important;padding:5px 10px!important;gap:2px!important;font-size:10.5px!important;font-weight:500!important;line-height:1.2!important;white-space:nowrap}
 .restored-reader .practice-bar .tool>svg{width:21px;height:21px;flex:0 0 21px}
 .restored-reader .practice-bar .tool small{font-size:8px;line-height:1;color:#8b8d95}
 .restored-reader .practice-bar .tool.on small{color:inherit}
 /* Play and Record are one pair, tight against each other. */
 .restored-reader .transport{gap:4px!important}
-.restored-reader .record-slot,.restored-reader .record-slot .score-recorder{display:inline-flex}
 /* Scales + View travel together; page-turn and Full hold the right edge. */
 .restored-reader .restored-view-controls{margin-left:auto;display:flex;align-items:center;gap:8px}
 .restored-reader .reader-view{gap:2px;margin:0}
 .restored-reader .reader-pages{gap:0}
-.restored-reader .reader-pages>button:not(.tool){width:32px;height:40px;min-width:0;border:0;border-radius:10px;background:transparent;color:#6f7178;cursor:pointer}
+.restored-reader .reader-pages>button:not(.tool){min-width:0;border:0;border-radius:10px;background:transparent;color:#6f7178;cursor:pointer}
 .restored-reader .reader-pages>button:not(.tool):disabled{opacity:.3}
-.restored-reader .reader-pages>span{min-width:38px;padding:0 2px;text-align:center;font-size:11px;color:#6f7178}
+.restored-reader .reader-pages>span{text-align:center}
 /* Half-window: shed padding before anything is allowed to wrap. */
 @media(max-width:1150px){.restored-reader .practice-bar{gap:4px!important;padding:5px 8px!important}.restored-reader .practice-bar .tool{padding:5px 6px!important}.restored-reader .restored-view-controls{gap:6px}}
 @media(max-width:660px){.restored-reader .practice-bar .tempo small{display:none}}
@@ -336,9 +258,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 /* A choice row's label was wrapping to two lines ("Page" / "layout") and
    squeezing the third chip onto a row of its own — give the label its own
    line so the chips always share one. */
-.reader-settings-panel .reader-setting-row:has(.reader-choice){flex-direction:column;align-items:stretch;gap:6px;min-height:0;padding:2px 0}
-.reader-settings-panel .reader-choice{flex-wrap:nowrap}
-.reader-settings-panel .reader-choice button{flex:1 1 0;min-width:0;padding:7px 6px;white-space:nowrap}
+.reader-settings-panel .reader-setting-row:has(.reader-choice){flex-direction:column;align-items:stretch;min-height:0;padding:2px 0}
 /* Record keeps its red dot — the one control whose colour carries meaning. */
 .restored-reader .practice-bar .tool.record-button>svg{color:#e45d46}
 .restored-reader .practice-bar .tool.record-button.on>svg{animation:practicePulse 1s infinite}
@@ -353,7 +273,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .restored-reader .practice-bar .tempo small{font-size:10px;color:#8b8d95}
 .restored-reader .practice-bar .tempo:focus-within{background:rgba(41,42,51,.09)}
 /* Page counter was too small to read at a glance from a music stand. */
-.restored-reader .reader-pages>span{min-width:50px;font-size:13px;color:#4f5158}
+.restored-reader .reader-pages>span{font-size:13px;color:#4f5158}
 .restored-reader .reader-pages>button:not(.tool){width:36px;height:40px}
 /* A long tip under a button near the left edge (Play's "starts from
    measure N") overflowed the window when centred; grow it rightward from
@@ -370,22 +290,15 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
    next to accordion headings at 600. */
 .reader-settings-panel .reader-setting-row,.reader-settings-panel .reader-setting-row>span{font-size:14px;font-weight:600;line-height:1.3;color:#292a33}
 .reader-settings-panel .reader-setting-row input[type="range"]{font-weight:400}
-.reader-settings-panel .reader-choice button{flex:1 1 0;min-width:0;padding:8px 6px;border-radius:12px;font-size:12.5px;font-weight:500;white-space:nowrap}
-.reader-settings-panel .reader-choice button[aria-pressed="true"]{background:#e4ecdf;color:#40553d}
-.reader-settings-panel .reader-display-options .tool{border-radius:12px!important}
 /* Drone pads: light green while sounding, with the octaves they are
    sounding at — so C3 stacked under C4 is visible rather than looking
    like the grid refused the second one. */
-.reader-header .pitch-grid button{position:relative;height:36px;border-radius:8px}
-.reader-header .pitch-grid button.selected{background:#e4ecdf;color:#40553d;font-weight:600}
-.reader-header .pitch-grid button.selected:hover{background:#dce8d7}
-.reader-header .pitch-grid button i{display:block;font-style:normal;font-size:8px;line-height:1;opacity:.75}
 
 /* Range reads as two rows of two, not a ragged three or four — the two
    long labels ("Low C to high C (C4–C7)") wrap inside their own chip
    instead of pushing a chip onto a line of its own. */
 .reader-settings-panel .scale-book__ranges{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.reader-settings-panel .scale-book__ranges .scale-book__chip{white-space:normal;text-align:center;padding:8px 10px;line-height:1.25}
+.reader-settings-panel .scale-book__ranges .scale-book__chip{line-height:1.25}
 /* Disclosure arrows were 11px grey specks. */
 .reader-settings-panel .scale-book__disclosure{font-size:16px;color:#71747e}
 /* Page counter sat in a 50px box, which read as a gap either side of it. */
@@ -415,10 +328,6 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .reader-settings-panel .scale-book__key-actions button{padding:4px;color:#71747e;font-size:12px}
 .reader-settings-panel .scale-book__key-actions button:hover{color:#292a33}
 /* Typed per-key tempo, matching the practice bar's own field. */
-.scale-book__tempo-field{display:flex;align-items:center;gap:4px;font-size:13px;color:#71747e}
-.scale-book__tempo-field input{width:44px;border:0;border-radius:8px;background:rgba(41,42,51,.05);padding:4px 2px;font:inherit;font-size:14px;font-weight:600;color:#40553d;text-align:center;-moz-appearance:textfield}
-.scale-book__tempo-field input::-webkit-outer-spin-button,.scale-book__tempo-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.scale-book__tempo-field input:focus{outline:2px solid #678956;outline-offset:1px}
 /* Breadcrumb segments are navigation, not decoration: each opens
    Customize scales on the section that owns it. */
 .scale-book__crumb{border:0;border-radius:8px;background:transparent;padding:3px 5px;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:#d3d5da;text-underline-offset:3px}
@@ -431,15 +340,14 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
    animate on the compositor to keep moving: transform and opacity only —
    anything that needs layout or paint would freeze along with the score. */
 .score-loading{flex-direction:column!important;gap:14px!important}
-.score-loading__spinner{width:26px;height:26px;border:2.5px solid #dfe3da;border-top-color:#678956;border-radius:50%;animation:scoreLoadingSpin .8s linear infinite;will-change:transform}
 .score-loading>span{animation:scoreLoadingPulse 1.4s ease-in-out infinite;will-change:opacity}
 @keyframes scoreLoadingSpin{to{transform:rotate(360deg)}}
 @keyframes scoreLoadingPulse{0%,100%{opacity:.55}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.score-loading__spinner,.score-loading>span{animation:none}}
+@media(prefers-reduced-motion:reduce){.score-loading>span{animation:none}}
 /* One chip recipe across both panels — Customize's were 12px/400 next to
    View settings' 12.5px/500, which read as two different typefaces. */
-.reader-settings-panel .reader-choice button,.reader-settings-panel .scale-book__chip,.reader-settings-panel .scale-book__key-actions button{font-size:12.5px;font-weight:500}
-.reader-settings-panel .reader-choice button,.reader-settings-panel .scale-book__ranges .scale-book__chip{padding:8px 10px}
+.reader-settings-panel .scale-book__chip,.reader-settings-panel .scale-book__key-actions button{font-size:12.5px;font-weight:500}
+.reader-settings-panel .scale-book__ranges .scale-book__chip{padding:8px 10px}
 /* Sections open independently now, so the panel can outgrow the window —
    it used to just run off the bottom with no way to reach the rest. Cap it
    to the viewport and let it scroll. ReaderPopover measures the panel to
@@ -471,8 +379,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .reader-settings-panel .scale-book__save-field span{font-size:12px;font-weight:500;color:#71747e}
 .reader-settings-panel .scale-book__save-field input{width:100%;height:36px;border:0;border-radius:12px;background:rgba(41,42,51,.06);padding:0 12px;font:inherit;font-size:13px;color:inherit}
 .reader-settings-panel .scale-book__save-field input::placeholder{color:#a5a7ad}
-.reader-settings-panel .scale-book__save-button{flex:0 0 auto;height:36px;padding:0 14px;border:0;border-radius:12px;background:#40553d;color:#fff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
-.reader-settings-panel .scale-book__save-button:hover{background:#354831}
+.reader-settings-panel .scale-book__save-button{flex:0 0 auto;height:36px;padding:0 14px;border:0;border-radius:12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
 .reader-settings-panel .scale-book__save-note{margin:8px 0 0;font-size:12px;color:#4d6448}
 
 /* ── Tempos, its own toolbar button ───────────────────────────────────────
@@ -486,7 +393,6 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .reader-settings-panel .scale-book__tempo-label b{font-size:13px;white-space:normal}
 /* "♩ =" belongs on one line with the number it labels; letting it wrap
    stacked the note head above the equals sign in its own little column. */
-.scale-book__tempo-field{white-space:nowrap;flex:0 0 auto}
 /* The −/+ steppers are the same kind of control as the play and metronome
    buttons beside them, so they get the same 34px rounded square and the
    same hover tint. They were a wider, rounder pill with a different hover
@@ -594,15 +500,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
    screenful on the paper and silently drop the rest of the book. */
 @media print {
   @page { margin: 14mm 12mm; }
-  .restored-reader .topbar,
-  .restored-reader .practice-bar,
-  .restored-reader .reader-tools,
-  .restored-reader .markup-row,
-  .restored-reader .reader-pages,
-  .restored-reader .reader-settings-panel,
-  .restored-reader .reader-popover-anchor,
-  .restored-reader .score-loading,
-  .cookie-companion { display: none !important; }
+  .restored-reader .topbar,.restored-reader .practice-bar,.restored-reader .markup-row,.restored-reader .reader-pages,.restored-reader .reader-settings-panel,.restored-reader .reader-popover-anchor,.restored-reader .score-loading { display: none !important; }
   .restored-reader .workspace { display: block !important; height: auto !important; }
   .restored-reader .score-scroll {
     overflow: visible !important;
@@ -621,7 +519,6 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
     transform: none !important;
   }
   /* Annotations print; their controls do not. */
-  .score-note__remove { display: none !important; }
   .score-tempo-mark { background: none !important; box-shadow: none !important; }
   .score-tempo-mark .tempo-pill__step, .score-tempo-mark .tempo-pill__sound { display: none !important; }
 }
@@ -635,7 +532,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 /* Tempo is one group: the metronome that sounds it, the number, and the
    steppers. Keeping the metronome button separate — sitting after Listen —
    is what made "Listen" read as "start the metronome". */
-.restored-reader .practice-bar .tempo-group{display:flex;align-items:center;gap:6px}
+.restored-reader .practice-bar .tempo-group{display:flex;align-items:center}
 /* The steppers are for touch: on an iPad, typing into a number field
    summons a keyboard, where −/+ is one tap. Kept borderless and grey so
    two extra controls do not turn the bar into a row of buttons — they
@@ -667,7 +564,6 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
    height. */
 @media(max-width:760px){
   .restored-reader .practice-bar{
-    flex-wrap:nowrap!important;
     justify-content:flex-start;
     overflow-x:auto;overflow-y:hidden;
     -webkit-overflow-scrolling:touch;
@@ -792,19 +688,13 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .restored-reader .theory-tip strong{display:block;margin-bottom:6px;font:650 15px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;letter-spacing:-.01em;color:#292a33!important}
 .restored-reader .theory-tip p{margin:0;font-size:13px;line-height:1.5;color:#4a4c55!important}
 .restored-reader .flute-tip strong{color:var(--ink)}
-.restored-reader .flute-tip small,
-.restored-reader .flute-tip .finger-diagram__legend{color:#6d7069}
+.restored-reader .flute-tip small{color:#6d7069}
 .restored-reader .flute-tip code{color:#4b6a55}
 
 /* The note popover is pointer-transparent so it never eats a hover on the
    score beneath it; the alternates link is the one part you should be able
    to reach. On a tablet the popover is opened by tapping a note and stays
    put, which is where this link earns its place. */
-.restored-reader .flute-tip .finger-diagram__alts{
-  display:inline-block;margin-top:8px;
-  pointer-events:auto;
-  color:#4b6a55;font-size:11px;font-weight:600;text-decoration:none;
-}
 
 /* A host's own tool row stacks above mark-up's, in the same grid row, so the
    two modes can be open together. A stage covers the music area in place;
@@ -832,17 +722,14 @@ html.score-focus-mode .restored-reader[data-dock] .workspace{grid-template-areas
 
 /* Phone reader: compact rows, with every control inside the viewport. */
 @media(max-width:760px){
-  .restored-reader .topbar{display:flex;flex-wrap:wrap;gap:0 6px;padding:0 8px!important}
-  .restored-reader .topbar>div:last-child{display:contents}
+  .restored-reader .topbar{display:flex}
   .restored-reader .topbar-toolbar-slot{min-width:0;margin:0}
   .restored-reader .topbar-spacer{display:none}
   .restored-reader .topbar>div:first-child{margin-right:auto}
   .restored-reader .topbar .back,.restored-reader .topbar .icon-btn{min-height:44px;min-width:44px}
-  .restored-reader .topbar-toolbar-slot{flex:1 0 100%;order:2}
   .restored-reader .practice-bar{display:flex;flex-wrap:wrap!important;gap:0!important;padding:2px 2px!important;overflow:visible!important;min-width:0}
   .restored-reader .practice-bar>.tool-group{order:2}
   .restored-reader .practice-bar>.transport{display:contents}
-  .restored-reader .practice-bar .transport-menu{order:0}
   .restored-reader .practice-bar .tool{min-width:44px!important;min-height:44px!important;height:44px!important;padding:2px!important;font-size:10px!important;gap:0}
   .restored-reader .practice-bar .tempo-group{gap:0;flex:none}
   .restored-reader .practice-bar .tempo{padding:0!important;gap:0!important;height:44px;min-width:0}
@@ -868,28 +755,13 @@ html.score-focus-mode .restored-reader[data-dock] .workspace{grid-template-areas
 .reader-workspace .score-scroll::-webkit-scrollbar{display:none}
 
 html body .restored-reader .reader-rows[data-smart-drone]{display:block!important}
-.smart-drone-panel{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:9px 16px;border-bottom:1px solid var(--line);font-size:13px;background:#fff}
-.smart-drone-panel button{background:#edf1f5;color:#494953;border:0;border-radius:12px;min-height:44px;padding:4px 14px;cursor:pointer}
-.smart-drone-panel button:hover{background:#f4f6f9}
-.smart-drone-panel button:focus-visible,.smart-drone-trigger:focus-visible{outline:2px solid #8c6aa1;outline-offset:2px}
 .reader-workspace .markup-row .markup-close,.reader-workspace .markup-row .annotation-toolbar .markup-close,.reader-workspace .markup-row .markup-close:hover{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important}
-.osmd-score .smart-drone-strip{fill:#2e6fb0;fill-opacity:.32;stroke:none;pointer-events:none}
-.smart-drone-count{display:inline-flex;align-items:center;gap:7px}
-.smart-drone-count b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:500;color:#73737f}
-.smart-drone-count b.current{background:#79588e;color:white}
-.auto-drone-icon{position:relative;display:inline-flex}
-.auto-drone-icon svg+svg{position:absolute;right:-4px;bottom:-3px;width:10px!important;height:10px!important;background:white;border-radius:50%}
-html body .smart-drone-panel .auto-drone-close{display:grid;place-items:center;margin-left:auto;width:36px;min-height:36px;padding:0;border:0;border-radius:0;background:transparent!important;color:#73737f;box-shadow:none}
 @media(max-width:760px){
  html body .restored-reader .practice-bar .transport-menu{order:8!important;display:contents}
- html body .restored-reader .practice-bar .transport-menu>.tool,
- html body .restored-reader .practice-bar .smart-drone-trigger,
- html body .restored-reader .practice-bar .reader-view .tool{order:8!important;font-size:0!important;min-width:36px!important;width:36px!important;flex:0 0 36px;padding:0!important;min-height:44px;gap:0;border-radius:12px}
+ html body .restored-reader .practice-bar .transport-menu>.tool,html body .restored-reader .practice-bar .reader-view .tool{order:8!important;font-size:0!important;min-width:36px!important;width:36px!important;flex:0 0 36px;padding:0!important;min-height:44px;gap:0;border-radius:12px}
  html body .restored-reader .practice-bar .reader-view .tool>span:not(.auto-drone-icon),
  html body .restored-reader .practice-bar .transport-menu small{display:none!important}
- html body .restored-reader .practice-bar .reader-view .tool svg,
- html body .restored-reader .practice-bar .smart-drone-trigger svg,
- html body .restored-reader .practice-bar .transport-menu>.tool svg{width:20px;height:20px}
+ html body .restored-reader .practice-bar .reader-view .tool svg,html body .restored-reader .practice-bar .transport-menu>.tool svg{width:20px;height:20px}
 }
 
 /* The complete phone header is one navigation row and two control rows.
@@ -905,9 +777,6 @@ html body .smart-drone-panel .auto-drone-close{display:grid;place-items:center;m
  html body .restored-reader .topbar .status-button{flex:0 0 36px!important}
  html body .restored-reader .topbar .book-stepper{flex:0 0 auto;white-space:nowrap}
  html body .restored-reader .reader-rows[data-smart-drone]{position:relative;z-index:60}
- html body .restored-reader .smart-drone-panel{position:absolute;top:6px;left:8px;right:8px;border:1px solid #dedee3;border-radius:14px;box-shadow:0 8px 24px #292a331a;padding:8px 12px;gap:8px}
- html body .restored-reader .smart-drone-panel>strong{display:none}
- html body .restored-reader .smart-drone-panel>span{flex:1;min-width:0;font-size:12px}
 }
 
 /* Every transport tool uses the same neutral hover and selected surface. */
@@ -917,9 +786,7 @@ html body .restored-reader .practice-bar .tool[aria-pressed="true"]{background-c
 html body .restored-reader .practice-bar .tool:hover:not(:disabled){background-color:#f4f6f9!important}
 html body .restored-reader .practice-bar .tool:focus-visible{outline:2px solid #8c6aa1!important;outline-offset:2px}
 .custom-score-heading h1,.osmd-score svg text[data-score-title]{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
-html body .restored-reader .practice-bar .transport>button.tool.smart-drone-trigger.on,
-html body .restored-reader .practice-bar .score-recorder>button.tool.record-button.on,
-html body .restored-reader .practice-bar button.tool.on.has-tip{background:var(--studio-on-bg)!important;color:var(--studio-on-ink)!important;border-radius:12px!important;box-shadow:none!important}
+html body .restored-reader .practice-bar .score-recorder>button.tool.record-button.on,html body .restored-reader .practice-bar button.tool.on.has-tip{background:var(--studio-on-bg)!important;color:var(--studio-on-ink)!important;border-radius:12px!important;box-shadow:none!important}
 
 /* A number in a title ("No. 3") is the title's own size and style, just with full-height (lining) digits; a general heading-span rule used to shrink it to a small grey italic. */
 .score-title-number{font-family:"Times New Roman",serif}
@@ -930,12 +797,11 @@ html body .workspace .custom-score-heading h1 .score-title-number{display:inline
 html body .reader-workspace .custom-score-heading{display:none!important}
 
 @media(max-width:760px){
- html body .restored-reader .practice-bar .reader-popover-anchor:has(>.reader-accompaniment){order:6!important}
  html body .restored-reader .practice-bar .reader-view .tool.reader-accompaniment{font-size:0!important;width:36px!important;min-width:36px!important;padding:0!important}
 }
 
 .reader-play-start{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:10px;border:0;border-radius:12px;background:#edf1f5;color:#292a34;cursor:pointer;font:inherit}
-.reader-play-start:hover{background:#e5e5e9}
+.reader-play-start:hover{background:#e2e8ef}
 .reader-play-start svg{width:20px;height:20px}
 .score-count-in{position:absolute;z-index:8;left:50%;top:20px;transform:translateX(-50%);padding:12px 18px;border-radius:20px;background:#fff;box-shadow:0 3px 18px #00000015;pointer-events:none}
 .score-count-in>span{display:flex;gap:10px}
@@ -943,7 +809,7 @@ html body .reader-workspace .custom-score-heading{display:none!important}
 .score-count-in i.current{background:#2e6fb0;transform:scale(1.2)}
 .score-count-in i.done{background:#8db4dc}
 html body .restored-reader .practice-bar .reader-popover-anchor>button[aria-expanded="true"]{background:#eee5f2!important;color:#76518c!important}
-html body .restored-reader .practice-bar .reader-popover-anchor>button[aria-expanded="true"]:hover{background:#e5e5e9!important}
+html body .restored-reader .practice-bar .reader-popover-anchor>button[aria-expanded="true"]:hover{background:#e2e8ef!important}
 @media(max-width:760px){
  html body .restored-reader .practice-bar .reader-popover-anchor:has(>.reader-accompaniment){order:1!important}
  html body .restored-reader .practice-bar .reader-popover-anchor>.tool.reader-accompaniment{font-size:0!important;width:36px!important;min-width:36px!important;padding:0!important}
@@ -973,7 +839,6 @@ html body .reader-settings-panel .scale-book__save-button:hover{font-weight:700}
 /* Chips in one row share a height, so "Continue from previous" wrapping to two lines doesn't make its neighbour look different. */
 html body .reader-settings-panel .scale-book__ranges{grid-auto-rows:1fr}
 html body .reader-settings-panel .scale-book__ranges .scale-book__chip{display:flex;align-items:center;justify-content:center;text-align:center;min-height:34px!important}
-html body .reader-settings-panel .scale-book__ranges--three{grid-template-columns:repeat(3,1fr)}
 html body .reader-settings-panel .scale-book__ranges .scale-book__chip{white-space:nowrap;height:34px}
 
 /* All keys / Clear / Restore defaults: text actions, never a grey box. Hover only darkens the text, so nothing changes size. */
@@ -997,13 +862,12 @@ html body :is(.reader-pages button,.topbar .icon-btn,.topbar .dock-launcher,.top
 
 /* Page layout heading with a small quiet action at the right: Fit page. It looks and behaves exactly like Restore defaults: grey text, a pointer, no box, and the text turns green on hover. */
 .reader-settings-panel .reader-row-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-html body .reader-settings-panel .reader-text-action{min-height:0;padding:2px 0;border:0;background:transparent!important;box-shadow:none!important;color:#85868e;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+html body .reader-settings-panel .reader-text-action{min-height:0;padding:2px 0;border:0;background:transparent!important;box-shadow:none!important;color:#6b6d76;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
 html body .reader-settings-panel .reader-text-action:hover,html body .reader-settings-panel .reader-text-action:focus-visible{background:transparent!important;color:#292a33!important}
 
 /* Tap tips are plain white, the same as the other cards, not the cream paper tint. */
 .restored-reader .flute-tip.finger-chart,.restored-reader .flute-tip.note-info-tip{background:#fff!important}
 .restored-reader .flute-tip.finger-chart strong{font-size:14px}
-.restored-reader .flute-tip .finger-diagram__alts{margin-top:4px}
 
 /* Fingering card: every fingering, stacked, each with its name. */
 .restored-reader .flute-tip .finger-all{display:grid;gap:8px;margin-top:6px}
@@ -1017,15 +881,17 @@ html body .reader-settings-panel .reader-text-action:hover,html body .reader-set
 .practice-bar svg[data-icon="gear"]{transform:scale(.89)}
 .practice-bar svg[data-icon="fullscreen"]{transform:scale(1.06)}
 
-.drone-hint{position:fixed;z-index:400;left:50%;top:var(--reader-notice-top,164px);transform:translateX(-50%);padding:7px 14px;border-radius:999px;border:1px solid #0000001a;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#45464f;font-size:13px;font-weight:400;box-shadow:0 4px 14px #2a2a3314;pointer-events:none;white-space:nowrap;animation:notice-pill 2.5s ease both}
+.drone-hint{position:fixed;z-index:400;left:50%;top:var(--reader-notice-top,164px);transform:translateX(-50%);padding:7px 14px;border-radius:999px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#45464f;font-size:13px;font-weight:400;pointer-events:none;white-space:nowrap;animation:notice-pill 2.5s ease both}
 @keyframes notice-pill{0%{opacity:0;transform:translate(-50%,-4px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
 @media(prefers-reduced-motion:reduce){.drone-hint{animation:none}}
 
-/* Record sits left of one grey pill holding Listen, metronome, tempo and Tap. Desktop keeps the old order (the wrapper vanishes). */
+/* Record sits left of one grey pill holding Listen, metronome, tempo and Tap. Desktop drops the wrapper (display:contents).
+   Decision 22 (Nov 20, swappable: set order back to 1): Record now comes before Listen at every width, the order it has
+   in the page, so Tab no longer jumps back from Record to Listen on iPad and desktop. */
 .restored-reader .transport-pill{display:contents}
-.restored-reader .transport .score-recorder{order:1}
+.restored-reader .transport .score-recorder{order:0}
 .restored-reader .transport .tempo-group,.restored-reader .transport .reader-tap{order:2}
-.restored-reader .transport .transport-menu,.restored-reader .transport .smart-drone-trigger{order:3}
+.restored-reader .transport .transport-menu{order:3}
 .restored-reader .transport>.reader-popover-anchor{order:0}
 
 
@@ -1050,7 +916,7 @@ html body .restored-reader[data-layout="spread"] .score-paper.engraved>.custom-s
 .score-count-in.score-count-in .count-in-pulse{padding:12px 18px;border-radius:20px;background:#fff;box-shadow:0 3px 18px #00000015}
 /* Restore defaults reads like "Fit page" beside Page layout: the same small grey word (.reader-text-action), not a
    different-looking button. */
-html body .reader-settings-panel .reader-settings-reset.reader-settings-reset{padding:2px 0;font-size:12.5px;color:#85868e;font-weight:500}
+html body .reader-settings-panel .reader-settings-reset.reader-settings-reset{padding:2px 0;font-size:12.5px;color:#6b6d76;font-weight:500}
 @media(hover:hover){html body .reader-settings-panel .reader-settings-reset.reader-settings-reset:hover{color:#292a33}}
 /* The count-in stays in view: pinned just under the toolbar like the notice pill (--reader-notice-top, measured by
    ScoreViewer), not at the top of the music, where it scrolled away with the score. */
@@ -1101,7 +967,7 @@ html:root body .reader-settings-panel .reader-setting-row:has(>.panel-switch){fl
 html:root body .reader-settings-panel .panel-switch{display:flex;width:100%;box-sizing:border-box;flex-wrap:nowrap;gap:2px;padding:3px;border-radius:999px;background:#edf1f5}
 html:root body .reader-settings-panel .panel-switch>button{flex:1 1 0;min-width:0;height:30px!important;min-height:0!important;margin:0!important;padding:0 8px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#6f7178!important;font-size:13px!important;font-weight:500!important;line-height:1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none!important;display:flex;align-items:center;justify-content:center}
 html:root body .reader-settings-panel .panel-switch>button:hover{color:#292a33!important;background:transparent!important}
-html:root body .reader-settings-panel .panel-switch>button[aria-pressed="true"]{background:#fff!important;color:#292a33!important;box-shadow:0 0 0 1px #e1e1e5,0 1px 3px rgba(41,42,51,.06)!important}
+html:root body .reader-settings-panel .panel-switch>button[aria-pressed="true"]{background:#fff!important;color:#292a33!important}
 html:root body .reader-settings-panel .panel-switch--glyphs>button{height:34px!important;padding:0 4px!important}
 html:root body .reader-settings-panel .panel-switch--glyphs .subdivision-icon{width:32px;height:24px;color:currentColor}
 /* Row labels in these menus: one small sentence-case label, the same as Customize scales. */
@@ -1120,9 +986,7 @@ html body .restored-reader .flute-tip.finger-chart .finger-diagram__label{margin
 
 /* Nov 17: settings that only show in the phone's View sheet (Drone's Tap / Follows the music, which lives in the
    Drone ▾ on wider screens). The key sits right under the grip, with no "Key" label above it. */
-.reader-setting-row--phone{display:none!important}
 @media(max-width:760px){
-  html:root body .reader-settings-panel .reader-setting-row--phone{display:flex!important}
   html:root body .reader-settings-panel>.reader-sheet-grip+.reader-panel-heading+.reader-key{margin-top:-8px}
   html:root body .reader-settings-panel .reader-key .reader-key__stepper{margin-top:0}
 }
@@ -1147,3 +1011,24 @@ html:root body .reader-settings-panel input[type="range"]::-moz-range-thumb{widt
   html:root body .reader-settings-panel .reader-display-options .tool{min-height:50px!important;padding:6px 4px!important;gap:2px!important;font-size:12px!important}
   html:root body .reader-settings-panel label.reader-setting-row{min-height:32px!important}
 }
+
+/* Nov 19: one rule for every colourful toolbar button (Customize in Scale Studio, long tones and key exercise books,
+   and long tones' Pitch). The travelling ring stays on hover and while open or on; only the inside tints. The
+   repeated classes outrank the toolbar's generic hover rules that used to wipe the whole background, ring included. */
+html:root body .restored-reader .practice-bar :is(.scale-book__scales-trigger,.pitch-mode-trigger).tool.tool:not(#_):not(#_):not(#_){
+  border:1.5px solid transparent!important;border-radius:12px!important;box-shadow:none!important;
+  background-color:transparent!important;
+  background-image:linear-gradient(#fff,#fff),conic-gradient(from var(--studio-spin),transparent 0deg,var(--ring-a,#8f7fd6) 22deg,var(--ring-b,#e08ba8) 48deg,var(--ring-c,#f0b27a) 70deg,transparent 104deg,transparent 360deg),linear-gradient(#e3e3e8,#e3e3e8)!important;
+  background-origin:padding-box,border-box,border-box!important;background-clip:padding-box,border-box,border-box!important;background-repeat:no-repeat!important;
+  animation:studio-spin 3.6s linear infinite}
+html:root body .restored-reader .practice-bar .pitch-mode-trigger.tool.tool{--ring-a:#5fb3b3;--ring-b:#5b9bd5;--ring-c:#9a7fd1}
+html:root body .restored-reader .practice-bar :is(.scale-book__scales-trigger,.pitch-mode-trigger).tool.tool:not(#_):not(#_):not(#_):is(:hover,:active,:focus-visible,[aria-expanded="true"],.on,[aria-pressed="true"]){
+  background-color:transparent!important;
+  background-image:linear-gradient(#f2f4f7,#f2f4f7),conic-gradient(from var(--studio-spin),transparent 0deg,var(--ring-a,#8f7fd6) 22deg,var(--ring-b,#e08ba8) 48deg,var(--ring-c,#f0b27a) 70deg,transparent 104deg,transparent 360deg),linear-gradient(#e3e3e8,#e3e3e8)!important}
+/* Nov 19: with the close-up docked on a phone, a phone toolbar rule left the workspace with three columns
+   (0, 0, full width), so the score sat in a 0px column and the top half went blank. The dock layout is one column. */
+@media(max-width:760px){html:root body .restored-reader[data-dock] .workspace:not(#_){grid-template-columns:minmax(0,1fr)!important}
+  html:root body .restored-reader[data-dock] .workspace:not(:has(.topbar :is(.book-stepper,.format-switch))):not(#_){grid-template-areas:"header" "markup" "score" "dock"!important;grid-template-rows:auto auto minmax(0,1fr) fit-content(52%)!important}}
+/* Nov 20: an open menu sits above the count-in, Resume following and drone hint pills (400 to 410). Starting the auto
+   drone from the Drone menu used to put the count-in dots over the menu's title for a bar. */
+html body .reader-settings-panel.reader-settings-panel{z-index:415}

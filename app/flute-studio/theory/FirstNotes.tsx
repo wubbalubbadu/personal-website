@@ -191,8 +191,9 @@ export default function FirstNotes(){
     }
     case 'free':{
       const phrase=data.phrase.map((p,i)=>p??FREE_START[i]);
-      narration=tr('This part is just for fun. There’s no right or wrong.','这里随便玩，没有对错。');
-      message=tr('Drag the four notes anywhere and listen.','把四个音拖到任何位置，听一听。');
+      // Nov 20 (decision 28): the step carries the lesson's main idea instead of "no right or wrong".
+      narration=tr('Higher on the staff sounds higher. Make a little four-note tune of your own.','在五线谱上越高的音，听起来越高。自己摆一个四个音的小旋律吧。');
+      message=tr('Drag a note up or down, then listen.','把音往上或往下拖，再听一听。');
       next={label:tr('Back to theory lessons','回到乐理课'),ready:true,href:'/flute-studio/theory'};
       scene=<>
         <Staff key={`free-${sceneRun}`} step={5} position={2} phrase={phrase} selected={selected} playing={audio.playing} highlight={null} labels solfege zh={zh} onPosition={movePhrase} onHighlight={()=>{}} onSelect={setSelected}/>

@@ -31,7 +31,7 @@ export default function TechniqueRoadmapPage(){
 
   // The Exercise book's rows (COMPONENTS.md): name, one grey line, a tick you set yourself. No boxes, no dialog.
   return <main className="roadmap-page"><div className="roadmap-page__content">
-    <DetailHeader backHref="/flute-studio/resources" backLabel={t.nav.resources} title={t.roadmap.title} meta={t.roadmap.learnedCount(learned.length,totalSkills)}/>
+    <DetailHeader title={t.roadmap.title} meta={t.roadmap.learnedCount(learned.length,totalSkills)}/>
     <div className="roadmap-map">
       {regions.map(region=>{
         const regionLearned=region.skills.filter(s=>learned.includes(s.id)).length;

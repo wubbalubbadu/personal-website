@@ -96,7 +96,7 @@ export default function JukeboxCascade() {
       </p>
       <p className="ll-widget__note">
         Same token budget, three very different spans of music. Train a bottom-only language model and it never
-        sees more than a bar or two — hence the cascade.
+        sees more than a bar or two, hence the cascade.
       </p>
     </div>
   );

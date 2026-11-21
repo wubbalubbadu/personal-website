@@ -4,16 +4,14 @@ import {useEffect,useState} from "react";
 import {useLanguage} from "./i18n/LanguageContext";
 import {usePrivateMusic} from "./lib/privateMusic";
 import {useStatusEntries} from "./lib/musicStatus";
-import {activeBits,useTrickyBits} from "./lib/trickyBits";
+import {barSpan,activeBits,useTrickyBits} from "./lib/trickyBits";
 import {useRecents} from "./lib/storage";
 import {useDeadlines} from "./lib/deadlines";
 import {repDay,useRepLog} from "./lib/repLog";
 import {practiceDay,readSessions,routineForDay,type PracticeSession,type RoutineItem} from "./practice-data";
-import {musicLibrary as publicMusic,libraryShelf as publicShelf,pieceTitle} from "../../content/music-library";
+import {musicLibrary as publicMusic,libraryShelf as publicShelf,fullTitle} from "../../content/music-library";
 import TrickyPreview from "./tricky-bits/TrickyPreview";
 import {HomeTodayCard} from "./HomeTodayCard";
-import "./components/status-button.css";
-import "./components/tag-pill.css";
 import "./home-studio-cards.css";
 
 const DAY_MS=86400000;
@@ -63,9 +61,9 @@ export default function HomeStudioCards(){
   const cards=[
     latest&&<Link key="tricky" className="preview-card studio-card" href={`/flute-studio/tricky-bits?open=${encodeURIComponent(latest.id)}`}>
       <div className="preview-card__stage studio-card__stage studio-card__stage--music">
-        {latestPiece?.scorePath?<TrickyPreview scorePath={latestPiece.scorePath} from={latest.from} to={latest.to} label={`${latestPiece.title} ${latest.label}`}/>:null}
+        {latestPiece?.scorePath?<TrickyPreview scorePath={latestPiece.scorePath} from={latest.from} to={latest.to} label={`${latestPiece.title} ${barSpan(latest.label,zh)}`}/>:null}
       </div>
-      <div className="preview-card__copy"><b>{t.trickyBits.title}</b><small>{latestPiece?`${pieceTitle(latestPiece,zh)}, ${t.trickyBits.bars} ${latest.label}`:`${t.trickyBits.bars} ${latest.label}`}{bits.length>1?(zh?` · 共 ${bits.length} 段`:` · ${bits.length} in all`):""}</small></div>
+      <div className="preview-card__copy"><b>{t.trickyBits.title}</b><small>{latestPiece?(zh?`${fullTitle(latestPiece,zh)}，第 ${barSpan(latest.label,zh)} 小节`:`${fullTitle(latestPiece,zh)}, ${t.trickyBits.bars} ${barSpan(latest.label,zh)}`):(zh?`第 ${barSpan(latest.label,zh)} 小节`:`${t.trickyBits.bars} ${barSpan(latest.label,zh)}`)}{bits.length>1?(zh?` · 共 ${bits.length} 段`:` · ${bits.length} in all`):""}</small></div>
     </Link>,
     weekDays>0&&<Link key="week" className="preview-card studio-card" href="/flute-studio/practice#insights">
       <div className="preview-card__stage studio-card__stage">

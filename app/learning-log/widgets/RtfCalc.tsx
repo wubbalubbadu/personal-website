@@ -41,7 +41,7 @@ export default function RtfCalc() {
       </div>
 
       <p className="ll-widget__note">
-        This is <b>latency</b> RTF — one clip, start to finish. <b>Throughput</b> RTF (with request batching) is the
+        This is <b>latency</b> RTF: one clip, start to finish. <b>Throughput</b> RTF (with request batching) is the
         number that matters for API-scale serving; the paper does not separate them.
       </p>
     </div>

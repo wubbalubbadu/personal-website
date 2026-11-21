@@ -5,14 +5,30 @@
     "composer": "Ernesto Köhler",
     "tags": [
       "Etude"
-    ]
+    ],
+    "about": "The first of three books in Progress in Flute Playing, Op. 33. Fifteen short studies that each work on one thing at a time, a rhythm, an interval, a kind of articulation, before the harder books mix them together.",
+    "zhAbout": "《长笛演奏进阶》Op. 33 三册中的第一册。十五首短小的练习曲，每首一次只练一件事：一种节奏、一个音程、一种吐音方式，后面更难的两册才把它们混在一起。"
   },
   {
     "id": "reichert-op-5",
     "title": "7 Daily Exercises, Op. 5",
     "composer": "Mathieu-André Reichert",
+    "year": 1872,
     "tags": [
       "Exercise"
-    ]
+    ],
+    "about": "Seven exercises meant to be played every day, most of them taking one pattern through key after key. Flutists use them as a warm up for evenness of fingers and tone across the whole range.",
+    "zhAbout": "七首每天都要吹的练习，大多是把一个音型一调接一调地走一遍。长笛手用它们来热身，让手指和音色在整个音域里都一样均匀。"
+  },
+  {
+    "id": "taffanel-gaubert-17",
+    "title": "17 Daily Exercises",
+    "composer": "Paul Taffanel",
+    "year": 1923,
+    "tags": [
+      "Exercise"
+    ],
+    "about": "Taffanel's daily finger exercises, finished and published by his student Philippe Gaubert in 1923 as part of their Méthode complète. Flutists call it 'the Big T&G' and use a few numbers every day to keep the fingers even in every key.",
+    "zhAbout": "塔法内尔的每日手指练习，由他的学生戈贝尔整理完成，1923 年作为两人合写的《长笛完整教程》的一部分出版。长笛手叫它“大 T&G”，每天挑几首来练，让手指在每个调里都一样均匀。"
   }
 ]

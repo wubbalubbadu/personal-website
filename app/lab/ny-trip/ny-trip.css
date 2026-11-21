@@ -124,6 +124,7 @@
   transform: rotate(-2deg);
 }
 .nyt-title__big {
+  margin: 0; /* an h1 since Nov 20, so the page has a title for screen readers */
   font-size: 20px;
   font-weight: 600;
 }
@@ -531,4 +532,12 @@
   .nyt-toast {
     animation: none;
   }
+}
+/* Phone: the time sits on its own line above the title, so neither is squeezed (the time read "08:00 AI"). */
+@media (max-width: 520px) {
+  .nyt-stop { grid-template-columns: 32px 1fr 32px; grid-template-areas: "check time trash" "check main main"; row-gap: 2px; }
+  .nyt-stop > .nyt-check { grid-area: check; }
+  .nyt-stop > .nyt-time { grid-area: time; justify-self: start; width: auto; min-width: 7.6em; }
+  .nyt-stop > .nyt-stop__main { grid-area: main; padding-top: 0; }
+  .nyt-stop > .nyt-trash { grid-area: trash; }
 }

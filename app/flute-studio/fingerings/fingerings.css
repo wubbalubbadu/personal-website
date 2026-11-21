@@ -7,11 +7,11 @@
 .fingering-chart{height:100vh;height:100dvh;min-height:0;overflow-y:auto;scrollbar-gutter:stable;background:#fff;color:#292a33;padding:64px 24px 24px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,Arial,sans-serif}
 .fingering-chart__content{width:min(1120px,100%);margin:0 auto}
 .fingering-chart__header{padding:50px 4px 18px}
-.fingering-chart__header h1{margin:0;font-size:42px;line-height:1.04;font-weight:760;letter-spacing:-.04em}
-.fingering-chart sub{font-size:.62em;font-weight:500;color:#85868e;margin-left:1px;vertical-align:-.2em;line-height:0}
+.fingering-chart__header h1{margin:0;font-size:42px;line-height:1.04;font-weight:700;letter-spacing:-.04em}
+.fingering-chart sub{font-size:.62em;font-weight:500;color:#6b6d76;margin-left:1px;vertical-align:-.2em;line-height:0}
 
 /* The note being shown. */
-.chart-now{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:4px;padding-bottom:14px;border-bottom:1px solid #ececef}
+.chart-now{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:4px}
 .chart-now__music{display:flex;align-items:center;justify-content:center;gap:6px}
 .chart-now__detail{min-width:0}
 .chart-now__detail h2{margin:0;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.03em}
@@ -43,7 +43,7 @@
 /* Choose one: alternate fingerings and the notes. Capsules (DESIGN "which shape"), plain until chosen, then the
    studio's purple "on" tint. */
 .chart-choices{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px}
-:is(.chart-choices,.note-picker__notes) button{height:34px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#45464f;font:600 14px/1 inherit;white-space:nowrap;transition:background-color .16s ease,color .16s ease}
+:is(.chart-choices,.note-picker__notes) button{height:34px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#45464f;white-space:nowrap;transition:background-color .16s ease,color .16s ease}
 .chart-choices button{height:30px;font-size:13px;box-shadow:inset 0 0 0 1px #e2e8ef}
 @media(hover:hover){:is(.chart-choices,.note-picker__notes) button:hover{background:#edf1f5}}
 :is(.chart-choices,.note-picker__notes) button[aria-pressed="true"]{background:#f1e5f5;color:#6d4585;box-shadow:none}
@@ -68,7 +68,7 @@
 
 /* iPad and up: staff and name side by side, centred, the fingering large under them; the picker centred below. */
 @media(min-width:761px){
-  .chart-now{grid-template-columns:auto minmax(0,max-content);justify-content:center;justify-items:start;text-align:left;column-gap:28px;row-gap:8px;align-items:center;padding-bottom:18px}
+  .chart-now{grid-template-columns:auto minmax(0,max-content);justify-content:center;justify-items:start;text-align:left;column-gap:28px;row-gap:8px;align-items:center}
   .chart-now__music{gap:2px}
   .chart-staff{--staff-max-w:250px;--staff-max-h:200px}
   .chart-now__detail{max-width:400px}
@@ -89,10 +89,12 @@
    short laptop window keeps the one-screen fit. */
 @media(min-width:1100px) and (min-height:760px){
   .fingering-chart__header{padding-bottom:30px}
-  .chart-now{row-gap:16px;padding-bottom:32px}
+  .chart-now{row-gap:16px}
   .chart-now__diagram{margin-top:14px}
   .chart-now .chart-now__sibling{margin-top:10px}
   .note-picker{gap:16px;margin-top:30px}
   .note-picker__notes{gap:6px}
   .chart-footnote{margin-top:24px}
 }
+/* Nov 19: no divider line under the chart (studio rule: group with space). */
+html body .chart-now{border-bottom:0;padding-bottom:22px}

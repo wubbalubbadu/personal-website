@@ -106,7 +106,7 @@ export default function LongToneStudio(){
         <button type="button" className="scale-book__crumb" onClick={()=>openPanel("exercise")}>{title}</button>
         <span aria-hidden="true">·</span>
         {held
-          ?<button type="button" className="scale-book__crumb" onClick={()=>openPanel("range")}>{noteName(span.low,false)}–{noteName(span.high,false)}</button>
+          ?<button type="button" className="scale-book__crumb" onClick={()=>openPanel("range")}>{noteName(span.low,false)}{zh?" 至 ":" to "}{noteName(span.high,false)}</button>
           :<button type="button" className="scale-book__crumb" onClick={()=>openPanel("interval")}>{zh?pattern.zhLabel:pattern.label}</button>}
       </div>}
       settings={()=><>

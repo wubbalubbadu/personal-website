@@ -1,40 +1,31 @@
-.passage-guide{padding:22px 28px 32px;background:#fff;border-radius:16px;color:#303139;min-height:100%;box-sizing:border-box}
+.passage-guide{background:#fff;border-radius:16px;color:#303139;min-height:100%;box-sizing:border-box}
 .passage-guide header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .passage-guide h2,.passage-guide h3{margin:0;font-size:18px;font-weight:600}
 .passage-guide h2{font-size:22px}
-.passage-guide__heading h2{flex:1}
 .passage-guide button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit;min-height:40px;padding:6px 12px;box-shadow:none}
-.passage-guide__tabs{display:flex;gap:8px;margin:20px 0;border-bottom:1px solid #e6e6e9;padding-bottom:10px}
-.passage-guide__tabs button{font-weight:550}
 /* Pressed = selected, so the studio's selected purple (not the old green); the View switch keeps its white chosen tab. */
 html body .passage-guide button[aria-pressed=true]:not(.reader-choice button):not(.passage-guide__chips button):not(.pitch-row button){background:#f1e5f5!important;color:#6d4585!important}
-.passage-guide__options{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}.passage-guide__original>header{justify-content:space-between}
-.passage-guide__cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:28px;border-top:1px solid #e6e6e9;padding-top:26px}
-.passage-guide__cards article{min-width:0}.passage-guide__cards article>header{align-items:baseline;gap:8px}.passage-guide__cards header>span{font-size:12px;color:#878892}
-.passage-guide p{font-size:14px;line-height:1.6;color:#6e707a;max-width:65ch;margin:10px 0 14px}
-.passage-guide__scale{grid-column:1/-1;border-top:1px solid #e6e6e9;padding-top:22px}.passage-guide a{font-size:14px;color:#6d4585;text-decoration:none}
+.passage-guide__options{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.passage-guide p{font-size:14px;line-height:1.6;color:#6e707a;max-width:65ch;margin:10px 0 14px}.passage-guide a{font-size:14px;color:#6d4585;text-decoration:none}
 .practice-notation{min-width:0}.practice-notation__music{min-width:0;overflow-x:auto;touch-action:pan-x pan-y pinch-zoom;padding:10px 0}.practice-notation__music svg{display:block}.practice-position{stroke:#a38ab6;stroke-width:3;opacity:.55;pointer-events:none}
-.practice-listen{display:inline-flex;align-items:center;gap:7px;font-size:14px!important}.practice-listen svg{width:18px;height:18px}.practice-listen:disabled{opacity:.45;cursor:default}
-.passage-guide__rhythm{border-top:1px solid #e6e6e9;padding-top:24px;margin-top:24px}.passage-guide small{color:#85868e}
+.practice-listen{display:inline-flex;align-items:center;gap:7px;font-size:14px!important}.practice-listen svg{width:18px;height:18px}.practice-listen:disabled{opacity:.45;cursor:default}.passage-guide small{color:#6b6d76}
 .passage-guide button:focus-visible{outline:2px solid #9b7aad;outline-offset:2px}
-@media(max-width:850px){.passage-guide__cards{grid-template-columns:1fr}.passage-guide{padding:18px 16px}.passage-guide__heading{gap:6px}.passage-guide__heading>button{font-size:13px}}
+@media(max-width:850px){.passage-guide{padding:18px 16px}.passage-guide__heading{gap:6px}.passage-guide__heading>button{font-size:13px}}
 
 html body .restored-reader .reader-rows{position:relative}
-.passage-guide__pills{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;border-top:1px solid #e6e6e9;padding-top:18px}.passage-guide__pills:empty{display:none}
 /* The close-up sits in the reader dock, which is capped at 46% of the height: let it scroll inside that. */
 html body .reader-workspace .reader-dock{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .reader-dock .passage-guide{min-height:0;border-radius:12px}
 
 /* Close-up as a flat list: one exercise per row, label left, notation and Listen right. */
 .passage-guide{padding:10px 18px 16px}
-.passage-guide__heading{gap:10px!important}.passage-guide__heading h2{flex:0 0 auto!important;font-size:17px}
-.passage-guide__heading .passage-guide__options{flex:1;justify-content:flex-end}
-.passage-guide__tabs{margin:0!important;padding:0!important;border:0!important}
+.passage-guide__heading{gap:10px!important}.passage-guide__heading h2{flex:0 0 auto!important}
+.passage-guide__heading .passage-guide__options{justify-content:flex-end}
 .passage-guide__list{margin-top:6px}
-.passage-guide__row{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center;border-top:1px solid #ececef;padding:4px 0}
-.passage-guide__row>h3{font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:flex-start;gap:0;color:#45464f}
-.passage-guide__row>h3 a,.passage-guide__row>h3 .passage-guide__shuffle{font-size:12px;font-weight:550;color:#292a33;padding:0!important;min-height:26px!important}
-.passage-guide__row .practice-notation{display:flex;align-items:center;gap:10px}.passage-guide__row .practice-notation__music{flex:1;padding:2px 0}.passage-guide__row .practice-listen{flex:0 0 auto}
+.passage-guide__row{display:grid;gap:14px;align-items:center;border-top:1px solid #ececef}
+.passage-guide__row>h3{display:flex;flex-direction:column;align-items:flex-start;gap:0;color:#45464f}
+.passage-guide__row>h3 a,.passage-guide__row>h3 .passage-guide__shuffle{font-size:12px;font-weight:500;color:#292a33;padding:0!important;min-height:26px!important}
+.passage-guide__row .practice-notation{display:flex;align-items:center;gap:10px}.passage-guide__row .practice-notation__music{flex:1}.passage-guide__row .practice-listen{flex:0 0 auto}
 @media(max-width:850px){.passage-guide__row{grid-template-columns:1fr;gap:0}}
 html body .restored-reader[data-dock]:has(.passage-guide) .workspace{grid-template-rows:auto auto auto minmax(0,1fr) 48%!important}
 .passage-guide__row{padding:0!important}.passage-guide__row .practice-notation__music{padding:0!important}
@@ -57,44 +48,33 @@ html body .passage-guide__row>h3 a,html body .passage-guide__shuffle{font-size:1
 .osmd-score{position:relative}
 .range-handle{position:absolute;width:22px;height:22px;margin:-3px 0 0 -11px;border-radius:50%;background:#7d5a96;border:3px solid #fff;box-shadow:0 1px 4px #0003;cursor:ew-resize;touch-action:none;z-index:6}
 .range-handle[data-side="end"]{margin-left:-11px}
-.range-bar{position:fixed;z-index:60;display:flex;gap:2px;padding:4px;border-radius:12px;background:#fff;border:1px solid #0000001a;box-shadow:0 6px 20px #2a2a331f}
-html body .range-bar button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:6px 12px;border:0;border-radius:8px;background:transparent;color:#46633d;cursor:pointer;white-space:nowrap}
-html body .range-bar button svg{width:18px;height:18px}
-html body .range-bar button:hover:not(:disabled){background:#eef2ec}
+html body .range-bar button{align-items:center;font:inherit;font-weight:600;white-space:nowrap}
 html body .range-bar button.on,html body .range-bar button.on:hover{background:#e5ece1;color:#46633d}
-html body .range-bar button:disabled{opacity:.45;cursor:default}
 /* Phone: the floating bar is icons only, like the toolbar (labels stay for screen readers). */
 @media(max-width:760px){
-  html body .range-bar button{font-size:0!important;gap:0!important;width:44px;padding:0!important;justify-content:center}
-  html body .range-bar button svg{width:22px;height:22px}
+  html body .range-bar button{justify-content:center}
 }
 /* Phone close-up: title and × on one line, the two display toggles on the next; each exercise row is name, then notation and Listen at full width. */
 @media(max-width:760px){
   html body .passage-guide__heading{display:grid!important;grid-template-columns:1fr auto;align-items:center;row-gap:2px}
   html body .passage-guide__heading h2{grid-column:1;grid-row:1}
   html body .passage-guide__heading .passage-guide__close{grid-column:2;grid-row:1}
-  html body .passage-guide__heading .passage-guide__options{grid-column:1/-1;grid-row:2;justify-content:flex-start!important;flex-wrap:nowrap}
-  html body .passage-guide__row{grid-template-columns:1fr!important;padding:6px 0!important}
+  html body .passage-guide__heading .passage-guide__options{justify-content:flex-start!important;flex-wrap:nowrap}
+  html body .passage-guide__row{padding:6px 0!important}
   html body .passage-guide__row .practice-notation{display:flex;align-items:center;gap:6px;width:100%}
   html body .passage-guide__row .practice-notation__music{flex:1 1 auto;min-width:0}
 }
 
 /* Selection bar, round two: a light, fully round pill of icons in the toolbar's light grey, above the selection, starting from the middle of its last line (reaching left near the window's right edge).
    Tooltips name each icon and open upward. */
-html:root body .range-bar{position:fixed;right:auto;bottom:auto;transform:none;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;border:1px solid rgba(41,42,51,.08);background:rgba(241,241,244,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(41,42,51,.14)}
-html:root body .range-bar button{width:40px!important;height:40px!important;min-height:0!important;padding:0!important;gap:0!important;font-size:0!important;display:grid!important;place-items:center;border:0!important;border-radius:999px!important;background:transparent!important;color:#45464f!important;cursor:pointer}
-html:root body .range-bar button svg{width:20px!important;height:20px!important}
-html:root body .range-bar button:hover:not(:disabled){background:#e2e8ef!important}
-html:root body .range-bar button.on,html:root body .range-bar button.on:hover{background:var(--studio-on-bg,#eee7f2)!important;color:var(--studio-on-ink,#79588e)!important}
-html:root body .range-bar button:disabled{opacity:.35;cursor:default}
+html:root body .range-bar{position:fixed;right:auto;bottom:auto;transform:none;z-index:60;display:flex;align-items:center;border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html:root body .range-bar button{min-height:0!important;padding:0!important;gap:0!important;font-size:0!important;display:grid!important;place-items:center;border:0!important;border-radius:999px!important;background:transparent!important;cursor:pointer}
+html:root body .range-bar button:disabled{cursor:default}
 html:root body .range-bar .has-tip::after{top:auto!important;bottom:calc(100% + 10px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
 /* Selection pill, round three: dark and compact. Near-black with white icons, 34px buttons; hover a faint white circle, active a soft purple. */
-html:root body .range-bar{gap:0;padding:3px;border:0;background:rgba(41,42,51,.92);box-shadow:0 6px 18px rgba(41,42,51,.22)}
-html:root body .range-bar button{width:34px!important;height:34px!important;color:#fff!important}
+html:root body .range-bar{gap:0;padding:3px}
+html:root body .range-bar button{width:34px!important;height:34px!important}
 html:root body .range-bar button svg{width:18px!important;height:18px!important}
-html:root body .range-bar button:hover:not(:disabled){background:rgba(255,255,255,.14)!important}
-html:root body .range-bar button.on,html:root body .range-bar button.on:hover{background:rgba(255,255,255,.18)!important;color:#dcc8ec!important}
-html:root body .range-bar button:disabled{opacity:.4}
 /* Selection pill, round four: white with dark icons, kept compact; a visible hairline border (not just a shadow) separates it from the white page. */
 html:root body .range-bar{background:#fff;border:1px solid #d4d5da;box-shadow:0 3px 10px rgba(41,42,51,.08)}
 html:root body .range-bar button{color:#292a33!important}
@@ -112,31 +92,13 @@ html body .passage-guide button.passage-guide__icon[aria-pressed=true]{backgroun
 .passage-guide__heading h2{margin-right:6px}
 
 /* Rows name what they are for, so the label column is wider and carries a one-line purpose. */
-.passage-guide__row{grid-template-columns:200px minmax(0,1fr)}
-.passage-guide__row>h3 small{display:block;margin:2px 0 4px;font-size:12px;font-weight:400;line-height:1.35;color:#6e707a}
+.passage-guide__row>h3 small{display:block;margin:2px 0 4px;line-height:1.35;color:#6e707a}
 html body .passage-guide__row>h3 small{font-size:12px!important;font-weight:400!important}
 /* The original carries names, accidentals and rhythm, so it gets the room: bigger notation, and headroom for the name pills. */
 .passage-guide__row--original{padding:6px 0!important}
-html body .passage-guide .passage-guide__row--original .practice-notation__music:is([data-pills="on"],[data-marks="on"]){padding-top:26px!important}
 .passage-guide__none{margin:10px 0 4px}
 
 /* Pitch practice. */
-.pitch-check{min-width:0;display:grid;gap:8px;padding:6px 0}
-.pitch-check__notes{display:flex;flex-wrap:wrap;gap:6px}
-html body .passage-guide .pitch-check__note{display:grid;gap:0;justify-items:center;min-width:52px;min-height:50px;padding:4px 8px;border-radius:12px;background:rgba(41,42,51,.06);color:#45464f}
-.pitch-check__note strong{font-size:14px;font-weight:600}.pitch-check__note span{font-size:12px;font-weight:500;min-height:15px;color:#6e707a}
-html body .passage-guide .pitch-check__note.is-current{background:#e4ecdf;color:#40553d;box-shadow:inset 0 0 0 2px #46633d}
-html body .passage-guide .pitch-check__note.is-green span{color:#2f7a4b}
-html body .passage-guide .pitch-check__note.is-amber span{color:#a9741a}
-html body .passage-guide .pitch-check__note.is-red span{color:#b4472f}
-.pitch-check__live{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-html body .passage-guide .pitch-check__mic{display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#e4ecdf;color:#40553d}
-.pitch-check__mic svg{width:18px;height:18px}
-.pitch-check__meter{position:relative;flex:0 0 120px;height:6px;border-radius:3px;background:rgba(41,42,51,.1)}
-.pitch-check__meter::before{content:"";position:absolute;left:calc(50% - 10px);width:20px;top:0;bottom:0;border-radius:3px;background:rgba(70,99,61,.35)}
-.pitch-check__meter i{position:absolute;top:-4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#46633d;transition:left .08s linear,opacity .15s}
-.pitch-check__readout{font-size:14px;color:#45464f;min-width:0}
-html body .passage-guide .pitch-check__again{color:#292a33}
 @media(max-width:760px){
   html body .passage-guide__row{grid-template-columns:1fr!important}
   html body .passage-guide__heading .passage-guide__modes{grid-column:1;grid-row:2;justify-self:start}
@@ -153,7 +115,7 @@ html body .passage-guide .passage-guide__options .passage-guide__icon span{font-
 .practice-notation__marks{position:absolute;inset:0;pointer-events:none}
 html body .passage-guide .practice-notation__music[data-marks="on"]{padding-bottom:46px!important}
 .passage-guide .pitch-row{padding:2px 0;border-bottom:0}
-.passage-guide .pitch-practice .tone-graph{border-top:1px solid #ececef;padding-top:10px;margin-top:4px}
+.passage-guide .pitch-practice .tone-graph{padding-top:10px}
 html body .passage-guide .pitch-row .pitch-history{font-size:14px;font-weight:500;color:#292a33;padding:0 10px;white-space:nowrap}
 
 /* The close-up's × is Mark up's: 40px, grey #727982, no hover fill, a touch darker on hover. */
@@ -162,12 +124,10 @@ html body .passage-guide button.passage-guide__close:hover{color:#41464b}
 /* Technique, Pitch and Rhythm are separate chips, the Library's filter chips (library.css .library-chips): grey, dark when chosen. */
 .passage-guide__heading .passage-guide__modes{flex-wrap:nowrap}
 /* Exercise sections: a small heading over their rows. */
-.passage-guide__section>h4{margin:10px 0 0;padding-top:8px;border-top:1px solid #ececef;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#85868e}
-.passage-guide__section>.passage-guide__row:first-of-type{border-top:0}
 .passage-guide__row{grid-template-columns:150px minmax(0,1fr)}
 /* Shuffle is a quiet text action, exactly like the View panel's "Fit page" and "Restore defaults":
    grey 12.5px/500, no box, dark green on hover. */
-html body .passage-guide .passage-guide__row>h3 .passage-guide__shuffle{min-height:0!important;margin-top:2px;padding:2px 0!important;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;font-family:-apple-system,"system-ui","SF Pro Text",Arial,sans-serif!important;font-size:12.5px!important;font-weight:500!important;line-height:16.25px;color:#85868e!important}
+html body .passage-guide .passage-guide__row>h3 .passage-guide__shuffle{min-height:0!important;margin-top:2px;padding:2px 0!important;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;font-family:-apple-system,"system-ui","SF Pro Text",Arial,sans-serif!important;font-size:12.5px!important;font-weight:500!important;line-height:16.25px;color:#6b6d76!important}
 html body .passage-guide .passage-guide__row>h3 .passage-guide__shuffle:is(:hover,:focus-visible){background:transparent!important;color:#292a33!important}
 /* Exercise rows: room above and below the staff, so high notes and ledger lines never touch the line between rows. */
 html body .passage-guide .passage-guide__row{padding:10px 0!important}
@@ -194,29 +154,19 @@ html body .passage-guide .passage-guide__row--original .practice-notation__music
    (bar lines, note starts, your taps) only after grading. Taps: green on time, orange early, late or extra;
    a missed start is an orange ring. Start uses DESIGN.md's soft tint, kept small. */
 .rhythm-tap{display:grid;gap:10px;margin:6px 0 14px}
-.rhythm-tap__controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.rhythm-tap__controls{display:flex;align-items:center;gap:10px}
 /* Nov 16: the slate action button, not a green bordered capsule (COMPONENTS.md rules). */
 .rhythm-tap__start{min-height:34px;padding:0 16px;border:0;border-radius:10px;background:#edf1f5;color:#292a33;font:inherit;font-size:14px;font-weight:600;cursor:default}
 .rhythm-tap__start:hover{background:#e3e9f0}
-.rhythm-tap__hint{margin:0;font-size:14px;color:#55575f}
 /* Nov 16: the pad is one big button, so it is a soft slate fill with no outline; state is fill, never a ring. */
-.rhythm-tap__pad{position:relative;height:96px;border:0;border-radius:12px;background:#edf1f5;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:background-color .08s ease}
+.rhythm-tap__pad{position:relative;border:0;border-radius:12px;background:#edf1f5;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:background-color .08s ease}
 .rhythm-tap__pad.is-pressed{background:#dde4ec}
 .rhythm-tap__pad-label{font-size:15px;color:#6f717a}
-.rhythm-tap__line{position:absolute;inset:18px 22px}
-.rhythm-tap__line::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #d4d5da}
-.rhythm-tap__bar{position:absolute;top:8%;bottom:8%;width:0;border-left:1px solid #9a9ba2}
-.rhythm-tap__onset{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#c9cad0}
-.rhythm-tap__onset.is-missed{background:transparent;box-shadow:inset 0 0 0 2px #d9822b}
-.rhythm-tap__tap{position:absolute;top:22%;width:8px;height:8px;margin-left:-4px;border-radius:50%}
-.rhythm-tap__tap.is-on{background:#46633d}
-.rhythm-tap__tap.is-early,.rhythm-tap__tap.is-late,.rhythm-tap__tap.is-extra{background:#d9822b}
-.rhythm-tap__tap.is-extra{top:70%}
 .rhythm-tap__result{margin:0;font-size:14px;font-weight:600;color:#a35f1c}
 .rhythm-tap__result.is-perfect{color:#46633d}
 /* The close-up's legacy layers restyle every button and paragraph with !important; these win back RhythmTap's look. */
-html:root body .passage-guide .rhythm-tap__start{min-height:36px!important;height:36px!important;padding:0 16px!important;border:1px solid #d7e1d2!important;border-radius:999px!important;background:#e7eee3!important;color:#40553d!important;font-size:14px!important;font-weight:600!important}
-html:root body .passage-guide .rhythm-tap__start:hover{background:#dde7d8!important}
+html:root body .passage-guide .rhythm-tap__start{min-height:36px!important;height:36px!important;padding:0 16px!important;border:0!important;border-radius:999px!important;background:#edf1f5!important;color:#292a33!important;font-size:14px!important;font-weight:600!important}
+html:root body .passage-guide .rhythm-tap__start:hover{background:#e2e8ef!important}
 html:root body .passage-guide .rhythm-tap__result{color:#45464f!important;font-weight:500!important}
 html:root body .passage-guide .rhythm-tap__result.is-perfect{color:#46633d!important}
 /* Rhythm mode v2: the count-in uses the reader's dots inline; results are drawn under the notes (RhythmMarks). */
@@ -225,7 +175,7 @@ html:root body .passage-guide .rhythm-tap__count.rhythm-tap__count{position:stat
 .rhythm-tap__count i.is-group{width:14px;height:14px}
 .rhythm-tap__count>span{align-items:center;gap:8px}
 .rhythm-tap__pad{height:72px}
-.rhythm-tap__pad span{font-size:14px;color:#9a9ba2;text-align:center;padding:0 12px}
+.rhythm-tap__pad span{color:#9a9ba2;text-align:center;padding:0 12px}
 /* The theory lessons' tap line (dots-and-ties.css .dt-ruler/.dt-guide/.dt-tap/.dt-tap-link), at the close-up's size. */
 .rhythm-marks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .rhythm-marks__beat{font-size:11px;font-weight:600;text-anchor:middle;fill:#b4b6bd}
@@ -248,7 +198,7 @@ html:root body .range-bar.range-bar button.on{background:#e6d5ee!important}
 /* Technique, Pitch and Rhythm (and the Rhythm click choices): the Library's filter chips, grey, dark when chosen.
    (Restored 2026-10-15: these rules went missing in a later commit, so the chosen mode stopped showing.) */
 html body .passage-guide .passage-guide__chips{display:flex;gap:6px}
-html body .passage-guide .passage-guide__chips.passage-guide__chips button{height:32px!important;min-height:0!important;padding:0 13px!important;border:0!important;border-radius:999px!important;background:#edf1f5!important;color:#5f6169!important;font:inherit;font-size:13px!important;font-weight:560!important;cursor:pointer}
+html body .passage-guide .passage-guide__chips.passage-guide__chips button{height:32px!important;min-height:0!important;padding:0 13px!important;border:0!important;border-radius:999px!important;background:#edf1f5!important;color:#5f6169!important;font:inherit;font-size:13px!important;font-weight:500!important;cursor:pointer}
 @media(hover:hover){html body .passage-guide .passage-guide__chips.passage-guide__chips button:hover{background:#e2e8ef!important}}
 html body .passage-guide .passage-guide__chips.passage-guide__chips button[aria-pressed="true"]{background:#292a33!important;color:#fff!important}
 /* Close-up Pitch row: words, never boxes (the .text-action look): grey, darker on hover; Graph while shown is dark.
@@ -266,16 +216,12 @@ html body .passage-guide .tone-analysis-empty{text-align:center;margin-left:auto
    on a wide window a three-bar Original grew to twice the reader's size. Music here keeps its drawn size. */
 html body .passage-guide .practice-notation__music svg{width:auto!important;height:auto!important;max-width:none}
 /* Short exercises sit two to a line (PassageGuide sets .is-two when every one fits in half the width). */
-.passage-guide__technique.is-two .passage-guide__section{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
-.passage-guide__technique.is-two .passage-guide__section>h4{grid-column:1/-1}
 .passage-guide__technique.is-two .passage-guide__row{grid-template-columns:120px minmax(0,1fr)}
-.passage-guide__technique.is-two .passage-guide__section>.passage-guide__row:nth-of-type(2){border-top:0}
 /* The Listen hover reads on both the white rows and the Original's grey card. */
 html body .passage-guide .practice-listen:not(:disabled):hover{background-color:rgba(41,42,51,.06)!important}
 /* Graph on/off shows like the close-up's display toggles beside it (.passage-guide__icon[aria-pressed=true]):
    the same soft green fill, as a rounded square around the word. */
 html body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed]:not(.pitch-start){min-height:34px;padding:0 12px!important;border-radius:10px!important}
-html body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed=true]:not(.pitch-start){background:#e4ecdf!important;color:#40553d!important;font-weight:600}
 
 /* The Original card: no label, the music centred in the card (a Listen-wide gutter on each side keeps it centred). */
 html body .passage-guide .passage-guide__row--original{grid-template-columns:1fr!important}
@@ -309,7 +255,7 @@ html body .passage-guide .passage-guide__card .practice-notation__music{padding:
 .passage-guide__card>h3{grid-column:1;grid-row:2;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0;font-size:14px;font-weight:600;color:#45464f}
 .passage-guide__card .practice-listen{grid-column:2;grid-row:2;justify-self:end}
 html body .passage-guide .passage-guide__card>h3 a{font-size:13px;font-weight:600;color:#292a33;text-decoration:none}
-html body .passage-guide .passage-guide__card>h3 .passage-guide__shuffle{min-height:0;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:13px!important;font-weight:500!important;color:#85868e!important}
+html body .passage-guide .passage-guide__card>h3 .passage-guide__shuffle{min-height:0;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:13px!important;font-weight:500!important;color:#6b6d76!important}
 @media(hover:hover){html body .passage-guide .passage-guide__card>h3 .passage-guide__shuffle:hover{color:#292a33!important}}
 /* Cards stretch to fill their row evenly, the music centred in each. */
 .passage-guide__card{flex:1 1 auto}
@@ -326,3 +272,32 @@ html:root body .range-bar.range-bar.range-bar button{width:32px!important;height
 html:root body .range-bar.range-bar.range-bar button:hover:not(:disabled),html:root body .range-bar.range-bar.range-bar button.on{background:#f1e5f5!important}
 html:root body .range-handle.range-handle,html:root body .range-handle.range-handle[data-side="end"]{width:12px;height:12px;margin:2px 0 0 -6px;border:0;background:#6d4585;box-shadow:0 1px 3px rgba(41,42,51,.25)}
 html:root body .range-handle.range-handle::after{content:"";position:absolute;inset:-12px;border-radius:50%}
+/* Nov 19: the close-up follows the studio's two "on" looks. Pick one (Technique / Pitch / Rhythm) is the View switch:
+   white segment on slate, no lilac, no border change. Toggles and chips that stay on (display icons, Graph, rhythm
+   click choices) are lilac with ink, as in "Show on the page"; black chips and green toggles are on the rejected list. */
+html body .passage-guide .view-switch.view-switch{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#edf1f5}
+html body .passage-guide .view-switch.view-switch>button:not(#_){height:30px!important;min-height:0!important;padding:0 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:#6f7178!important;font-size:13px!important;font-weight:500!important}
+html body .passage-guide .view-switch.view-switch>button:not(#_):hover{color:#292a33!important}
+html body .passage-guide .view-switch.view-switch>button[aria-pressed="true"]:not(#_){background:#fff!important;color:#292a33!important;box-shadow:0 0 0 1px #e1e1e5,0 1px 3px rgba(41,42,51,.06)!important}
+html body .passage-guide .passage-guide__chips.passage-guide__chips.passage-guide__chips button[aria-pressed="true"]:not(#_),
+html body .passage-guide button.passage-guide__icon.passage-guide__icon[aria-pressed=true]:not(#_),
+html body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed=true]:not(.pitch-start):not(#_){background:#f1e5f5!important;color:#292a33!important;font-weight:500!important}
+/* Nov 19 phone pass. Line 1: Bar n, the display toggles, ×. Line 2: Technique / Pitch / Rhythm across the full width.
+   Nothing runs off the right edge any more (the third toggle and × used to be cut off). */
+@media(max-width:760px){
+  html body .passage-guide .passage-guide__heading.passage-guide__heading{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:2px;row-gap:10px}
+  html body .passage-guide .passage-guide__heading>h2{grid-column:1;grid-row:1;margin:0}
+  html body .passage-guide .passage-guide__heading .passage-guide__options{grid-column:2;grid-row:1;justify-self:end;margin:0!important;display:flex;gap:0}
+  html body .passage-guide .passage-guide__heading .passage-guide__close{grid-column:3;grid-row:1;justify-self:end}
+  html body .passage-guide .passage-guide__heading .passage-guide__modes.view-switch{grid-column:1 / -1;grid-row:2;justify-self:stretch;display:flex!important;width:100%;box-sizing:border-box}
+  html body .passage-guide .passage-guide__heading .passage-guide__modes.view-switch>button:not(#_){flex:1 1 0;min-width:0;padding:0 6px!important}
+  html body .passage-guide .passage-guide__options .passage-guide__icon{width:36px!important;height:36px!important;min-width:0!important;padding:0!important}
+  /* Pitch row: Mic, Graph, Clear, Pitch history wrap instead of cropping the last one. */
+  html body .passage-guide .pitch-practice .pitch-row .pitch-row-surface{flex-wrap:wrap!important;justify-content:flex-start!important;row-gap:4px}
+  html body .passage-guide .pitch-practice .pitch-row .pitch-readout{flex-basis:100%;width:auto;order:5;padding:0 4px}
+}
+/* Section headings in the close-up: sentence case, like every small label (uppercase letter-spaced caps were a one-off). */
+/* Nov 19 "dont like the bordered boxes": exercise cards are flat tiles (no hairline), radius 3 like every studio tile,
+   on the same pale grey as your bars. Your bars keep the slightly darker slate so they read as the source. */
+html body .passage-guide .passage-guide__card.passage-guide__card{border:0!important;border-radius:3px!important;background:#f6f7f9!important;box-shadow:none!important}
+html body .passage-guide .passage-guide__row--original.passage-guide__row--original{border-radius:3px!important;background:#edf1f5!important}

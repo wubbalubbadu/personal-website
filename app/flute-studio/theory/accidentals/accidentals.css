@@ -27,7 +27,6 @@
 .acc-equals text{fill:#b9362e;font:700 46px var(--font,sans-serif);animation:engraved-appear .4s ease both}
 .acc-equals .acc-equals__label{font:600 18px var(--font,sans-serif)}
 /* Step 3: the grey sharp in brackets that says the last F is still sharp. */
-.acc-reminder{fill:#9a9ca3;font:400 34px var(--font,sans-serif)}
 
 /* Tap target over a notehead (step 1). Notes take no colour of their own on hover: colour has fixed jobs. */
 .acc-hit{fill:transparent;cursor:pointer}
@@ -43,7 +42,6 @@
 /* The pen cursor only while there is a sign to draw. */
 .acc-closeup.is-drawing .acc-pointer{cursor:crosshair}
 /* Matching: the top note picked, waiting for its partner. */
-.acc-ring{fill:none;stroke:#b9362e;stroke-width:2.4;pointer-events:none}
 /* The question mark between C and D: the sound with no note of its own yet. Red while it sounds, like a note. */
 .acc-question{cursor:pointer;outline:none}
 .acc-question text{font:700 80px var(--font,sans-serif);fill:#9a9ca3}
