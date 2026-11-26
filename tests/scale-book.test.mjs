@@ -177,3 +177,16 @@ test('a custom range holding no note of the scale gives no notes, in every form 
   const db=majorKeys.find(k=>k.id==='Db');
   assert.deepEqual(scaleNotes(db,'custom','major','scale','hold','tonic',span).map(n=>n.midi),[61,61],'D♭ major still has its one note');
 });
+
+test('one and two octaves never reach above the flute\'s top D, whatever the key, type or interval form',()=>{
+  const forms=['thirds','fourths','fifths','sixths','sevenths','octaves','arpeggio'];
+  for(const key of majorKeys)for(const type of scaleTypes)for(const form of forms)for(const range of ['one','two']){
+    const groups=form==='arpeggio'?[1,3,4]:[1];
+    for(const g of groups){
+      const top=Math.max(...scaleNotes(key,range,type.id,form,'none','tonic',undefined,g).map(n=>n.midi));
+      assert.ok(top<=98,`${key.label} ${type.id} ${form} ${range} groups ${g} reaches ${top}`);
+    }
+  }
+  // Still reaches past the span where the flute allows: thirds in C, two octaves, go above C6.
+  assert.ok(Math.max(...scaleNotes(majorKeys[0],'two','major','thirds').map(n=>n.midi))>84);
+});

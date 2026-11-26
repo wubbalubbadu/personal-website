@@ -26,11 +26,23 @@ function aidsFrom(value:unknown):ReadingAids|null{
     rhythmMode:typeof v.rhythmMode==="string"?(v.rhythmMode==="off"?"off":v.rhythmMode==="eighths"?"eighths":"bars"):"off",
     namePlace:v.namePlace==="below"?"below":"above",nameScope:v.nameScope==="ledger"?"ledger":"all"};
 }
-function read():Stored{try{const value=JSON.parse(localStorage.getItem(READING_AIDS_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch{return {}}}
+const isPlain=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==="object"&&!Array.isArray(value);
+/**
+ * The stored aids, each part kept only if it is a plain object (a damaged part would otherwise be spread into junk
+ * keys on the next save). Null when the text cannot be read: then nothing is written over it, so every piece's own
+ * aids survive until it is fixed or a transfer brings a good copy.
+ */
+export function parseAidsStore(text:string|null):Stored|null{
+  let value:unknown;
+  try{value=JSON.parse(text||"{}")}catch{return null}
+  if(!isPlain(value))return null;
+  return {...(isPlain(value.defaults)?{defaults:value.defaults as Stored["defaults"]}:{}),...(isPlain(value.pieces)?{pieces:value.pieces as Stored["pieces"]}:{})};
+}
+function read():Stored|null{try{return parseAidsStore(localStorage.getItem(READING_AIDS_KEY))}catch{return null}}
 
 /** This piece's aids: its own if it has them, else the default for its kind, else the older reader key, else null. */
 export function readAids(scoreId:string,kind:AidsKind):ReadingAids|null{
-  const stored=read();
+  const stored=read()??{};
   const own=aidsFrom(stored.pieces?.[scoreId]);if(own)return own;
   const fallback=aidsFrom(stored.defaults?.[kind]);if(fallback)return fallback;
   try{return aidsFrom(JSON.parse(localStorage.getItem(legacyKey(kind))||"null"))}catch{return null}
@@ -38,6 +50,7 @@ export function readAids(scoreId:string,kind:AidsKind):ReadingAids|null{
 
 export function saveAids(scoreId:string,kind:AidsKind,aids:ReadingAids){
   const stored=read();
+  if(!stored)return;
   const next:Stored={...stored,defaults:{...stored.defaults,[kind]:aids},pieces:{...stored.pieces,[scoreId]:aids}};
   try{localStorage.setItem(READING_AIDS_KEY,JSON.stringify(next))}catch{/* this visit only */}
 }

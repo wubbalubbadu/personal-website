@@ -205,6 +205,18 @@ test('pitch history: still-off notes are to-dos, self-corrected notes are not, a
   assert.equal(history.focusNotes(history.noteTendencies(improved)).length,0);
 });
 
+test('hold stats: only held notes count, usual is the median of the last twenty, best is the longest ever',()=>{
+  const h=(ms,held=true)=>({at:1,pitch:'B5',midi:83,ms,center:0,drift:0,exercise:'x',...(held?{held:1}:{})});
+  assert.deepEqual(history.holdStats([h(900,false),h(800,false)]),{usualMs:null,bestMs:null,count:0});
+  // Two held notes: a best, but no usual yet.
+  assert.equal(history.holdStats([h(7000),h(9000)]).usualMs,null);
+  const stats=history.holdStats([h(30000),...[...Array(20)].map((_,i)=>h(7000+i*100)),h(500,false)]);
+  assert.equal(stats.bestMs,30000);            // the old long one is still the best
+  assert.equal(stats.usualMs,7950);            // but only the last twenty make the usual
+  // A session report's typical hold comes from held notes when there are any.
+  assert.equal(history.sessionReport([h(8000),h(8000),h(400,false)]).medianHoldMs,8000);
+});
+
 test('after silence, a pitch that matches another group jumps there instead of reading 600 cents flat',()=>{
   // Four one-by-two groups: B→B♭, A♭→G, E♭→D, D♭→C.
   const sequence=[[83,0],[82,0],[80,1],[79,1],[75,2],[74,2],[73,3],[72,3]].map(([midi,group],id)=>({id,midi,group,pitch:String(midi)}));
@@ -219,4 +231,80 @@ test('after silence, a pitch that matches another group jumps there instead of r
   // Redoing a group keeps only the latest take.
   play(session,72,5440,7000);session.push(null,7700);play(session,73,7900,9400);play(session,72,9440,11000);session.pause();
   assert.deepEqual(session.snapshot().attempts.filter(a=>a.target.group===3).map(a=>a.startedAt),[7900,9440]);
+});
+
+test('octave slurs: low, octave, low, a half step at a time, both halves meeting at the pivot',async()=>{
+  const {toneBlocks,octavePattern,longToneMusicXML}=await import(moduleUrl('../app/flute-studio/exercises/long-tones/long-tone-score.ts'));
+  const span={low:60,high:91};
+  const [down]=toneBlocks(octavePattern,'down',span),[up]=toneBlocks(octavePattern,'up',span);
+  assert.deepEqual(down[0].notes.map(n=>n.midi),[71,83,71]);
+  assert.equal(down.at(-1).notes[0].midi,60);
+  assert.equal(down.length,12);
+  assert.equal(up[0].notes[0].midi,72);
+  assert.equal(up.at(-1).notes[1].midi,91);
+  assert.ok(down.at(-1).notes[2].fermata&&!down[0].notes[2].fermata);
+  assert.match(longToneMusicXML(octavePattern,span),/Descending, octaves/);
+});
+
+test('hold trend: one median per session, held notes only, oldest first, last twelve',()=>{
+  const h=(at,ms,held=true)=>({at,pitch:'B5',midi:83,ms,center:0,drift:0,exercise:'x',...(held?{held:1}:{})});
+  const records=[h(2,8000),h(2,10000),h(2,9000),h(1,5000),h(3,20000,false)];
+  assert.deepEqual(history.holdTrend(records),[{at:1,ms:5000},{at:2,ms:9000}]);
+  const many=[...Array(15)].map((_,i)=>h(i,1000*i));
+  assert.equal(history.holdTrend(many).length,12);
+  assert.equal(history.holdTrend(many)[0].at,3);
+});
+
+test('harmonics: one fingering per group, its series up (or down from the top), fingerings low C to F sharp that fit',async()=>{
+  const {toneBlocks,harmonicPattern,longToneMusicXML}=await import(moduleUrl('../app/flute-studio/exercises/long-tones/long-tone-score.ts'));
+  const [up]=toneBlocks(harmonicPattern,'up',{low:60,high:96});
+  assert.deepEqual(up[0].notes.map(n=>n.midi),[60,72,79,84]);
+  assert.equal(up.length,7);                                   // C up to F sharp
+  assert.ok(up.at(-1).notes.at(-1).fermata);
+  const [down]=toneBlocks(harmonicPattern,'down',{low:60,high:96});
+  assert.deepEqual(down[0].notes.map(n=>n.midi),[90,85,78,66]); // F sharp's series from the top
+  assert.equal(toneBlocks(harmonicPattern,'up',{low:60,high:86}).flat().length,3); // C, C sharp, D reach their double octave
+  assert.match(longToneMusicXML(harmonicPattern,{low:60,high:96}),/Ascending, finger the first note throughout/);
+});
+
+test('pitch bends: note, half step below, note; walks the range a half step at a time and says to keep the fingering',async()=>{
+  const {toneBlocks,bendPattern,longToneMusicXML}=await import(moduleUrl('../app/flute-studio/exercises/long-tones/long-tone-score.ts'));
+  const [down]=toneBlocks(bendPattern,'down',{low:60,high:96});
+  assert.deepEqual(down[0].notes.map(n=>n.midi),[down[0].notes[0].midi,down[0].notes[0].midi-1,down[0].notes[0].midi]);
+  assert.deepEqual(down[0].notes.map(n=>n.value),['half','half','whole']);
+  assert.equal(down.at(-1).notes[1].midi,60); // the lowest bend lands on low C, never below the range
+  assert.ok(down.at(-1).notes[2].fermata);
+  const [up]=toneBlocks(bendPattern,'up',{low:60,high:96});
+  assert.ok(up.every((b,i)=>i===0||b.notes[0].midi===up[i-1].notes[0].midi+1));
+  assert.match(longToneMusicXML(bendPattern,{low:60,high:96}),/bend down with the lips, fingers stay on the first note/);
+});
+
+test('long-tone headings in Chinese on request; English stays the default (the PDF prints that copy)',async()=>{
+  const {longToneMusicXML,heldNotesMusicXML,bendPattern,patternById}=await import(moduleUrl('../app/flute-studio/exercises/long-tones/long-tone-score.ts'));
+  const span={low:60,high:96};
+  assert.match(longToneMusicXML(patternById('moyse-1'),span,false,true),/下行，2 个音/);
+  assert.match(longToneMusicXML(bendPattern,span,false,true),/上行，用嘴唇把音压低/);
+  assert.match(heldNotesMusicXML(span,false,true),/第一八度/);
+  assert.doesNotMatch(longToneMusicXML(patternById('moyse-1'),span),/[一-鿿]/);
+  assert.doesNotMatch(heldNotesMusicXML(span),/[一-鿿]/);
+});
+
+test('accidental spacing: takes back a borrowed full-width flat, leaves a snug one alone',async()=>{
+  const {accidentalShifts}=await import(moduleUrl('../app/flute-studio/components/accidentalSpacing.ts'));
+  const wide=accidentalShifts(6.85,5.4,20); // Times New Roman borrowing a symbol-font flat, measured Nov 25
+  assert.ok(Math.abs(wide.before-6.05)<.01&&Math.abs(wide.after-4.6)<.01);
+  assert.deepEqual(accidentalShifts(1,.5,20),{before:0,after:0});
+});
+
+test('the PDF copy names the dynamics shape once, before the first note; as written adds nothing',async()=>{
+  const {withPrintedDynamics,heldNotesMusicXML,longToneMusicXML,patternById}=await import(moduleUrl('../app/flute-studio/exercises/long-tones/long-tone-score.ts'));
+  const span={low:60,high:96};
+  const held=heldNotesMusicXML(span);
+  assert.equal(withPrintedDynamics(held,'none',true),held);
+  const swell=withPrintedDynamics(held,'swell',true);
+  assert.equal((swell.match(/<words font-style="italic"/g)||[]).length,1);
+  assert.ok(swell.includes('Every note: pp &lt; ff &gt; pp</words></direction-type></direction><note>'));
+  assert.ok(swell.indexOf('Every note')>swell.indexOf('<repeat direction="forward"/>'));
+  const groups=withPrintedDynamics(longToneMusicXML(patternById('moyse-1'),span),'loud',false);
+  assert.ok(groups.includes('Every group: ff'));
 });

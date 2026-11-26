@@ -26,7 +26,7 @@
 .reader-workspace .pitch-row{background:#fff}
 .reader-workspace .pitch-row-surface{max-width:100%;min-height:48px;margin:0 auto;display:flex;align-items:center}
 .reader-workspace .pitch-row-surface>*{flex-shrink:0}
-.reader-workspace .pitch-row button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#41464b;font:500 13px var(--font,sans-serif);white-space:nowrap;cursor:pointer}
+.reader-workspace .pitch-row button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#41464b;font:500 13px var(--font,sans-serif);white-space:nowrap;cursor:default}
 .reader-workspace .pitch-row button:hover:not(:disabled){background:#f0f3f6}
 .reader-workspace .pitch-row button[aria-pressed=true],.reader-workspace .pitch-row button[aria-pressed=true]:hover{background:#cfe3ff;color:var(--tone-blue)}
 /* Start is a practice-bar tool (icon over label), like Record and Metronome. */
@@ -50,11 +50,11 @@
 .tone-playhead{position:absolute;top:-34px;height:65px;width:2px;background:#356eaa}
 .tone-playhead:before{content:'';position:absolute;top:-1px;left:-3px;width:8px;height:5px;border-radius:2px;background:#356eaa}
 .tone-note-time{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap;font:500 12px var(--font,sans-serif);font-variant-numeric:tabular-nums;color:#356eaa;background:#fff;padding:2px 4px;border-radius:4px}
-:is(.tone-workspace,.passage-guide) .tone-note-hit{position:absolute;left:0;top:0;translate:-50% -50%;width:30px;height:28px;min-width:0;min-height:0;padding:0;margin:0;border:0;background:transparent;pointer-events:auto;cursor:pointer}
+:is(.tone-workspace,.passage-guide) .tone-note-hit{position:absolute;left:0;top:0;translate:-50% -50%;width:30px;height:28px;min-width:0;min-height:0;padding:0;margin:0;border:0;background:transparent;pointer-events:auto;cursor:default}
 :is(.tone-workspace,.passage-guide) .tone-note-hit:hover,:is(.tone-workspace,.passage-guide) .tone-note-hit:focus{background:transparent;box-shadow:none}
 /* A note that needs work gets a filled pill; a good note gets a quiet tick,
    so the page's eye goes only to what to fix next. */
-:is(.tone-workspace,.passage-guide) .tone-pitch-badge{position:absolute;left:0;translate:-50% 0;display:block;width:max-content;min-width:0;min-height:0;margin:0;padding:2px 7px;border:0;border-radius:999px;background:transparent;color:var(--tone-muted);font:500 12px var(--font,sans-serif);font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap;pointer-events:auto;cursor:pointer}
+:is(.tone-workspace,.passage-guide) .tone-pitch-badge{position:absolute;left:0;translate:-50% 0;display:block;width:max-content;min-width:0;min-height:0;margin:0;padding:2px 7px;border:0;border-radius:999px;background:transparent;color:var(--tone-muted);font:500 12px var(--font,sans-serif);font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap;pointer-events:auto;cursor:default}
 :is(.tone-workspace,.passage-guide) .tone-pitch-badge.grade-green{color:var(--tone-green)}
 :is(.tone-workspace,.passage-guide) .tone-pitch-badge.grade-amber{background:#faeeda;color:#6f4210}
 :is(.tone-workspace,.passage-guide) .tone-pitch-badge.grade-red{background:#fbe3e0;color:#8a2a21}
@@ -63,7 +63,7 @@
 /* ── Close-up: nav, large music, graph — one screen, no scrolling ── */
 .tone-closeup{box-sizing:border-box;height:100%;min-height:520px;display:flex;flex-direction:column;gap:12px;padding:20px 32px 24px;background:#fff;border-radius:16px}
 .tone-group-nav{display:flex;align-items:center;justify-content:center;gap:6px}
-.tone-closeup button,.tone-dock button{font:500 13px var(--font,sans-serif);border:0;background:transparent;color:#41464b;padding:0 10px;min-height:36px;border-radius:6px;cursor:pointer}
+.tone-closeup button,.tone-dock button{font:500 13px var(--font,sans-serif);border:0;background:transparent;color:#41464b;padding:0 10px;min-height:36px;border-radius:6px;cursor:default}
 .tone-closeup button:hover:not(:disabled),.tone-dock button:hover:not(:disabled){background:#f0f3f6}
 .tone-closeup button[aria-pressed=true]{background:#cfe3ff;color:var(--tone-blue)}
 .tone-closeup button:disabled,.tone-dock button:disabled{opacity:.35;cursor:default}
@@ -72,7 +72,7 @@
 .tone-closeup-music{flex:0 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:24px}
 .tone-notation{position:relative;flex:1;max-width:760px;min-height:120px;color:#292a33}
 .tone-notation svg{display:block;width:100%;max-height:32dvh;min-height:120px}
-.tone-notation .vf-stavenote{cursor:pointer}
+.tone-notation .vf-stavenote{cursor:default}
 .tone-fingering{display:flex;flex-direction:column;align-items:center;gap:6px;width:150px;font-size:13px}
 .tone-fingering .flute-diagram{width:100%}
 .tone-closeup .tone-graph{flex:1 1 auto;min-height:0;padding-top:12px}
@@ -231,3 +231,42 @@ html body .reader-workspace .tone-compare .view-switch>button{border-radius:999p
   html:root body .reader-workspace .pitch-row .pitch-readout.is-live:not(#_){font-size:15px;color:#41464b}
   html:root body .reader-workspace .pitch-row .pitch-readout:has([role=alert]):not(#_){white-space:normal}
 }
+
+/* Mic as a toolbar tool (Nov 23, her note: "the UI isn't clear that the mic is on"). Icon above the word at the
+   toolbar's size, like Draw, Pitch and Record, and while listening the studio's pressed fill (the same lilac as
+   Close-up or Graph when on), with the icon still swelling with your level. Replaces the transparent red-text state
+   above (line "Mic, like the toolbar's Record"), which showed no difference you could see at a glance. Long tones and
+   the passage close-up share it. */
+html body .pitch-row .pitch-row-surface>.pitch-start:not(#_):not(#_){flex-direction:column;justify-content:center;gap:2px;width:auto;min-width:46px;height:50px!important;min-height:50px;padding:5px 8px!important;border-radius:12px!important;font-size:10.5px!important;font-weight:500;line-height:1.1;color:#5f6169!important;background:transparent!important}
+html body .pitch-row .pitch-row-surface>.pitch-start:not(#_):not(#_) svg{width:22px;height:22px}
+html body .pitch-row .pitch-row-surface>.pitch-start.is-on:not(#_):not(#_),html body .pitch-row .pitch-row-surface>.pitch-start.is-on:not(#_):not(#_):hover{background:#f1e5f5!important;color:#6d4585!important}
+html body .pitch-row .pitch-row-surface>.pitch-start.is-on:not(#_):not(#_)::after{display:none}
+@media(hover:hover){html body .pitch-row .pitch-row-surface>.pitch-start:not(.is-on):not(:disabled):not(#_):not(#_):hover{background:#f0f3f6!important}}
+@media(max-width:760px){html body .pitch-row .pitch-row-surface>.pitch-start:not(#_):not(#_){height:44px!important;min-height:44px}}
+
+/* Dynamics lane (Customize > Dynamics, Nov 25): drawn under each bar by DynamicsLane in ToneMarks.tsx. */
+.tone-dynamics{position:absolute;inset:0;pointer-events:none}
+.tone-dynamics__bar{position:absolute;display:flex;align-items:center;gap:3px;height:18px;color:#292a33}
+.tone-dynamics__bar i{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-weight:700;font-size:14px;line-height:1;letter-spacing:-.5px}
+.tone-dynamics__wedge{flex:1 1 0;min-width:10px;height:9px;overflow:visible}
+.tone-dynamics__wedge path{fill:none;stroke:currentColor;stroke-width:1.1;vector-effect:non-scaling-stroke}
+/* Hold meter in the Pitch row (Nov 25): HoldMeter in ToneMarks.tsx. */
+.hold-meter{display:inline-flex;align-items:center;gap:10px;padding:0 10px;font-size:13px;color:#6e707a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hold-meter b{font-weight:600;color:#292a33}
+.hold-meter__track{position:relative;width:96px;height:6px;border-radius:3px;background:#edf1f5;overflow:visible}
+.hold-meter__fill{position:absolute;inset:0 auto 0 0;border-radius:3px;background:#9aa6b5;transition:width .12s linear}
+.hold-meter.is-past .hold-meter__fill{background:var(--tone-green,#4f8a5b)}
+.hold-meter__tick{position:absolute;top:-3px;width:2px;height:12px;margin-left:-1px;border-radius:1px;background:#6e707a}
+.hold-meter__tick.is-best{background:#79588e}
+.hold-meter em{font-style:normal;font-weight:600;color:#6d4585}
+.hold-meter__usual{color:#8a8c94}
+/* Dynamics chips (Nov 25): the chip is a one-line flex row, so the marks sat flush against the name ("Softpp").
+   A gap, and the marks in the same italic serif as the lane under the music. */
+html body .reader-settings-panel [data-tone-group="dynamics"] .scale-book__chip:not(#_){gap:6px}
+html body .reader-settings-panel [data-tone-group="dynamics"] .scale-book__chip small:not(#_){display:inline;margin:0;font-family:"Times New Roman",Times,serif;font-style:italic;font-size:12px;font-weight:600;opacity:.7;white-space:nowrap}
+/* Phones (Nov 25): the hold meter takes its own line under the Pitch buttons (before the mic hint, order 99), so
+   Mic, Close-up, Graph, Clear and close stay on one row instead of Graph and Clear wrapping alone. */
+@media (max-width:600px){
+  html body .pitch-row-surface .hold-meter:not(#_){order:98;flex-basis:100%;margin:2px 0 0;padding-left:4px}
+}
+

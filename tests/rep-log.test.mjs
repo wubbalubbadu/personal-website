@@ -7,7 +7,8 @@ const compile=source=>ts.transpile(source,{module:ts.ModuleKind.ESNext,target:ts
 const source=fs.readFileSync(new URL('../app/flute-studio/lib/repLog.ts',import.meta.url),'utf8')
   .replace('import {useSyncExternalStore} from "react";','const useSyncExternalStore=()=>"";')
   .replace('import {bumpTally} from "./tallyLog";','const bumpTally=(c,d)=>Math.max(0,Math.floor(c)+d);')
-  .replace('import {recordTempo} from "./tempoHistory";','const recordTempo=()=>{};');
+  .replace('import {recordTempo} from "./tempoHistory";','const recordTempo=()=>{};')
+  .replace('import {storedReadable} from "./storeGuard";','const storedReadable=()=>true;');
 const makeStore=()=>{const map=new Map();return {getItem:k=>map.has(k)?map.get(k):null,setItem:(k,v)=>{map.set(k,String(v))},removeItem:k=>{map.delete(k)}}};
 
 test('reps are counted per day and per tempo, and add up across days',async()=>{
@@ -34,4 +35,17 @@ test('a scale totals as one thing across ranges and groupings, not across keys o
   assert.equal(repTotal(log,'scale-book:major:thirds:C:full'),4,'thirds stay their own exercise');
   assert.equal(repTotal(log,'scale-book:major:scale:D:full'),9,'another key stays apart');
   assert.equal(repTotal(log,'tricky:a'),7);
+});
+
+test('parseRepLog drops damaged days, entries and counts, and the next rep still counts (Nov 26)',async()=>{
+  globalThis.localStorage=makeStore();globalThis.window={dispatchEvent(){}};globalThis.Event=class{};
+  const {parseRepLog,logRep,repsOnDay,REP_LOG_KEY}=await import('data:text/javascript,'+encodeURIComponent(compile(source))+'%0A//damaged');
+  const saved={'2026-11-25':{good:{title:'Good',kind:'scale',reps:{'72':2,'80':'3','90':-1}},nul:null,bare:{title:5},odd:{title:'Odd',kind:'nope',reps:[1]}},'2026-11-26':7,'2026-11-27':null};
+  const log=parseRepLog(JSON.stringify(saved));
+  assert.deepEqual(Object.keys(log),['2026-11-25']);
+  assert.deepEqual(log['2026-11-25'],{good:{title:'Good',kind:'scale',reps:{'72':2}},bare:{title:'',reps:{}},odd:{title:'Odd',reps:{}}});
+  assert.deepEqual(parseRepLog('[1]'),{});assert.deepEqual(parseRepLog('nope{'),{});
+  localStorage.setItem(REP_LOG_KEY,JSON.stringify(saved));
+  logRep({key:'bare',title:'Bare'},60,1,'2026-11-25');
+  assert.deepEqual(repsOnDay(JSON.parse(localStorage.getItem(REP_LOG_KEY)),'2026-11-25').map(r=>[r.key,r.total]),[['good',2],['bare',1]]);
 });

@@ -14,6 +14,7 @@
  * against the studio's A (440 unless the player picked another) are kept too.
  */
 import {referenceA} from "./toolSounds";
+import {storedReadable} from "./storeGuard";
 
 const SHARPS=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
 const FLATS=["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"];
@@ -28,10 +29,14 @@ export function spell(midi:number,rising=true){
   return `${(rising?SHARPS:FLATS)[((midi%12)+12)%12]}${Math.floor(midi/12)-1}`;
 }
 
-/** Up the range and back down again, without repeating the top note. */
-export function passSequence(low:number,high:number){
-  const up=Array.from({length:high-low+1},(_,i)=>low+i);
-  return [...up.map(midi=>({midi,rising:true})),...up.slice(0,-1).reverse().map(midi=>({midi,rising:false}))];
+/**
+ * Low to high, once (Nov 23: up and down took too long). The thorough test
+ * comes back down again too, without repeating the top note, so every note
+ * but the top is heard twice.
+ */
+export function passSequence(low:number,high:number,thorough=false){
+  const up=Array.from({length:high-low+1},(_,i)=>low+i).map(midi=>({midi,rising:true}));
+  return thorough?[...up,...up.slice(0,-1).reverse().map(({midi})=>({midi,rising:false}))]:up;
 }
 
 /**
@@ -56,12 +61,15 @@ export function median(values:number[]){
 /** Readings per note (cents against the studio's A). */
 export type Readings=Record<number,number[]>;
 
-/** Notes with fewer than two readings, or two that disagree. */
-export function needsAnotherGo(readings:Readings,low:number,high:number){
+/**
+ * Notes to play again. The quick test asks only for the ones it missed; the
+ * thorough one also wants two readings of each and a third when two disagree.
+ */
+export function needsAnotherGo(readings:Readings,low:number,high:number,thorough=false){
   const out:number[]=[];
   for(let midi=low;midi<=high;midi++){
     const r=readings[midi]??[];
-    if(r.length<2||(r.length===2&&Math.abs(r[0]-r[1])>DISAGREE_CENTS))out.push(midi);
+    if(!r.length||(thorough&&(r.length<2||(r.length===2&&Math.abs(r[0]-r[1])>DISAGREE_CENTS))))out.push(midi);
   }
   return out;
 }
@@ -110,10 +118,26 @@ export function summary(result:TestResult,zh:boolean){
 
 const KEY="cookie:tendency-tests:v1";
 export const TESTS_UPDATED="cookie:tendency-tests";
+const finite=(value:unknown):value is number=>typeof value==="number"&&Number.isFinite(value);
+/** Saved tests, newest first, keeping only whole ones, so one damaged test cannot break the map or the summary. */
+export function parseTests(text:string|null):TestResult[]{
+  let value:unknown;
+  try{value=JSON.parse(text||"[]")}catch{return []}
+  if(!Array.isArray(value))return [];
+  return value.flatMap(item=>{
+    if(!item||typeof item!=="object")return [];
+    const {id,date,low,high,raw,a4,offset}=item as Record<string,unknown>;
+    if(typeof id!=="string"||typeof date!=="string"||!Number.isInteger(low)||!Number.isInteger(high)||!finite(offset))return [];
+    if(!raw||typeof raw!=="object"||Array.isArray(raw))return [];
+    const notes=Object.fromEntries(Object.entries(raw).filter(([midi,cents])=>Number.isInteger(Number(midi))&&finite(cents))) as Record<number,number>;
+    return [{id,date,low:low as number,high:high as number,raw:notes,offset,...(finite(a4)?{a4}:{})}];
+  });
+}
 export function readTests():TestResult[]{
-  try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch{return []}
+  try{return parseTests(localStorage.getItem(KEY))}catch{return []}
 }
 export function saveTest(result:TestResult){
+  if(!storedReadable(KEY,"list"))return;
   const tests=[result,...readTests()].slice(0,20);
   try{localStorage.setItem(KEY,JSON.stringify(tests))}catch{/* storage may be disabled */}
   window.dispatchEvent(new Event(TESTS_UPDATED));

@@ -72,3 +72,10 @@ test('saveTrace and removeTraces: replaced by id, trimmed, empty notes dropped',
   store.set(traces.PITCH_TRACES_KEY,'[]');
   assert.deepEqual(traces.readAllTraces(),{});
 });
+
+test('parseTraces: damaged notes and traces are dropped, so saving a take or Clear never throws', ()=>{
+  const good=trace('a',1,3);
+  assert.deepEqual(traces.parseTraces(JSON.stringify({72:[good,null,{id:'b'}],74:'oops',76:[{...good,c:['x']}]})),{72:[good]});
+  assert.deepEqual(traces.parseTraces('not json'),{});
+  assert.deepEqual(traces.parseTraces('[1]'),{});
+});

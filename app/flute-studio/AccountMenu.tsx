@@ -10,6 +10,7 @@ import {setPencilOnly,usePencilOnly,useTouchScreen} from "./lib/pencilMode";
 import {GearIcon} from "./components/HeaderIcons";
 import {backupStatus,requestPersistentStorage} from "./lib/transfer";
 import {useDroneMode} from "./lib/droneMode";
+import {returnFocus} from "./lib/focusTrap";
 import "./account-menu.css";
 
 /**
@@ -58,7 +59,8 @@ export default function AccountMenu(){
       const target=event.target as Node;
       if(!wrap.current?.contains(target)&&!sheetRef.current?.contains(target))setOpen(false);
     };
-    const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")setOpen(false)};
+    // Escape gives focus back to the gear, or to the phone reader's dots when the gear is hidden there (Nov 26).
+    const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){setOpen(false);returnFocus(wrap.current?.querySelector<HTMLElement>(".account-menu__trigger"))}};
     window.addEventListener("pointerdown",onPointerDown);
     window.addEventListener("keydown",onKeyDown);
     return()=>{
@@ -108,7 +110,7 @@ export default function AccountMenu(){
 
       <section className="account-menu__section">
         <p className="account-menu__group">{zh?"私人曲库":"Private music"}</p>
-        {privateMusic.unlocked?<div className="account-menu__choices"><Link role="menuitem" className="account-menu__item" href="/flute-studio/music" onClick={()=>setOpen(false)}>{zh?`已解锁 ${privateMusic.items.length} 首`:`${privateMusic.items.length} pieces unlocked`}</Link><button role="menuitem" className="account-menu__item" onClick={lockPrivateMusic}>{zh?"锁定私人曲库":"Lock private music"}</button></div>:<form className="account-menu__private" onSubmit={event=>{event.preventDefault();void unlockPrivateMusic(code).then(ok=>{if(ok)setCode("")})}}>
+        {privateMusic.unlocked?<div className="account-menu__choices"><Link role="menuitem" className="account-menu__item" href="/flute-studio/music" onClick={()=>setOpen(false)}>{zh?`已解锁 ${privateMusic.items.length} 首`:`${privateMusic.items.length} ${privateMusic.items.length===1?"piece":"pieces"} unlocked`}</Link><button role="menuitem" className="account-menu__item" onClick={lockPrivateMusic}>{zh?"锁定私人曲库":"Lock private music"}</button></div>:<form className="account-menu__private" onSubmit={event=>{event.preventDefault();void unlockPrivateMusic(code).then(ok=>{if(ok)setCode("")})}}>
           <label><span>{zh?"访问码":"Access code"}</span><input type="password" autoComplete="off" value={code} onChange={event=>setCode(event.target.value)} /></label>
           <button disabled={privateMusic.loading} type="submit">{zh?(privateMusic.loading?"正在解锁…":"解锁"):(privateMusic.loading?"Unlocking…":"Unlock")}</button>
           {privateMusic.error&&<p role="status">{zh?"无法解锁，请检查访问码。":"Could not unlock. Check the code."}</p>}
@@ -138,7 +140,8 @@ export default function AccountMenu(){
       }}
     >
       {/* A gear rather than initials: there is no account, only settings. */}
-      <GearIcon/>{backup.due&&!open&&<span className="account-menu__dot" aria-hidden="true"/>}
+      {/* No dot on the gear (Nov 23, she kept seeing it and did not know what it meant). The backup reminder lives
+        only in the menu's footnote now. */}<GearIcon/>
     </button>
 
     {open&&(sheet?createPortal(<div className="account-menu account-menu--sheet" ref={sheetRef}>{panel}</div>,document.body):panel)}

@@ -52,38 +52,7 @@ export type NoteSpot = { event: number; x: number; y: number };
 /** How far from a notehead a mark is still "about" that note. */
 export const ANCHOR_RADIUS = 46;
 
-/**
- * Note positions in paper coordinates.
- *
- * Measured the same way ScoreViewer's point() converts a pointer event, so
- * the two agree about where anything is.
- */
-export function noteSpots(root: Element, paper: DOMRect, size: { w: number; h: number }): NoteSpot[] {
-  const spots: NoteSpot[] = [];
-  root.querySelectorAll<SVGGElement>(".vf-stavenote[data-event]").forEach(note => {
-    const head = note.querySelector(".vf-notehead") ?? note;
-    const box = head.getBoundingClientRect();
-    if (!box.width) return;
-    spots.push({
-      event: Number(note.dataset.event),
-      x: (box.left + box.width / 2 - paper.left) * size.w / paper.width,
-      y: (box.top + box.height / 2 - paper.top) * size.h / paper.height,
-    });
-  });
-  return spots;
-}
 
-/** Staff-line tops in paper coordinates, for marks that belong to no note. */
-export function systemSpots(root: Element, paper: DOMRect, size: { w: number; h: number }): number[] {
-  const tops = new Set<number>();
-  root.querySelectorAll<SVGGElement>(".vf-measure").forEach(measure => {
-    const line = measure.querySelector(":scope > path");
-    if (!line) return;
-    const box = line.getBoundingClientRect();
-    tops.add(Math.round((box.top - paper.top) * size.h / paper.height));
-  });
-  return [...tops].sort((a, b) => a - b);
-}
 
 /** The nearest note within reach, or null. */
 export function nearestSpot(spots: NoteSpot[], at: InkPoint) {

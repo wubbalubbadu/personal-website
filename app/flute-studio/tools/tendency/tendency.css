@@ -18,12 +18,12 @@
 /* .tendency__switch is a View switch now (studio-shared.css), Nov 18. */
 
 .tendency__actions{display:flex;gap:8px;justify-content:center;margin-top:4px}
-.tendency__primary,.tendency__secondary{height:42px;padding:0 22px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.tendency__primary,.tendency__secondary{height:42px;padding:0 22px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:600;cursor:default;display:inline-flex;align-items:center;text-decoration:none}
 /* Nov 16: the primary is the shared .action-button (slate), not the retired green. */
 .tendency__primary{color:#292a33}
 .tendency__secondary{background:#edf1f5;color:#45464f}
 /* Plain text links, the studio way: ink, 600, no underline. */
-.tendency__link{border:0;background:transparent;padding:0;color:#292a33;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+.tendency__link{border:0;background:transparent;padding:0;color:#292a33;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:default}
 .tendency__link:hover{color:#292a33}
 
 .tendency__now{display:grid;justify-items:center;gap:6px}
@@ -48,3 +48,6 @@
 .tendency__tuned{display:flex;gap:18px;font-size:14px;font-weight:600;color:#6b6d76;font-variant-numeric:tabular-nums}
 .tendency__tuned .is-on{color:#46633d}
 .chromatic-staff.is-draggable{cursor:ns-resize;touch-action:none;user-select:none}
+/* Nov 23: Hear A is on while the reference sounds (lilac, like other "on" buttons); Quick / Thorough sits above Start. */
+.tendency__secondary[aria-pressed="true"]{background:#f1e5f5;color:#6d4585}
+.tendency__stage>.tendency__switch.view-switch--two-line{align-self:center}

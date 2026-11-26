@@ -24,14 +24,14 @@ export function TempoPill({tempo,onChange,sounding,onSound,label,size="small",cl
   const changeRef=useRef(onChange);useEffect(()=>{changeRef.current=onChange});
   useEffect(()=>{if(draft===null)return;const value=liveTempo(draft);if(value===null||value===tempo)return;const timer=window.setTimeout(()=>changeRef.current(value),LIVE_TEMPO_DELAY);return()=>window.clearTimeout(timer)},[draft,tempo]);
   return <span className={["tempo-pill",`tempo-pill--${size}`,sounding?"is-sounding":"",className??""].filter(Boolean).join(" ")} style={style}>
-    <button type="button" className="tempo-pill__sound" aria-pressed={sounding} aria-label={sounding?`${label}: stop metronome`:`${label}: metronome at ${tempo}`} onClick={onSound}><PracticeIcon name="metronome"/></button>
-    <button type="button" className="tempo-pill__step" aria-label={`${label}: 1 BPM slower`} disabled={tempo<=TEMPO_MIN} onClick={()=>commit(tempo-1)}>−</button>
-    <label className="tempo-pill__value"><input type="number" min={TEMPO_MIN} max={TEMPO_MAX} aria-label={`${label}: practice tempo in BPM`}
+    <button type="button" className="tempo-pill__sound" aria-pressed={sounding} aria-label={sounding?(lang==="zh"?`${label}：停止节拍器`:`${label}: stop metronome`):(lang==="zh"?`${label}：节拍器 ${tempo}`:`${label}: metronome at ${tempo}`)} onClick={onSound}><PracticeIcon name="metronome"/></button>
+    <button type="button" className="tempo-pill__step" aria-label={lang==="zh"?`${label}：慢 1 拍`:`${label}: 1 BPM slower`} disabled={tempo<=TEMPO_MIN} onClick={()=>commit(tempo-1)}>−</button>
+    <label className="tempo-pill__value"><input type="number" min={TEMPO_MIN} max={TEMPO_MAX} aria-label={lang==="zh"?`${label}：练习速度（每分钟拍数）`:`${label}: practice tempo in BPM`}
       value={draft??tempo}
       onChange={e=>setDraft(e.target.value)}
       onBlur={()=>{if(draft===null)return;const next=Number(draft);const valid=Number.isFinite(next)&&draft.trim()!=="";setDraft(null);if(valid)commit(next)}}
       onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur()}}/></label>
-    <button type="button" className="tempo-pill__step" aria-label={`${label}: 1 BPM faster`} disabled={tempo>=TEMPO_MAX} onClick={()=>commit(tempo+1)}>+</button>
+    <button type="button" className="tempo-pill__step" aria-label={lang==="zh"?`${label}：快 1 拍`:`${label}: 1 BPM faster`} disabled={tempo>=TEMPO_MAX} onClick={()=>commit(tempo+1)}>+</button>
     {history&&<TempoHistoryButton historyKey={history} title={label} zh={lang==="zh"}/>}
   </span>;
 }

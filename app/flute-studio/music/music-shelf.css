@@ -51,7 +51,7 @@
 @keyframes shelf-learned{
   0%{background:#eef4ea;box-shadow:0 0 0 1px #c9d9c1,0 0 0 0 rgba(108,143,95,.32)}
   45%{background:#f4f8f1;box-shadow:0 0 0 1px #c9d9c1,0 0 0 9px rgba(108,143,95,0)}
-  100%{background:var(--paper);box-shadow:0 0 0 0 rgba(108,143,95,0)}
+  100%{background:var(--cover,var(--paper));box-shadow:0 0 0 0 rgba(108,143,95,0)}
 }
 @keyframes shelf-tick{0%{transform:scale(0)}18%{transform:scale(1.18)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1)}}
 @keyframes shelf-tick-draw{to{stroke-dashoffset:0}}
@@ -77,3 +77,22 @@
 .music-shelf__main small{text-wrap:balance}
 /* Nov 19: the empty shelf note is the studio's normal small grey text; italic serif appears nowhere else. */
 .music-shelf .music-shelf__empty,.music-shelf__empty{font:inherit;font-style:normal;font-size:13px;font-weight:400;color:#6b6d76}
+
+/* Nov 23 (her note: "right now it's just two boxes"). A cloth-bound book instead of a paper cover with a double rule:
+   the cover wears its first tag's tint (the Home tile lightness), a deeper band of the same colour is the spine down
+   the left, and title and composer sit straight on the cloth with a short rule between them. No outline, no inner
+   frame, no box in a box. The lift on hover and the arrival animations stay. Swap back: the scratchpad copies
+   music-shelf.before-cloth.css and MusicShelf.before-cloth.tsx. */
+.music-shelf__card[data-tone="lilac"]{--cover:#efe9f6;--spine:#d8cde9}
+.music-shelf__card[data-tone="pink"]{--cover:#f6e8f0;--spine:#e7cddc}
+.music-shelf__card[data-tone="sage"]{--cover:#e7eee1;--spine:#ccdbc2}
+.music-shelf__card[data-tone="blue"]{--cover:#e4ebf3;--spine:#c8d6e5}
+.music-shelf__card[data-tone="peach"]{--cover:#f8eae0;--spine:#ebcfbd}
+.music-shelf__card[data-tone="teal"]{--cover:#e0efec;--spine:#c1dcd6}
+.music-shelf__card[data-tone="butter"]{--cover:#f7f0da;--spine:#e7dab1}
+.music-shelf__card[data-tone="periwinkle"]{--cover:#e7e9f7;--spine:#ccd0ee}
+.music-shelf__card{border-radius:2px 5px 5px 2px;box-shadow:none;background:var(--cover,var(--paper));background-image:linear-gradient(90deg,var(--spine,#e3e1da) 0 10px,rgba(255,255,255,.55) 10px 11px,transparent 11px)}
+.music-shelf__main{inset:0 0 0 11px;border:0;padding:14px 10px 12px}
+.music-shelf__main small{color:#4d4e56}
+.music-shelf__main small::before{content:"";display:block;width:22px;height:1px;margin:0 auto 9px;background:currentColor;opacity:.45}
+.music-shelf__bar{background:rgba(28,28,34,.14)}

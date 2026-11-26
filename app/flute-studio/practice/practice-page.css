@@ -119,7 +119,7 @@
 
 /* Pitch tendencies: the clear action is quiet text at the end of the card, with an inline confirm. */
 .pitch-card__clear{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:20px;padding-top:14px;border-top:1px solid #efefec;font-size:13px;color:#71747e}
-.pitch-card__clear button{padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#71747e;cursor:pointer}
+.pitch-card__clear button{padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#71747e;cursor:default}
 .pitch-card__clear button:hover{color:#292a33}
 .pitch-card__clear button.is-danger{color:#a5372f}
 .pitch-card__clear button:focus-visible{outline:2px solid #b8bac2;outline-offset:2px;border-radius:4px}
@@ -131,14 +131,14 @@
 .routine-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:2px}
 .routine-list li{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 6px;border-radius:12px}
 .routine-list li:hover{background:#f4f6f9}
-.routine-list__check{position:relative;flex:0 0 auto;width:24px;height:24px;cursor:pointer}
-.routine-list__check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.routine-list__check{position:relative;flex:0 0 auto;width:24px;height:24px;cursor:default}
+.routine-list__check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:default}
 .routine-list__check span{width:22px;height:22px;border:1.5px solid #c7c8cc;border-radius:50%;display:grid;place-items:center;color:transparent;font-size:12px;font-weight:700;box-sizing:border-box}
 .routine-list li.done .routine-list__check span{background:#678956;border-color:#678956;color:#fff}
 .routine-list__check input:focus-visible+span{outline:2px solid #b8bac2;outline-offset:2px}
 .routine-list__text{flex:0 1 auto;min-width:0;font-size:14px;line-height:1.4;word-break:break-word;color:inherit;text-decoration:none}
 .routine-list li.done .routine-list__text{color:#98999f;text-decoration:line-through}
-.routine-delete{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:10px;background:transparent;color:#6b6d76;cursor:pointer;opacity:0;transition:opacity .12s ease}
+.routine-delete{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:10px;background:transparent;color:#6b6d76;cursor:default;opacity:0;transition:opacity .12s ease}
 .routine-list li:hover .routine-delete,.routine-delete:focus-visible{opacity:1}
 .routine-delete:hover{color:#292a33}
 .routine-delete:focus-visible{outline:2px solid #b8bac2;outline-offset:1px}
@@ -148,10 +148,10 @@
 .routine-add>svg{flex:0 0 auto;width:17px;height:17px}
 .routine-add input{flex:1;min-width:0;height:100%;border:0;background:transparent;outline:0;font:inherit;font-size:14px;color:#292a33}
 .routine-add:focus-within{box-shadow:inset 0 0 0 1.5px #c9cbd1}
-.routine-add button{flex:0 0 auto;height:34px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:#292a33;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(41,42,51,.08)}
+.routine-add button{flex:0 0 auto;height:34px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:#292a33;font:inherit;font-size:13px;font-weight:600;cursor:default;box-shadow:0 1px 2px rgba(41,42,51,.08)}
 .routine-add button:hover{background:#f4f6f9}
 .routine-suggestions{list-style:none;margin:6px 0 0;padding:6px;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(41,42,51,.1)}
-.routine-suggestions button{display:block;width:100%;padding:9px 10px;border:0;border-radius:10px;background:transparent;text-align:left;font:inherit;font-size:14px;color:inherit;cursor:pointer}
+.routine-suggestions button{display:block;width:100%;padding:9px 10px;border:0;border-radius:10px;background:transparent;text-align:left;font:inherit;font-size:14px;color:inherit;cursor:default}
 .routine-suggestions button:hover,.routine-suggestions button.is-active{background:#f4f6f9}
 .routine-suggestions small{display:block;margin-top:2px;color:#6b6d76}
 
@@ -233,7 +233,7 @@
 .practice-today__total{margin-top:4px;font-size:14px;color:#71747e;font-variant-numeric:tabular-nums}
 .practice-today__clock .suggest-field{align-self:stretch;margin-top:16px;text-align:left}
 .practice-today__actions{display:flex;justify-content:center;gap:8px;margin-top:auto;padding-top:20px;align-self:stretch}
-.practice-today__actions button{height:44px;padding:0 16px;border:0;border-radius:13px;background:#edf1f5;color:#3d3f47;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.practice-today__actions button{height:44px;padding:0 16px;border:0;border-radius:13px;background:#edf1f5;color:#3d3f47;font:inherit;font-size:14px;font-weight:600;cursor:default}
 .practice-today__actions button:hover{background:#e2e8ef}
 .practice-today__actions .practice-today__primary{flex:1;background:#edf1f5;color:#292a33}
 .practice-today__actions .practice-today__primary:hover{background:#e2e8ef}
@@ -241,7 +241,7 @@
 .practice-today__steps{padding:24px 24px 26px;min-width:0}
 .practice-today__steps h3{margin:0;font-size:16px;font-weight:600}
 .practice-today__steps .practice-card__heading{justify-content:flex-start;gap:10px;margin-bottom:12px}
-.practice-today__reset{margin-left:auto;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#71747e;cursor:pointer}
+.practice-today__reset{margin-left:auto;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#71747e;cursor:default}
 .practice-today__reset:hover{color:#292a33}
 /* The step you are on stands out: a soft grey row with a dark ring on its circle. */
 .routine-list li.is-current{background:#f4f6f9}
@@ -268,31 +268,31 @@
 
 /* The day's sessions: each can be deleted (logged by mistake); Undo brings it back. */
 .studio-day__list li{grid-template-columns:minmax(0,1fr) auto 34px;align-items:center}
-.studio-day__delete{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:9px;background:transparent;color:#9a9ca3;cursor:pointer;opacity:0;transition:opacity .12s}
+.studio-day__delete{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:9px;background:transparent;color:#9a9ca3;cursor:default;opacity:0;transition:opacity .12s}
 .studio-day__list li:hover .studio-day__delete,.studio-day__delete:focus-visible{opacity:1}
 .studio-day__delete:hover{background:#edf1f5;color:#5a5c63}
 .studio-day__delete svg{width:16px;height:16px}
 @media(hover:none){.studio-day__delete{opacity:1}}
 .studio-day__undo{margin:12px 0 0;padding:8px 12px;border-radius:10px;background:#f4f6f9;font-size:14px;color:#5a5c63}
-.studio-day__undo button{margin-left:6px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:#292a33;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.studio-day__undo button{margin-left:6px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:#292a33;cursor:default;text-decoration:none}
 
 .practice-today__clock .session-review{align-self:stretch;margin:16px 0 4px;padding:14px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #ececef}
 
 /* Deadlines (lib/deadlines.ts): the + button by the title, Coming up cards with a pill per piece, Past folded away. */
 .practice-page .practice-page__header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.practice-page__add-deadline{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:#edf1f5;color:#5f6169;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.practice-page__add-deadline{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:#edf1f5;color:#5f6169;font:inherit;font-size:13px;font-weight:600;cursor:default}
 .practice-page__add-deadline:hover{background:#e2e8ef;color:#292a33}
 .practice-page .deadlines{margin:0 0 16px}
 .deadline-card{margin:0 0 10px;padding:16px 20px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #ececef}
 .deadline-card__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.deadline-card__name{padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:600;color:#292a33;text-align:left;cursor:pointer}
+.deadline-card__name{padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:600;color:#292a33;text-align:left;cursor:default}
 /* green name hover removed (Nov 14) */
 .deadline-card__end{display:inline-flex;align-items:baseline;gap:14px;flex:none}
 .deadline-card__when{flex:none;font-size:12.5px;font-weight:600;color:#765d31;background:#f3ead6;padding:3px 10px;border-radius:999px}
 .deadline-card__pieces{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
 .deadline-card__pieces .tag-pill{height:28px;padding:0 12px;font-size:13px;text-decoration:none}
 .deadline-card__pieces a.tag-pill:hover{filter:brightness(.96)}
-.deadlines--past summary{margin:0 0 10px;padding:4px 0;font-size:13px;font-weight:600;color:#6b6d76;cursor:pointer}
+.deadlines--past summary{margin:0 0 10px;padding:4px 0;font-size:13px;font-weight:600;color:#6b6d76;cursor:default}
 .deadlines--past .deadline-card{opacity:.7}
 .deadline-dialog__row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;margin-bottom:16px}
 .deadline-dialog__row label,.deadline-dialog__label{display:grid;gap:6px;margin:0;font-size:12.5px;font-weight:600;color:#6f7078}
@@ -302,11 +302,11 @@
 .deadline-dialog__pieces li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px 6px 10px;border-radius:10px}
 .deadline-dialog__pieces span{font-size:14px;font-weight:600}
 .deadline-dialog__pieces small{margin-left:8px;font-weight:400;color:#6b6d76}
-.deadline-dialog__pieces button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:none;color:#6b6d76;cursor:pointer}
+.deadline-dialog__pieces button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:none;color:#6b6d76;cursor:default}
 .deadline-dialog__pieces button:hover{color:#292a33}
 .deadline-dialog__error{margin:8px 0 0;font-size:13px;color:#a2402d}
 .deadline-dialog__actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
-.deadline-dialog__actions button{height:38px;padding:0 16px;border:0;border-radius:999px;background:#edf1f5;color:#3f4048;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.deadline-dialog__actions button{height:38px;padding:0 16px;border:0;border-radius:999px;background:#edf1f5;color:#3f4048;font:inherit;font-size:14px;font-weight:600;cursor:default}
 .deadline-dialog__actions .deadline-dialog__save{background:#46633d;color:#fff}
 .deadline-dialog__actions .deadline-dialog__delete{margin-right:auto;background:none;color:#a2402d}
 @media(max-width:560px){.deadline-dialog__row{grid-template-columns:1fr}.deadline-card{padding:14px 16px}}
@@ -341,11 +341,11 @@
 /* Section heads with their one action (+ Deadline), shelves with a real heading and a count, cards that lift like the
    home page's preview cards, and a trash icon (shown on hover, always on touch) to take a piece off Working on. */
 .practice-page .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.section-head__action{flex:none;padding:0;border:0;background:none;color:#292a33;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.section-head__action{flex:none;padding:0;border:0;background:none;color:#292a33;font:inherit;font-size:14px;font-weight:600;cursor:default}
 .section-head__action:hover{color:#292a33}
 .practice-page .shelf{margin:0 0 22px}
 .practice-page .shelf__title small{margin-left:8px;font-weight:500;color:#9a9ba2;letter-spacing:0}
-.practice-page .shelf__title button{display:inline-flex;align-items:baseline;padding:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
+.practice-page .shelf__title button{display:inline-flex;align-items:baseline;padding:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;cursor:default}
 .practice-page .shelf__title button i{align-self:center;width:8px;height:8px;margin-left:12px;border-right:2px solid #9a9ba2;border-bottom:2px solid #9a9ba2;transform:rotate(45deg) translateY(-3px);transition:transform .15s}
 .practice-page .shelf__title button[aria-expanded="true"] i{transform:rotate(225deg) translateY(-1px)}
 .practice-page .shelf__title button:not([aria-expanded="true"]){color:#6f7078}
@@ -360,7 +360,7 @@
 .practice-page .practice-today__time{letter-spacing:.01em}
 .practice-page .practice-today .routine-list li.is-current .routine-list__text{color:#292a33}
 .practice-page .practice-today .routine-list li.is-current .routine-list__check span{border-color:#46633d;border-width:2px}
-.practice-page .routine-list__text{padding:12px 0;border:0;background:none;font:inherit;font-size:15px;color:inherit;text-align:left;cursor:pointer}
+.practice-page .routine-list__text{padding:12px 0;border:0;background:none;font:inherit;font-size:15px;color:inherit;text-align:left;cursor:default}
 .practice-page .routine-list__open{flex:none;font-size:13px;font-weight:600;color:#292a33;text-decoration:none;opacity:0;transition:opacity .12s}
 .practice-page .routine-list li:hover .routine-list__open,.practice-page .routine-list__open:focus-visible{opacity:1}
 @media(hover:none){.practice-page .routine-list__open{opacity:1}}
@@ -449,7 +449,7 @@
 .list-stack__title a{color:#292a33;text-decoration:none}
 /* green title hover removed (Nov 14) */
 .list-stack__title small{font-size:13px;font-weight:500;color:#9a9ba2}
-.list-stack__pile{position:relative;display:block;width:100%;padding:0 0 10px;border:0;background:none;text-align:left;cursor:pointer;font:inherit}
+.list-stack__pile{position:relative;display:block;width:100%;padding:0 0 10px;border:0;background:none;text-align:left;cursor:default;font:inherit}
 .list-stack__pile.has-more::before,.list-stack__pile.has-more::after{content:"";position:absolute;left:10px;right:10px;bottom:5px;height:40px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #e2e8ef;transition:transform .2s ease}
 .list-stack__pile.has-more::before{left:20px;right:20px;bottom:0}
 .list-stack__card{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;padding:12px 14px 13px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #e2e8ef;transition:box-shadow .15s}
@@ -491,7 +491,7 @@
    no outline or shadow to stand apart. */
 @media(max-width:600px){
   .practice-page .practice-page__content .home-preview__group{margin-top:12px!important}
-  html body .practice-page{background:#f4f6f9}
+  /* Nov 23: page stays white. The grey page was for the old white cards; the tinted tiles read on white like desktop. */
   html body .practice-page :is(.practice-card,.studio-status-grid,.studio-data-grid){box-shadow:none!important;border:0!important;background:#fff}
 }
 @media(max-width:600px){
@@ -532,7 +532,7 @@
 /* green hover removed (Nov 14) */
 .practice-page .passages__trend{flex:0 0 auto;display:grid;place-items:center}
 .practice-page .passages__done{margin-top:12px}
-.practice-page .passages__done summary{width:max-content;padding:4px 0;font-size:13px;font-weight:600;color:#6b6d76;cursor:pointer}
+.practice-page .passages__done summary{width:max-content;padding:4px 0;font-size:13px;font-weight:600;color:#6b6d76;cursor:default}
 .practice-page .passages__done[open] summary{margin-bottom:8px}
 /* Touch has no hover: the trash stays visible there. */
 /* Trash asks once: armed, it turns red and stays shown until the second tap or a few seconds pass. */
@@ -720,7 +720,7 @@ html body .practice-page .passages__grid{margin:0;padding:0}
 html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="lilac"]{background:#f2eef8!important}
 html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="pink"]{background:#faf0f6!important}
 html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="sage"]{background:#eef4ec!important}
-html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="blue"]{background:#edf1f7!important}
+html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="blue"]{background:#e8f0fb!important}
 html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="peach"]{background:#fcf0ea!important}
 html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="teal"]{background:#e9f5f4!important}
 html body .practice-page .list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone="butter"]{background:#f9f3e1!important}
@@ -753,9 +753,103 @@ html body .practice-page .routine-suggestions button:is(:hover,.is-active),html 
 /* Nov 20, option B ("still too many colours"): colour lives only in Working on and Tricky bits. The folded
    list stacks, their open cards, the routine and the day panel go home slate. Swappable: delete this block
    to get the tinted stacks back (option A), see TODO.md. */
-html body .practice-page .list-stack.list-stack:not(.is-open) .list-stack__card.list-stack__card[data-tone]{background:#edf1f5!important}
+/* Nov 23: the folded stacks wear their tag tint again (Badinerie should read classical purple); the rest of option B
+   stays slate. */
 html body .practice-page .list-stack:not(.is-open) .list-stack__pile:hover .list-stack__card[data-tone]{filter:brightness(.97)}
 html body .practice-page .list-stack.is-open .list-stack__card.list-stack__card[data-tone]{background:#e2e8ef!important}
 html body .practice-page .list-stack__open .item-card.item-card.working-card[data-tone]{background:#edf1f5}
 html body .practice-page .practice-today__steps.practice-today__steps{background:#edf1f5}
 body .studio-route .practice-page:not(.transfer-page) .studio-day.studio-day{background:#edf1f5}
+
+/* Nov 23 (her note: Start and Add step had different sizes, shapes, borders and hovers). One button for both, and
+   for Pause, Resume and Stop beside Start: a 32px white pill, no shadow or border, 14px/500 ink words, a 14px glyph,
+   and the same hover, one step darker. Start's lift shadow and Add step's lilac hover are gone. */
+html body .practice-page .practice-today :is(.practice-today__actions button,.routine-adder__button):not(#_){display:inline-flex;align-items:center;gap:6px;height:32px!important;min-height:32px;padding:0 14px!important;border:0!important;border-radius:999px!important;background:#fff!important;box-shadow:none!important;color:#292a33!important;font-size:14px!important;font-weight:500!important;transition:background-color .15s ease}
+html body .practice-page .practice-today :is(.practice-today__actions button,.routine-adder__button):not(#_) svg{width:14px;height:14px}
+@media(hover:hover){html body .practice-page .practice-today :is(.practice-today__actions button,.routine-adder__button):not(#_):hover{background:#f4f6f9!important;color:#292a33!important}}
+/* Nov 23 (her note: Routine looked padded differently from Today's practice). Same 12px padding; the difference was
+   the 32px Add step button making Routine's heading row taller, so its title sat about 6px lower. The button now
+   overhangs the title line instead of growing it, and both titles share one line. */
+html body .practice-page .practice-today__steps .practice-card__heading:not(#_){align-items:flex-start;min-height:0}
+html body .practice-page .practice-today__steps .routine-adder__button:not(#_){margin:-6px 0}
+/* Nov 23 ("a blue hover on top of a blue tile"): on a slate tile the white pill rests a little see-through and turns
+   full white on hover, instead of greying toward the tile's own colour. */
+html body .practice-page .practice-today :is(.practice-today__actions button,.routine-adder__button):not(#_):not(#_){background:rgba(255,255,255,.62)!important}
+@media(hover:hover){html body .practice-page .practice-today :is(.practice-today__actions button,.routine-adder__button):not(#_):not(#_):hover{background:#fff!important;color:#292a33!important}}
+/* Nov 23: the Today card's clock row. As a grid, Stop and Pause overflowed their narrow column and covered the time
+   in a narrow card. As a wrapping row, the buttons sit at the right when there is room and drop under the time when
+   there isn't. */
+html body .practice-page .practice-today__clock:not(#_){display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:10px}
+html body .practice-page .practice-today__clock:not(#_)>:is(.practice-today__what,.session-review){flex:0 0 100%}
+html body .practice-page .practice-today__clock:not(#_)>.practice-today__time{flex:1 0 auto}
+html body .practice-page .practice-today__clock:not(#_)>.practice-today__actions{flex:none;margin-left:auto;gap:8px}
+/* The save question sits straight on the slate tile (no white card inside the tile: no boxes in boxes), tighter, with
+   a plain white note field. */
+html body .practice-page .practice-today__clock .session-review:not(#_){margin:4px 0 0;padding:0;border-radius:0;background:none;box-shadow:none;gap:8px}
+html body .practice-page .practice-today__clock .session-review textarea:not(#_){background:#fff}
+/* Nov 23: My Studio's section headings (Working on, Tricky bits, Practice insights) match Want to learn and Recently
+   opened: 16 / 600 instead of 20 / 700, no tight tracking. */
+html body .practice-page .practice-page__content h2.home-preview__group:not(#_){font-size:16px!important;font-weight:600!important;letter-spacing:0!important}
+/* The day's sessions: title, then its minutes, then the trash right after them (COMPONENTS.md: a row action sits after
+   the row's words, not at the far edge). Title at 500, not bold. */
+html body .practice-page .studio-day__list li:not(#_){grid-template-columns:auto auto auto;justify-content:start;column-gap:12px}
+html body .practice-page .studio-day__list .history-day__title{font-weight:500}
+/* Day panel notes (+ Note): the text action sits with the row's words; the field is white like the studio's other
+   fields, no ring; a written note is grey text you tap to change. */
+html body .practice-page .studio-day__list li:not(#_){grid-template-columns:auto auto auto auto}
+html body .practice-page .studio-day__add-note:not(#_){padding:0;height:auto;font-size:13px}
+html body .practice-page .studio-day__note-field{grid-column:1/-1;box-sizing:border-box;width:100%;margin:4px 0 0;padding:8px 12px;border:0;border-radius:10px;background:#fff;font:inherit;font-size:14px;line-height:1.4;color:#292a33;resize:none;field-sizing:content;min-block-size:calc(2lh + 16px)}
+html body .practice-page .studio-day__note-field:focus{outline:none}
+html body .practice-page button.studio-day__note:not(#_){grid-column:1/-1;justify-self:start;padding:0;border:0;background:none;font:inherit;font-size:14px;text-align:left;color:#5a5c63;cursor:default}
+html body .practice-page button.studio-day__note:hover{color:#292a33}
+/* On the slate timer card, Save is the white pill used on tiles (COMPONENTS.md section 6), not a slate one that vanishes. */
+html body .practice-page .practice-today__clock .session-review .recorder-save:not(#_):not(#_){background:rgba(255,255,255,.62)}
+@media(hover:hover){html body .practice-page .practice-today__clock .session-review .recorder-save:not(#_):not(#_):hover{background:#fff}}
+/* Running clock's round icon buttons (PracticeCard, is-icon): 32px circles, same white pill look as Start. */
+html body .practice-page .practice-today .practice-today__actions button.is-icon:not(#_):not(#_){width:32px;min-width:32px;padding:0!important;justify-content:center;gap:0}
+/* Nov 23 tidy ("messy"): the day's sessions line up in columns (name, minutes, note, trash) through subgrid, so the
+   minutes sit in one column instead of trailing each name; no dividers; note and trash show on hover. */
+html body .practice-page .studio-day__list:not(#_){grid-template-columns:max-content max-content 32px 32px;column-gap:16px;row-gap:0;margin-top:10px}
+html body .practice-page .studio-day__list li:not(#_):not(#_){grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:4px 0;border:0}
+html body .practice-page .studio-day__list .studio-day__add-note:not(#_){width:32px;height:32px;padding:0;font-size:0}
+html body .practice-page .studio-day__list li:hover .studio-day__add-note{opacity:1}
+html body .practice-page .studio-day__list :is(.studio-day__note,.studio-day__note-field):not(#_){grid-column:1/-1;margin:0 0 6px}
+/* Nov 23: Add step under the steps, left-aligned: a grey text action; its field opens in the same place, full width,
+   and the suggestions drop from the left. */
+html body .practice-page .routine-adder.routine-adder--below:not(#_){margin:6px 0 0;align-self:flex-start;width:100%}
+html body .practice-page .routine-adder--below .routine-adder__text:not(#_){padding:0;height:auto;font-size:14px}
+html body .practice-page .routine-adder--below .suggest-field{width:min(360px,100%)}
+html body .practice-page .routine-adder--below .routine-suggestions{left:0;right:auto}
+/* Nov 23, one rhythm for My Studio's section headings: about 32px above (from the tiles before) and 10px below
+   (to the first tile). Measured before: above 46 / 18 / 36 / 26, below 10 / 16 / 10 / 10; Want to learn and Recently
+   opened also had a taller 24px line, which added space on both sides of the words. */
+html body .practice-page .list-stack__title:not(#_){line-height:1.15;margin-bottom:10px}
+html body .practice-page .list-stacks:not(#_){margin-top:32px}
+html body .practice-page .working .section-head h2.home-preview__group:not(#_){margin-top:12px}
+html body .practice-page .passages .section-head h2.home-preview__group:not(#_){margin-top:22px}
+html body .practice-page .practice-page__content>h2.home-preview__group:not(#_){margin-top:32px}
+
+/* Day list as a log (Nov 23): start time, what, how long, then note and trash together. */
+html body .practice-page .studio-day__list:not(#_){grid-template-columns:max-content max-content minmax(0,1fr) max-content;column-gap:14px}
+html body .practice-page .studio-day__when{font-size:14px;color:#71747e;font-variant-numeric:tabular-nums;min-width:4.6em}
+html body .practice-page .studio-day__kind{color:#71747e;font-weight:400}
+html body .practice-page .studio-day__length{font-size:14px;color:#45464f;font-variant-numeric:tabular-nums;text-align:right}
+html body .practice-page .studio-day__actions{display:flex;gap:0;margin-left:-8px;justify-self:start}
+html body .practice-page .studio-day__list li:hover .studio-day__delete{opacity:1}
+html body .practice-page .studio-day__total{font-variant-numeric:tabular-nums}
+
+/* Hold trend (Nov 25): one bar per recent session under "You typically hold"; the line is the 10s goal. */
+.hold-trend{position:relative;display:flex;align-items:flex-end;gap:3px;height:28px;margin-top:6px;max-width:180px}
+.hold-trend i{flex:1;max-width:12px;border-radius:2px 2px 0 0;background:#c9d1db}
+.hold-trend i.is-goal{background:#6f9a7c}
+.hold-trend b{position:absolute;left:0;right:0;border-top:1px dashed #9aa6b5}
+/* Phones (Nov 25): "Pitch tendencies" and its note count wrapped into a 2 x 2 block. Title and the test link share
+   the first row; the count drops under the title. */
+@media (max-width:600px){
+  html body .pitch-card .practice-card__heading:not(#_){flex-wrap:wrap;row-gap:2px}
+  html body .pitch-card .practice-card__heading h2:not(#_){white-space:nowrap}
+  html body .pitch-card .pitch-card__meta:not(#_){order:3;flex-basis:100%}
+}
+/* Nov 25: no dividers, and text actions are grey 500 (studio rules). */
+html body .pitch-card__clear:not(#_){border-top:0;padding-top:0}
+html body .pitch-card__clear button:not(#_){font-weight:500}

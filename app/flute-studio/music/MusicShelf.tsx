@@ -74,7 +74,7 @@ export default function MusicShelf({items,zh,focus,filtered}:{items:MusicItem[];
         onDrop={event=>drop(status,event)}>
         <h2 className="music-shelf__head"><i className="status-dot" data-tone={STATUS_TONES[status]} aria-hidden="true"/>{STATUS_LABELS[status][zh?"zh":"en"]}<span key={columns[status].length}>{columns[status].length}</span></h2>
         <div className="music-shelf__cards">
-          {columns[status].map(item=><ShelfCard key={item.id} item={item} zh={zh} arrived={fresh[item.id]===status?status:undefined}
+          {columns[status].map((item,i)=><ShelfCard key={item.id} item={item} tone={CLOTH[(i*3+(status==='working'?1:status==='learned'?2:0))%CLOTH.length]} zh={zh} arrived={fresh[item.id]===status?status:undefined}
             dragging={dragging===item.id} onDrag={setDragging}/>)}
           {/* An empty shelf says so in a quiet printed line; it is also where a dragged cover can land. */}
           {!columns[status].length&&<p className="music-shelf__empty">{zh?"还没有曲目":"Nothing here yet"}</p>}
@@ -84,7 +84,10 @@ export default function MusicShelf({items,zh,focus,filtered}:{items:MusicItem[];
   </>;
 }
 
-function ShelfCard({item,zh,arrived,dragging,onDrag}:{item:MusicItem;zh:boolean;arrived?:MusicStatus;dragging:boolean;onDrag:(id:string|null)=>void}){
+/** Cloth colours stepped three at a time, so books standing side by side never share one. */
+const CLOTH=["lilac","pink","sage","blue","peach","teal","butter","periwinkle"] as const;
+
+function ShelfCard({item,tone,zh,arrived,dragging,onDrag}:{item:MusicItem;tone:string;zh:boolean;arrived?:MusicStatus;dragging:boolean;onDrag:(id:string|null)=>void}){
   const exercise=item.exercise;
   const title=exercise&&zh?exercise.zhTitle:pieceTitle(item,zh);
   const detail=composerName(item.composer,zh);
@@ -95,7 +98,9 @@ function ShelfCard({item,zh,arrived,dragging,onDrag}:{item:MusicItem;zh:boolean;
     {detail&&<small>{detail}</small>}
     {item.bookCount?<BookProgress id={item.id} count={item.bookCount} zh={zh}/>:null}
   </>;
-  return <article className={className} draggable={!!item.viewerPath}
+  // Each book its own cloth, like a real shelf (Nov 23), by its place on the shelf so neighbours always differ.
+  // Colouring by tag left a shelf of classical pieces all one lilac; by id, colours clustered.
+  return <article className={className} data-tone={tone} draggable={!!item.viewerPath}
     onDragStart={event=>{event.dataTransfer.setData("text/x-cookie-piece",item.id);event.dataTransfer.effectAllowed="move";onDrag(item.id)}}
     onDragEnd={()=>onDrag(null)}>
     {item.viewerPath?<Link className="music-shelf__main" href={item.viewerPath} draggable={false}>{body}</Link>:<span className="music-shelf__main">{body}</span>}

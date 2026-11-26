@@ -123,7 +123,8 @@ html body .studio-page:has(.emb) { padding-bottom: 24px; } /* studio-page.css gi
    the panel under it, and the model takes the height that is left. ---------- */
 @media (max-width: 760px) {
   /* studio-page.css draws the title on every page; hidden here only. */
-  html body .studio-page:has(.emb) .studio-page__head { display: none; }
+  /* Out of sight on phones but still the page's heading for screen readers (Nov 26; display:none left no h1). */
+  html body .studio-page:has(.emb) .studio-page__head { position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0 }
   html body .studio-page:has(.emb) { padding-top: 12px; }
   .emb-views { margin-bottom: 12px; }
   .emb .workbench__surface { grid-template-columns: 1fr; }
@@ -170,3 +171,13 @@ html body .studio-page:has(.emb) { padding-bottom: 24px; } /* studio-page.css gi
 @media (prefers-reduced-motion: reduce) {
   .emb .emb-registers button { transition: none; }
 }
+/* Nov 23: a bigger staff beside the note name. */
+.emb .emb-staff{width:140px}
+@media (max-width:900px){.emb .emb-staff{width:104px}}
+@media (max-width:520px){.emb .emb-staff{width:88px}}
+/* Nov 23: the left column was much taller than the parts list beside it. Less space between Register and the note
+   (the two blocks' paddings stacked to 32px), a tighter note block, and the empty band under the staff trimmed (the
+   staff box reserves room for low ledger lines; B3 needs far less than it keeps). */
+.emb .emb-block:not(.emb-block--side):first-child { padding-bottom: 6px; }
+.emb .emb-note-block { padding-top: 6px; gap: 4px; }
+.emb .emb-note-block .emb-staff { margin-bottom: -14px; }

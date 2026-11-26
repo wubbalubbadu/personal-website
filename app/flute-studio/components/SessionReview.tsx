@@ -2,28 +2,32 @@
 import {useState} from "react";
 import {usePendingSessions,savePending,discardPending} from "../lib/practiceClock";
 
-const minutes=(seconds:number,zh:boolean)=>{const m=Math.floor(seconds/60),s=seconds%60;return zh?(m?`${m} 分 ${s} 秒`:`${s} 秒`):(m?`${m} min ${s} s`:`${s} s`)};
+const minutes=(total:number,zh:boolean)=>{const seconds=Math.round(total),m=Math.floor(seconds/60),s=seconds%60;return zh?(m?`${m} 分 ${s} 秒`:`${s} 秒`):(m?`${m} min ${s} s`:`${s} s`)};
 
 /**
- * "Save this practice?" for a finished stretch of the practice clock: what it was, how long, a note if you want one,
- * then Save (into your practice log) or Discard. Shows the oldest one waiting; more follow one by one. The inside of
- * a panel: the top bar shows it in the recorder's floating panel, My Studio inside the practice card.
+ * A finished stretch of the practice clock, waiting: its name in one field (type to rename it: "Long tones", "Syrinx
+ * opening"), the time beside it, then Discard or Save into your practice log. Nov 23: no note field and no separate
+ * rows ("a billion texts"); a note is added afterwards from the day in My Studio (+ Note). Shows the oldest one
+ * waiting; more follow one by one. The top bar shows it in the recorder's floating panel, My Studio in the timer card.
  */
 export function SessionReview({zh}:{zh:boolean}){
   const pending=usePendingSessions(),session=pending[0];
-  const [note,setNote]=useState(""),[forId,setForId]=useState<string|null>(null);
-  // The note belongs to the session it was written for; a new one starts empty.
-  const text=forId===session?.id?note:"";
+  const [name,setName]=useState(""),[forId,setForId]=useState<string|null>(null);
   if(!session)return null;
-  const done=()=>{setNote("");setForId(null)};
-  return <div className="session-review">
-    <header><span>{zh?"保存这次练习？":"Save this practice?"}</span>{pending.length>1&&<small>{zh?`还有 ${pending.length-1} 个`:`${pending.length-1} more`}</small>}</header>
-    <p className="session-review__what"><b>{session.title}</b><span>{minutes(session.durationSeconds,zh)}</span></p>
-    <textarea value={text} onChange={e=>{setForId(session.id);setNote(e.target.value)}} rows={3}
-      placeholder={zh?"写点感受（可不填）：哪里顺了，哪里还要练？":"A note, if you like: what went well, what needs work?"} aria-label={zh?"练习笔记":"Practice note"}/>
+  // The name typed belongs to the session it was typed for; the next one starts from its own name.
+  const typed=forId===session.id?name:null;
+  const clockName=session.title==="Practice"?"":session.title;
+  const save=()=>{savePending(session.id,"",typed??clockName);setForId(null)};
+  return <div className="session-review session-review--line">
+    <label className="session-review__name">
+      <input value={typed??clockName} onChange={event=>{setForId(session.id);setName(event.target.value)}} onKeyDown={event=>{if(event.key==="Enter")save()}}
+        placeholder={zh?"练了什么？":"What did you practise?"} aria-label={zh?"这次练习的名字":"Name this practice"}/>
+      <span>{minutes(session.durationSeconds,zh)}</span>
+    </label>
+    {pending.length>1&&<small className="session-review__more">{zh?`还有 ${pending.length-1} 个`:`${pending.length-1} more`}</small>}
     <div className="recorder-actions">
-      <button type="button" className="recorder-delete" onClick={()=>{discardPending(session.id);done()}}>{zh?"不保存":"Discard"}</button>
-      <button type="button" className="recorder-save" onClick={()=>{savePending(session.id,text);done()}}>{zh?"保存":"Save"}</button>
+      <button type="button" className="recorder-delete" onClick={()=>{discardPending(session.id);setForId(null)}}>{zh?"不保存":"Discard"}</button>
+      <button type="button" className="recorder-save" onClick={save}>{zh?"保存":"Save"}</button>
     </div>
   </div>;
 }

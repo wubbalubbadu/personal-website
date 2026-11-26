@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import {useEffect,useState,useSyncExternalStore} from "react";
+import {useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {PracticeIcon} from "../components/PracticeIcon";
+import {removeKeepingFocus} from "../lib/focusTrap";
 import {usePracticeClock,clockTimes,formatClock,startClock,resumeClock,pauseClock,switchClock,stopClock,type ClockTarget} from "../lib/practiceClock";
 import {SuggestField,type SuggestItem} from "./SuggestField";
 import {SessionReview} from "../components/SessionReview";
@@ -14,7 +15,7 @@ import {SessionReview} from "../components/SessionReview";
  *
  * The clock is saved as it runs, so leaving the page or reloading does not lose the time.
  */
-import {type RoutineItem,practiceDay,migrateRoutine,routineForDay,sessionsKey} from "../practice-data";
+import {type RoutineItem,practiceDay,migrateRoutine,parseSessions,routineForDay,sessionsKey} from "../practice-data";
 import {routineText} from "../routine-text";
 export type {RoutineItem} from "../practice-data";
 const sessionSnapshot=()=>{try{return localStorage.getItem(sessionsKey)??"[]"}catch{return "[]"}};
@@ -36,6 +37,9 @@ export function PracticeCard({routine:storedRoutine,zh,findable,lookup,onRoutine
   const [now,setNow]=useState(0),[input,setInput]=useState("");
   // "Add step" is a button; pressing it swaps in the field (and its picker) until a step is added or you leave it.
   const [adding,setAdding]=useState(false);
+  // After adding a step or pressing Escape, focus goes back to "+ Add step" as it reappears (Nov 26); leaving by a click
+  // elsewhere keeps focus where the click put it.
+  const backToAdder=useRef(false);
   // A step you tapped: the clock times it next (or switches to it now), so the list never has to go in order.
   const [picked,setPicked]=useState<string|null>(null);
   useEffect(()=>{
@@ -45,7 +49,7 @@ export function PracticeCard({routine:storedRoutine,zh,findable,lookup,onRoutine
   },[live?.running]);
   const today=practiceDay(now);
   const sessions=useSyncExternalStore(subscribeSessions,sessionSnapshot,()=>"[]");
-  let savedSessions=[];try{const parsed=JSON.parse(sessions);if(Array.isArray(parsed))savedSessions=parsed}catch{/* Ignore a damaged log. */}
+  const savedSessions=parseSessions(sessions);
   const routine=routineForDay(storedRoutine,savedSessions,today);
   useEffect(()=>{if(now&&storedRoutine.some(item=>"done" in item))onRoutine(migrateRoutine(storedRoutine,practiceDay(now)))},[storedRoutine,onRoutine,now]);
   const fallback=zh?"练习":"Practice";
@@ -88,7 +92,7 @@ export function PracticeCard({routine:storedRoutine,zh,findable,lookup,onRoutine
     if(live&&timingStep&&item.id===timingStep.id){next();return}
     onRoutine(routine.map(step=>step.id===item.id?{...step,doneOn:step.doneOn===today?undefined:today}:step));
   }
-  const add=(step:RoutineItem)=>{onRoutine([...routine,step]);setInput("");setAdding(false)};
+  const add=(step:RoutineItem)=>{onRoutine([...routine,step]);setInput("");backToAdder.current=true;setAdding(false)};
   const allDone=routine.length>0&&current<0;
 
   return <section id="today" className="practice-card practice-today" aria-labelledby="today-title">
@@ -111,10 +115,14 @@ export function PracticeCard({routine:storedRoutine,zh,findable,lookup,onRoutine
           by you (or by a logged session), never by the clock: you can pause, do something else, and come back. */}
       <div className="practice-today__actions">
         {/* Stop only once there is something to stop, and on the left, so play/pause never moves under your finger. */}
-        {live&&<button type="button" onClick={finish}><span>{zh?"结束":"Stop"}</span><PracticeIcon name="stop"/></button>}
+        {/* Nov 23: once the clock is going, Stop and Pause/Resume are round icon buttons (named by tooltip), so they fit
+            beside the time and the card doesn't jump taller. Start, before anything runs, keeps its word. */}
+        {live&&<button type="button" className="is-icon has-tip" data-tip={zh?"结束":"Stop"} aria-label={zh?"结束":"Stop"} onClick={finish}><PracticeIcon name="stop"/></button>}
         {live?.running
-          ?<button type="button" onClick={pauseClock}><span>{labels.pause}</span><PracticeIcon name="pause"/></button>
-          :<button type="button" onClick={start}><span>{live?labels.resume:labels.start}</span><PracticeIcon name="play"/></button>}
+          ?<button type="button" className="is-icon has-tip" data-tip={labels.pause} aria-label={labels.pause} onClick={pauseClock}><PracticeIcon name="pause"/></button>
+          :live
+            ?<button type="button" className="is-icon has-tip" data-tip={labels.resume} aria-label={labels.resume} onClick={start}><PracticeIcon name="play"/></button>
+            :<button type="button" onClick={start}><span>{labels.start}</span><PracticeIcon name="play"/></button>}
       </div>
       {/* A finished stretch asks here whether to save it (with a note) before it goes in your log. */}
       <SessionReview zh={zh}/>
@@ -123,11 +131,6 @@ export function PracticeCard({routine:storedRoutine,zh,findable,lookup,onRoutine
       <div className="practice-card__heading">
         <h3>{zh?"练习清单":"Routine"}</h3>
         {routine.length>0&&<span className="routine-count">{zh?`${routine.filter(item=>item.doneOn===today).length} / ${routine.length}`:`${routine.filter(item=>item.doneOn===today).length} of ${routine.length}`}</span>}
-        {/* Add is a real button in the tile's header, never a line of the list (Nov 14). It turns into the field. */}
-        <span className="routine-adder">{adding
-          ?<SuggestField id="routine" items={findable} value={input} onChange={setInput} onText={text=>add({id:crypto.randomUUID(),text})} onPick={item=>add({id:crypto.randomUUID(),text:item.title,ref:item.id})}
-            placeholder={zh?"输入，或选练习和曲目":"Type, or pick an exercise or piece"} label={labels.addAria} submitLabel={zh?"添加":"Add"} focusOnOpen onLeave={()=>setAdding(false)}/>
-          :<button type="button" className="routine-adder__button" onClick={()=>setAdding(true)}><PracticeIcon name="plus"/>{zh?"添加步骤":"Add step"}</button>}</span>
       </div>
       {/* A numbered list, like a printed programme: the number ticks the step (a done step is struck through), and
           Open and remove sit right after the name. */}
@@ -140,10 +143,16 @@ export function PracticeCard({routine:storedRoutine,zh,findable,lookup,onRoutine
           </label>
           <button type="button" className="routine-list__text" onClick={()=>tapLine(item)}>{routineText(item,zh)}</button>
           {path&&<Link className="routine-list__open" href={path}>{zh?"打开":"Open"}</Link>}
-          <button type="button" aria-label={labels.remove(item.text)} className="routine-delete" onClick={()=>onRoutine(routine.filter(step=>step.id!==item.id))}><PracticeIcon name="delete"/></button>
+          <button type="button" aria-label={labels.remove(item.text)} className="routine-delete routine-delete--step" onClick={event=>removeKeepingFocus(".routine-delete--step",event.currentTarget,()=>onRoutine(routine.filter(step=>step.id!==item.id)))}><PracticeIcon name="delete"/></button>
         </li>;
       })}</ol>
-      {routine.length===0&&<p className="routine-empty">{zh?"还没有步骤。添加今天想练的内容。":"No steps yet. Add what you want to play today."}</p>}
+      {/* Empty routine: no filler sentence (Nov 23); + Add step below says what to do. */}
+      {/* Nov 23: Add step sits under the steps as a grey text action (a pill in the header never looked as white as Start).
+          Still not a numbered line of the list (Nov 14). It turns into the field right here. */}
+      <div className="routine-adder routine-adder--below">{adding
+          ?<SuggestField id="routine" items={findable} value={input} onChange={setInput} onText={text=>add({id:crypto.randomUUID(),text})} onPick={item=>add({id:crypto.randomUUID(),text:item.title,ref:item.id})}
+            placeholder={zh?"输入，或选练习和曲目":"Type, or pick an exercise or piece"} label={labels.addAria} submitLabel={zh?"添加":"Add"} focusOnOpen onLeave={how=>{backToAdder.current=how==="escape";setAdding(false)}}/>
+          :<button type="button" className="text-action routine-adder__text" ref={button=>{if(button&&backToAdder.current){backToAdder.current=false;button.focus()}}} onClick={()=>setAdding(true)}>{zh?"+ 添加步骤":"+ Add step"}</button>}</div>
     </div>
   </section>;
 }

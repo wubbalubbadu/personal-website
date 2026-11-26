@@ -2,9 +2,11 @@
 
 import {useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {useLanguage} from "../i18n/LanguageContext";
+import {localDay} from "../lib/deadlines";
 import {apply,collect,decode,describe,drawingSize,encode,markBackedUp,removeStored,storageReport,type DecodeError,type Snapshot} from "../lib/transfer";
-import {musicLibrary} from "../../../content/music-library";
+import {fullTitle,musicLibrary} from "../../../content/music-library";
 import {PracticeIcon} from "../components/PracticeIcon";
+import {removeKeepingFocus} from "../lib/focusTrap";
 import {ChevronIcon} from "../components/HeaderIcons";
 import {clearHistoryMonth,historyMonths,monthLabel,monthSummary,type HistoryKind,type HistoryMonth} from "../lib/historyMonths";
 import "../practice/practice-page.css";
@@ -27,6 +29,7 @@ export default function TransferPage(){
   const [text,setText]=useState("");
   const [incoming,setIncoming]=useState<Snapshot|DecodeError|null>(null);
   const [confirming,setConfirming]=useState(false);
+  const [applyFailed,setApplyFailed]=useState(false);
   const fileInput=useRef<HTMLInputElement>(null);
 
   const makeCode=()=>encode(collect(withDrawings));
@@ -45,7 +48,7 @@ export default function TransferPage(){
   }
   async function sendFile(){
     try{
-      const file=new File([await makeCode()],`cookie-flute-studio-${new Date().toISOString().slice(0,10)}.txt`,{type:"text/plain"});
+      const file=new File([await makeCode()],`cookie-flute-studio-${localDay()}.txt`,{type:"text/plain"});
       // Phones get the share sheet (AirDrop, Quick Share, Messages, Drive...);
       // anything without one downloads the file.
       if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});setSent("shared");markBackedUp();return}
@@ -66,14 +69,14 @@ export default function TransferPage(){
   async function openFile(file:File|undefined){if(file)await read(await file.text())}
   function replace(){
     if(typeof incoming!=="object"||!incoming)return;
-    apply(incoming);
+    try{apply(incoming)}catch{setApplyFailed(true);return}
     // Every page reads storage when it loads, so a reload is the simplest way
     // for all of them to pick up what just arrived.
     location.reload();
   }
 
   const snapshot=typeof incoming==="object"?incoming:null;
-  const when=snapshot?new Date(snapshot.at).toLocaleString(zh?"zh-CN":undefined,{month:"long",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+  const when=snapshot?new Date(snapshot.at).toLocaleString(zh?"zh-CN":"en-US",{month:"long",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
   const sentNote={
     copied:zh?"已复制。在另一台设备上打开这个页面，粘贴到右边。":"Copied. Open this page on your other device and paste it under Receive.",
     shared:zh?"已发送。在另一台设备上打开这个页面，选择这个文件。":"Sent. Open this page on your other device and open the file there.",
@@ -119,6 +122,7 @@ export default function TransferPage(){
           <input ref={fileInput} type="file" accept=".txt,text/plain" hidden onChange={event=>{openFile(event.target.files?.[0]);event.target.value=""}}/>
 
           {incoming==="not-a-code"&&<p className="transfer-card__note is-error" role="status">{zh?"这不是 Cookie 长笛工作室的代码。":"This isn't a Cookie Flute Studio code."}</p>}
+          {applyFailed&&<p className="transfer-card__note is-error" role="status">{zh?"这台设备的存储空间不够，什么都没有改。先在下面的“这台设备上保存的内容”里删掉一些旧数据再试。":"This device ran out of room, so nothing was changed. Free some space under Stored on this device below, then try again."}</p>}
           {incoming==="damaged"&&<p className="transfer-card__note is-error" role="status">{zh?"代码不完整。重新复制整段再试。":"Part of the code is missing. Copy all of it again and paste."}</p>}
           {snapshot&&<div className="transfer-card__found">
             <p><b>{zh?`${when} 生成的代码`:`Code made ${when}`}</b></p>
@@ -146,6 +150,8 @@ export default function TransferPage(){
 function scoreTitle(scoreId:string,zh:boolean){
   if(scoreId.startsWith("scale-book"))return zh?"音阶练习":"Scale Studio";
   const item=musicLibrary.filter(entry=>scoreId===entry.id||scoreId.startsWith(`${entry.id}:`)).sort((a,b)=>b.id.length-a.id.length)[0];
+  // A book piece is named with its book, never "No. 1" alone (fullTitle); no composer line here, so its surname leads.
+  if(item?.book)return fullTitle(item,zh,true);
   return item?(zh?item.zhTitle??item.title:item.title):scoreId;
 }
 
@@ -171,11 +177,11 @@ function StoredOnDevice({zh}:{zh:boolean}){
     return <li key={id}>
       <div className="storage-row"><span><b>{name}</b><small>{what}</small></span>
         <button type="button" className={armed===id?"storage-row__delete is-armed":"storage-row__delete"} aria-label={armed===id?(zh?`再点一次删除${name}的 ${what}`:`Tap again to delete ${what} from ${name}`):(zh?`删除${name}`:`Delete ${name}`)}
-          onClick={()=>{if(armed!==id){setArmed(id);return}clearHistoryMonth(kind,row.month);setArmed(null);setVersion(v=>v+1)}}>{armed===id&&<span>{zh?"再点一次删除":"Tap again to delete"}</span>}<PracticeIcon name="delete"/></button>
+          onClick={event=>{if(armed!==id){setArmed(id);return}removeKeepingFocus(".storage-row__delete",event.currentTarget,()=>{clearHistoryMonth(kind,row.month);setArmed(null);setVersion(v=>v+1)})}}>{armed===id&&<span>{zh?"再点一次删除":"Tap again to delete"}</span>}<PracticeIcon name="delete"/></button>
       </div>
       {armed===id&&<p className="storage-row__confirm" role="status">{zh?`将从这台设备删除${name}的 ${what}。其他内容都不受影响。`:`Deletes ${what} from ${name} on this device. Nothing else changes.`}</p>}
     </li>})}</ul>;
-  const trash=(id:string,label:string,keys:string[])=><button type="button" className={armed===id?"storage-row__delete is-armed":"storage-row__delete"} aria-label={armed===id?(zh?`再点一次删除 ${label}`:`Tap again to delete ${label}`):(zh?`删除 ${label}`:`Delete ${label}`)} onClick={()=>{if(armed!==id){setArmed(id);return}removeStored(keys);setArmed(null);setVersion(v=>v+1)}}>{armed===id&&<span>{zh?"再点一次删除":"Tap again to delete"}</span>}<PracticeIcon name="delete"/></button>;
+  const trash=(id:string,label:string,keys:string[])=><button type="button" className={armed===id?"storage-row__delete is-armed":"storage-row__delete"} aria-label={armed===id?(zh?`再点一次删除 ${label}`:`Tap again to delete ${label}`):(zh?`删除 ${label}`:`Delete ${label}`)} onClick={event=>{if(armed!==id){setArmed(id);return}removeKeepingFocus(".storage-row__delete",event.currentTarget,()=>{removeStored(keys);setArmed(null);setVersion(v=>v+1)})}}>{armed===id&&<span>{zh?"再点一次删除":"Tap again to delete"}</span>}<PracticeIcon name="delete"/></button>;
   return <section className="practice-card transfer-card storage-card" aria-labelledby="stored-title">
     <h2 id="stored-title">{zh?"这台设备上保存的内容":"Stored on this device"}</h2>
     <p className="transfer-card__hint">{zh?"删除只影响这台设备。想保留的话，先用上面的方法发送一份。":"Deleting only affects this device. To keep a copy, send it first with the card above."}</p>

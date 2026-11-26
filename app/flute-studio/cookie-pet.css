@@ -3,14 +3,14 @@
 .cookie-pomodoro{position:absolute;right:9px;bottom:72px;width:220px;background:rgba(255,255,255,.97);border:1px solid #dedfd9;border-radius:20px;box-shadow:0 14px 38px rgba(41,42,51,.17);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:16px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,Arial,sans-serif;color:#292a33;animation:cookiePomodoroReveal .18s ease-out both}
 .cookie-pomodoro>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .cookie-pomodoro>header strong{font-size:14px;font-weight:700;letter-spacing:-.01em}
-.cookie-pomodoro>header button{width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:#8b8d94;font-size:17px;line-height:1;cursor:pointer}
+.cookie-pomodoro>header button{width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:#8b8d94;font-size:17px;line-height:1;cursor:default}
 .cookie-pomodoro>header button:hover{background:#f4f6f9;color:#292a33}
 .cookie-pomodoro-clock{margin:12px 0 0;font-size:40px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:center}
 .cookie-pomodoro-duration{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
 /* The minutes are the studio Stepper; the value keeps room for "120 min". */
 .cookie-pomodoro-duration .stepper__value{min-width:52px}
 .cookie-pomodoro-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.cookie-pomodoro-actions button{height:40px;border-radius:12px;border:0;display:grid;place-items:center;cursor:pointer}
+.cookie-pomodoro-actions button{height:40px;border-radius:12px;border:0;display:grid;place-items:center;cursor:default}
 .cookie-pomodoro-reset{background:#edf1f5;color:#5a5c63}
 .cookie-pomodoro-reset:hover{background:#e2e8ef}
 .cookie-pomodoro-primary{background:#678956;color:white}
@@ -20,7 +20,7 @@
 @media(prefers-reduced-motion:reduce){.cookie-pomodoro{animation:none}}
 .cookie-pet-wrap.is-lesson-companion{display:block}.is-lesson-companion .cookie-pet-bubble{max-width:min(260px,60vw);font-size:14px;font-weight:400;line-height:1.45}.cookie-pet-wrap:has(.cookie-pet:active) .cookie-pet{animation:none}
 .cookie-pet-wrap.is-docked{position:relative;inset:auto!important;display:flex;align-items:center;gap:16px;width:min(100%,620px);height:auto;z-index:2;touch-action:auto}.is-docked .cookie-pet{flex:0 0 60px;order:0;touch-action:none}.is-docked .cookie-pet-bubble{position:relative;inset:auto!important;order:1;max-width:none;width:auto;box-shadow:none;font-size:16px;line-height:1.45;font-weight:400;padding:12px 16px;text-wrap:pretty}.is-docked .cookie-pet-bubble:after{display:none}
-.is-docked .cookie-pet{cursor:pointer;touch-action:manipulation}.is-docked .cookie-pet:active{cursor:pointer;transform:scale(.95)}
+.is-docked .cookie-pet{cursor:default;touch-action:manipulation}.is-docked .cookie-pet:active{cursor:default;transform:scale(.95)}
 .cookie-pet.expression-1 .eye{height:2px;border-radius:3px;top:30px}.cookie-pet.expression-1 .smile{width:14px;left:23px;border-bottom-width:3px}
 .cookie-pet.expression-2 .eye.left{height:2px;border-radius:3px;transform:rotate(12deg)}.cookie-pet.expression-2 .smile{border-bottom:0;border-top:2px solid #292a33;border-radius:9px 9px 0 0;top:39px}
 .lesson-talk:has(.measure-answers) .cookie-pet .eye{width:5px;height:7px;top:27px}.lesson-talk:has(.measure-answers) .cookie-pet .smile{width:7px;left:27px}

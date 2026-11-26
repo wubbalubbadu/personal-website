@@ -16,17 +16,31 @@ export type BookProgress={last?:number;opened:number[];done:number[]};
 const KEY="cookie:book-progress:v1";
 const EVENT="cookie:book-progress";
 
-function readAll():Record<string,Partial<BookProgress>>{
-  try{const value=JSON.parse(localStorage.getItem(KEY)||"{}");return value&&typeof value==="object"?value:{}}catch{return {}}
+const isNumber=(value:unknown):value is number=>Number.isInteger(value)&&(value as number)>0;
+const numbers=(value:unknown)=>Array.isArray(value)?[...new Set(value.filter(isNumber))]:[];
+/** One book's entry with only whole piece numbers kept, so a damaged entry cannot crash the reader or the book page. */
+export function cleanBookEntry(entry:unknown):BookProgress{
+  if(!entry||typeof entry!=="object"||Array.isArray(entry))return {opened:[],done:[]};
+  const {last,opened,done}=entry as Record<string,unknown>;
+  return {...(isNumber(last)?{last}:{}),opened:numbers(opened),done:numbers(done)};
 }
-function writeAll(value:Record<string,Partial<BookProgress>>){
+/** Every book. Unreadable text starts over (decided earlier: progress is easy to rebuild, a crash is not). */
+export function parseBookProgress(text:string|null):Record<string,BookProgress>{
+  let value:unknown;
+  try{value=JSON.parse(text||"{}")}catch{return {}}
+  if(!value||typeof value!=="object"||Array.isArray(value))return {};
+  return Object.fromEntries(Object.entries(value).map(([id,entry])=>[id,cleanBookEntry(entry)]));
+}
+function readAll():Record<string,BookProgress>{
+  try{return parseBookProgress(localStorage.getItem(KEY))}catch{return {}}
+}
+function writeAll(value:Record<string,BookProgress>){
   try{localStorage.setItem(KEY,JSON.stringify(value))}catch{/* storage may be disabled */}
   window.dispatchEvent(new Event(EVENT));
 }
 function update(bookId:string,change:(current:BookProgress)=>BookProgress){
   const all=readAll();
-  const current=all[bookId]??{};
-  all[bookId]=change({last:current.last,opened:current.opened??[],done:current.done??[]});
+  all[bookId]=change(all[bookId]??{opened:[],done:[]});
   writeAll(all);
 }
 
@@ -47,5 +61,5 @@ const EMPTY:BookProgress={opened:[],done:[]};
 export function useBookProgress(bookId:string):BookProgress{
   const raw=useSyncExternalStore(subscribe,()=>{try{return localStorage.getItem(KEY)}catch{return null}},()=>null);
   if(!raw)return EMPTY;
-  try{const entry=JSON.parse(raw)?.[bookId];return entry?{opened:[],done:[],...entry}:EMPTY}catch{return EMPTY}
+  return parseBookProgress(raw)[bookId]??EMPTY;
 }

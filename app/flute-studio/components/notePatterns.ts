@@ -62,10 +62,6 @@ export function articulationPresetSelection(id: ArticulationPresetId): Articulat
   }
 }
 
-/** Compact, stable string for use as a React key / storage-id suffix. */
-export function serializeArticulationSelection(selection: ArticulationSelection): string {
-  return selection.kind === "whole" ? `whole-${selection.mode}` : `groups-${selection.groups.map(g => `${g.size}${g.mode.slice(0, 2)}`).join("_")}`;
-}
 
 export function selectionsEqual(a: ArticulationSelection, b: ArticulationSelection): boolean {
   if (a.kind !== b.kind) return false;
@@ -130,6 +126,3 @@ export function resolveSyllable(mode: ArticulationMode, tongueIndex: number, sch
   return isT ? "T" : "K";
 }
 
-export function serializeSyllableScheme(scheme: SyllableScheme): string {
-  return scheme.mode === "alternate" ? `alt-${scheme.startLetter}` : scheme.mode;
-}

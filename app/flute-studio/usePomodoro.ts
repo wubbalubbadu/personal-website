@@ -2,7 +2,8 @@
 
 import {useEffect,useRef,useState} from "react";
 import {useLanguage} from "./i18n/LanguageContext";
-import {sessionsKey,readSessions,type PracticeSession} from "./practice-data";
+import {sessionsKey,readSessions,writeSessions,type PracticeSession} from "./practice-data";
+import {storedReadable} from "./lib/storeGuard";
 
 export type PomodoroMode="focus"|"break";
 /** What a focus round is for: a name you typed, or a piece or exercise you picked (its library id). Logged with the session. */
@@ -15,7 +16,7 @@ const roundsKey="cookie:pomodoro-rounds";
 const focusMinutesKey="cookie:pomodoro-focus-minutes";
 
 function todayKey(){return new Date().toDateString()}
-function readRounds(){try{const saved=JSON.parse(localStorage.getItem(roundsKey)??"null");return saved&&saved.date===todayKey()?saved.count as number:0}catch{return 0}}
+function readRounds(){try{const saved=JSON.parse(localStorage.getItem(roundsKey)??"null");return saved&&saved.date===todayKey()&&Number.isInteger(saved.count)&&saved.count>=0?saved.count as number:0}catch{return 0}}
 function readFocusMinutes(){const saved=Number(localStorage.getItem(focusMinutesKey));return saved>=MIN_FOCUS_MINUTES&&saved<=MAX_FOCUS_MINUTES?saved:25}
 export function formatClock(seconds:number){const m=Math.floor(seconds/60),s=seconds%60;return `${m}:${String(s).padStart(2,"0")}`}
 
@@ -57,7 +58,8 @@ export function usePomodoro(){
       reflection:"",
     };
     const sessions=[session,...readSessions()];
-    localStorage.setItem(sessionsKey,JSON.stringify(sessions));
+    // A full device must not stop the timer moving on to the break (Nov 26).
+    if(storedReadable(sessionsKey,"list"))try{writeSessions(sessions)}catch{/* Storage full or disabled. */}
     window.dispatchEvent(new Event("cookie:practice-updated"));
   }
 
@@ -68,7 +70,7 @@ export function usePomodoro(){
       logFocusSession(focusMinutes*60);
       const next=rounds+1;
       setRounds(next);
-      localStorage.setItem(roundsKey,JSON.stringify({date:todayKey(),count:next}));
+      try{localStorage.setItem(roundsKey,JSON.stringify({date:todayKey(),count:next}))}catch{/* Storage full or disabled. */}
       setMode("break");
       setRemaining(BREAK_SECONDS);
       showMessage(t.pomodoro.focusDone);
@@ -109,7 +111,7 @@ export function usePomodoro(){
   function adjustFocusMinutes(delta:number){
     const next=Math.max(MIN_FOCUS_MINUTES,Math.min(MAX_FOCUS_MINUTES,focusMinutes+delta));
     setFocusMinutes(next);
-    localStorage.setItem(focusMinutesKey,String(next));
+    try{localStorage.setItem(focusMinutesKey,String(next))}catch{/* Storage full or disabled. */}
     if(mode==="focus"&&!running)setRemaining(next*60);
   }
 

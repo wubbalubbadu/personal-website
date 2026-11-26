@@ -1,5 +1,5 @@
 "use client";
-import {SCALE_TEMPO_KEY,scaleTrackingId,scaleTrackedTempo} from "./scale-tracking";
+import {SCALE_TEMPO_KEY,parseScaleTempos,scaleTrackingId,scaleTrackedTempo} from "./scale-tracking";
 import {ScaleTemposPanel} from "../../components/ScaleTemposPanel";
 import {ScoreTempoMarks as ScaleTempoMarks} from "../../components/ScoreTempoMarks";
 import {musicLibrary} from "../../../../content/music-library";
@@ -9,12 +9,13 @@ import {ReaderPopover} from "../../components/ReaderPopover";
 import {KeySelection} from "../../components/KeySelection";
 import {usePracticeTempoMarks} from "../../lib/practiceTempoMarks";
 import {PracticeIcon,SpectrumDef} from "../../components/PracticeIcon";
+import {removeKeepingFocus} from "../../lib/focusTrap";
 import {useEffect,useRef,useState} from "react";
 import {useLanguage} from "../../i18n/LanguageContext";
 import {usePracticeAudio} from "../../PracticeAudio";
 import {PRACTISING_EVENT} from "../../lib/readerActivity";
 
-import {groupsApply,scaleGroupings,type ScaleGroupSize,keySignatureNotes,DEFAULT_SCALE_SPAN,SCALE_HIGHEST_MIDI,SCALE_LOWEST_MIDI,SCALE_OCTAVES,SCALE_PITCH_CLASSES,midiForNote,octaveOfMidi,pitchClassOfMidi,scaleNoteName,type ScaleSpan,keyForType,majorKeys,ranges,scaleBookMusicXML,scaleForms,scaleNotes,scaleTypes,typeById,type MajorKey,type ScaleBlock,type ScaleEnding,type ScaleFormId,type ScaleRange,type ScaleStart,type ScaleTypeId} from "./scale-score";
+import {groupsApply,scaleGroupings,type ScaleGroupSize,keySignatureNotes,DEFAULT_SCALE_SPAN,SCALE_LOWEST_MIDI,SCALE_HIGHEST_MIDI,type ScaleSpan,keyForType,majorKeys,ranges,scaleBookMusicXML,scaleForms,scaleNotes,scaleTypes,typeById,type MajorKey,type ScaleBlock,type ScaleEnding,type ScaleFormId,type ScaleRange,type ScaleStart,type ScaleTypeId} from "./scale-score";
 
 /** A minor scale is titled from its own spelling: C♯ minor, not D♭ minor. */
 const titleCase=(text:string)=>text.replace(/\b[a-z]/g,letter=>letter.toUpperCase());
@@ -23,6 +24,8 @@ import {type ArticulationGroup,type ArticulationMode,type ArticulationPresetId,t
 import {markSetPlayed,deleteScaleSet,describeSet,typeWordFor,findScaleSet,readScaleSets,saveScaleSet,scaleSetsEvent,type ScaleSet,type ScaleSetConfig} from "./saved-sets";
 import {ArticulationGlyph,AugmentationDot,Beam,BeamHook,GlyphSvg,NOTE_SPACING,Notehead,Stem,SyllableText,TupletNumber,centeredStart} from "./notationGlyphs";
 import "./scale-book.css";
+import {NoteSpanPicker} from "../../components/NoteSpanPicker";
+import {savedSpan} from "../../lib/noteSpan";
 
 /**
  * Named starting points. These used to be separate rows on the Exercises
@@ -308,7 +311,6 @@ export default function ScaleStudio(){
   const [range,setRange]=useState<ScaleRange>("two");
   const [customSpan,setCustomSpan]=useState<ScaleSpan>(DEFAULT_SCALE_SPAN);
   // One picker open at a time; two note grids stacked was the cramped thing.
-  const [editingEdge,setEditingEdge]=useState<"low"|"high"|null>(null);
   const [order,setOrder]=useState("chromatic"),[bySignature,setBySignature]=useState(false);
   // Types and forms are both multi-select and combine as a cross product;
   // the book groups by type first, then key, then form.
@@ -395,6 +397,7 @@ export default function ScaleStudio(){
   // One switch with the excerpts' practice tempo (lib/practiceTempoMarks), no longer part of this page's setup.
   const [tempoMarks,setTempoMarks]=usePracticeTempoMarks();
   const [loaded,setLoaded]=useState(false);
+  const tempoReadable=useRef(true);
   // Opened with ?back= (Home, My Studio, or a piece's close-up): Back returns there, by name.
   const [backTo,setBackTo]=useState<{href:string;label:string}|null>(null);
   // Saved sets: named snapshots of this whole panel, listed on the
@@ -518,7 +521,7 @@ export default function ScaleStudio(){
       if(pref&&ranges.some(r=>r.id===pref.range))setRange(pref.range);
       if(pref?.order==="fifths")setOrder("fifths");
       if(pref?.bySignature===true||pref?.order==="signature")setBySignature(true);
-      if(Number.isFinite(pref?.customSpan?.low)&&Number.isFinite(pref?.customSpan?.high))setCustomSpan({low:pref.customSpan.low,high:pref.customSpan.high});
+      const savedCustom=savedSpan(pref?.customSpan,SCALE_LOWEST_MIDI,SCALE_HIGHEST_MIDI);if(savedCustom)setCustomSpan(savedCustom);
       if(typeof pref?.newLines==="boolean")setNewLines(pref.newLines);
       if(Array.isArray(pref?.keys))setKeys(allKeys.filter(k=>pref.keys.includes(k)));
       if(pref?.grouping==="type"||pref?.grouping==="key")setGrouping(pref.grouping);
@@ -532,15 +535,13 @@ export default function ScaleStudio(){
       if(isValidRotation(pref?.articulationRotation))setArticulationRotation(pref.articulationRotation);
       if(pref?.rhythm==="even"||pref?.rhythm==="dottedLongShort"||pref?.rhythm==="dottedShortLong"||pref?.rhythm==="triplet")setRhythm(pref.rhythm);
       if(isRhythmList(pref?.rhythms))setRhythms(pref.rhythms);
-      const saved=JSON.parse(localStorage.getItem(tempoKey)||"{}");
-      if(saved&&typeof saved==="object")setTempos(Object.fromEntries(Object.entries(saved)
-        .filter(([id,n])=>id.startsWith("scale-book:")&&typeof n==="number"&&Number.isFinite(n)&&n>=40&&n<=220)
-        // Tempos saved before exercises had a type and a form are all
-        // major scales — the old key was scale-book:major:<key>:<range>.
-        // Re-point them at the new five-part id instead of dropping them.
-        .map(([id,n])=>{const parts=id.split(":");return parts.length===4?[`scale-book:${parts[1]}:scale:${parts[2]}:${parts[3]}`,n] as const:[id,n] as const})
-      ) as Record<string,number>);
     }catch{/* Invalid browser preferences fall back to the complete chapter. */}
+    // Tempos read on their own (Nov 26): a damaged setup above must not also lose every key's practised tempo.
+    try{
+      const saved=parseScaleTempos(localStorage.getItem(tempoKey));
+      tempoReadable.current=saved!==null;
+      if(saved)setTempos(saved);
+    }catch{tempoReadable.current=false}
     const params=new URLSearchParams(location.search);
     const back=params.get("back");
     // Back returns to wherever Scale Studio was opened from: Home, My Studio, or a piece.
@@ -588,7 +589,23 @@ export default function ScaleStudio(){
   },[keys,types,pairs]);
   // A piece's own scales are a visit, not your Scale Studio setup: they are not saved over your preferences.
   useEffect(()=>{if(loaded&&!pairs)try{localStorage.setItem(preferenceKey,JSON.stringify({range,customSpan,scaleStart,groupSize,keys,newLines,order,bySignature,grouping,ending,types,forms,articulationRotation,rhythm,rhythms}));}catch{/* Storage may be disabled. */}},[range,customSpan,scaleStart,groupSize,keys,newLines,order,bySignature,grouping,ending,types,forms,articulationRotation,rhythm,rhythms,loaded,pairs]);
-  useEffect(()=>{if(loaded)try{localStorage.setItem(tempoKey,JSON.stringify(tempos));}catch{/* Storage may be disabled. */}},[tempos,loaded]);
+  // Saved only when the stored tempos could be read (unreadable text is left for you, not replaced by defaults), and
+  // only when something changed. Another tab (Cookie's Scale Routine, a second Scale Studio) saving a tempo is picked
+  // up here, so this page never writes back an older copy over it (Nov 26).
+  useEffect(()=>{
+    if(!loaded||!tempoReadable.current)return;
+    try{const next=JSON.stringify(tempos);if(localStorage.getItem(tempoKey)!==next)localStorage.setItem(tempoKey,next)}catch{/* Storage may be disabled. */}
+  },[tempos,loaded]);
+  useEffect(()=>{
+    const onStorage=(event:StorageEvent)=>{
+      if(event.key!==tempoKey)return;
+      const saved=parseScaleTempos(event.newValue);
+      tempoReadable.current=saved!==null;
+      if(saved)setTempos(saved);
+    };
+    window.addEventListener("storage",onStorage);
+    return()=>window.removeEventListener("storage",onStorage);
+  },[]);
 
   const chosenRange=ranges.find(r=>r.id===range)!;
   const selected=majorKeys.filter(k=>keys.includes(k.id)).sort((a,b)=>order==="fifths"?(a.pc*7)%12-(b.pc*7)%12:a.pc-b.pc);
@@ -634,6 +651,8 @@ export default function ScaleStudio(){
   // A double sharp is not a sharp. Collapsing ±2 onto the single-accidental
   // glyph made the overlay print ♯ over an F𝄪, which says the wrong note.
   const accidentalGlyph=(alter:number)=>alter===-2?"𝄫":alter===-1?"♭":alter===1?"♯":alter===2?"𝄪":"";
+  // A custom range no note of these scales falls in (C major over C♯4 to C♯4) engraved as a blank page (Nov 26).
+  const nothingFits=blocks.length>0&&blocks.every(block=>!blockNotes(block).length);
   const displayPitches=blocks.flatMap(b=>blockNotes(b).map(n=>`${n.step}${accidentalGlyph(n.alter)}${n.octave}`));
   // The index of each block's first note in the flat event list the score
   // is built from — the same indexing displayPitches and syllables use, so
@@ -730,7 +749,7 @@ export default function ScaleStudio(){
     {/* Pencil marks, pins, drone mode and reading aids are kept per saved set. Per scale is not clean: they sit on the
         book's bars, which move whenever a scale is added or removed. An unsaved setup keeps them under its own
         generated id, so they are never drawn over different music. */}
-    <ScoreViewer unmetered storageId={activeSet?`scale-set:${activeSet.id}`:undefined} onTempoChange={saveTempo} clockTarget={activeSet?{title:activeSet.name,ref:`scale-set:${activeSet.id}`,itemType:"exercise"}:undefined}
+    <ScoreViewer unmetered stage={nothingFits?()=><section className="score-empty"><b>{zh?"这个音域放不下这些音阶":"Nothing fits this range"}</b><p>{zh?"这些音阶没有一个音落在自定义音域里。在「音阶」里把音域调宽一点。":"No note of these scales falls inside the custom range. Widen it under Scales."}</p></section>:undefined} storageId={activeSet?`scale-set:${activeSet.id}`:undefined} onTempoChange={saveTempo} clockTarget={activeSet?{title:activeSet.name,ref:`scale-set:${activeSet.id}`,itemType:"exercise"}:undefined}
       /* Scales are runs of sixteenths, so they want to sit closer together
          than the exercise-book default assumes — that default is set for
          held notes. Tighter spacing also lets most scales finish on one
@@ -766,7 +785,7 @@ export default function ScaleStudio(){
               <button type="button" className="scale-book__set-open" onClick={()=>{applyConfig(set.config);setActiveSet(set);setSetName(set.name)}}>
                 <b>{set.name}</b><small>{describeSet(set.config,zh)}</small>
               </button>
-              <button type="button" className="scale-book__set-delete" aria-label={zh?`删除 ${set.name}`:`Delete ${set.name}`} onClick={()=>forgetSet(set)}><PracticeIcon name="delete"/></button>
+              <button type="button" className="scale-book__set-delete" aria-label={zh?`删除 ${set.name}`:`Delete ${set.name}`} onClick={event=>removeKeepingFocus(".scale-book__set-delete",event.currentTarget,()=>forgetSet(set),()=>document.querySelector<HTMLElement>(".scale-book__sets-empty"))}><PracticeIcon name="delete"/></button>
             </li>)}</ul>
             :<p className="scale-book__sets-empty">{zh?"还没有保存的组合。用顶部的列表按钮把现在这组音阶加入列表，或在下面保存。保存的组合也会出现在练习页面。":"No saved sets yet. Put the scales on screen on a list from the button at the top, or save them below. Saved sets also show on the Exercises page."}</p>}
           </OptionGroup>
@@ -802,35 +821,7 @@ export default function ScaleStudio(){
         <AccordionSection id="range" phoneActive={phoneSection==="range"} title={zh?"音域":"Range"} openSections={openSections} onToggle={toggleSection}>
           <OptionGroup>
           <div className="scale-book__options scale-book__options--wide" role="group" aria-label={zh?"音域":"Range"}>{ranges.map(r=><button type="button" key={r.id} className={range===r.id?"scale-book__chip selected":"scale-book__chip"} aria-pressed={range===r.id} onClick={()=>changeRange(r.id)}>{zh?r.zh:r.label}</button>)}</div>
-          {range==="custom"&&<div className="scale-book__note-pickers">
-            {([["low",zh?"最低音":"Lowest"],["high",zh?"最高音":"Highest"]] as ["low"|"high",string][]).map(([edge,label])=>{
-              const value=customSpan[edge],isOpen=editingEdge===edge;
-              const choose=(midi:number)=>setCustomSpan(current=>({...current,[edge]:Math.max(SCALE_LOWEST_MIDI,Math.min(SCALE_HIGHEST_MIDI,midi))}));
-              return <div key={edge} className="scale-book__note-picker">
-                <button type="button" className="scale-book__note-current" aria-expanded={isOpen} onClick={()=>setEditingEdge(isOpen?null:edge)}>
-                  <span>{label}</span><b>{scaleNoteName(value)}</b>
-                </button>
-                {isOpen&&<div className="scale-book__note-grid-wrap">
-                  <label className="scale-book__octave">
-                    <span>{zh?"八度":"Octave"}</span>
-                    <select value={octaveOfMidi(value)} onChange={e=>choose(midiForNote(+e.target.value,pitchClassOfMidi(value)))}>
-                      {SCALE_OCTAVES.map(octave=><option key={octave} value={octave}>{octave}</option>)}
-                    </select>
-                  </label>
-                  <div className="scale-book__note-grid key-grid" role="group" aria-label={label}>
-                    {SCALE_PITCH_CLASSES.map(({pc,label:name})=>{
-                      const midi=midiForNote(octaveOfMidi(value),pc);
-                      const reachable=midi>=SCALE_LOWEST_MIDI&&midi<=SCALE_HIGHEST_MIDI;
-                      return <button type="button" key={pc} disabled={!reachable}
-                        className={pc===pitchClassOfMidi(value)?"scale-book__chip selected":"scale-book__chip"}
-                        aria-pressed={pc===pitchClassOfMidi(value)}
-                        onClick={()=>{choose(midi);setEditingEdge(null)}}>{name}</button>;
-                    })}
-                  </div>
-                </div>}
-              </div>;
-            })}
-          </div>}
+          {range==="custom"&&<NoteSpanPicker span={customSpan} onChange={setCustomSpan} zh={zh}/>}
           </OptionGroup>
           <OptionGroup label={zh?"起始音":"Starts on"}>
             <OptionSwitch label={zh?"起始音":"Starts on"} value={scaleStart} onChange={setScaleStart} options={[["tonic",zh?"主音":"The tonic"],["lowest",zh?"最低音":"The lowest note"]] as const}/>

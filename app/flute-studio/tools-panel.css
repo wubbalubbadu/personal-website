@@ -31,7 +31,7 @@
    its needle. */
 .tp-tuner{padding:10px 12px 12px;border-radius:14px;background:#f6f7f4}
 .tp-tuner__top{display:flex;align-items:center;justify-content:space-between}
-.tp-tuner__note{border:0;background:transparent;padding:0;color:inherit;cursor:pointer;display:flex;align-items:baseline;border-radius:8px}
+.tp-tuner__note{border:0;background:transparent;padding:0;color:inherit;cursor:default;display:flex;align-items:baseline;border-radius:8px}
 .tp-tuner__note b{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1}
 .tp-tuner__note sup{font-size:14px;font-weight:600;color:#73777f;margin-left:2px}
 /* Green hover on text removed (Nov 14): links stay ink, no colour change on hover. */
@@ -49,7 +49,7 @@
 
 /* The twelve notes: tap for a drone (filled green), the heard note outlined. */
 .tp-notes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:6px}
-.tp-notes button{height:34px;border:0;border-radius:10px;background:#edf1f5;color:#45464f;font:inherit;font-size:14px;font-weight:400;cursor:pointer;transition:background-color .14s ease,box-shadow .14s ease}
+.tp-notes button{height:34px;border:0;border-radius:10px;background:#edf1f5;color:#45464f;font:inherit;font-size:14px;font-weight:400;cursor:default;transition:background-color .14s ease,box-shadow .14s ease}
 .tp-notes button:hover{background:#e2e8ef}
 .tp-notes button.is-on{background:#e4ecdf;color:#46633d;font-weight:400}
 .tp-notes button.is-heard{box-shadow:inset 0 0 0 2px #4f8a45}
@@ -64,10 +64,10 @@
 .tools-panel .tp-tempo .stepper__value{flex:1 1 auto;min-width:0}
 
 .tp-metro{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #efefef}
-.tp-play{width:36px;height:36px;border:0;border-radius:50%;background:#edf1f5;color:#292a33;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.tp-play{width:36px;height:36px;border:0;border-radius:50%;background:#edf1f5;color:#292a33;display:grid;place-items:center;cursor:default;flex:0 0 auto}
 .tp-play svg{width:15px;height:15px;fill:currentColor}
 .tp-play.is-on{background:#46633d;color:#fff}
-.tp-chip{height:30px;padding:0 10px;border:0;border-radius:999px;background:#edf1f5;color:#45464f;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.tp-chip{height:30px;padding:0 10px;border:0;border-radius:999px;background:#edf1f5;color:#45464f;font:inherit;font-size:13px;font-weight:600;cursor:default}
 .tp-chip:hover{background:#e2e8ef}
 /* Selected is purple (COMPONENTS.md); this used to be green and was overridden further down. */
 .tp-chip.is-on{background:#f1e5f5;color:#6d4585}
@@ -79,7 +79,7 @@
 .tools-panel select:focus-visible{outline:2px solid rgba(70,99,61,.45);outline-offset:2px}
 
 /* Fingering view. */
-.tp-back{border:0;background:transparent;padding:4px 0;color:#45464f;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.tp-back{border:0;background:transparent;padding:4px 0;color:#45464f;font:inherit;font-size:14px;font-weight:600;cursor:default}
 .tp-link{font-size:13px;color:#292a33;font-weight:600;text-decoration:none}
 .tp-fingering__now{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 0}
 .tp-fingering__now .dock-fingering-diagram{width:150px;height:auto}
@@ -111,7 +111,7 @@
 .tp-glyphs .subdivision-icon{width:30px;height:22px}
 /* Beat dots: big dark = accent, small grey = normal, ring = silent; the one sounding now is the count-in blue (CountInPulse). */
 .tp-beats{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:2px 0}
-.tp-beats button{width:24px;height:24px;padding:0;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer}
+.tp-beats button{width:24px;height:24px;padding:0;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:default}
 .tp-beats button:hover{background:#edf1f5}
 .tp-beats button.is-group{margin-left:5px}
 .tp-beats i{display:block;width:9px;height:9px;border-radius:50%;background:#b9bbc2;transition:background-color .06s linear}
@@ -131,7 +131,7 @@
 .tp-drones .tp-more__body{margin-top:4px}
 .tp-tuner .tp-more__body{margin-top:2px}
 .tp-volume{cursor:default}
-.tp-volume input{flex:0 1 180px;min-width:0;margin:0;accent-color:#6d4585;cursor:pointer}
+.tp-volume input{flex:0 1 180px;min-width:0;margin:0;accent-color:#6d4585;cursor:default}
 
 /* Pulse training: silent bars dash the beat dots and hide where you are; the round as small bar marks. */
 .tp-beats.is-silent i{background:transparent;box-shadow:inset 0 0 0 1.5px #c9cbd1}
@@ -167,7 +167,7 @@
 .tp-head__end{display:flex;align-items:center;gap:6px;margin-left:auto}
 .tools-panel .tp-label{font-size:14px;font-weight:600;color:#292a33}
 .tools-panel .tp-more__body .tp-label{font-size:14px;font-weight:400;color:#45464f}
-.tp-options{width:30px;height:30px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:#6f717a;display:grid;place-items:center;cursor:pointer;transition:background-color .14s ease}
+.tp-options{width:30px;height:30px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;color:#6f717a;display:grid;place-items:center;cursor:default;transition:background-color .14s ease}
 .tp-options svg{width:18px;height:18px}
 .tp-options:hover{background:#edf1f5;color:#292a33}
 .tp-tuner .tp-options:hover{background:rgba(41,42,51,.07)}
@@ -204,3 +204,20 @@
 .tools-panel .tp-round i.is-silent.is-now{background:#e4d3ec;box-shadow:none}
 /* Nov 19: the user asked for the tuner tile a little rounder than the 3px square tiles; an explicit exception. */
 html body .tools-panel .tp-tuner{border-radius:12px}
+
+/* Nov 23. The beat dots ride in the Metronome heading, after the word, instead of a row of their own under the
+   controls ("it's on its own row at a weird place"). Reset (custom accents) sits right after them. */
+html body .tools-panel .tp-metro>.tp-head{display:flex;align-items:center;gap:10px}
+html body .tools-panel .tp-metro>.tp-head>.tp-label{flex:none}
+html body .tools-panel .tp-head>.tp-metro__foot{flex:1 1 auto;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+html body .tools-panel .tp-head>.tp-metro__foot>.tp-beats{flex:0 1 auto;padding:0}
+html body .tools-panel .tp-head>.tp-metro__foot>.tp-beats__foot{min-height:0;flex:none}
+html body .tools-panel .tp-head>.tp-options{margin-left:auto}
+/* The play button had no hover; the slate fill darkens a step like the other filled controls. */
+@media (hover:hover) and (pointer:fine){html body .tools-panel .tp-play:not(.is-on):hover{background:#e2e8ef}}
+/* The mic message: centred under the meter, Retry under the words, less air above. */
+/* Nov 23: Retry runs on at the end of the sentence instead of taking its own row. */
+html body .tools-panel .tp-mic-note{display:block;margin:4px auto 0;max-width:300px;text-align:center}
+html body .tools-panel .tp-mic-note>span{display:inline}
+html body .tools-panel .tp-mic-note{line-height:1.4}
+html body .tools-panel .tp-mic-note>.text-action{display:inline;margin-left:6px;padding:0;height:auto;min-height:0;line-height:inherit;font-size:inherit;vertical-align:baseline}

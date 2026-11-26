@@ -12,6 +12,9 @@ import {useMemo,useSyncExternalStore} from "react";
  * Stored as one array of records under `cookie:saved-exercises:v1`. A transfer code combines the array by `id`, the
  * newer `savedAt` winning (lib/transfer.ts), as it did for the old scale sets list.
  *
+ * Deleting one leaves a marker `{id,deleted:true,savedAt}` (Nov 26), kept through every later write, so a transfer
+ * from a device that still has it cannot bring it back: the marker is the newer copy, and newer wins.
+ *
  * Before October 2026 Scale Studio kept its sets under `cookie:scale-book:sets:v1`. Those are folded in on read and
  * the old key removed, every time it appears, so an older transfer code that still carries it loses nothing.
  */
@@ -26,6 +29,16 @@ const KINDS:SavedKind[]=["scales","long-tones"];
 
 const isRecord=(value:unknown):value is Record<string,unknown>=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 function parseList(raw:string|null):unknown[]{try{const value=JSON.parse(raw||"[]");return Array.isArray(value)?value:[]}catch{return []}}
+/**
+ * False when a saved list is there but cannot be read (Nov 26). Every write rebuilds the whole list from what was
+ * read, and an unreadable list reads as empty, so saving one new set would have wiped every other one. Nothing is
+ * written then; a Device transfer import can bring a good copy back.
+ */
+export function listReadable(raw:string|null):boolean{
+  if(raw===null)return true;
+  try{return Array.isArray(JSON.parse(raw))}catch{return false}
+}
+const savedReadable=()=>{try{return listReadable(localStorage.getItem(SAVED_EXERCISES_KEY))}catch{return false}};
 /** Only well-formed records; a record without a kind is a scale set (the only kind there was). */
 function clean(list:unknown[],fallbackKind:SavedKind):SavedExercise[]{
   return list.flatMap(item=>{
@@ -34,6 +47,19 @@ function clean(list:unknown[],fallbackKind:SavedKind):SavedExercise[]{
     return [{id:item.id,kind,name:item.name,savedAt:typeof item.savedAt==="string"?item.savedAt:new Date(0).toISOString(),config:item.config}];
   });
 }
+type DeletedMark={id:string;deleted:true;savedAt:string};
+/** The deletion markers in a stored list (clean() leaves them out of everything you see). */
+function marksIn(list:unknown[]):DeletedMark[]{
+  return list.flatMap(item=>isRecord(item)&&item.deleted===true&&typeof item.id==="string"&&typeof item.savedAt==="string"?[{id:item.id,deleted:true as const,savedAt:item.savedAt}]:[]);
+}
+/** What to store: the list, plus every marker (stored and new) for an id the list no longer has, newest per id. */
+export function withMarks(all:SavedExercise[],stored:unknown[],added:DeletedMark[]=[]):unknown[]{
+  const kept=new Set(all.map(item=>item.id)),marks=new Map<string,DeletedMark>();
+  for(const mark of [...marksIn(stored),...added])if(!kept.has(mark.id)&&mark.savedAt>=(marks.get(mark.id)?.savedAt??""))marks.set(mark.id,mark);
+  return [...all,...marks.values()];
+}
+const storedList=()=>{try{return parseList(localStorage.getItem(SAVED_EXERCISES_KEY))}catch{return []}};
+
 /** Old sets join the list in their saved order; a set already there keeps whichever copy was saved later. */
 export function foldLegacy(current:SavedExercise[],legacy:SavedExercise[]):SavedExercise[]{
   const out=[...current];
@@ -49,9 +75,9 @@ function migrate(){
   if(typeof localStorage==="undefined")return;
   try{
     const legacyRaw=localStorage.getItem(LEGACY_SCALE_SETS_KEY);
-    if(legacyRaw===null)return;
+    if(legacyRaw===null||!savedReadable())return;
     const merged=foldLegacy(clean(parseList(localStorage.getItem(SAVED_EXERCISES_KEY)),"scales"),clean(parseList(legacyRaw),"scales"));
-    localStorage.setItem(SAVED_EXERCISES_KEY,JSON.stringify(merged));
+    localStorage.setItem(SAVED_EXERCISES_KEY,JSON.stringify(withMarks(merged,storedList())));
     // Only after the new list is safely written.
     localStorage.removeItem(LEGACY_SCALE_SETS_KEY);
   }catch{/* storage may be disabled or full: the old key stays, and is read again next time */}
@@ -70,23 +96,19 @@ export function readSaved(kind?:SavedKind):SavedExercise[]{
   return kind?all.filter(item=>item.kind===kind):all;
 }
 
-function write(all:SavedExercise[]){
-  try{localStorage.setItem(SAVED_EXERCISES_KEY,JSON.stringify(all))}catch{/* storage may be disabled */}
+function write(all:SavedExercise[],deleted:DeletedMark[]=[]){
+  try{localStorage.setItem(SAVED_EXERCISES_KEY,JSON.stringify(withMarks(all,storedList(),deleted)))}catch{/* storage may be disabled */}
   window.dispatchEvent(new Event(savedExercisesEvent));
 }
 
 export function findSaved(id:string){return readSaved().find(item=>item.id===id)??null}
-export function deleteSaved(id:string){write(readSaved().filter(item=>item.id!==id))}
-export function renameSaved(id:string,name:string){
-  const trimmed=name.trim();if(!trimmed)return;
-  write(readSaved().map(item=>item.id===id?{...item,name:trimmed}:item));
-}
+export function deleteSaved(id:string){if(savedReadable())write(readSaved().filter(item=>item.id!==id),[{id,deleted:true,savedAt:new Date().toISOString()}])}
 /**
  * Saving under a name that already exists for this kind replaces that one (re-saving after a tweak is the common
  * case, and two rows with one name could not be told apart). A new one goes at the end.
  */
 export function saveSaved<C>(kind:SavedKind,name:string,config:C):SavedExercise<C>|null{
-  const trimmed=name.trim();if(!trimmed)return null;
+  const trimmed=name.trim();if(!trimmed||!savedReadable())return null;
   const all=readSaved(),existing=all.find(item=>item.kind===kind&&item.name.toLowerCase()===trimmed.toLowerCase());
   const saved:SavedExercise<C>={id:existing?.id??`set-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`,kind,name:trimmed,savedAt:new Date().toISOString(),config};
   write(existing?all.map(item=>item.id===saved.id?saved:item):[...all,saved]);

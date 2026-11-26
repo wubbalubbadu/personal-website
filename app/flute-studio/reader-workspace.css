@@ -5,7 +5,7 @@
 .reader-workspace button:active{transform:none!important}
 .reader-header{grid-area:header;display:flex;align-items:center;gap:8px;padding:4px 10px;background:rgba(250,251,249,.88);border-bottom:1px solid #e6e8e2;z-index:15;flex-wrap:wrap}
 .reader-pages,.reader-view{display:flex;align-items:center;gap:4px;min-width:0}
-.reader-header button:not(.transport-menu button){display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:8px;border:0;background:transparent;color:#41464b;font:inherit;font-size:14px;cursor:pointer}
+.reader-header button:not(.transport-menu button){display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:8px;border:0;background:transparent;color:#41464b;font:inherit;font-size:14px;cursor:default}
 .reader-header button:disabled{opacity:.32;cursor:default}
 .reader-pages>span{font-size:14px;font-variant-numeric:tabular-nums;text-align:center}
 .reader-workspace .score-scroll{grid-area:score;min-width:0;min-height:0;padding:12px!important;scrollbar-width:none;overscroll-behavior:contain;background:#eeefeb!important;overflow:auto;scroll-behavior:auto}
@@ -48,10 +48,10 @@ html.score-focus-mode .reader-workspace .workspace{grid-template-columns:minmax(
 .reader-workspace .markup-row .markup-icon.chosen{background:#cfe3ff!important;color:#205a9a!important}
 .reader-workspace .markup-row .markup-icon:hover:not(:disabled){background:#f0f3f6}
 .reader-workspace .markup-row .markup-icon:disabled{color:#9c9c9c;opacity:1}
-.reader-workspace .markup-row .swatch{flex:0 0 30px;margin:0 2px;border:2px solid #cecece;border-radius:50%;box-shadow:none;cursor:pointer}
+.reader-workspace .markup-row .swatch{flex:0 0 30px;margin:0 2px;border:2px solid #cecece;border-radius:50%;box-shadow:none;cursor:default}
 .reader-workspace .markup-row .swatch.chosen{box-shadow:0 0 0 2px #111;border-color:#111}
 .reader-workspace .markup-row .divider{flex:0 0 1px;border:0;background:#dedede}
-.reader-workspace .markup-row .markup-close{position:sticky;right:-10px;flex:0 0 auto;border:0;border-radius:12px;background:white;color:#111;cursor:pointer}
+.reader-workspace .markup-row .markup-close{position:sticky;right:-10px;flex:0 0 auto;border:0;border-radius:12px;background:white;color:#111;cursor:default}
 .reader-workspace .markup-row .has-tip:after{display:none}
 /* Keep both parts of the metronome control on the same baseline. */
 
@@ -137,17 +137,17 @@ body:has(.restored-reader) .studio-navigation{display:none!important}
 .reader-popover-anchor{display:inline-flex;align-items:center}
 .reader-settings-panel{position:fixed;inset:auto;margin:0;border:1px solid var(--line);border-radius:14px;padding:14px;background:white;color:#292a33;box-shadow:0 12px 30px #26352e2b;overflow:visible;font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif}
 .reader-panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.reader-panel-heading>button{border:0;background:transparent!important;border-radius:12px;width:36px;height:36px;font-size:24px;cursor:pointer}
+.reader-panel-heading>button{border:0;background:transparent!important;border-radius:12px;width:36px;height:36px;font-size:24px;cursor:default}
 .reader-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .reader-setting-row select{max-width:160px;border:1px solid var(--line);border-radius:8px;background:white;padding:6px 8px;font:inherit}
 .reader-setting-row input{width:145px;accent-color:#678956}
 .reader-display-options{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}
-.reader-display-options .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;border:0;border-radius:12px;background:rgba(41,42,51,.06);font-size:11px;cursor:pointer}
+.reader-display-options .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;border:0;border-radius:12px;background:rgba(41,42,51,.06);font-size:11px;cursor:default}
 .reader-display-options .tool>span{font-size:24px}
 .reader-display-options .tool:hover{background:rgba(41,42,51,.1)}
 .reader-display-options .tool.on{background:#e4ecdf;color:#40553d}
 .reader-display-options .tool.on:hover{background:#dce8d7}
-.reader-settings-panel .reader-settings-reset{display:block;padding:4px;border:0;background:transparent!important;color:#71747e;font-size:12px;cursor:pointer}
+.reader-settings-panel .reader-settings-reset{display:block;padding:4px;border:0;background:transparent!important;color:#71747e;font-size:12px;cursor:default}
 .reader-settings-panel .scale-book__panel-body{margin:0;gap:0}
 .reader-settings-panel .scale-book__section{border:0}
 @media(max-width:760px){.restored-reader .scale-book__chapter-inline span{display:inline!important}.restored-reader .topbar>div{gap:6px}.restored-reader .restored-view-controls{margin-left:auto}}
@@ -171,9 +171,12 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
    tooltip centered under it runs off the left of the screen instead —
    anchor from the button's left edge so it only ever grows rightward. */
 .restored-reader .tool-group .has-tip:after{left:0!important;right:auto!important;transform:none!important}
+/* Scale Studio's title words (Major · scales · Two octaves · 12 keys) sit right after the back arrow,
+   so a centred tip ran off the left edge in a narrow window (Nov 23): anchor them from the left too. */
+html:root body .scale-book__chapter-inline .has-tip::after,html:root body .scale-book__chapter-inline .has-tip:hover::after{left:0!important;right:auto!important;transform:none!important}
 .reader-popover-anchor>button:hover{background:rgba(41,42,51,.1)!important}
 .reader-popover-anchor>button[aria-expanded="true"]{background:#e4ecdf!important;color:#40553d}
-.reader-settings-panel .scale-book__section-summary{min-height:40px;border-radius:12px;font-weight:600;background:transparent;cursor:pointer}
+.reader-settings-panel .scale-book__section-summary{min-height:40px;border-radius:12px;font-weight:600;background:transparent;cursor:default}
 .reader-settings-panel .scale-book__section-summary:hover{background:transparent}
 .reader-settings-panel .scale-book__section-summary[aria-expanded="true"]{background:transparent;color:#292a33}
 .reader-settings-panel .scale-book__section{margin-bottom:4px}
@@ -183,7 +186,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
    exactly (border, corner radius, colors, hover, cursor) instead of each
    section inventing its own (native checkboxes/radios here, a borderless
    pale-fill-with-inset-ring button there, no :hover cursor on presets). */
-.reader-settings-panel .scale-book__preset{border:0;border-radius:12px;background:rgba(41,42,51,.06);color:inherit;font:inherit;font-size:12px;cursor:pointer;transition:background-color .16s ease,color .16s ease}
+.reader-settings-panel .scale-book__preset{border:0;border-radius:12px;background:rgba(41,42,51,.06);color:inherit;font:inherit;font-size:12px;cursor:default;transition:background-color .16s ease,color .16s ease}
 .reader-settings-panel .scale-book__preset:hover{background:rgba(41,42,51,.1)}
 .reader-settings-panel .scale-book__preset.selected{background:#e4ecdf;color:#40553d;box-shadow:none}
 .reader-settings-panel .scale-book__preset.selected:hover{background:#dce8d7}
@@ -213,7 +216,8 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .score-spread[data-single-page="true"]::after{display:none}
 /* Fit the complete book to the reading viewport; its title is engraved on page one. */
 .restored-reader .score-scroll.spread-viewport{overflow:hidden!important}
-.spread-viewport .custom-score-heading{display:none}
+/* Out of sight but still the page's heading for screen readers (Nov 26): display:none left the reader with no h1. */
+.spread-viewport .custom-score-heading{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .spread-viewport .score-spread{margin:0 auto}
 .score-spread[data-odd-pages="true"]::after{aspect-ratio:var(--book-page-ratio,210/297)}
 /* One family of practice-bar buttons: Mark up, View and Scales.
@@ -248,7 +252,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .restored-reader .restored-view-controls{margin-left:auto;display:flex;align-items:center;gap:8px}
 .restored-reader .reader-view{gap:2px;margin:0}
 .restored-reader .reader-pages{gap:0}
-.restored-reader .reader-pages>button:not(.tool){min-width:0;border:0;border-radius:10px;background:transparent;color:#6f7178;cursor:pointer}
+.restored-reader .reader-pages>button:not(.tool){min-width:0;border:0;border-radius:10px;background:transparent;color:#6f7178;cursor:default}
 .restored-reader .reader-pages>button:not(.tool):disabled{opacity:.3}
 .restored-reader .reader-pages>span{text-align:center}
 /* Half-window: shed padding before anything is allowed to wrap. */
@@ -330,7 +334,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 /* Typed per-key tempo, matching the practice bar's own field. */
 /* Breadcrumb segments are navigation, not decoration: each opens
    Customize scales on the section that owns it. */
-.scale-book__crumb{border:0;border-radius:8px;background:transparent;padding:3px 5px;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:#d3d5da;text-underline-offset:3px}
+.scale-book__crumb{border:0;border-radius:8px;background:transparent;padding:3px 5px;font:inherit;color:inherit;cursor:default;text-decoration:underline;text-decoration-color:#d3d5da;text-underline-offset:3px}
 .scale-book__crumb:hover{background:#f4f6f9;color:#292a33;text-decoration-color:#292a33}
 .restored-reader .scale-book__chapter-inline{gap:2px}
 /* Sub-label inside a section that holds more than one control group. */
@@ -366,11 +370,11 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .reader-settings-panel .scale-book__sets{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .reader-settings-panel .scale-book__set{display:flex;align-items:center;gap:4px;border-radius:12px;background:rgba(41,42,51,.05)}
 .reader-settings-panel .scale-book__set.is-active{background:#e4ecdf}
-.reader-settings-panel .scale-book__set-open{flex:1;min-width:0;display:grid;gap:2px;justify-items:start;text-align:left;border:0;background:transparent;padding:9px 4px 9px 12px;font:inherit;color:inherit;cursor:pointer;border-radius:12px}
+.reader-settings-panel .scale-book__set-open{flex:1;min-width:0;display:grid;gap:2px;justify-items:start;text-align:left;border:0;background:transparent;padding:9px 4px 9px 12px;font:inherit;color:inherit;cursor:default;border-radius:12px}
 .reader-settings-panel .scale-book__set-open b{font-size:13px;font-weight:600}
 .reader-settings-panel .scale-book__set-open small{font-size:11.5px;color:#71747e;line-height:1.35}
 .reader-settings-panel .scale-book__set.is-active .scale-book__set-open small{color:#4d6448}
-.reader-settings-panel .scale-book__set-delete{flex:0 0 32px;width:32px;height:32px;margin-right:4px;border:0;border-radius:50%;background:transparent;color:#a5a7ad;font-size:17px;line-height:1;cursor:pointer}
+.reader-settings-panel .scale-book__set-delete{flex:0 0 32px;width:32px;height:32px;margin-right:4px;border:0;border-radius:50%;background:transparent;color:#a5a7ad;font-size:17px;line-height:1;cursor:default}
 .reader-settings-panel .scale-book__set-delete:hover{background:transparent;color:#292a33}.reader-settings-panel .scale-book__set-delete svg{width:16px;height:16px}
 .reader-settings-panel .scale-book__sets-empty{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:#71747e}
 
@@ -379,7 +383,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .reader-settings-panel .scale-book__save-field span{font-size:12px;font-weight:500;color:#71747e}
 .reader-settings-panel .scale-book__save-field input{width:100%;height:36px;border:0;border-radius:12px;background:rgba(41,42,51,.06);padding:0 12px;font:inherit;font-size:13px;color:inherit}
 .reader-settings-panel .scale-book__save-field input::placeholder{color:#a5a7ad}
-.reader-settings-panel .scale-book__save-button{flex:0 0 auto;height:36px;padding:0 14px;border:0;border-radius:12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.reader-settings-panel .scale-book__save-button{flex:0 0 auto;height:36px;padding:0 14px;border:0;border-radius:12px;font:inherit;font-size:12.5px;cursor:default;white-space:nowrap}
 .reader-settings-panel .scale-book__save-note{margin:8px 0 0;font-size:12px;color:#4d6448}
 
 /* ── Tempos, its own toolbar button ───────────────────────────────────────
@@ -400,7 +404,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .reader-settings-panel .scale-book__metronome>button:not(.scale-book__row-tool){
   width:34px;height:34px;min-width:34px;min-height:34px;
   display:grid;place-items:center;border-radius:10px;background:transparent;
-  color:#71747e;font-size:16px;cursor:pointer;
+  color:#71747e;font-size:16px;cursor:default;
   transition:background-color .16s ease,color .16s ease;
 }
 .reader-settings-panel .scale-book__metronome>button:not(.scale-book__row-tool):hover:not(:disabled){background:rgba(41,42,51,.07);color:#292a33}
@@ -480,7 +484,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .reader-settings-panel .scale-book__row-tool{
   width:34px;height:34px;min-width:34px;min-height:34px;
   display:grid;place-items:center;
-  border:0;border-radius:10px;background:transparent;color:#71747e;cursor:pointer;
+  border:0;border-radius:10px;background:transparent;color:#71747e;cursor:default;
   transition:background-color .16s ease,color .16s ease;
 }
 .reader-settings-panel .scale-book__row-tool:first-of-type{margin-left:6px}
@@ -540,7 +544,7 @@ html.score-focus-mode .restored-reader .workspace{grid-template-areas:"document"
 .restored-reader .practice-bar .tempo-step{
   min-width:26px!important;width:26px;min-height:26px!important;height:26px;
   padding:0!important;border:0;border-radius:7px;background:transparent;
-  color:#8b8d94;font-size:17px;line-height:1;cursor:pointer;
+  color:#8b8d94;font-size:17px;line-height:1;cursor:default;
   display:grid!important;place-items:center;
 }
 .restored-reader .practice-bar .tempo-step:hover:not(:disabled){background:rgba(41,42,51,.09);color:#292a33}
@@ -794,13 +798,14 @@ html body .workspace .custom-score-heading h1 .score-title-number.score-title-nu
 html body .workspace .custom-score-heading h1 .score-title-number{display:inline!important}
 
 /* A single engraving heading system is used in every page layout. */
-html body .reader-workspace .custom-score-heading{display:none!important}
+/* Hidden from sight, not from screen readers: it is the reader's only h1 (Nov 26). */
+html body .reader-workspace .custom-score-heading{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 
 @media(max-width:760px){
  html body .restored-reader .practice-bar .reader-view .tool.reader-accompaniment{font-size:0!important;width:36px!important;min-width:36px!important;padding:0!important}
 }
 
-.reader-play-start{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:10px;border:0;border-radius:12px;background:#edf1f5;color:#292a34;cursor:pointer;font:inherit}
+.reader-play-start{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:10px;border:0;border-radius:12px;background:#edf1f5;color:#292a34;cursor:default;font:inherit}
 .reader-play-start:hover{background:#e2e8ef}
 .reader-play-start svg{width:20px;height:20px}
 .score-count-in{position:absolute;z-index:8;left:50%;top:20px;transform:translateX(-50%);padding:12px 18px;border-radius:20px;background:#fff;box-shadow:0 3px 18px #00000015;pointer-events:none}
@@ -862,7 +867,7 @@ html body :is(.reader-pages button,.topbar .icon-btn,.topbar .dock-launcher,.top
 
 /* Page layout heading with a small quiet action at the right: Fit page. It looks and behaves exactly like Restore defaults: grey text, a pointer, no box, and the text turns green on hover. */
 .reader-settings-panel .reader-row-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-html body .reader-settings-panel .reader-text-action{min-height:0;padding:2px 0;border:0;background:transparent!important;box-shadow:none!important;color:#6b6d76;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+html body .reader-settings-panel .reader-text-action{min-height:0;padding:2px 0;border:0;background:transparent!important;box-shadow:none!important;color:#6b6d76;font:inherit;font-size:12.5px;font-weight:500;cursor:default}
 html body .reader-settings-panel .reader-text-action:hover,html body .reader-settings-panel .reader-text-action:focus-visible{background:transparent!important;color:#292a33!important}
 
 /* Tap tips are plain white, the same as the other cards, not the cream paper tint. */
@@ -1032,3 +1037,19 @@ html:root body .restored-reader .practice-bar :is(.scale-book__scales-trigger,.p
 /* Nov 20: an open menu sits above the count-in, Resume following and drone hint pills (400 to 410). Starting the auto
    drone from the Drone menu used to put the count-in dots over the menu's title for a bar. */
 html body .reader-settings-panel.reader-settings-panel{z-index:415}
+
+/* No ring on any colourful toolbar button (Nov 23, her notes: the border on Pitch and Tones "made selection very
+   confusing", then the same for Scales). Supersedes the Nov 19 travelling-ring rule above: Customize (Scales, Tones)
+   and Pitch look like every other toolbar tool, no border, the plain hover, and Draw's pressed fill while on or open.
+   Their colourful icon and word stay, so they still stand out. */
+html:root body .restored-reader .practice-bar :is(.scale-book__scales-trigger,.pitch-mode-trigger).tool.tool:not(#_):not(#_):not(#_):not(#_){border:0!important;background-image:none!important;background-color:transparent!important;animation:none!important;box-shadow:none!important}
+@media(hover:hover){html:root body .restored-reader .practice-bar :is(.scale-book__scales-trigger,.pitch-mode-trigger).tool.tool:not(#_):not(#_):not(#_):not(#_):hover{background-color:#f0f3f6!important}}
+html:root body .restored-reader .practice-bar :is(.scale-book__scales-trigger,.pitch-mode-trigger).tool.tool:not(#_):not(#_):not(#_):not(#_):is(.on,[aria-pressed="true"],[aria-expanded="true"]){background-color:#f1e5f5!important}
+
+/* Customize keeps its colourful label and icon like everywhere else, but its open state is the slate View shows, never
+   lilac (Nov 23, "lets not make it purple it looked ugly"). Every Customize: Scale Studio, key books, melodies. */
+html:root body .restored-reader .practice-bar .reader-view :is(.scale-book__scales-trigger,.pitch-mode-trigger).tool.tool:not(#_):not(#_):not(#_):not(#_):not(#_):is([aria-expanded="true"],.on,[aria-pressed="true"]),
+html:root body .restored-reader .practice-bar .reader-view .reader-popover-anchor>button.tool:not(#_):not(#_):not(#_):not(#_):not(#_)[aria-expanded="true"]{background-color:#edf1f5!important}
+/* Two pages draws the title as HTML (the engraving starts on the page below it): regular weight, like the engraved
+   Georgia title every other layout shows, not bold (Nov 23, "why is this font different"). */
+html body .restored-reader[data-layout="spread"] .custom-score-heading h1:not(#_){font-weight:400!important}

@@ -102,13 +102,6 @@ export function stripMarks(xml:string){
   return new XMLSerializer().serializeToString(doc);
 }
 
-/** The written rhythm with fermatas on random notes. Nothing else changes. */
-export function addFermatas(xml:string,seed:number){
-  const doc=new DOMParser().parseFromString(stripMarks(xml),'application/xml');
-  const attacks=Array.from(doc.querySelectorAll('part > measure > note')).filter(n=>n.querySelector('pitch')&&!n.querySelector('grace')&&!n.querySelector('tie[type="stop"]'));
-  fermataPicks(attacks.length,seed).forEach(i=>{const note=attacks[i];let ns=note.querySelector('notations');if(!ns){ns=doc.createElement('notations');note.append(ns)}const f=doc.createElement('fermata');f.setAttribute('type','upright');ns.append(f)});
-  return new XMLSerializer().serializeToString(doc);
-}
 
 /** Pitch sequence of groups, for tests. */
 export const pitchSequence=(groups:Group[])=>groups.flatMap(g=>g.filter(p=>!p.rest).map(p=>`${noteName(p.n)}`));
@@ -142,7 +135,6 @@ type Ctx={key?:string;clef?:string};
 export const dotted=(runs:Run[],mode:'longShort'|'shortLong',c:Ctx={})=>notesToMusicXML(dottedGroups(runs,mode),c.key,c.clef);
 export const repeatedPairs=(runs:Run[],shifted:boolean,c:Ctx={})=>notesToMusicXML(repeatedPairsGroups(runs,shifted),c.key,c.clef);
 export const pausedGroups=(runs:Run[],size:3|4,c:Ctx={})=>notesToMusicXML(pausedGroupsGroups(runs,size),c.key,c.clef,true);
-export const slidingGroups=(runs:Run[],size:3|4,c:Ctx={})=>notesToMusicXML(slidingGroupsGroups(runs,size),c.key,c.clef);
 
 /** Ways to split a group of `size` notes into two or three beats-of-feel. */
 export function splitPatterns(size:number):number[][]{

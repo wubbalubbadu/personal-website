@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useMemo,useRef,useState} from "react";
-import {composerInfo,composerBio,composerName,pieceAbout,pieceTitle,type ComposerInfo,type MusicItem} from "../../../content/music-library";
+import {composerInfo,composerBio,composerName,showsDates,pieceAbout,pieceTitle,type ComposerInfo,type MusicItem} from "../../../content/music-library";
 import {composerFacts} from "../lib/composerFacts";
 import {Dialog} from "../components/Dialog";
 import "./composer-timeline.css";
@@ -35,15 +35,15 @@ export default function ComposerTimeline({items,zh}:{items:MusicItem[];zh:boolea
     for(const item of items){
       if(!item.composer||item.exercise)continue;
       const info=composerInfo(item.composer);
-      if(!info?.born)continue;
+      if(!info?.born||!showsDates(item))continue;
       let row=byName.get(item.composer);
       if(!row){row={name:item.composer,info,born:info.born,died:info.died??new Date().getFullYear(),dated:[],undated:[]};byName.set(item.composer,row)}
       (item.year?row.dated:row.undated).push(item);
     }
-    for(const row of byName.values()){row.dated.sort((a,b)=>a.year!-b.year!);row.undated.sort((a,b)=>a.title.localeCompare(b.title))}
+    for(const row of byName.values()){row.dated.sort((a,b)=>a.year!-b.year!);row.undated.sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true}))}
     return [...byName.values()].sort((a,b)=>a.born-b.born||a.name.localeCompare(b.name));
   },[items]);
-  const leftOut=useMemo(()=>items.filter(item=>!item.exercise&&item.composer!=="Cookie"&&!composerInfo(item.composer)?.born).length,[items]);
+  const leftOut=useMemo(()=>items.filter(item=>!item.exercise&&item.composer!=="Cookie"&&(!composerInfo(item.composer)?.born||!showsDates(item))).length,[items]);
 
   // The span shown: whole half-centuries around everyone on it.
   const [start,end]=useMemo(()=>{

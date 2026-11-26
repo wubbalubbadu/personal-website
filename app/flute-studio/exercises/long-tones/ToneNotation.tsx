@@ -2,9 +2,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { toneGroupMusicXML, type ToneBlock, type TonePattern } from './long-tone-score';
 import { toneFinding, type ToneAttempt } from '../../lib/toneSession';
+import { dynamicShape } from './long-tone-score';
+import { DynamicsLane } from './ToneMarks';
 
-export function ToneNotation({block,pattern,active,cursorAfter=false,startEvent,attempts,onSelect,zh,live=null,running=false}: {
-  block:ToneBlock;pattern:TonePattern;active:number;cursorAfter?:boolean;startEvent:number;attempts:ToneAttempt[];onSelect:(event:number)=>void;zh:boolean;live?:ToneAttempt|null;running?:boolean;
+export function ToneNotation({block,pattern,active,cursorAfter=false,startEvent,attempts,onSelect,zh,live=null,running=false,laneGap=0}: {
+  block:ToneBlock;pattern:TonePattern;active:number;cursorAfter?:boolean;startEvent:number;attempts:ToneAttempt[];onSelect:(event:number)=>void;zh:boolean;live?:ToneAttempt|null;running?:boolean;laneGap?:number;
 }) {
   const host=useRef<HTMLDivElement>(null);
   const selectRef=useRef(onSelect);
@@ -59,17 +61,19 @@ export function ToneNotation({block,pattern,active,cursorAfter=false,startEvent,
       const attempted=attempts.some(a=>a.target.id===event);
       if(event===active){
         const top=Math.min(box.top,measure.top)-14-frame.top;
-        playhead={x:(cursorAfter?box.right+10:box.left-10)-frame.left,top,height:measure.bottom-frame.top-top,labelY:measure.bottom-frame.top+(attempted?34:8)};
+        playhead={x:(cursorAfter?box.right+10:box.left-10)-frame.left,top,height:measure.bottom-frame.top-top,labelY:measure.bottom-frame.top+(attempted?34:8)+laneGap};
       }
       const attempt=attempts.filter(a=>a.target.id===event).at(-1);
       if(attempt){
-        next.push({event,x:box.left+box.width/2-frame.left,y:measure.bottom-frame.top+6,finding:toneFinding(attempt,zh)});
+        next.push({event,x:box.left+box.width/2-frame.left,y:measure.bottom-frame.top+6+laneGap,finding:toneFinding(attempt,zh)});
       }
     });
     setMarks(next);setHead(playhead);
-  },[active,cursorAfter,attempts,version,zh]);
+  },[active,cursorAfter,attempts,version,zh,laneGap]);
   return <div className="tone-notation" role="group" aria-label={zh?"练习乐谱":"Practice notation"}>
     <div ref={host}/>
+    {/* eslint-disable-next-line react-hooks/refs -- read after OSMD has drawn (version bumps then) */}
+    <DynamicsLane root={host.current} frame={host.current?.parentElement} version={version} parts={dynamicShape(pattern.dynamics).parts}/>
     {head&&<><span className={`tone-playhead ${cursorAfter?'is-after':''}`} style={{left:head.x,top:head.top,height:head.height}}/>
       {(live||(!cursorAfter&&!running))&&<span className="tone-note-time" style={{left:head.x+(cursorAfter?0:10),top:head.labelY}}>{live?`${((live.frames.at(-1)!.at-live.startedAt)/1000).toFixed(1)}s`:(zh?'从这里开始':'Start here')}</span>}</>}
     {marks.map(m=><button key={m.event} className={`tone-pitch-badge grade-${m.finding.grade} kind-${m.finding.kind}`} style={{left:m.x,top:m.y}} title={m.finding.text} aria-label={m.finding.text} onClick={()=>selectRef.current(m.event)}>{m.finding.short}</button>)}

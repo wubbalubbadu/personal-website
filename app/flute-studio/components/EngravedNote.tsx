@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const letters = 'CDEFGAB';
 function parsePitch(value: string) {
@@ -17,6 +18,7 @@ export function EngravedNote({ pitch, auxiliary, notation = 'quarter', width = 1
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const zh = useLanguage().lang === 'zh';
   useEffect(() => {
     let cancelled = false;
     const container = host.current!;
@@ -56,7 +58,7 @@ export function EngravedNote({ pitch, auxiliary, notation = 'quarter', width = 1
     // The next note's drawing replaces this one when it is ready; emptying here showed a blank instant (a flicker).
     return () => { cancelled = true; };
   }, [pitch,auxiliary,notation,steady]);
-  return <div role="img" aria-label={label ?? (auxiliary ? `${pitch} trill to ${auxiliary}; small auxiliary note before the main note` : `${pitch} on the treble staff`)} style={{width,maxWidth:'100%'}}>
-    <div ref={host}/>{failed && <span>Notation unavailable</span>}
+  return <div role="img" aria-label={label ?? (zh ? (auxiliary ? `${pitch} 到 ${auxiliary} 的颤音；主音前有一个小装饰音` : `高音谱表上的 ${pitch}`) : auxiliary ? `${pitch} trill to ${auxiliary}; small auxiliary note before the main note` : `${pitch} on the treble staff`)} style={{width,maxWidth:'100%'}}>
+    <div ref={host}/>{failed && <span>{zh ? "无法显示乐谱" : "Notation unavailable"}</span>}
   </div>;
 }

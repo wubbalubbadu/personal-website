@@ -31,8 +31,9 @@ export function melodyRoutes({root,run,museScore,json,body,formData,slug}){
     if(!Array.isArray(value))return [];
     const seen=new Set();
     return value.map(key=>({semitones:Math.round(Number(key?.semitones)),octave:Math.round(Number(key?.octave))}))
-      .filter(key=>key.semitones>=0&&key.semitones<=11&&[-1,0,1].includes(key.octave)&&!seen.has(key.semitones)&&seen.add(key.semitones))
-      .sort((a,b)=>a.semitones-b.semitones);
+      // Up from the written key first, then down below it (melodyKeys); a key may repeat an octave apart.
+      .filter(key=>Math.abs(key.semitones)<=40&&[-1,0,1].includes(key.octave)&&!seen.has(key.semitones)&&seen.add(key.semitones))
+      .sort((a,b)=>(a.semitones>=0?a.semitones:100-a.semitones)-(b.semitones>=0?b.semitones:100-b.semitones));
   }
 
   return async function handle(req,res){
@@ -149,7 +150,7 @@ const file=$('file'),drop=$('drop'),replace=$('replace'),title=$('title'),source
 let list=[],xml='',fromServer=false,keys=[],chosen=new Set(),viewing=0;
 
 const keyLabel=(written,move)=>keyName(transposedKey(written,move)).split(' / ')[0];
-const moveText=k=>(k.semitones?k.semitones+(k.semitones===1?' half step up':' half steps up'):'As written')+(k.octave?(k.octave>0?', octave higher':', octave lower'):'');
+const moveText=k=>(k.semitones?Math.abs(k.semitones)+(Math.abs(k.semitones)===1?' half step ':' half steps ')+(k.semitones>0?'up':'down'):'As written')+(k.octave?(k.octave>0?', octave higher':', octave lower'):'');
 const noteName=midi=>['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][midi%12]+(Math.floor(midi/12)-1);
 
 async function loadList(){

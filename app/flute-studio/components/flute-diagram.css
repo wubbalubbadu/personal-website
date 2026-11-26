@@ -33,7 +33,7 @@
 .flute-key.is-down path { fill: currentColor; }
 
 /* Interactive ----------------------------------------------------------- */
-.flute-diagram.is-interactive .flute-key { cursor: pointer; }
+.flute-diagram.is-interactive .flute-key { cursor:default; }
 .flute-diagram.is-interactive .flute-key:hover circle,
 .flute-diagram.is-interactive .flute-key:hover ellipse,
 .flute-diagram.is-interactive .flute-key:hover rect,

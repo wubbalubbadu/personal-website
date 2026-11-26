@@ -8,6 +8,7 @@ import {usePrivateMusic} from "../lib/privateMusic";
 import {barSpan,activeBits,bitHref,removeBit,setBitDone,totalReps,useTrickyBits,type TrickyBit} from "../lib/trickyBits";
 import {useLanguage} from "../i18n/LanguageContext";
 import {PracticeIcon} from "../components/PracticeIcon";
+import {removeKeepingFocus,returnFocus} from "../lib/focusTrap";
 import {tagTone} from "../lib/tagTone";
 import TrickyPreview from "./TrickyPreview";
 import TrickyBitDialog from "./TrickyBitDialog";
@@ -53,7 +54,10 @@ function Page(){
   useEffect(()=>{
     if(!menu)return;
     const close=(event:PointerEvent)=>{if(!(event.target as HTMLElement).closest?.(".tricky-card__menu,.tricky-card__more"))setMenu(null)};
-    window.addEventListener("pointerdown",close);return()=>window.removeEventListener("pointerdown",close);
+    // Escape closes the card's menu too (Nov 26), and focus goes back to its dots.
+    const key=(event:KeyboardEvent)=>{if(event.key!=="Escape")return;const more=document.querySelector<HTMLElement>(".tricky-card__more[aria-expanded=true]");setMenu(null);returnFocus(more)};
+    window.addEventListener("pointerdown",close);window.addEventListener("keydown",key);
+    return()=>{window.removeEventListener("pointerdown",close);window.removeEventListener("keydown",key)};
   },[menu]);
 
   // Leaving the page stops a metronome the continuous view started (refs, so the cleanup sees the latest values).
@@ -121,8 +125,8 @@ function Page(){
                   {menu===bit.id&&<div className="tricky-card__menu" role="menu">
                     <Link role="menuitem" href={pieceLink(bit)}>{text.openPiece}</Link>
                     <Link role="menuitem" href={bitHref(bit,{change:true})}>{text.changeBars}</Link>
-                    <button type="button" role="menuitem" onClick={()=>{setBitDone(bit.id,true);setMenu(null)}}>{zh?"练好了":"Mark done"}</button>
-                    <button type="button" role="menuitem" onClick={()=>{removeBit(bit.id);setMenu(null)}}>{text.remove}</button>
+                    {/* No "Mark done" (Nov 23, her call): a bit stays until you remove it. Older done bits keep the Done list below. */}
+                    <button type="button" role="menuitem" onClick={event=>{const more=event.currentTarget.closest(".tricky-card__menu")?.previousElementSibling as HTMLElement|null;removeKeepingFocus(".tricky-card__more",more,()=>{removeBit(bit.id);setMenu(null)})}}>{text.remove}</button>
                   </div>}
                 </ItemCard>;
               })}
@@ -136,7 +140,7 @@ function Page(){
           <button type="button" className="text-action" onClick={()=>setBitDone(bit.id,false)}>{zh?"再练练":"Back to practising"}</button>
           <button type="button" className={armed===bit.id?"tricky-done__delete is-armed":"tricky-done__delete"}
             aria-label={armed===bit.id?(zh?`再点一下删除《${piece.title}》第 ${barSpan(bit.label,zh)} 小节`:`Tap again to delete ${piece.title}, bars ${barSpan(bit.label,zh)}`):(zh?`删除《${piece.title}》第 ${barSpan(bit.label,zh)} 小节`:`Delete ${piece.title}, bars ${barSpan(bit.label,zh)}`)}
-            onClick={()=>{if(armed!==bit.id){setArmed(bit.id);return}removeBit(bit.id);setArmed(null)}}><PracticeIcon name="delete"/></button>
+            onClick={event=>{if(armed!==bit.id){setArmed(bit.id);return}removeKeepingFocus(".tricky-done__delete",event.currentTarget,()=>{removeBit(bit.id);setArmed(null)})}}><PracticeIcon name="delete"/></button>
         </li>})}</ul>
       </details>}
     </div>

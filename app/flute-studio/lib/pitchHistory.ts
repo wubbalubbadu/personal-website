@@ -1,4 +1,5 @@
 import { toneSummary, type ToneAttempt } from './toneSession';
+import { storedReadable } from './storeGuard';
 
 /**
  * What's kept of a measured note once the session ends: a few numbers, not
@@ -11,7 +12,8 @@ import { toneSummary, type ToneAttempt } from './toneSession';
  * your instinct, finals show what you can do: keeping both means a corrected
  * note is never held against you, and your habits still show.
  */
-export type PitchRecord = { at: number; pitch: string; midi: number; ms: number; center: number; drift: number; exercise: string; first?: number };
+/** `held`: the note was one you hold (a held note, or the last of a long-tone group), so its length counts toward your usual hold (Nov 25). */
+export type PitchRecord = { at: number; pitch: string; midi: number; ms: number; center: number; drift: number; exercise: string; first?: number; held?: 1 };
 
 const KEY = 'cookie:pitch-history';
 /** For clearing one month from Sync devices (lib/historyMonths.ts). */
@@ -25,11 +27,20 @@ export const LONG_NOTE_MS = 1500;
 /** A long tone worth the name. The report nudges toward it. */
 export const HOLD_GOAL_MS = 10000;
 
+const isRecord = (r: unknown): r is PitchRecord => {
+  if (!r || typeof r !== 'object') return false;
+  const v = r as Record<string, unknown>;
+  return typeof v.pitch === 'string' && ['at', 'midi', 'ms', 'center', 'drift'].every(k => Number.isFinite(v[k]));
+};
+/** Saved notes, keeping only whole records: one damaged entry used to take down the tendency map on My Studio (Nov 26). */
+export function parsePitchHistory(text: string | null): PitchRecord[] {
+  try { const saved: unknown = JSON.parse(text ?? '[]'); return Array.isArray(saved) ? saved.filter(isRecord) : []; } catch { return []; }
+}
 export function readPitchHistory(): PitchRecord[] {
-  try { const saved = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(saved) ? saved : []; } catch { return []; }
+  try { return parsePitchHistory(localStorage.getItem(KEY)); } catch { return []; }
 }
 export function appendPitchHistory(records: PitchRecord[]) {
-  if (!records.length) return;
+  if (!records.length || !storedReadable(KEY, 'list')) return;
   try { localStorage.setItem(KEY, JSON.stringify([...readPitchHistory(), ...records].slice(-LIMIT))); } catch { /* quota or private mode: the report still shows */ }
   window.dispatchEvent(new Event(PITCH_UPDATED));
 }
@@ -42,12 +53,12 @@ export function clearPitchHistory(): boolean {
   return true;
 }
 /** Unreliable notes (too short, too patchy) are left out: they would teach the map noise. */
-export function recordsFromAttempts(attempts: ToneAttempt[], exercise: string, at = Date.now(), firstTry?: (targetId: number) => ToneAttempt | undefined): PitchRecord[] {
+export function recordsFromAttempts(attempts: ToneAttempt[], exercise: string, at = Date.now(), firstTry?: (targetId: number) => ToneAttempt | undefined, held?: (targetId: number) => boolean): PitchRecord[] {
   return attempts.flatMap(a => {
     const s = toneSummary(a);
     if (!s.reliable) return [];
     const earlier = firstTry?.(a.target.id), e = earlier && toneSummary(earlier);
-    return [{ at, pitch: a.target.pitch, midi: a.target.midi, ms: Math.round(s.duration), center: Math.round(s.center), drift: Math.round(s.drift), exercise, ...(e?.reliable ? { first: Math.round(e.center) } : {}) }];
+    return [{ at, pitch: a.target.pitch, midi: a.target.midi, ms: Math.round(s.duration), center: Math.round(s.center), drift: Math.round(s.drift), exercise, ...(e?.reliable ? { first: Math.round(e.center) } : {}), ...(held?.(a.target.id) ? { held: 1 as const } : {}) }];
   });
 }
 
@@ -65,7 +76,8 @@ export function sessionReport(records: PitchRecord[]): PitchReport {
   const off = records.filter(r => Math.abs(r.center) > OFF_CENTS || endingDrops(r));
   const size = (r: PitchRecord) => Math.max(Math.abs(r.center), endingDrops(r) ? Math.abs(r.drift) : 0);
   return { notes: records.length, needWork: off.length, longNotes: long.length, endingDrops: long.filter(endingDrops).length,
-    medianHoldMs: median(records.map(r => r.ms)), worst: [...off].sort((a, b) => size(b) - size(a)).slice(0, 3) };
+    // Held notes when there are any: passing notes in a group are short on purpose.
+    medianHoldMs: median((records.some(r => r.held) ? records.filter(r => r.held) : records).map(r => r.ms)), worst: [...off].sort((a, b) => size(b) - size(a)).slice(0, 3) };
 }
 
 /** Only recent readings count, so a habit you have fixed stops following you around. */
@@ -105,4 +117,30 @@ export function correctedNotes(tendencies: Map<number, NoteTendency>, minCount =
 export function habits(records: PitchRecord[]) {
   const long = records.filter(r => r.ms >= LONG_NOTE_MS);
   return { longNotes: long.length, endingDropShare: long.length ? long.filter(endingDrops).length / long.length : 0, medianHoldMs: median(records.map(r => r.ms)), sessions: new Set(records.map(r => r.at)).size };
+}
+
+/** How many recent held notes your usual hold is taken from. */
+export const RECENT_HOLDS = 20;
+/**
+ * Your usual and best hold (Nov 25), from held notes only: the median of the last 20 is "usual" once there are 3,
+ * so one great or one cut-short note doesn't move it; best is the longest ever. Milliseconds: the reader shows them
+ * in beats at whatever tempo is set.
+ */
+export function holdStats(records: PitchRecord[]): { usualMs: number | null; bestMs: number | null; count: number } {
+  const held = records.filter(r => r.held);
+  if (!held.length) return { usualMs: null, bestMs: null, count: 0 };
+  const recent = held.slice(-RECENT_HOLDS).map(r => r.ms);
+  return { usualMs: recent.length >= 3 ? median(recent) : null, bestMs: Math.max(...held.map(r => r.ms)), count: held.length };
+}
+
+/** How many sessions the hold trend on the Practice page shows. */
+export const HOLD_TREND_SESSIONS = 12;
+/**
+ * Your hold, session by session (Nov 25): the median held note of each of your last 12 sessions that had any,
+ * oldest first. A session is one save (records share their `at`). Feeds the little bars under "You typically hold".
+ */
+export function holdTrend(records: PitchRecord[]): { at: number; ms: number }[] {
+  const sessions = new Map<number, number[]>();
+  for (const r of records) if (r.held) sessions.set(r.at, [...(sessions.get(r.at) ?? []), r.ms]);
+  return [...sessions].sort((a, b) => a[0] - b[0]).slice(-HOLD_TREND_SESSIONS).map(([at, ms]) => ({ at, ms: median(ms) }));
 }

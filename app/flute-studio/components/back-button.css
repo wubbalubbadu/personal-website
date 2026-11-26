@@ -6,7 +6,7 @@ html body :is(.workspace .topbar .back,.book-page__back,.tp-back){
   width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
   flex:0 0 auto;gap:0!important;padding:0!important;
   border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
-  color:#45464f!important;line-height:1!important;text-decoration:none!important;cursor:pointer;
+  color:#45464f!important;line-height:1!important;text-decoration:none!important;cursor:default;
 }
 html body :is(.workspace .topbar .back,.book-page__back,.tp-back):hover{background:transparent!important;color:#292a33!important}
 html body :is(.workspace .topbar .back,.book-page__back,.tp-back):focus-visible{outline:2px solid #678956!important;outline-offset:2px}

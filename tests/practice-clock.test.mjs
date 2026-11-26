@@ -104,9 +104,46 @@ test('delete and Undo put a session back in date order', ()=>{
   store.set('cookie:practice-sessions:v1',JSON.stringify([make('c','19'),make('b','18'),make('a','17')]));
   const middle=sessions()[1];
   clock.deleteSession('b');
-  assert.deepEqual(sessions().map(s=>s.id),['c','a']);
+  assert.deepEqual(sessions().filter(s=>!s.deleted).map(s=>s.id),['c','a']);
   clock.restoreSession(middle);
   assert.deepEqual(sessions().map(s=>s.id),['c','b','a']);
 });
 
+test('a deleted session leaves a marker the log skips; Undo and note edits are timed (Nov 26)', ()=>{
+  reset();
+  const make=(id,day)=>({id,itemId:'practice',itemType:'focus',title:id,startedAt:`2026-11-${day}T09:00:00.000Z`,endedAt:`2026-11-${day}T09:10:00.000Z`,durationSeconds:600,reflection:''});
+  store.set('cookie:practice-sessions:v1',JSON.stringify([make('b','18'),make('a','17')]));
+  const b=sessions()[0];
+  clock.deleteSession('b');
+  assert.deepEqual(sessions().map(s=>[s.id,!!s.deleted]),[['a',false],['b',true]]);
+  clock.setSessionNote('a','steady');
+  assert.equal(sessions().find(s=>s.id==='a').editedAt,now);
+  assert.ok(sessions().find(s=>s.id==='b').deleted,'the marker survives other writes');
+  later(5);clock.restoreSession(b);
+  assert.deepEqual(sessions().map(s=>s.id),['b','a']);
+  assert.equal(sessions()[0].editedAt,now);
+});
+
 test.after(()=>{Date.now=realNow});
+
+test('parseClock: a damaged saved clock reads as no clock, never NaN on the top bar (Nov 26)', ()=>{
+  const good={running:true,since:1000,banked:0,total:5000,target:{title:'Practice'}};
+  assert.deepEqual(clock.parseClock(JSON.stringify(good)),good);
+  assert.equal(clock.parseClock(null),null);
+  assert.equal(clock.parseClock('nope{'),null);
+  assert.equal(clock.parseClock(JSON.stringify({...good,banked:'5'})),null);
+  assert.equal(clock.parseClock(JSON.stringify({...good,total:-1})),null);
+  assert.equal(clock.parseClock(JSON.stringify({...good,target:{}})),null);
+  assert.equal(clock.parseClock(JSON.stringify({...good,running:'yes'})).running,false);
+});
+
+test('unreadable history: Save keeps the session waiting, and delete or a note change writes nothing (Nov 26)', ()=>{
+  reset();
+  clock.startClock({title:'A'},'Practice');later(20);clock.stopClock('Practice');
+  store.set('cookie:practice-sessions:v1','{broken');
+  const [a]=pending();
+  clock.savePending(a.id,'note');
+  clock.deleteSession('x');clock.setSessionNote('x','y');
+  assert.equal(store.get('cookie:practice-sessions:v1'),'{broken');
+  assert.equal(pending().length,1);
+});

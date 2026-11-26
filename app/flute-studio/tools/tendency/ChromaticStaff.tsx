@@ -2,6 +2,7 @@
 
 import {useEffect,useRef,useState} from "react";
 import {spell} from "../../lib/tendencyTest";
+import {useLanguage} from "../../i18n/LanguageContext";
 
 /**
  * A short run of the chromatic scale, engraved with VexFlow like the rest of
@@ -40,6 +41,7 @@ const loadVexflow=()=>(vexflow??=importVexflow());
 const midiOfStep=(step:number)=>(Math.floor(step/7)+1)*12+NATURAL[((step%7)+7)%7];
 
 export default function ChromaticStaff({notes,label,reach,slots,onDrag}:{notes:StaffNote[];label?:string;reach?:[number,number];slots?:number;onDrag?:(index:number,midi:number)=>void}){
+  const zh=useLanguage().lang==="zh";
   const host=useRef<HTMLDivElement>(null);
   const geometry=useRef<{width:number;height:number;topLine:number;xs:number[]}|null>(null);
   const dragging=useRef<number|null>(null);
@@ -116,6 +118,6 @@ export default function ChromaticStaff({notes,label,reach,slots,onDrag}:{notes:S
   // Drawn at 1.5× VexFlow's size (a 15px staff space), so a phone at arm's
   // length on a music stand can still read it.
   return <div className={`chromatic-staff${onDrag?" is-draggable":""}`} role="img" aria-label={label} style={{maxWidth:(90+Math.max(slots??0,notes.length)*58)*1.5}} {...drag}>
-    <div ref={host}/>{failed&&<span>Notation unavailable</span>}
+    <div ref={host}/>{failed&&<span>{zh?"无法显示乐谱":"Notation unavailable"}</span>}
   </div>;
 }

@@ -115,11 +115,11 @@ for (const [base, upper, interval] of [
 // Optional harmonic versions are labeled as such, never substituted silently.
 trills.find(t => t.base === 'D6' && t.interval === 2)!.alternatives = [{
   label:'Harmonic',zhLabel:'泛音指法',lowerKeys:keys('T L1 L2 L3 REb'),upperKeys:keys('T L1 L2 REb'),harmonic:true,
-  note:'Overblow the G4–A4 fingerings. The upper E tends flat.',zhNote:'使用 G4–A4 指法超吹；上方的 E 容易偏低。',
+  note:'Overblow the G4 to A4 fingerings. The upper E tends flat.',zhNote:'使用 G4 至 A4 指法超吹；上方的 E 容易偏低。',
 }];
 trills.find(t => t.base === 'B♭5' && t.interval === 1)!.alternatives = [{
   label:'Harmonic',zhLabel:'泛音指法',lowerKeys:keys('T L1 L3 R1 R2 R3 REb'),upperKeys:keys('T L1 L3 R1 R2 REb'),harmonic:true,
-  note:'Harmonic fingering from the E♭4–E4 pattern, with left finger 2 lifted.',zhNote:'由 E♭4–E4 指法变化而来的泛音指法，左手二指抬起。',
+  note:'Harmonic fingering from the E♭4 to E4 pattern, with left finger 2 lifted.',zhNote:'由 E♭4 至 E4 指法变化而来的泛音指法，左手二指抬起。',
 }];
 const pitchNumber = (pitch: string) => {
   const notes: Record<string,number> = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};

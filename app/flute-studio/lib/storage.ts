@@ -22,6 +22,11 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
+function readIds(key: string): string[] {
+  const saved: unknown = read<unknown>(key, []);
+  return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === "string") : [];
+}
+
 function write<T>(key: string, value: T) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -46,7 +51,8 @@ export function useRecents(namespace: string, limit = 6) {
   const [ids, setIds] = useState<string[]>([]);
 
   useEffect(() => {
-    const load = () => setIds(read<string[]>(key, []).slice(0, limit));
+    // Only text ids: a damaged value (a number, a list of numbers) took Home down (Nov 26).
+    const load = () => setIds(readIds(key).slice(0, limit));
     load();
     window.addEventListener(CHANGE_EVENT, load);
     window.addEventListener("storage", load);
@@ -58,7 +64,7 @@ export function useRecents(namespace: string, limit = 6) {
 
   const record = useCallback(
     (id: string) => {
-      const current = read<string[]>(key, []);
+      const current = readIds(key);
       const next = [id, ...current.filter((x) => x !== id)].slice(0, KEEP_RECENTS);
       write(key, next);
     },

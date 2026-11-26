@@ -32,7 +32,7 @@ export default function BookPage(){
       <ExerciseBook bookId={bookId} label={book.title} zh={zh} items={pieces.map(piece=>{
         const n=piece.book!.number;
         return {number:n,href:piece.viewerPath!,title:zh?`第 ${n} 首`:`No. ${n}`,
-          detail:[zh&&piece.book!.opening==="All keys"?"所有调":piece.book!.opening,piece.book!.time,piece.book!.bars?(zh?`${piece.book!.bars} 小节`:`${piece.book!.bars} bars`):""].filter(Boolean).join(" · ")};
+          detail:[zh&&piece.book!.opening==="All keys"?"所有调":piece.book!.opening,piece.book!.time,piece.book!.bars?(zh?`${piece.book!.bars} 小节`:`${piece.book!.bars} ${piece.book!.bars===1?"bar":"bars"}`):""].filter(Boolean).join(" · ")};
       })}/>
     </div>
   </main>;

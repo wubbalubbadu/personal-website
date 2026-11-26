@@ -3,18 +3,18 @@ import {ItemCard} from "../components/ItemCard";
 import {usePrivateMusic} from "../lib/privateMusic";
 
 import Link from "next/link";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {flushSync} from "react-dom";
 import {useLanguage} from "../i18n/LanguageContext";
 import {activeBits,useTrickyBits} from "../lib/trickyBits";
 import {PassagesList} from "./PassagesList";
-import {readSessions,type PracticeSession} from "../practice-data";
+import {readRoutine,readSessions,routineKey,type PracticeSession} from "../practice-data";
 import {useRecents} from "../lib/storage";
 import {useStatusEntries,STATUS_LABELS,STATUS_TONES} from "../lib/musicStatus";
 import {readScaleSets,scaleSetsEvent,type ScaleSet} from "../exercises/scales/saved-sets";
 import {daysUntil,useDeadlines,type Deadline} from "../lib/deadlines";
 import {mockPool} from "../lib/mockAuditions";
-import {composerName,fullTitle,hasTag,pieceTitle,tagName} from "../../../content/music-library";
+import {composerName,fullTitle,hasTag,tagName} from "../../../content/music-library";
 import {tagTone} from "../lib/tagTone";
 import {DeadlineDialog} from "./DeadlineDialog";
 import {repDay,repTotals,repsOnDay,useRepLog} from "../lib/repLog";
@@ -28,10 +28,11 @@ import {PitchTendencies} from "./PitchTendencies";
 import {type SuggestItem} from "./SuggestField";
 import {PracticeCard,type RoutineItem} from "./PracticeCard";
 import {PracticeIcon} from "../components/PracticeIcon";
-import {deleteSession,restoreSession} from "../lib/practiceClock";
+import {removeKeepingFocus} from "../lib/focusTrap";
+import {deleteSession,restoreSession,setSessionNote} from "../lib/practiceClock";
+import {storedReadable} from "../lib/storeGuard";
 import "./practice-page.css";
 
-const routineKey="cookie:practice-routine";
 const dayMs=86400000;
 const dateKey=(value:Date)=>value.toDateString();
 
@@ -50,8 +51,15 @@ function streaks(active:Set<string>,now:number){
  *  routine step can link back to the thing it is asking you to play. */
 type StudioListItem={id:string;title:string;composer:string;viewerPath:string|null};
 
-function readRoutine():RoutineItem[]{try{const saved=JSON.parse(localStorage.getItem(routineKey)??"[]");return Array.isArray(saved)?saved:[]}catch{return []}}
 
+
+/** A log length: "45 s" under a minute, "12 min", "1 h 5 min". */
+function logLength(seconds:number,zh:boolean){
+  if(seconds<60)return zh?`${seconds} 秒`:`${seconds} s`;
+  const minutes=Math.round(seconds/60),h=Math.floor(minutes/60),m=minutes%60;
+  if(!h)return zh?`${m} 分钟`:`${m} min`;
+  return zh?`${h} 小时${m?` ${m} 分钟`:""}`:`${h} h${m?` ${m} min`:""}`;
+}
 
 export default function PracticePage(){
   const privateMusic=usePrivateMusic();
@@ -61,6 +69,21 @@ export default function PracticePage(){
   const [routine,setRoutine]=useState<RoutineItem[]>([]);
   // The calendar day whose sessions show.
   const [day,setDay]=useState<string|null>(null),[removed,setRemoved]=useState<PracticeSession|null>(null);
+  // The session whose note is being written in the day panel, and the text so far.
+  const [noteFor,setNoteFor]=useState<{id:string;text:string}|null>(null);
+  // A note being typed is saved if the tab is closed, reloaded or put away mid-sentence (Nov 26); it used to be saved only
+  // when the box lost focus, which a closing tab never does.
+  useEffect(()=>{
+    if(!noteFor)return;
+    const save=()=>setSessionNote(noteFor.id,noteFor.text);
+    const hidden=()=>{if(document.hidden)save()};
+    window.addEventListener("pagehide",save);document.addEventListener("visibilitychange",hidden);
+    return()=>{window.removeEventListener("pagehide",save);document.removeEventListener("visibilitychange",hidden)};
+  },[noteFor]);
+  // Leaving for another studio page without tapping elsewhere first (the browser's Back) unmounts the box without a blur.
+  const openNote=useRef(noteFor);
+  useEffect(()=>{openNote.current=noteFor},[noteFor]);
+  useEffect(()=>()=>{const note=openNote.current;if(note)setSessionNote(note.id,note.text)},[]);
   const [sessions,setSessions]=useState<PracticeSession[]>([]);
   // Captured once on mount rather than read during render: "today" is a
   // clock read, and rendering has to be pure for the same input.
@@ -97,18 +120,22 @@ export default function PracticePage(){
     setRoutine(readRoutine());
     const update=()=>setSessions(readSessions());
     update();
-    window.addEventListener("cookie:practice-updated",update);
-    return()=>window.removeEventListener("cookie:practice-updated",update);
+    // Another tab changed the routine (Nov 26): take its list, so an edit here never saves an older copy over it.
+    const routineChanged=(event:StorageEvent)=>{if(event.key===routineKey||event.key===null)setRoutine(readRoutine())};
+    window.addEventListener("cookie:practice-updated",update);window.addEventListener("storage",routineChanged);
+    return()=>{window.removeEventListener("cookie:practice-updated",update);window.removeEventListener("storage",routineChanged)};
   },[]);
 
-  function saveRoutine(next:RoutineItem[]){setRoutine(next);localStorage.setItem(routineKey,JSON.stringify(next))}
+  function saveRoutine(next:RoutineItem[]){setRoutine(next);if(!storedReadable(routineKey,"list"))return;try{localStorage.setItem(routineKey,JSON.stringify(next))}catch{/* Storage full or disabled: the list still changes on screen. */}}
 
 
   const itemTypeLabels:Record<PracticeSession["itemType"],string>={repertoire:t.library.repertoire,exercise:t.library.exercise,etude:t.library.etude,method:t.library.method,"warm-up":t.library.warmup,focus:t.pomodoro.focus};
   // The same numbers the landing page used to show. They belong here —
   // this is the page about your practice — and they are rendered as a
   // quiet row rather than four oversized figures.
-  const minutesOn=(match:(key:string)=>boolean)=>Math.round(
+  /** Some practice is never "0 min": the calendar and the day's list both round a short session up to 1. */
+  const atLeastAMinute=(minutes:number)=>minutes>0?Math.max(1,Math.round(minutes)):0;
+  const minutesOn=(match:(key:string)=>boolean)=>atLeastAMinute(
     sessions.filter(session=>match(dateKey(new Date(session.startedAt))))
       .reduce((total,session)=>total+session.durationSeconds,0)/60);
   const today=dateKey(new Date(now));
@@ -125,7 +152,7 @@ export default function PracticePage(){
   const exerciseItems:StudioListItem[]=exerciseCatalog.map(item=>({id:item.id,title:zh?item.zhTitle:item.title,composer:zh?"练习":"Exercise",viewerPath:item.href}));
   // Scale Studio setups go on lists as saved sets (scale-set:<id>), each its own entry like a study in a book.
   const setItems:StudioListItem[]=scaleSets.map(set=>({id:`scale-set:${set.id}`,title:set.name,composer:zh?"音阶工作室":"Scale Studio",viewerPath:`/flute-studio/exercises/scales?set=${encodeURIComponent(set.id)}`}));
-  const byId=new Map<string,StudioListItem>([...musicLibrary,...libraryShelf.filter(item=>item.bookCount)].map(item=>[item.id,{...item,title:pieceTitle(item,zh)}] as [string,StudioListItem]).concat(exerciseItems.map(item=>[item.id,item])).concat(setItems.map(item=>[item.id,item])));
+  const byId=new Map<string,StudioListItem>([...musicLibrary,...libraryShelf.filter(item=>item.bookCount)].map(item=>[item.id,{...item,title:fullTitle(item,zh)}] as [string,StudioListItem]).concat(exerciseItems.map(item=>[item.id,item])).concat(setItems.map(item=>[item.id,item])));
   const recentItems=recentIds.map(id=>byId.get(id)).filter((item):item is StudioListItem=>!!item);
   // Your lists in the order you would pick up from: working on, want to learn, learned.
   const listItems=(["working","want","learned"] as const)
@@ -179,8 +206,13 @@ export default function PracticePage(){
   const cardName=(list:string,id:string)=>`stack-${list}-${id}`.replace(/[^a-zA-Z0-9-]/g,"-");
   const toggleStack=(key:string)=>{
     const change=()=>flushSync(()=>setOpenStack(current=>current===key?null:key));
-    const start=(document as Document&{startViewTransition?:(update:()=>void)=>unknown}).startViewTransition;
-    if(start&&!matchMedia("(prefers-reduced-motion: reduce)").matches)start.call(document,change);else change();
+    type Transition={ready?:Promise<unknown>;finished?:Promise<unknown>};
+    const start=(document as Document&{startViewTransition?:(update:()=>void)=>Transition}).startViewTransition;
+    if(start&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      // Tapping again mid-animation skips the first one, which rejects its promises: expected, not an error (Nov 26).
+      const transition=start.call(document,change);
+      transition?.ready?.catch(()=>{});transition?.finished?.catch(()=>{});
+    }else change();
   };
   // Deadlines still ahead (today counts), soonest first; the rest fold away under Past.
   const upcoming=now?deadlines.filter(item=>daysUntil(item.date,now)>=0):[];
@@ -191,12 +223,14 @@ export default function PracticePage(){
     if(days===1)return zh?"明天":"Tomorrow";
     if(days>0&&days<15)return zh?`${days} 天后`:`in ${days} days`;
     const [y,m,d]=date.split("-").map(Number);
-    return new Date(y,m-1,d).toLocaleDateString(zh?"zh-CN":undefined,{month:"short",day:"numeric"});
+    return new Date(y,m-1,d).toLocaleDateString(zh?"zh-CN":"en-US",{month:"short",day:"numeric"});
   };
   // A deadline's piece shows which list it is on, with the same dot as everywhere else (no dot: on no list).
   const statusOf=new Map(listEntries.map(entry=>[entry.id,entry.status]));
   const statusDot=(id:string)=>{const status=statusOf.get(id);return status?<i className="status-dot" data-tone={STATUS_TONES[status]} aria-label={statusLabel(status)}/>:<i className="status-dot status-dot--none" aria-hidden="true"/>};
-  const deadlinePieces:SuggestItem[]=musicLibrary.filter(item=>!hasTag(item,"exercise")).map(item=>({id:item.id,title:item.title,composer:composerName(item.composer,zh)}));
+  const deadlinePieces:SuggestItem[]=musicLibrary.filter(item=>!hasTag(item,"exercise")).map(item=>({id:item.id,title:fullTitle(item,zh),composer:composerName(item.composer,zh)}))
+    // By name, numbers as numbers, so a book reads No. 1, 2 ... 10 rather than the catalog's 1, 10, 11 ... 2.
+    .sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true,sensitivity:"base"}));
   const deadlineCard=(deadline:Deadline)=><article className="deadline-card" key={deadline.id}>
     <div className="deadline-card__head">
       <button type="button" className="deadline-card__name" onClick={()=>setEditing(deadline)} aria-label={zh?`编辑 ${deadline.name}`:`Edit ${deadline.name}`}>{deadline.name}</button>
@@ -245,7 +279,7 @@ export default function PracticePage(){
   // The day picked on the calendar (today until you pick another) and what was practised then.
   const shownDay=day??(now?today:null);
   const daySessions=shownDay?sessions.filter(session=>dateKey(new Date(session.startedAt))===shownDay):[];
-  const dayMinutes=Math.round(daySessions.reduce((sum,session)=>sum+session.durationSeconds,0)/60);
+  const dayMinutes=atLeastAMinute(daySessions.reduce((sum,session)=>sum+session.durationSeconds,0)/60);
   // Repetitions you counted (Scale Studio, tricky bits): that day's, and every day added up.
   const repLog=useRepLog();
   // Tempos that have gone up over a week or more (lib/tempoHistory.ts), biggest gain first.
@@ -262,8 +296,10 @@ export default function PracticePage(){
   const kindOfSession=(session:PracticeSession)=>/^scale/.test(session.itemId)?"scales":session.itemType==="exercise"||session.itemType==="warm-up"?"exercise":session.itemType==="repertoire"?"repertoire":session.itemType==="etude"||session.itemType==="method"?"etude":"other";
   const totalSeconds=sessions.reduce((sum,session)=>sum+session.durationSeconds,0);
   const timeByKind=TIME_KINDS.map(kind=>({...kind,seconds:sessions.filter(session=>kindOfSession(session)===kind.key).reduce((sum,session)=>sum+session.durationSeconds,0)})).filter(kind=>kind.seconds>0);
-  const averageMinutes=sessions.length?Math.round(totalSeconds/sessions.length/60):0,longestMinutes=Math.round(Math.max(0,...sessions.map(session=>session.durationSeconds))/60);
-  const hoursText=totalSeconds>=3600?(zh?`${(totalSeconds/3600).toFixed(1)} 小时`:`${(totalSeconds/3600).toFixed(1)} h`):(zh?`${Math.round(totalSeconds/60)} 分钟`:`${Math.round(totalSeconds/60)} min`);
+  // A few seconds of practice rounds to "0 min", which reads as nothing logged; say "under 1" instead (Nov 25).
+  const minutesText=(seconds:number)=>seconds>0&&seconds<30?(zh?"不到 1":"under 1"):String(Math.round(seconds/60));
+  const averageMinutes=minutesText(sessions.length?totalSeconds/sessions.length:0),longestMinutes=minutesText(Math.max(0,...sessions.map(session=>session.durationSeconds)));
+  const hoursText=totalSeconds>=3600?(zh?`${(totalSeconds/3600).toFixed(1)} 小时`:`${(totalSeconds/3600).toFixed(1)} h`):(zh?`${minutesText(totalSeconds)} 分钟`:`${minutesText(totalSeconds)} min`);
   const atTempos=(reps:Record<string,number>)=>Object.entries(reps).filter(([,count])=>count>0).sort((a,b)=>Number(a[0])-Number(b[0])).map(([tempo,count])=>zh?`${tempo} 速度 ${count} 次`:`${count} at ${tempo}`).join(" · ");
 
   // Adding a deadline sits with the music it is for: beside Coming up, or beside Working on before there is one.
@@ -277,7 +313,7 @@ export default function PracticePage(){
       {/* Two labelled bands: getting a practice going (timer, routine, your music), then what the practice shows. */}
       <PracticeCard routine={routine} zh={zh} findable={findable} onRoutine={saveRoutine}
         lookup={id=>{const item=byId.get(id);return item?{viewerPath:item.viewerPath,isExercise:exerciseItems.some(entry=>entry.id===id)}:undefined}}
-        labels={{title:zh?"今天的练习":"Today’s practice",start:t.pomodoro.start,pause:t.pomodoro.pause,resume:t.pomodoro.resume,markDone:t.practicePage.markStepDone,remove:t.practicePage.removeStep,addAria:t.practicePage.routineAddAria}}/>
+        labels={{title:zh?"练习计时":"Practice timer",start:t.pomodoro.start,pause:t.pomodoro.pause,resume:t.pomodoro.resume,markDone:t.practicePage.markStepDone,remove:t.practicePage.removeStep,addAria:t.practicePage.routineAddAria}}/>
       {/* Coming up: only there when a deadline is. Each piece is a pill straight into its score. */}
       {upcoming.length>0&&<section id="coming-up" className="deadlines" aria-label={zh?"即将到来":"Coming up"}>
         <div className="section-head">{shelfHeading(zh?"即将到来":"Coming up",upcoming.length)}{addDeadline}</div>
@@ -301,7 +337,7 @@ export default function PracticePage(){
           const open=openStack===list.key,top=list.items[0];
           return <section className={open?"list-stack is-open":"list-stack"} key={list.key} aria-label={list.label}>
             <h2 className="list-stack__title">{list.href?<Link href={list.href}>{list.label}</Link>:list.label}<small>{list.items.length}</small></h2>
-            <button type="button" className={list.items.length>1?"list-stack__pile has-more":"list-stack__pile"} aria-expanded={open} aria-controls="list-stack-open"
+            <button type="button" className={list.items.length>1?"list-stack__pile has-more":"list-stack__pile"} aria-expanded={open} aria-controls={open?"list-stack-open":undefined}
               aria-label={open?(zh?`收起${list.label}`:`Close ${list.label}`):(zh?`展开${list.label}`:`Open ${list.label}`)} onClick={()=>toggleStack(list.key)}>
               <span className="list-stack__card" data-tone={toneFor(top.id)} style={open?undefined:{viewTransitionName:cardName(list.key,top.id)}}><b>{top.title}</b><small>{composerName(top.composer,zh)}</small></span>
             </button>
@@ -332,18 +368,44 @@ export default function PracticePage(){
         </PracticeCalendar>
         <section className="practice-card studio-day" aria-labelledby="day-title">
           <div className="practice-card__heading">
-            <h2 id="day-title">{shownDay?new Date(shownDay).toLocaleDateString(zh?"zh-CN":undefined,{weekday:"long",month:"long",day:"numeric"}):""}</h2>
+            <h2 id="day-title">{shownDay?new Date(shownDay).toLocaleDateString(zh?"zh-CN":"en-US",{weekday:"long",month:"long",day:"numeric"}):""}</h2>
             {daySessions.length>0&&<span className="studio-day__total">{t.practicePage.minutesTotal(dayMinutes)}</span>}
           </div>
-          {removed&&<p className="studio-day__undo">{zh?`已删除“${removed.title}”。`:`Deleted “${removed.title}”.`} <button type="button" onClick={()=>{restoreSession(removed);setRemoved(null)}}>{zh?"撤销":"Undo"}</button></p>}
+          {removed&&<p className="studio-day__undo">{zh?`已删除“${removed.title}”。`:`Deleted “${removed.title}”.`} <button type="button" onClick={()=>{restoreSession(removed);setRemoved(null);
+            // The Undo button goes away with its line: focus moves to the session that came back (Nov 26).
+            const label=zh?`删除 ${removed.title}`:`Delete ${removed.title}`;window.setTimeout(()=>[...document.querySelectorAll<HTMLElement>(".studio-day__delete")].find(button=>button.getAttribute("aria-label")===label)?.focus(),0)}}>{zh?"撤销":"Undo"}</button></p>}
           {daySessions.length
             ?<ul className="studio-day__list">{daySessions.map(session=><li key={session.id}>
-              <span className="history-day__title">{session.title}</span>
-              <span className="history-day__meta">{itemTypeLabels[session.itemType]} · {Math.max(1,Math.round(session.durationSeconds/60))} {zh?"分钟":"min"}</span>
+              {/* Read like a log: when it started, what it was, how long. The kind only when it says something ("Focus" was every clock session). */}
+              <span className="studio-day__when">{new Date(session.startedAt).toLocaleTimeString(zh?"zh-CN":"en-US",{hour:"numeric",minute:"2-digit"}).toLowerCase()}</span>
+              <span className="history-day__title">{session.title}{session.itemType==="focus"?null:<span className="studio-day__kind"> · {itemTypeLabels[session.itemType]}</span>}</span>
+              {/* Note and delete sit right after the title as quiet icons that show on hover (always on touch); the length is pushed to the far right. */}
+              <span className="studio-day__actions">
+              <button type="button" className="studio-day__delete studio-day__add-note has-tip" data-tip={session.reflection?.trim()?(zh?"改笔记":"Edit note"):(zh?"写笔记":"Add a note")} aria-label={zh?`${session.title} 的笔记`:`Note for ${session.title}`}
+                onClick={()=>setNoteFor({id:session.id,text:session.reflection??""})}><PracticeIcon name="markup"/></button>
               {/* Logged by mistake? Take it out; Undo brings it back. */}
               <button type="button" className="studio-day__delete has-tip" data-tip={zh?"删除":"Delete"} aria-label={zh?`删除 ${session.title}`:`Delete ${session.title}`}
-                onClick={()=>{setRemoved(session);deleteSession(session.id)}}><PracticeIcon name="delete"/></button>
-              {session.reflection?.trim()&&<p className="history-day__note">{session.reflection.trim()}</p>}
+                onClick={event=>removeKeepingFocus(".studio-day__delete:not(.studio-day__add-note)",event.currentTarget,()=>{setRemoved(session);deleteSession(session.id)})}><PracticeIcon name="delete"/></button>
+              </span>
+              <span className="studio-day__length">{logLength(session.durationSeconds,zh)}</span>
+              {/* A note for this practice: "Note" opens a field under the row; a written note is tapped to change it. Saved when the field closes. */}
+              {noteFor?.id===session.id
+                ?<textarea className="studio-day__note-field" ref={field=>{/* Opened by a tap on + Note: start typing straight away. */if(field&&document.activeElement!==field)field.focus()}} rows={2} value={noteFor.text} aria-label={zh?`${session.title} 的笔记`:`Note for ${session.title}`}
+                  placeholder={zh?"哪里顺了，哪里还要练？":"What went well, what needs work?"}
+                  onChange={event=>setNoteFor({id:session.id,text:event.target.value})}
+                  onBlur={()=>{setSessionNote(session.id,noteFor.text);setNoteFor(null)}}
+                  onKeyDown={event=>{
+                    // Enter or Escape closes the box and saves it (Escape used to drop what was typed), then focus goes back
+                    // to this session's Note button instead of the top of the page (Nov 26).
+                    if(event.key!=="Escape"&&(event.key!=="Enter"||event.shiftKey))return;
+                    const row=event.currentTarget.closest("li");
+                    // Saved and closed here rather than by blur(), which a window without focus never fires.
+                    event.preventDefault();setSessionNote(session.id,noteFor.text);setNoteFor(null);
+                    window.setTimeout(()=>row?.querySelector<HTMLElement>(".studio-day__add-note")?.focus(),0);
+                  }}/>
+                :session.reflection?.trim()
+                  ?<button type="button" className="history-day__note studio-day__note" onClick={()=>setNoteFor({id:session.id,text:session.reflection??""})}>{session.reflection.trim()}</button>
+                  :null}
             </li>)}</ul>
             :!dayReps.length&&<p className="practice-card__empty">{zh?"这天没有练习记录。":"No practice logged this day."}</p>}
           {dayReps.length>0&&<div className="studio-day__reps">

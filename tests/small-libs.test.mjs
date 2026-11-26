@@ -135,3 +135,11 @@ test('composerFacts: dates, nationality and period, Chinese words mapped', ()=>{
   assert.equal(composerFacts({born:1990,nationality:'Martian',bio:''},true),'生于 1990 · Martian','an unknown word shows as written');
   assert.equal(composerFacts(undefined,false),'');
 });
+
+test('bookProgress: a damaged entry keeps only whole piece numbers, so the reader and book page cannot crash', ()=>{
+  assert.deepEqual(book.cleanBookEntry({last:'2',opened:'3',done:[1,1,0,2.5,4]}),{opened:[],done:[1,4]});
+  assert.deepEqual(book.cleanBookEntry(null),{opened:[],done:[]});
+  store.set('cookie:book-progress:v1',JSON.stringify({'kohler-op33':{opened:{},done:null},other:{last:2,opened:[2],done:[]}}));
+  book.recordOpened('kohler-op33',4);
+  assert.deepEqual(saved(),{'kohler-op33':{last:4,opened:[4],done:[]},other:{last:2,opened:[2],done:[]}});
+});

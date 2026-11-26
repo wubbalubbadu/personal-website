@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {createPortal} from "react-dom";
+import {returnFocus} from "../lib/focusTrap";
 
 /** Shared button-anchored settings surface; edits do not dismiss the panel. */
 export function ReaderPopover({label,trigger,children,className="",panelClassName="",open:controlledOpen,onOpenChange}:{label:string;trigger:ReactNode;children:ReactNode;className?:string;panelClassName?:string;open?:boolean;onOpenChange?:(open:boolean)=>void}){
@@ -60,20 +61,36 @@ export function ReaderPopover({label,trigger,children,className="",panelClassNam
       const width=Math.min(360,window.innerWidth-24);
       const height=panel.current?.getBoundingClientRect().height??0;
       const top=Math.max(12,Math.min(rect.bottom+8,window.innerHeight-height-12));
-      setPosition({width,left:Math.max(12,Math.min(rect.left,window.innerWidth-width-12)),top});setPlaced(true);
+      const left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12));
+      // Same spot: keep the old object, so a height glide (a resize every frame) doesn't re-render the panel's contents every frame.
+      setPosition(previous=>previous.width===width&&previous.left===left&&previous.top===top?previous:{width,left,top});setPlaced(true);
     }
     function outside(event:PointerEvent){const node=event.target as Node;if(!panel.current?.contains(node)&&!button.current?.contains(node))close()}
     const focusables=()=>[...(panel.current?.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),select,textarea,a[href],[tabindex]:not([tabindex="-1"])')??[])].filter(el=>el.offsetParent!==null);
     function key(event:KeyboardEvent){
-      if(event.key==="Escape"){close();button.current?.focus();return}
+      if(event.key==="Escape"){close();returnFocus(button.current);return}
       // Tab past the last control, or Shift+Tab before the first, goes back to the trigger and closes the panel.
       if(event.key!=="Tab"||!panel.current?.contains(document.activeElement))return;
       const items=focusables(),edge=event.shiftKey?items[0]:items.at(-1);
-      if(document.activeElement===edge){event.preventDefault();close();button.current?.focus()}
+      if(document.activeElement===edge){event.preventDefault();close();returnFocus(button.current)}
     }
     if(byKey.current){byKey.current=false;requestAnimationFrame(()=>focusables()[0]?.focus())}
     place();document.addEventListener("pointerdown",outside,true);document.addEventListener("keydown",key);window.addEventListener("resize",place);
-    const resize=panel.current&&new ResizeObserver(place);
+    // Content changes (a tab, an accordion) used to snap the panel to its new height. Glide from the old height to
+    // the new one instead (Nov 23, phone sheet felt abrupt). ResizeObserver runs after layout but before paint, so
+    // the animation starts from the height that was on screen. Skipped while dragging and with reduced motion.
+    let shownHeight=0,glide:Animation|null=null;
+    const smooth=()=>{
+      const node=panel.current;if(!node)return;
+      const next=node.offsetHeight;
+      const from=glide?parseFloat(getComputedStyle(node).height):shownHeight;
+      shownHeight=next;
+      if(!from||Math.abs(from-next)<2||node.classList.contains("is-dragging")||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+      glide?.cancel();
+      glide=node.animate([{height:`${from}px`,overflow:"hidden"},{height:`${next}px`,overflow:"hidden"}],{duration:240,easing:"cubic-bezier(.32,.72,0,1)"});
+      glide.onfinish=()=>{glide=null};
+    };
+    const resize=panel.current&&new ResizeObserver(()=>{place();smooth()});
     if(panel.current&&resize)resize.observe(panel.current);
     return()=>{resize?.disconnect();document.removeEventListener("pointerdown",outside,true);document.removeEventListener("keydown",key);window.removeEventListener("resize",place)};
   },[open,close]);

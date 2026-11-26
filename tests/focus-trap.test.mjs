@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {tsModule} from './helpers/ts-module.mjs';
 
-const {nextFocusIndex,isTabbable,FOCUSABLE_SELECTOR}=await import(tsModule('app/flute-studio/lib/focusTrap.ts'));
+const {nextFocusIndex,isTabbable,FOCUSABLE_SELECTOR,neighbourAfterRemoval}=await import(tsModule('app/flute-studio/lib/focusTrap.ts'));
 
 test('Tab on the last stop wraps to the first',()=>{
   assert.equal(nextFocusIndex(4,3,false),0);
@@ -47,4 +47,11 @@ test('isTabbable skips disabled, tabindex=-1 and hidden elements',()=>{
 
 test('the selector covers the usual controls',()=>{
   for(const part of ['a[href]','button','input','select','textarea','[tabindex]'])assert.ok(FOCUSABLE_SELECTOR.split(',').includes(part),part);
+});
+
+test('after a removal, focus moves to the next row, else the one before, else nowhere (Nov 26)',()=>{
+  assert.equal(neighbourAfterRemoval(['a','b','c'],0),'b');
+  assert.equal(neighbourAfterRemoval(['a','b','c'],2),'b');
+  assert.equal(neighbourAfterRemoval(['a'],0),null);
+  assert.equal(neighbourAfterRemoval(['a','b'],-1),null);
 });

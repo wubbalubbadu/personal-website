@@ -45,3 +45,25 @@ test('saving replaces a same-name entry of the same kind only; deleting removes 
   assert.deepEqual(readSaved().map(item=>item.kind),['long-tones']);
   assert.equal(saveSaved('scales','   ',{}),null);
 });
+
+test('an unreadable saved list is never written over: save and delete do nothing, the old key waits (Nov 26)',()=>{
+  globalThis.localStorage=makeStore({[SAVED_EXERCISES_KEY]:'{broken',[LEGACY_SCALE_SETS_KEY]:JSON.stringify([set('a','Monday','2026-09-01T00:00:00Z')])});
+  assert.equal(saveSaved('scales','Tuesday',{keys:['G']}),null);
+  deleteSaved('a');
+  readSaved();
+  assert.equal(localStorage.getItem(SAVED_EXERCISES_KEY),'{broken');
+  assert.equal(localStorage.has(LEGACY_SCALE_SETS_KEY),true);
+  assert.equal(lib.listReadable(null),true);
+  assert.equal(lib.listReadable('{"a":1}'),false);
+});
+
+test('deleting leaves a marker that later saves keep, hidden from the list (Nov 26)',()=>{
+  globalThis.localStorage=makeStore();
+  const a=saveSaved('scales','Monday',{keys:['C']});
+  deleteSaved(a.id);
+  saveSaved('scales','Tuesday',{keys:['G']});
+  const stored=JSON.parse(localStorage.getItem(SAVED_EXERCISES_KEY));
+  assert.deepEqual(readSaved().map(item=>item.name),['Tuesday']);
+  const mark=stored.find(item=>item.id===a.id);
+  assert.equal(mark.deleted,true);assert.equal(typeof mark.savedAt,'string');
+});

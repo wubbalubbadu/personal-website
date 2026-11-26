@@ -9,7 +9,7 @@
 .studio-card__week i{display:block;width:100%;max-width:18px;border-radius:4px;background:#9cbb8c}
 .studio-card__week i[data-empty]{height:3px!important;background:#e2e8ef}
 .studio-card__week small{font-size:10.5px;color:#9a9ba2}
-.studio-card .studio-card__stage{align-items:stretch;justify-items:stretch;place-items:initial;text-align:left}
+.studio-card .studio-card__stage{place-items:initial;text-align:left}
 .preview-card.studio-card .studio-card__stage{padding:18px 20px}
 
 /* Today (HomeTodayCard.tsx): a white panel two cards wide, one labelled row per thing to pick up. Not a link itself
@@ -54,3 +54,10 @@
 /* Nov 19: preview-grid.css used to load after this file (a duplicate client import), so its 42px bottom margin won
    over the 28px above. The import is now single (layout.tsx); this keeps the spacing you have been seeing. */
 html body .preview-grid.studio-cards{margin-bottom:42px}
+/* Nov 23: one "button with a word" in a card, studio-wide (COMPONENTS.md section 6): a 32px fully round pill,
+   14 / 500, slate on a white card, white on a slate or tinted tile, one step darker on hover. Continue and Practise
+   were 3px rectangles at 13 / 600, unlike My Studio's Start and Add step. */
+html body .today-card__action.today-card__action{border-radius:999px;font-size:14px;font-weight:500;color:#45464f}
+/* Nov 23: Home's Today card had roomier padding than the tiles beside it; now about the same as theirs. */
+html body .studio-cards .today-card:not(#_){padding:12px 14px 6px;gap:2px}
+html body .studio-cards .today-card__rows>li:not(#_){min-height:44px;padding:4px 0}

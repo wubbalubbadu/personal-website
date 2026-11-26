@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useState} from "react";
-import {readPitchHistory,clearPitchHistory,noteTendencies,focusNotes,correctedNotes,habits,PITCH_UPDATED,OFF_CENTS,HOLD_GOAL_MS,type PitchRecord,type NoteTendency} from "../lib/pitchHistory";
+import {readPitchHistory,clearPitchHistory,noteTendencies,focusNotes,correctedNotes,habits,holdStats,holdTrend,PITCH_UPDATED,OFF_CENTS,HOLD_GOAL_MS,type PitchRecord,type NoteTendency} from "../lib/pitchHistory";
 
 const PITCH_CLASSES=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
 /** The flute's range, low C to high D. Notes outside it still count if they were played. */
@@ -23,7 +23,9 @@ export function PitchTendencies({zh}:{zh:boolean}){
     return()=>{window.removeEventListener(PITCH_UPDATED,load);window.removeEventListener("storage",load)};
   },[]);
   if(records===null)return null;
-  const tendencies=noteTendencies(records),focus=focusNotes(tendencies).slice(0,4),fixed=correctedNotes(tendencies).slice(0,4),habit=habits(records);
+  const tendencies=noteTendencies(records),focus=focusNotes(tendencies).slice(0,4),fixed=correctedNotes(tendencies).slice(0,4),habit=habits(records),holds=holdStats(records),trend=holdTrend(records);
+  // Held notes (the last of each group) are what the long-tone hold meter counts; older records without the mark fall back to every note.
+  const holdMs=holds.usualMs??habit.medianHoldMs,trendMax=Math.max(HOLD_GOAL_MS,...trend.map(t=>t.ms));
   const midis=[...tendencies.keys()];
   const low=Math.min(LOW,...midis),high=Math.max(HIGH,...midis);
   const octaves=Array.from({length:Math.floor(high/12)-Math.floor(low/12)+1},(_,i)=>Math.floor(low/12)+i);
@@ -41,7 +43,7 @@ export function PitchTendencies({zh}:{zh:boolean}){
   return <section id="pitch" className="practice-card pitch-card" aria-labelledby="pitch-title">
     <div className="practice-card__heading">
       <h2 id="pitch-title">{zh?"音准倾向":"Pitch tendencies"}</h2>
-      {records.length>0&&<span className="pitch-card__meta">{zh?`${records.length} 个音 · ${habit.sessions} 次练习`:`${records.length} notes · ${habit.sessions} ${habit.sessions===1?"session":"sessions"}`}</span>}
+      {records.length>0&&<span className="pitch-card__meta">{zh?`${records.length} 个音 · ${habit.sessions} 次练习`:`${records.length} ${records.length===1?"note":"notes"} · ${habit.sessions} ${habit.sessions===1?"session":"sessions"}`}</span>}
       <Link className="pitch-card__test" href="/flute-studio/tools/tendency">{zh?"做音准测试":"Take the pitch test"}</Link>
     </div>
     {/* The map is always there: empty cells are notes not measured yet, so you can see what will fill in. The insights sit beside it. */}
@@ -84,7 +86,12 @@ export function PitchTendencies({zh}:{zh:boolean}){
           <h3>{zh?"你的习惯":"Your habits"}</h3>
           <ul className="pitch-card__habits">
             {habit.longNotes>=3&&<li className={habit.endingDropShare>=.4?"is-warn":""}>{habit.endingDropShare>=.4?(zh?`${Math.round(habit.endingDropShare*100)}% 的长音在结尾下降`:`Endings drop on ${Math.round(habit.endingDropShare*100)}% of your long notes`):(zh?"大多数长音的结尾都很稳":"Your endings hold steady on most long notes")}{habit.endingDropShare>=.4&&<small>{zh?"结尾保持气息支撑，不要让气流变弱。":"Keep the air support through the end instead of letting it fade."}</small>}</li>}
-            <li className={habit.medianHoldMs<HOLD_GOAL_MS?"is-warn":""}>{zh?`通常每个音保持 ${(habit.medianHoldMs/1000).toFixed(1)} 秒`:`You typically hold a note ${(habit.medianHoldMs/1000).toFixed(1)}s`}{habit.medianHoldMs<HOLD_GOAL_MS&&<small>{zh?`目标：${HOLD_GOAL_MS/1000} 秒。`:`Aim for ${HOLD_GOAL_MS/1000}s.`}</small>}</li>
+            <li className={holdMs<HOLD_GOAL_MS?"is-warn":""}>{zh?`通常每个音保持 ${(holdMs/1000).toFixed(1)} 秒`:`You typically hold a note ${(holdMs/1000).toFixed(1)}s`}{holds.bestMs!=null&&<small>{zh?`最长 ${(holds.bestMs/1000).toFixed(1)} 秒`:`Longest ${(holds.bestMs/1000).toFixed(1)}s`}{holdMs<HOLD_GOAL_MS&&(holds.bestMs>=HOLD_GOAL_MS?(zh?`，${HOLD_GOAL_MS/1000} 秒你已经做得到。`:`, so ${HOLD_GOAL_MS/1000}s is already in reach.`):(zh?`，目标 ${HOLD_GOAL_MS/1000} 秒。`:`, aim for ${HOLD_GOAL_MS/1000}s.`))}</small>}{holds.bestMs==null&&holdMs<HOLD_GOAL_MS&&<small>{zh?`目标：${HOLD_GOAL_MS/1000} 秒。`:`Aim for ${HOLD_GOAL_MS/1000}s.`}</small>}
+              {/* One bar per recent session: is the hold growing? The line marks the goal. */}
+              {trend.length>=2&&<span className="hold-trend" role="img" aria-label={zh?`最近 ${trend.length} 次练习的保持时间`:`Hold over your last ${trend.length} sessions`}>
+                {trend.map(t=><i key={t.at} className={t.ms>=HOLD_GOAL_MS?"is-goal":""} style={{height:`${Math.max(8,t.ms/trendMax*100)}%`}} title={`${new Date(t.at).toLocaleDateString(zh?"zh-CN":"en-US",{month:"short",day:"numeric"})} · ${(t.ms/1000).toFixed(1)}${zh?" 秒":"s"}`}/>)}
+                <b style={{bottom:`${HOLD_GOAL_MS/trendMax*100}%`}} aria-hidden="true"/>
+              </span>}</li>
           </ul>
         </div>
       </div>

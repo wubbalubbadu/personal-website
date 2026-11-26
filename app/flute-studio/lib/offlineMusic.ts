@@ -29,11 +29,15 @@ type State={entries:Record<string,OfflineEntry>;busy:string[];failed:string[]};
 let raw='',parsed:Record<string,OfflineEntry>={},busy:string[]=[],failed:string[]=[],state:State={entries:{},busy:[],failed:[]};
 const listeners=new Set<()=>void>();
 const emptyState:State={entries:{},busy:[],failed:[]};
+const NONE:Record<string,OfflineEntry>={};
+// useSyncExternalStore re-renders whenever this returns a new object, so a blocked or damaged store must hand back
+// the same empty one each time (a fresh {} here looped the Transfer page forever, Nov 26).
 function readEntries(){
-  try{
-    const next=localStorage.getItem(KEY)??'';
-    if(next!==raw){raw=next;parsed=next?JSON.parse(next) as Record<string,OfflineEntry>:{}}
-  }catch{parsed={}}
+  let next='';
+  try{next=localStorage.getItem(KEY)??''}catch{return NONE}
+  if(next===raw)return parsed;
+  raw=next;
+  try{const value:unknown=next?JSON.parse(next):{};parsed=value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,OfflineEntry>:NONE}catch{parsed=NONE}
   return parsed;
 }
 function snapshot(){

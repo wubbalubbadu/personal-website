@@ -7,7 +7,9 @@ import {useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {usePitchStream} from "../../lib/usePitchStream";
 import {useLanguage} from "../../i18n/LanguageContext";
 import ChromaticStaff,{type StaffNote} from "./ChromaticStaff";
+import {referenceA} from "../../lib/toolSounds";
 import {DEFAULT_RANGE,LOWEST,HIGHEST,GIVE_UP_MS,HOLD_MS,OFF_CENTS,SETTLE_MS,TESTS_UPDATED,buildResult,centsFrom,median,needsAnotherGo,passSequence,readTests,saveTest,spell,summary,type Readings,type TestResult} from "../../lib/tendencyTest";
+import {signedCents} from "../../lib/pitch";
 
 /**
  * The pitch tendency test: pick a range, tune your A, play the chromatic
@@ -39,6 +41,26 @@ export default function TendencyTest(){
   const [readings,setReadings]=useState<Readings>({});
   const [result,setResult]=useState<TestResult|null>(()=>null);
   const [relative,setRelative]=useState(true);
+  // Quick goes low to high once; thorough comes back down too (Nov 23).
+  const [thorough,setThorough]=useState(false);
+  // "Hear A": a reference A from the speaker. The tuner ignores the mic
+  // while it sounds, or it would read the speaker as a perfect A.
+  const [hearing,setHearing]=useState(false);
+  const hearRef=useRef<{context:AudioContext;stop:()=>void}|null>(null);
+  const stopA=()=>{hearRef.current?.stop();hearRef.current=null;setHearing(false)};
+  const hearA=()=>{
+    if(hearRef.current){stopA();return}
+    const context=new AudioContext(),osc=context.createOscillator(),gain=context.createGain(),at=context.currentTime,len=3;
+    osc.frequency.value=referenceA();
+    gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.28,at+.08);
+    gain.gain.setValueAtTime(.28,at+len-.3);gain.gain.linearRampToValueAtTime(0,at+len);
+    osc.connect(gain).connect(context.destination);osc.start(at);osc.stop(at+len);
+    const close=()=>{if(context.state!=="closed")void context.close().catch(()=>{})};
+    const stop=()=>{try{osc.stop()}catch{/* already stopped */}close()};
+    osc.onended=()=>{if(hearRef.current?.context===context){hearRef.current=null;setHearing(false)}close()};
+    hearRef.current={context,stop};setHearing(true);
+  };
+  useEffect(()=>()=>hearRef.current?.stop(),[]);
   const [now,setNow]=useState(0);
   const targetSince=useRef(0);
   const captured=useRef<number|null>(null);
@@ -61,21 +83,21 @@ export default function TendencyTest(){
   };
   const advance=(all:Readings)=>{
     if(index+1<targets.length){setIndex(index+1);targetSince.current=performance.now();return}
-    if(step==="play"){const again=needsAnotherGo(all,low,high);if(again.length){begin(again.map(midi=>({midi,rising:true})),"retry");return}}
+    if(step==="play"){const again=needsAnotherGo(all,low,high,thorough);if(again.length){begin(again.map(midi=>({midi,rising:true})),"retry");return}}
     finish(all);
   };
 
   // While tuning, each A keeps its latest settled reading.
   const [tuned,setTuned]=useState<Record<number,number>>({});
   useEffect(()=>{
-    if(step!=="tune"||!live||(live.midi!==69&&live.midi!==81))return;
+    if(step!=="tune"||hearing||!live||(live.midi!==69&&live.midi!==81))return;
     const settled=live.frames.filter(frame=>frame.at-live.startedAt>=SETTLE_MS);
     if(settled.length<6)return;
     const cents=Math.round(median(settled.slice(-12).map(frame=>centsFrom(frame.hz,live.midi))));
     // Following the microphone (an external source) is what this effect is for.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTuned(current=>current[live.midi]===cents?current:{...current,[live.midi]:cents});
-  },[live,step]);
+  },[live,step,hearing]);
 
   // Hold the right note long enough and it counts; then on to the next.
   useEffect(()=>{
@@ -116,7 +138,7 @@ export default function TendencyTest(){
   const heard=live&&(live.midi===69||live.midi===81)?live.midi:null;
   const cents=heard!==null&&liveCents!==null?liveCents:null;
   const tone=cents===null?"idle":Math.abs(cents)<=5?"tuned":cents<0?"flat":"sharp";
-  const reading=(midi:number)=>{const c=tuned[midi];return c===undefined?"—":`${c>0?"+":""}${c}¢`};
+  const reading=(midi:number)=>{const c=tuned[midi];return c===undefined?"—":`${signedCents(c)}¢`};
   return <main className="exercise-hub tendency">
     <div className="exercise-hub__content">
       <header className="exercise-hub__header"><div><h1>{zh?"音准倾向测试":"Pitch tendency test"}</h1></div></header>
@@ -133,10 +155,14 @@ export default function TendencyTest(){
           <RangeStepper label={zh?"最低":"Lowest"} value={low} min={LOWEST} max={high-MIN_SPAN} onChange={v=>setRange([Math.max(LOWEST,Math.min(v,high-MIN_SPAN)),high])}/>
           <RangeStepper label={zh?"最高":"Highest"} value={high} min={low+MIN_SPAN} max={HIGHEST} onChange={v=>setRange([low,Math.min(HIGHEST,Math.max(v,low+MIN_SPAN))])}/>
         </div>
+        <div className="tendency__switch view-switch view-switch--two-line" role="group" aria-label={zh?"测试方式":"How thorough"}>
+          <button type="button" aria-pressed={!thorough} onClick={()=>setThorough(false)}>{zh?"快速":"Quick"}<small>{zh?"从低到高一次":"Low to high, once"}</small></button>
+          <button type="button" aria-pressed={thorough} onClick={()=>setThorough(true)}>{zh?"仔细":"Thorough"}<small>{zh?"上行再下行，较慢":"Up and back down, slower"}</small></button>
+        </div>
         <button type="button" className="action-button tendency__primary" onClick={()=>void startListening()}>{zh?"开始":"Start"}</button>
         {/* One way back to the usual range, and only once it has been changed. */}
         {(low!==DEFAULT_RANGE[0]||high!==DEFAULT_RANGE[1])&&<button type="button" className="tendency__link" onClick={()=>setRange(DEFAULT_RANGE)}>{zh?"恢复为低音 C 到高音 C":"Back to low C to high C"}</button>}
-        {last&&<p className="tendency__note">{zh?"上次测试：":"Last test: "}{new Date(last.date).toLocaleDateString(zh?"zh-CN":undefined)} · <button type="button" className="tendency__link" onClick={()=>{setResult(last);setStep("results")}}>{zh?"查看结果":"See the results"}</button></p>}
+        {last&&<p className="tendency__note">{zh?"上次测试：":"Last test: "}{new Date(last.date).toLocaleDateString(zh?"zh-CN":"en-US")} · <button type="button" className="tendency__link" onClick={()=>{setResult(last);setStep("results")}}>{zh?"查看结果":"See the results"}</button></p>}
       </section>}
 
       {step==="tune"&&<section className="tendency__stage">
@@ -146,21 +172,22 @@ export default function TendencyTest(){
           <div className={`tp-tuner tendency__meter is-${tone}`}>
             <div className="tp-meter" style={{"--cents-position":`${50+Math.max(-50,Math.min(50,cents??0))*0.92}%`} as React.CSSProperties}>
               <div className="tp-meter__track"><span className="tp-meter__band"/><i className="tp-meter__center"/><em className="tp-meter__needle"/></div>
-              <span className="tp-meter__cents">{cents!==null?`${cents>0?"+":""}${cents}¢`:micProblem?"—":(zh?"吹一个 A":"Play an A")}</span>
+              <span className="tp-meter__cents">{cents!==null?`${signedCents(cents)}¢`:micProblem?"—":(zh?"吹一个 A":"Play an A")}</span>
             </div>
           </div>
           {micProblem&&<p className="tendency__hint"><MicBlocked zh={zh} unavailable={pitch.status==="unavailable"}/></p>}
           <div className="tendency__actions">
-            <button type="button" className="action-button tendency__primary" onClick={()=>{setReadings({});begin(passSequence(low,high),"play")}}>{zh?"调好了，继续":"Continue"}</button>
-            <button type="button" className="tendency__secondary" onClick={()=>{setReadings({});begin(passSequence(low,high),"play")}}>{zh?"跳过":"Skip"}</button>
+            <button type="button" className="tendency__secondary" aria-pressed={hearing} onClick={hearA}>{hearing?(zh?"停止 A":"Stop the A"):(zh?`听 A = ${referenceA()}`:`Hear A = ${referenceA()}`)}</button>
+            <button type="button" className="action-button tendency__primary" onClick={()=>{stopA();setReadings({});begin(passSequence(low,high,thorough),"play")}}>{zh?"调好了，继续":"Continue"}</button>
+            <button type="button" className="tendency__secondary" onClick={()=>{stopA();setReadings({});begin(passSequence(low,high,thorough),"play")}}>{zh?"跳过":"Skip"}</button>
           </div>
         </section>}
 
       {(step==="play"||step==="retry")&&target&&<section className="tendency__stage">
         <p className="tendency__guide">{step==="retry"
-          ?(zh?"这几个音再吹一次":"Once more for these notes")
+          ?(zh?"漏掉了几个音，请再吹一次":"A few notes were missed. Please play these again")
           :(zh?"用舒服的中强（mf）吹每个音，稳稳地保持":"Hold each note at a comfortable mezzo-forte")}</p>
-        <p className="tendency__progress">{step==="play"?(target.rising?(zh?"上行":"Going up"):(zh?"下行":"Coming down")):(zh?"补测":"Once more")} · {index+1} / {targets.length}</p>
+        <p className="tendency__progress">{step==="play"?(!thorough?(zh?"从低到高":"Low to high"):target.rising?(zh?"上行":"Going up"):(zh?"下行":"Coming down")):(zh?"再吹一次":"Once more")} · {index+1} / {targets.length}</p>
         <ChromaticStaff notes={window8} slots={SHOWN} label={spell(target.midi,target.rising)}/>
         <div className="tendency__now">
           {/* No pitch readout while you play: seeing it, you would correct
@@ -212,7 +239,7 @@ function HeatMap({result,relative,zh}:{result:TestResult;relative:boolean;zh:boo
         if(raw===undefined)return <span key={name} role="cell" className="pitch-map__cell is-empty" title={`${name}${octave-1}`}/>;
         const v=relative?raw-result.offset:raw;
         const side=Math.abs(v)<OFF_CENTS?"tune":v<0?"flat":"sharp";
-        return <span key={name} role="cell" className={`pitch-map__cell is-${side}`} style={{"--lean":Math.min(1,Math.abs(v)/25)} as React.CSSProperties} title={`${name}${octave-1}: ${v>0?"+":""}${v}¢`}>
+        return <span key={name} role="cell" className={`pitch-map__cell is-${side}`} style={{"--lean":Math.min(1,Math.abs(v)/25)} as React.CSSProperties} title={`${name}${octave-1}: ${signedCents(v)}¢`}>
           <b>{v>0?"+":v<0?"−":""}{Math.abs(v)}</b>
         </span>;
       })}

@@ -34,6 +34,8 @@ export async function unlockPrivateMusic(code:string){
  }
 }
 export function lockPrivateMusic(){generation++;void import('./offlineMusic').then(offline=>offline.removePrivateOffline());try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY)}catch{/* Optional storage. */}urls.splice(0).forEach(url=>URL.revokeObjectURL(url));publish(empty)}
+/** Whether this device remembers an access code, so a private piece is about to unlock rather than missing. */
+export function hasSavedCode(){try{return !!(localStorage.getItem(KEY)??sessionStorage.getItem(KEY))}catch{return false}}
 export function usePrivateMusic(){
  const snapshot=useSyncExternalStore(subscribe,()=>state,()=>empty);
  useEffect(()=>{if(state.unlocked||state.loading)return;try{const code=localStorage.getItem(KEY)??sessionStorage.getItem(KEY);if(code)void unlockPrivateMusic(code)}catch{/* No automatic restore. */}},[]);

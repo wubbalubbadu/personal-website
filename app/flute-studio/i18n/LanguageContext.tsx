@@ -21,7 +21,9 @@ export function LanguageProvider({children}:{children:React.ReactNode}){
   // (like View settings) right under a click that was already in flight,
   // opening the wrong popover.
   useLayoutEffect(()=>{
-    const saved=localStorage.getItem(storageKey);
+    // Storage can be blocked outright (Safari with all cookies blocked); then the device language decides.
+    let saved:string|null=null;
+    try{saved=localStorage.getItem(storageKey)}catch{/* blocked */}
     // Restore language before paint so controls do not move under a click.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if(saved==="en"||saved==="zh"){setLangState(saved);return}
@@ -30,14 +32,19 @@ export function LanguageProvider({children}:{children:React.ReactNode}){
 
   function setLang(next:Lang){
     setLangState(next);
-    localStorage.setItem(storageKey,next);
-    window.dispatchEvent(new Event("cookie:language-updated"));
+    try{localStorage.setItem(storageKey,next)}catch{/* Storage full or disabled: the language still switches for this visit. */}
+    // The new language travels with the event: when the save fails (a full device), reading storage back here
+    // would switch straight back to the old one (Nov 26).
+    window.dispatchEvent(new CustomEvent<Lang>("cookie:language-updated",{detail:next}));
   }
 
   useEffect(()=>{
-    const sync=()=>{
-      const saved=localStorage.getItem(storageKey);
-      if(saved==="en"||saved==="zh")setLangState(saved);
+    const sync=(event:Event)=>{
+      const sent=(event as CustomEvent<unknown>).detail;
+      let saved:string|null=null;
+      try{saved=localStorage.getItem(storageKey)}catch{/* Storage disabled. */}
+      const next=sent==="en"||sent==="zh"?sent:saved;
+      if(next==="en"||next==="zh")setLangState(next);
     };
     window.addEventListener("cookie:language-updated",sync);
     window.addEventListener("storage",sync);

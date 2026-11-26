@@ -16,8 +16,14 @@ test('spell: sharps going up, flats coming down, with the written octave', ()=>{
   assert.equal(t.spell(98),'D7');
 });
 
-test('passSequence: up and back down, every note twice except the top', ()=>{
+test('passSequence: low to high once by default', ()=>{
   const pass=t.passSequence(60,63);
+  assert.deepEqual(pass.map(n=>n.midi),[60,61,62,63]);
+  assert.ok(pass.every(n=>n.rising));
+});
+
+test('passSequence thorough: up and back down, every note twice except the top', ()=>{
+  const pass=t.passSequence(60,63,true);
   assert.deepEqual(pass.map(n=>n.midi),[60,61,62,63,62,61,60]);
   assert.deepEqual(pass.map(n=>n.rising),[true,true,true,true,false,false,false]);
 });
@@ -32,7 +38,11 @@ test('centsFrom and median', ()=>{
 
 test('needsAnotherGo: a missing or single reading, or two that disagree past 15 cents; a third settles it', ()=>{
   const readings={60:[2,4],61:[0,20],62:[3],64:[0,20,5]};
-  assert.deepEqual(t.needsAnotherGo(readings,60,64),[61,62,63]);
+  assert.deepEqual(t.needsAnotherGo(readings,60,64,true),[61,62,63]);
+});
+
+test('needsAnotherGo quick: only the notes with no reading at all', ()=>{
+  assert.deepEqual(t.needsAnotherGo({60:[2],61:[0,20],63:[4]},60,64),[62,64]);
 });
 
 test('buildResult: each note is its median, your tuning is the median of all notes', ()=>{
@@ -62,4 +72,14 @@ test('saved tests: newest first, at most twenty', ()=>{
   assert.equal(saved[0].id,'21');
   store.set('cookie:tendency-tests:v1','{}');
   assert.deepEqual(t.readTests(),[]);
+});
+
+test('parseTests: damaged tests are dropped and stray notes trimmed, so the map and summary cannot break', ()=>{
+  const good={id:'1',date:'2026-11-20T10:00:00.000Z',low:60,high:62,raw:{60:3,61:'x',62:-4},offset:0,a4:442};
+  const parsed=t.parseTests(JSON.stringify([good,null,{id:'2',date:'2026-11-20',low:60,high:62,offset:0},{...good,id:'3',a4:'442'}]));
+  assert.deepEqual(parsed.map(r=>r.id),['1','3']);
+  assert.deepEqual(parsed[0].raw,{60:3,62:-4});
+  assert.equal(parsed[1].a4,undefined);
+  assert.deepEqual(t.parseTests('{'),[]);
+  assert.ok(t.summary(parsed[0],false).length);
 });

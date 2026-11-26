@@ -2,6 +2,7 @@
 
 import {useSyncExternalStore} from "react";
 import {setStatus,type MusicStatus} from "./musicStatus";
+import {storedReadable} from "./storeGuard";
 
 /**
  * Deadlines: an audition, a lesson, a concert. A name, a day, and the pieces you
@@ -22,10 +23,30 @@ export type Deadline={id:string;at:number;name:string;
 export const DEADLINES_KEY="cookie:practice-deadlines:v1";
 const CHANGED="cookie:practice-deadlines";
 
+/**
+ * Saved deadlines from their text, each one checked (Nov 26): a live deadline needs a real "YYYY-MM-DD" day, or the
+ * countdown would throw on Home and My Studio. Names and piece lists are tidied rather than dropped. A deleted one is
+ * kept with just its id and time, since its only job is to stop an older transfer bringing it back.
+ */
+export function parseDeadlines(text:string|null):Deadline[]{
+  let value:unknown;
+  try{value=JSON.parse(text||"[]")}catch{return []}
+  if(!Array.isArray(value))return [];
+  return value.flatMap((item:unknown)=>{
+    if(!item||typeof item!=="object")return [];
+    const {id,at,name,date,pieces,deleted}=item as Record<string,unknown>;
+    if(typeof id!=="string")return [];
+    const record={id,at:typeof at==="number"&&Number.isFinite(at)?at:0,name:typeof name==="string"?name:"",
+      date:typeof date==="string"?date:"",pieces:Array.isArray(pieces)?pieces.filter((piece):piece is string=>typeof piece==="string"):[]};
+    if(deleted===true)return [{...record,deleted:true}];
+    return /^\d{4}-\d{2}-\d{2}$/.test(record.date)?[record]:[];
+  });
+}
 function read():Deadline[]{
-  try{const value=JSON.parse(localStorage.getItem(DEADLINES_KEY)||"[]");return Array.isArray(value)?value.filter(item=>item&&typeof item.id==="string"):[]}catch{return []}
+  try{return parseDeadlines(localStorage.getItem(DEADLINES_KEY))}catch{return []}
 }
 function write(all:Deadline[]){
+  if(!storedReadable(DEADLINES_KEY,"list"))return;
   try{localStorage.setItem(DEADLINES_KEY,JSON.stringify(all))}catch{/* storage may be disabled */}
   window.dispatchEvent(new Event(CHANGED));
 }

@@ -109,6 +109,15 @@ export const hzFromMidi = (midi: number) => referenceA() * 2 ** ((midi - 69) / 1
 export const centsFromMidi = (hz: number, midi: number) => 1200 * Math.log2(hz / hzFromMidi(midi));
 
 /**
+ * Cents as the studio shows them: whole cents, "+" sharp, a true minus "−" flat, plain "0" in tune. Rounded before the
+ * sign is picked, so +0.4 reads "0" rather than "+0" (Nov 26).
+ */
+export function signedCents(cents: number): string {
+  const whole = Math.round(cents);
+  return `${whole > 0 ? '+' : whole < 0 ? '−' : ''}${Math.abs(whole)}`;
+}
+
+/**
  * Running median of the last few estimates.
  *
  * A median rather than a mean because pitch estimators fail by producing

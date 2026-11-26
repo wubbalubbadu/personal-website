@@ -68,3 +68,14 @@ test('live runs come newest first and broken records are skipped', ()=>{
 });
 
 test.after(()=>{Date.now=realNow});
+
+test('parseMockRuns keeps good and deleted runs, drops broken ones, tidies excerpts (Nov 26)',()=>{
+  const good={id:'a',at:2,deadlineId:'d',deadlineName:'Audition',startedAt:100,endedAt:200,pause:5,items:[{piece:'p',passage:'x',seconds:30,note:'ok'}]};
+  const out=mock.parseMockRuns(JSON.stringify([good,{id:'b',startedAt:'soon',items:[]},{id:'c',startedAt:1},{id:'d',deleted:true},
+    {id:'e',startedAt:50,items:[null,{piece:3},{piece:'q',seconds:-4,note:9}],pause:'x',deadlineName:7},{id:'g',startedAt:9,items:[null]},4]));
+  assert.deepEqual(out.map(run=>run.id),['a','d','e']);
+  assert.deepEqual(out[0],good);
+  assert.equal(out[1].deleted,true);
+  assert.deepEqual(out[2],{id:'e',at:0,deadlineId:'',deadlineName:'',pause:0,startedAt:50,items:[{piece:'q'}]});
+  assert.deepEqual(mock.parseMockRuns('{"a":1}'),[]);
+});

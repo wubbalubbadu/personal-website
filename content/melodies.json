@@ -1,0 +1,147 @@
+[
+  {
+    "id": "prokofiev-classical-symphony-larghetto",
+    "title": "Classical Symphony",
+    "composer": "Sergei Prokofiev",
+    "source": "Larghetto, second movement",
+    "year": 1917,
+    "tags": [
+      "Melodies",
+      "Soft playing"
+    ],
+    "scorePath": "/melodies/prokofiev-classical-symphony-larghetto.musicxml",
+    "defaultTempo": 60,
+    "keys": [
+      {
+        "semitones": 0,
+        "octave": 0
+      },
+      {
+        "semitones": 1,
+        "octave": 0
+      },
+      {
+        "semitones": 2,
+        "octave": 0
+      },
+      {
+        "semitones": 3,
+        "octave": 0
+      },
+      {
+        "semitones": 4,
+        "octave": 0
+      },
+      {
+        "semitones": 5,
+        "octave": 0
+      },
+      {
+        "semitones": -1,
+        "octave": 0
+      },
+      {
+        "semitones": -2,
+        "octave": 0
+      },
+      {
+        "semitones": -3,
+        "octave": 0
+      },
+      {
+        "semitones": -4,
+        "octave": 0
+      },
+      {
+        "semitones": -5,
+        "octave": 0
+      },
+      {
+        "semitones": -6,
+        "octave": 0
+      }
+    ]
+  },
+  {
+    "id": "copland-symphony-3",
+    "title": "Symphony No. 3",
+    "composer": "Aaron Copland",
+    "source": "Molto moderato, first movement",
+    "year": 1946,
+    "tags": [
+      "Melodies",
+      "Soft playing"
+    ],
+    "scorePath": "/melodies/copland-symphony-3.musicxml",
+    "defaultTempo": 56,
+    "keys": [
+      {
+        "semitones": 0,
+        "octave": 0
+      },
+      {
+        "semitones": 1,
+        "octave": 0
+      },
+      {
+        "semitones": 2,
+        "octave": 0
+      },
+      {
+        "semitones": 3,
+        "octave": 0
+      },
+      {
+        "semitones": 4,
+        "octave": 0
+      },
+      {
+        "semitones": 5,
+        "octave": 0
+      },
+      {
+        "semitones": 6,
+        "octave": 0
+      },
+      {
+        "semitones": 7,
+        "octave": 0
+      },
+      {
+        "semitones": 8,
+        "octave": 0
+      },
+      {
+        "semitones": 9,
+        "octave": 0
+      },
+      {
+        "semitones": 10,
+        "octave": 0
+      },
+      {
+        "semitones": -1,
+        "octave": 0
+      }
+    ]
+  },
+  {
+    "id": "debussy-faune",
+    "title": "Prélude à l'après-midi d'un faune",
+    "composer": "Claude Debussy",
+    "source": "Très modéré",
+    "year": 1894,
+    "tags": [
+      "Melodies",
+      "Soft playing"
+    ],
+    "scorePath": "/melodies/debussy-faune.musicxml",
+    "defaultTempo": 44,
+    "keys": [
+      {
+        "semitones": 0,
+        "octave": 0
+      }
+    ]
+  }
+]

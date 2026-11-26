@@ -37,6 +37,11 @@ test('practice months: newest first, sessions, minutes, rep days and tempo days 
   assert.equal(jan.tempoDays,2);
 });
 
+test('a deleted session marker is not counted as practice (Nov 26)',()=>{
+  const rows=m.summarizeMonths('practice',{sessions:[{id:'a',startedAt:'2026-11-03T09:00:00Z',durationSeconds:600},{id:'b',startedAt:'2026-11-04T09:00:00Z',deleted:true,editedAt:1}]});
+  assert.equal(rows[0].sessions,1);
+});
+
 test('pitch months count notes and pitch lines', ()=>{
   const rows=m.summarizeMonths('pitch',{pitch:[{at:local(2026,11,3)},{at:local(2026,11,9)},{at:local(2026,10,1)}],traces:{'69':[{at:local(2026,11,3)}],'70':[{at:local(2026,10,2)},{}]}});
   assert.deepEqual(rows.map(r=>[r.month,r.notes,r.traces]),[['2026-11',2,1],['2026-10',1,1]]);

@@ -90,12 +90,49 @@ export type TonePattern = {
    */
   phases: readonly number[];
   /**
-   * Hairpins and dynamic words. Left off for now — the book marks them "ad
-   * libitum" anyway — but the shape is here so taper, swell, sudden
-   * change and the rest can be added as a setting without reworking this.
+   * The dynamic shape every held note or one-breath group is played in (Customize, Nov 25), drawn under each bar.
+   * The books leave dynamics "ad libitum"; these are the shapes flute teachers usually ask for. Absent: as written.
    */
-  dynamic?: { from: string; to: string; shape: "crescendo" | "diminuendo" };
+  dynamics?: DynamicShapeId;
+  /**
+   * "octaves" (Nov 25): octave slurs instead of Moyse's chains. Each group is a note, the octave above, the note
+   * again, so the top note has to match the bottom one in colour; walked a half step at a time, down from the B an
+   * octave below the pivot and up from the C above it, so the two halves meet where Moyse's do.
+   */
+  kind?: "octaves" | "harmonics" | "bends";
 };
+
+/**
+ * Dynamic shapes for long tones (Nov 25), read left to right under each held note or one-breath group: dynamics and
+ * the hairpins between them. The swell is the singers' messa di voce. Drawn over the score by DynamicsLane
+ * (ToneMarks.tsx), not engraved: OSMD puts every mark of a single held note at its start, so a swell's peak and its
+ * last pp piled up on the first pp.
+ */
+export const DYNAMIC_SHAPES = [
+  { id: "none", label: "As written", zh: "按谱面", short: "", parts: [] },
+  { id: "soft", label: "Soft", zh: "弱奏", short: "pp", parts: ["pp"] },
+  { id: "loud", label: "Loud", zh: "强奏", short: "ff", parts: ["ff"] },
+  { id: "crescendo", label: "Crescendo", zh: "渐强", short: "pp < ff", parts: ["pp", "<", "ff"] },
+  { id: "diminuendo", label: "Diminuendo", zh: "渐弱", short: "ff > pp", parts: ["ff", ">", "pp"] },
+  { id: "swell", label: "Swell", zh: "渐强再渐弱", short: "pp < ff > pp", parts: ["pp", "<", "ff", ">", "pp"] },
+  { id: "reverse", label: "Reverse swell", zh: "渐弱再渐强", short: "ff > pp < ff", parts: ["ff", ">", "pp", "<", "ff"] },
+] as const satisfies readonly { id: string; label: string; zh: string; short: string; parts: readonly ("pp" | "ff" | "<" | ">")[] }[];
+export type DynamicShapeId = (typeof DYNAMIC_SHAPES)[number]["id"];
+export const dynamicShape = (id?: string) => DYNAMIC_SHAPES.find(shape => shape.id === id) ?? DYNAMIC_SHAPES[0];
+
+/**
+ * The PDF copy's word for the dynamics shape (Nov 26). On screen the shape is drawn by DynamicsLane, which the PDF
+ * never sees, so a printed swell came out with no dynamics at all. One line under the first bar says it instead,
+ * since engraving it per note piles up (see DYNAMIC_SHAPES). Nothing when the shape is "as written".
+ */
+export function withPrintedDynamics(xml: string, id: DynamicShapeId, perNote: boolean): string {
+  const shape = dynamicShape(id);
+  if (!shape.parts.length) return xml;
+  const text = `${perNote ? "Every note" : "Every group"}: ${shape.short}`.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const words = `<direction placement="below"><direction-type><words font-style="italic" font-size="10">${text}</words></direction-type></direction>`;
+  // Before bar 1's first note, after its repeat barline and heading.
+  return xml.replace("<note>", `${words}<note>`);
+}
 
 export type ToneNote = { step: string; alter: number; octave: number; midi: number; value: NoteValue; fermata: boolean };
 export type ToneBlock = { label: string; heading?: string; notes: ToneNote[] };
@@ -194,14 +231,75 @@ function phaseBlocks(pattern: TonePattern, length: number, direction: Direction,
  * fives, then nines, each phase covering the range again.
  */
 export function toneBlocks(pattern: TonePattern, direction: Direction, span: ToneSpan): ToneBlock[][] {
+  if (pattern.kind === "octaves") return [octaveBlocks(direction, span)].filter(phase => phase.length);
+  if (pattern.kind === "harmonics") return [harmonicBlocks(direction, span)].filter(phase => phase.length);
+  if (pattern.kind === "bends") return [bendBlocks(direction, span)].filter(phase => phase.length);
   return pattern.phases.map(length => phaseBlocks(pattern, length, direction, span)).filter(phase => phase.length);
 }
 
-/** Lowest and highest note the exercise will ask for. */
-export function toneRange(pattern: TonePattern, direction: Direction, span: ToneSpan) {
-  const all = toneBlocks(pattern, direction, span).flat().flatMap(block => block.notes.map(note => note.midi));
-  return all.length ? { low: Math.min(...all), high: Math.max(...all) } : { low: PIVOT_MIDI, high: PIVOT_MIDI };
+/** Octave slurs: low, octave up, low again, a half step further each group (see TonePattern.kind). */
+function octaveBlocks(direction: Direction, span: ToneSpan): ToneBlock[] {
+  const flats = direction === "down";
+  const top = startingNote(span);
+  const blocks: ToneBlock[] = [];
+  const add = (low: number) => blocks.push({
+    label: noteName(low, flats),
+    notes: [low, low + 12, low].map((midi, index) => ({ ...spellMidi(midi, flats), value: index === 2 ? "whole" : "half", fermata: false })),
+  });
+  if (direction === "down") for (let low = Math.min(top, span.high) - 12; low >= span.low; low--) add(low);
+  else for (let low = Math.max(top - 11, span.low); low + 12 <= span.high; low++) add(low);
+  const last = blocks[blocks.length - 1];
+  if (last) last.notes[2] = { ...last.notes[2], fermata: true };
+  return blocks;
 }
+
+/** Partials above the fingered note, in semitones: the octave, the twelfth and the double octave. */
+export const HARMONIC_STEPS = [0, 12, 19, 24];
+/** The low notes harmonics are fingered on: low C up to F sharp, past which the double octave runs out of flute. */
+const HARMONIC_LOW = 60, HARMONIC_HIGH = 66;
+/**
+ * Harmonics (Nov 25), after Trevor Wye's tone book: finger one low note and play up its series (C4 fingering: C4,
+ * C5, G5, C6) by air and lip alone. The fingered note is always the group's lowest (first going up, last coming
+ * down), so the phase heading says so once instead of a word over every bar (those collided with it). The pitch you hear
+ * is the target, so Pitch mode shows whether each harmonic sits true. Ascending walks the fingerings up from low C,
+ * descending plays each series from the top, from F sharp down.
+ */
+function harmonicBlocks(direction: Direction, span: ToneSpan): ToneBlock[] {
+  const flats = direction === "down";
+  const steps = direction === "down" ? [...HARMONIC_STEPS].reverse() : HARMONIC_STEPS;
+  const lows: number[] = [];
+  for (let low = HARMONIC_LOW; low <= HARMONIC_HIGH; low++) if (low >= span.low && low + 24 <= span.high) lows.push(low);
+  if (direction === "down") lows.reverse();
+  const blocks = lows.map(low => ({
+    label: noteName(low, flats),
+    notes: steps.map((step, index) => ({ ...spellMidi(low + step, flats), value: (index === steps.length - 1 ? "half" : "quarter") as NoteValue, fermata: false })),
+  }));
+  const last = blocks[blocks.length - 1];
+  if (last) last.notes[last.notes.length - 1] = { ...last.notes[last.notes.length - 1], value: "whole", fermata: true };
+  return blocks;
+}
+
+/**
+ * Pitch bends (Nov 25), after Trevor Wye: hold a note, bend it down a half step with the lips and air alone (jaw and
+ * lip angle, no fingers), then bring it back. Written as note, half step below, note; the fingering stays on the
+ * first note, which the phase heading says once. Pitch mode shows how far each bend really gets. Walks the range a
+ * half step at a time like Octave slurs, down from the pivot and up from an octave below it.
+ */
+function bendBlocks(direction: Direction, span: ToneSpan): ToneBlock[] {
+  const flats = direction === "down";
+  const top = startingNote(span);
+  const blocks: ToneBlock[] = [];
+  const add = (note: number) => blocks.push({
+    label: noteName(note, flats),
+    notes: [note, note - 1, note].map((midi, index) => ({ ...spellMidi(midi, flats), value: index === 2 ? "whole" : "half", fermata: false })),
+  });
+  if (direction === "down") for (let note = Math.min(top, span.high); note - 1 >= span.low; note--) add(note);
+  else for (let note = Math.max(top - 11, span.low + 1); note <= span.high && note <= top + 12; note++) add(note);
+  const last = blocks[blocks.length - 1];
+  if (last) last.notes[2] = { ...last.notes[2], fermata: true };
+  return blocks;
+}
+
 
 const DIVISIONS = 4;
 
@@ -239,18 +337,13 @@ function groupXml(block: ToneBlock, pattern: TonePattern, number: number) {
   // Every group repeats — the instruction is to play each one twice.
   const open = '<barline location="left"><bar-style>heavy-light</bar-style><repeat direction="forward"/></barline>';
   const close = '<barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline>';
-  const words = (text: string) => `<direction placement="below"><direction-type><words font-style="italic" font-weight="bold">${text}</words></direction-type></direction>`;
-  const wedge = (type: string) => `<direction placement="below"><direction-type><wedge type="${type}"/></direction-type></direction>`;
-  const dynamic = pattern.dynamic;
   const notes = block.notes.map((note, index) => {
     // The whole group is under one slur: it is one breath.
     const slur = block.notes.length < 2 ? null
       : index === 0 ? "start" as const
       : index === block.notes.length - 1 ? "stop" as const
       : null;
-    const before = dynamic && index === 0 ? words(dynamic.from) + wedge(dynamic.shape) : "";
-    const after = dynamic && index === block.notes.length - 1 ? wedge("stop") + words(dynamic.to) : "";
-    return before + after + noteXml(note, slur);
+    return noteXml(note, slur);
   }).join("");
   return `<measure number="${number}" implicit="yes">${attributes}${open}${heading}${notes}${close}</measure>`;
 }
@@ -263,7 +356,7 @@ function groupXml(block: ToneBlock, pattern: TonePattern, number: number) {
  * the heading is the point of the split, and a heading stranded mid-line
  * reads as a label on one note rather than on the section it opens.
  */
-export function heldNotesMusicXML(span: ToneSpan, newLines = false): string {
+export function heldNotesMusicXML(span: ToneSpan, newLines = false, zh = false): string {
   let number = 0;
   const measures = heldNoteSections(span).flatMap((section, sectionIndex) =>
     section.notes.map((note, noteIndex) => {
@@ -276,7 +369,7 @@ export function heldNotesMusicXML(span: ToneSpan, newLines = false): string {
         : "";
       const brk = (first && sectionIndex > 0) || (newLines && !first) ? '<print new-system="yes"/>' : "";
       const heading = first
-        ? `<direction placement="above"><direction-type><words font-weight="bold" font-size="11">${section.label}</words></direction-type></direction>`
+        ? `<direction placement="above"><direction-type><words font-weight="bold" font-size="11">${zh ? section.zh : section.label}</words></direction-type></direction>`
         : "";
       const open = '<barline location="left"><bar-style>heavy-light</bar-style><repeat direction="forward"/></barline>';
       const close = '<barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline>';
@@ -292,7 +385,7 @@ export function heldNotesMusicXML(span: ToneSpan, newLines = false): string {
  * one starting on a new line. Two pages would mean choosing between them,
  * and they are the same exercise.
  */
-export function longToneMusicXML(pattern: TonePattern, span: ToneSpan, newLines = false): string {
+export function longToneMusicXML(pattern: TonePattern, span: ToneSpan, newLines = false, zh = false): string {
   let number = 0;
   const parts: string[] = [];
   for (const direction of ["down", "up"] as Direction[]) {
@@ -303,7 +396,7 @@ export function longToneMusicXML(pattern: TonePattern, span: ToneSpan, newLines 
         // A new line whenever the phrase length changes, and whenever the
         // exercise turns around: those are the seams a reader looks for.
         const seam = blockIndex === 0 && (phaseIndex > 0 || direction === "up");
-        const heading = blockIndex === 0 ? phaseHeading(direction, phase[0].notes.length) : undefined;
+        const heading = blockIndex === 0 ? phaseHeading(direction, phase[0].notes.length, pattern.kind, zh) : undefined;
         const body = groupXml({ ...block, heading }, pattern, number);
         parts.push(seam || (newLines && number > 1)
           ? body.replace(/(<measure[^>]*>)/, '$1<print new-system="yes"/>')
@@ -322,8 +415,16 @@ export function longToneMusicXML(pattern: TonePattern, span: ToneSpan, newLines 
  * and the phrase length is what changes from phase to phase, so it is the
  * other half of the label.
  */
-const phaseHeading = (direction: Direction, notes: number) =>
-  `${direction === "down" ? "Descending" : "Ascending"}, ${notes} notes`;
+// Chinese headings for the screen (Nov 25). The PDF can't print Chinese (Latin-1 font), so it prints the English copy.
+const ZH_KIND: Record<NonNullable<TonePattern["kind"]>, string> = { octaves: "八度", harmonics: "泛音", bends: "弯音" };
+const phaseHeading = (direction: Direction, notes: number, kind?: TonePattern["kind"], zh = false) =>
+  zh ? `${direction === "down" ? "下行" : "上行"}，${
+    kind === "harmonics" ? `全程按${direction === "down" ? "最后" : "第一"}个音的指法`
+    : kind === "bends" ? "用嘴唇把音压低，手指保持第一个音"
+    : kind ? ZH_KIND[kind] : `${notes} 个音`}`
+  : kind === "harmonics" ? `${direction === "down" ? "Descending, finger the last note throughout" : "Ascending, finger the first note throughout"}`
+  : kind === "bends" ? `${direction === "down" ? "Descending" : "Ascending"}, bend down with the lips, fingers stay on the first note`
+  : `${direction === "down" ? "Descending" : "Ascending"}${kind ? `, ${kind}` : `, ${notes} notes`}`;
 
 
 /**
@@ -356,6 +457,13 @@ export const tonePatterns: readonly TonePattern[] = toneIntervals.map(interval =
 }));
 
 export const patternById = (id: string) => tonePatterns.find(pattern => pattern.id === id) ?? tonePatterns[0];
+
+/** The Octaves exercise as a pattern, so the reader, pitch marks and dynamics treat it like Moyse's. */
+export const octavePattern: TonePattern = { id: "octaves", label: "Octaves", zhLabel: "八度", step: 12, phases: [3], kind: "octaves" };
+/** Harmonics, likewise a pattern so pitch marks, the hold meter and dynamics work unchanged. */
+export const harmonicPattern: TonePattern = { id: "harmonics", label: "Harmonics", zhLabel: "泛音", step: 12, phases: [4], kind: "harmonics" };
+/** Pitch bends, likewise. */
+export const bendPattern: TonePattern = { id: "bends", label: "Pitch bends", zhLabel: "弯音", step: 1, phases: [3], kind: "bends" };
 
 /** A close-up uses the same notes, slurs and fermatas as the complete book. */
 export function toneGroupMusicXML(block: ToneBlock, pattern: TonePattern): string {

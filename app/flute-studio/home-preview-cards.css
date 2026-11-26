@@ -566,3 +566,7 @@
 /* Nov 20: Home's Learn row has five name tiles, so on phones (two across) the last one sat alone on its own row.
    A lone last tile now spans the row. Swappable: delete this rule to go back. */
 @media (max-width: 760px) { .learn-tiles--names.preview-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* Learn tile: the Theory words layout, a name over two lines of cues. */
+.learn-tiles .recipe-words span:nth-child(2){margin-left:0}
+.learn-tiles .recipe-words b{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-style:normal;font-size:15px}

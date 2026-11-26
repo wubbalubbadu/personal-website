@@ -83,7 +83,7 @@
 .lesson-shell .lesson-choices button.is-correct{background:#e4ecdf;color:#40553d}
 .lesson-shell .lesson-choices button.is-wrong{background:#fff2e8;color:#a35432}
 .note-practice{display:flex;flex-direction:column;gap:14px}
-.theory-staff.is-placing{cursor:pointer;touch-action:none}
+.theory-staff.is-placing{cursor:default;touch-action:none}
 .note-practice-guide{stroke:#c9b48f;stroke-dasharray:3 7;stroke-linecap:round}
 .note-practice-note{transition:transform .12s ease-out}
 .note-practice-note.is-correct .theory-quarter-note{fill:#46633d;color:#46633d}
@@ -114,11 +114,11 @@
 .lesson-shell .clef-compare .lesson-choices button{font-size:16px;min-width:120px}
 .lesson-shell .lesson-choices button.is-picked{background:#e4ecdf;color:#40553d}
 .clef-compare-glyph{animation:lesson-heading-in .3s ease both}
-.clef-compare-note{cursor:pointer;transition:transform .3s ease}
+.clef-compare-note{cursor:default;transition:transform .3s ease}
 @media(max-width:700px){.lesson-shell .lesson-narration{font-size:17px}}
 .lesson-shell .clef-compare .theory-staff{height:calc(var(--scene-h) - 50px)}
 .note-practice-ghost{opacity:.22;pointer-events:none}
-.sequence-figure.is-static .sequence-note{cursor:pointer}
+.sequence-figure.is-static .sequence-note{cursor:default}
 
 /* Phone lessons use the available screen, not the desktop's reserved header.
    Keep the existing phone navigation allowance until its owner changes it. */

@@ -4,13 +4,14 @@ import Link from "next/link";
 import {useEffect,useRef,useState} from "react";
 import {useLanguage} from "../../i18n/LanguageContext";
 import {usePrivateMusic} from "../../lib/privateMusic";
-import {musicLibrary as publicMusic,pieceTitle,type MusicItem} from "../../../../content/music-library";
+import {fullTitle,musicLibrary as publicMusic,type MusicItem} from "../../../../content/music-library";
 import {useDeadlines} from "../../lib/deadlines";
 import {deleteMockRun,drawExcerpts,mockPool,runClock,saveMockRun,useMockRuns,type MockExcerpt,type MockRun} from "../../lib/mockAuditions";
 import FixedScoreViewer from "../../components/FixedScoreViewer";
 import {ScoreViewer} from "../../components/ScoreViewer";
 import DetailHeader from "../../components/DetailHeader";
 import {PracticeIcon} from "../../components/PracticeIcon";
+import {removeKeepingFocus} from "../../lib/focusTrap";
 import {CheckIcon} from "../../components/HeaderIcons";
 import {RecordingPlayback} from "../../components/RecordingPlayback";
 import {micBlockedText} from "../../components/MicBlocked";
@@ -91,7 +92,7 @@ export default function MockAuditionPage(){
     const item=itemOf(excerpt);
     if(!item)return {title:excerpt.piece,passage:"",composer:""};
     const passage=item.excerpt?.passages?.find(entry=>entry.id===excerpt.passage);
-    return {title:pieceTitle(item,zh),passage:passage?(zh?passage.zhLabel??passage.label:passage.label):item.excerpt?(zh?item.excerpt.zhPassage??item.excerpt.passage:item.excerpt.passage):"",composer:item.composer};
+    return {title:fullTitle(item,zh),passage:passage?(zh?passage.zhLabel??passage.label:passage.label):item.excerpt?(zh?item.excerpt.zhPassage??item.excerpt.passage:item.excerpt.passage):"",composer:item.composer};
   };
   const choices=[...Array.from({length:Math.min(pool.length-1,5)},(_,i)=>i+1),pool.length];
   const choose=(size:number)=>{if(setup)setChosen({...setup,count:size,order:drawExcerpts(pool,size)})};
@@ -156,7 +157,7 @@ export default function MockAuditionPage(){
     return <div className="mock-run">
       {!item?null:item.excerpt
         ?<FixedScoreViewer key={`${item.id}:${excerpt.passage??""}`} item={item} passage={excerpt.passage} back={back} headerActions={actions}/>
-        :<ScoreViewer key={item.id} config={{title:pieceTitle(item,zh),composer:item.composer,asset:item.scorePath!,id:item.id,backHref:back.href,backLabel:text.back,...(item.defaultTempo?{defaultTempo:item.defaultTempo}:{})}} headerActions={()=>actions}/>}
+        :<ScoreViewer key={item.id} config={{title:fullTitle(item,zh),composer:item.composer,asset:item.scorePath!,id:item.id,backHref:back.href,backLabel:text.back,...(item.defaultTempo?{defaultTempo:item.defaultTempo}:{})}} headerActions={()=>actions}/>}
     </div>;
   }
 
@@ -168,7 +169,7 @@ export default function MockAuditionPage(){
         <p className="mock-stage__eyebrow">{text.nextUp} · {phase.index+1} / {run.items.length}</p>
         <h1>{name.title}</h1>
         {name.passage&&<p className="mock-stage__passage">{name.passage}</p>}
-        <p className="mock-stage__count" aria-label={zh?`还有 ${phase.left} 秒`:`${phase.left} seconds`}>{phase.left}</p>
+        <p className="mock-stage__count" aria-label={zh?`还有 ${phase.left} 秒`:`${phase.left} ${phase.left===1?"second":"seconds"}`}>{phase.left}</p>
         {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
         <button type="button" className="mock-button action-button" autoFocus onClick={()=>setPhase({step:"play",index:phase.index,since:Date.now()})}>{text.ready}</button>
         {runningOrder(run.items,phase.index)}
@@ -181,7 +182,7 @@ export default function MockAuditionPage(){
   const header=(title:string,meta?:string)=><>
     <DetailHeader backHref="/flute-studio/practice" backLabel={zh?"我的工作室":"My Studio"} title={title} meta={meta}/>
   </>;
-  const deadlineMeta=deadline?`${deadline.name} · ${new Date(...(deadline.date.split("-").map(Number).map((n,i)=>i===1?n-1:n) as [number,number,number])).toLocaleDateString(zh?"zh-CN":undefined,{month:"long",day:"numeric"})}`:undefined;
+  const deadlineMeta=deadline?`${deadline.name} · ${new Date(...(deadline.date.split("-").map(Number).map((n,i)=>i===1?n-1:n) as [number,number,number])).toLocaleDateString(zh?"zh-CN":"en-US",{month:"long",day:"numeric"})}`:undefined;
 
   // The end: what was played, how long each took, one optional line per excerpt. No grades.
   if(run&&phase.step==="end"){
@@ -195,8 +196,9 @@ export default function MockAuditionPage(){
         <ol className="mock-order mock-order--notes">{run.items.map((excerpt,i)=>{const name=label(excerpt);return <li key={`${excerpt.piece}:${excerpt.passage??""}`} data-state={excerpt.seconds===undefined?"skipped":undefined}>
           <span className="mock-order__number">{i+1}</span>
           <span className="mock-order__name"><b>{name.title}</b>{name.passage&&<span>{name.passage}</span>}
+            {/* Saved as you type (Nov 26): on blur only, closing the tab or going Back mid-note lost it. */}
             {excerpt.seconds!==undefined&&<input className="mock-note" defaultValue={excerpt.note??""} maxLength={140} placeholder={text.note} aria-label={`${text.note}: ${name.title}`}
-              onBlur={event=>{const note=event.target.value.trim();if(note===(excerpt.note??""))return;store({...run,items:run.items.map((item,j)=>j===i?{...item,note:note||undefined}:item)})}}/>}
+              onChange={event=>{const note=event.target.value.trim();if(note===(excerpt.note??""))return;store({...run,items:run.items.map((item,j)=>j===i?{...item,note:note||undefined}:item)})}}/>}
           </span>
           {excerpt.seconds!==undefined&&<span className="mock-order__time">{runClock(excerpt.seconds,zh)}</span>}
         </li>})}</ol>
@@ -244,8 +246,8 @@ export default function MockAuditionPage(){
       <h2 className="home-preview__group shelf__title" id="mock-earlier-title">{text.earlier}<small>{earlier.length}</small></h2>
       {earlier.map(past=>{const played=past.items.filter(item=>item.seconds!==undefined);return <article className="deadline-card mock-card" key={past.id}>
         <div className="deadline-card__head">
-          <span className="mock-card__when">{new Date(past.startedAt).toLocaleDateString(zh?"zh-CN":undefined,{month:"short",day:"numeric"})} · {past.endedAt&&played.length===past.items.length?runClock((past.endedAt-past.startedAt)/1000,zh):text.stopped(played.length)}</span>
-          <button type="button" className="mock-card__delete has-tip" data-tip={text.delete} aria-label={text.delete} onClick={()=>deleteMockRun(past.id)}><PracticeIcon name="delete"/></button>
+          <span className="mock-card__when">{new Date(past.startedAt).toLocaleDateString(zh?"zh-CN":"en-US",{month:"short",day:"numeric"})} · {past.endedAt&&played.length===past.items.length?runClock((past.endedAt-past.startedAt)/1000,zh):text.stopped(played.length)}</span>
+          <button type="button" className="mock-card__delete has-tip" data-tip={text.delete} aria-label={text.delete} onClick={event=>removeKeepingFocus(".mock-card__delete",event.currentTarget,()=>deleteMockRun(past.id))}><PracticeIcon name="delete"/></button>
         </div>
         <ol className="mock-order mock-order--past">{past.items.map((excerpt,i)=>{const name=label(excerpt);return <li key={`${excerpt.piece}:${excerpt.passage??""}`} data-state={excerpt.seconds===undefined?"skipped":undefined}>
           <span className="mock-order__number">{i+1}</span>

@@ -2,6 +2,7 @@
 
 import {useEffect,useState} from "react";
 import {PracticeIcon} from "../components/PracticeIcon";
+import {removeKeepingFocus} from "../lib/focusTrap";
 import {useOnline,useOfflineSupport} from "../components/OfflineButton";
 import {keepOffline,keptEntry,offlineTarget,removeOffline,shellBytes,useOfflineMusic} from "../lib/offlineMusic";
 import {usePrivateMusic} from "../lib/privateMusic";
@@ -46,10 +47,10 @@ export default function OfflineMusicCard({zh}:{zh:boolean}){
     {ids.length?<ul className="storage-list">
       {ids.map(id=>{
         const entry=entries[id],title=zh&&entry.zhTitle?`${entry.title} (${entry.zhTitle})`:entry.title;
-        const what=[size(entry.bytes),entry.pieces?(zh?`${entry.pieces.length} 首`:`${entry.pieces.length} pieces`):"",entry.private?(zh?"私人乐谱":"Private"):""].filter(Boolean).join(" · ");
+        const what=[size(entry.bytes),entry.pieces?(zh?`${entry.pieces.length} 首`:`${entry.pieces.length} ${entry.pieces.length===1?"piece":"pieces"}`):"",entry.private?(zh?"私人乐谱":"Private"):""].filter(Boolean).join(" · ");
         return <li key={id}><div className="storage-row"><span><b>{title}</b><small>{what}</small></span>
           <button type="button" className={armed===id?"storage-row__delete is-armed":"storage-row__delete"} aria-label={armed===id?(zh?`再点一次从这台设备移除 ${title}`:`Tap again to remove ${title} from this device`):(zh?`移除 ${title}`:`Remove ${title}`)}
-            onClick={()=>{if(armed!==id){setArmed(id);return}setArmed(null);void removeOffline([id])}}>{armed===id&&<span>{zh?"再点一次删除":"Tap again to delete"}</span>}<PracticeIcon name="delete"/></button>
+            onClick={event=>{if(armed!==id){setArmed(id);return}setArmed(null);removeKeepingFocus(".offline-card .storage-row__delete",event.currentTarget,()=>removeOffline([id]),()=>document.querySelector<HTMLElement>("#offline-title"))}}>{armed===id&&<span>{zh?"再点一次删除":"Tap again to delete"}</span>}<PracticeIcon name="delete"/></button>
         </div></li>;
       })}
       <li><div className="storage-row"><span><b>{zh?"应用文件":"App files"}</b><small>{size(shell)}{zh?"，所有离线乐谱共用；移除最后一首时一起删除":", shared by all of the above; removed with the last piece"}</small></span></div></li>

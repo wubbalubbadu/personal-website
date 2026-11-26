@@ -6,6 +6,8 @@ import {libraryShelf as publicShelf,libraryTags,hasTag,tagKey,tagName} from "../
 import MusicRow from "../MusicRow";
 import ComposerTimeline from "./ComposerTimeline";
 import MusicShelf from "./MusicShelf";
+import {ExerciseTiles} from "../exercises/ExercisesHub";
+import "../exercises/exercises.css";
 import {tagTone,BEGINNER_TONE} from "../lib/tagTone";
 import {STATUSES,STATUS_LABELS,STATUS_TONES,useStatuses,type MusicStatus} from "../lib/musicStatus";
 import {useLanguage} from "../i18n/LanguageContext";
@@ -74,11 +76,13 @@ export default function MusicLibrary(){
     // languages), Good first piece, and an exercise's description. Every word
     // typed has to match somewhere, so "classical bach" narrows rather than widens.
     const matchesQuery=(item:typeof libraryShelf[number])=>{
-      const haystack=[item.title,item.zhTitle??"",item.composer,item.excerpt?.part??"",item.excerpt?.passage??"",item.excerpt?.zhPassage??"",...item.tags,...item.tags.map(tag=>tagName(tag,true)),item.beginner?"good first piece beginner 适合入门":"",statuses[item.id]?`${STATUS_LABELS[statuses[item.id]].en} ${STATUS_LABELS[statuses[item.id]].zh}`:"",item.exercise?.detail??"",item.exercise?.zhTitle??"",item.exercise?.zhDetail??""].join(" ").toLowerCase();
+      const haystack=[item.title,item.zhTitle??"",item.composer,item.excerpt?.part??"",item.excerpt?.passage??"",item.excerpt?.zhPassage??"",...item.tags,...item.tags.map(tag=>tagName(tag,true)),item.beginner?"good first piece beginner 适合入门":"",statuses[item.id]?`${STATUS_LABELS[statuses[item.id]].en} ${STATUS_LABELS[statuses[item.id]].zh}`:"",item.exercise?.detail??"",item.exercise?.description??"",item.exercise?.zhTitle??"",item.exercise?.zhDetail??""].join(" ").toLowerCase();
       return query.toLowerCase().split(/\s+/).filter(Boolean).every(word=>haystack.includes(word));
     };
-    return libraryShelf.filter(item=>(shelf==="all"||(shelf==="beginner"?item.beginner:shelf.startsWith("status:")?statuses[item.id]===shelf.slice(7):hasTag(item,shelf)))&&matchesQuery(item)).sort((a,b)=>a.title.localeCompare(b.title))},[query,shelf,statuses,libraryShelf]);
+    return libraryShelf.filter(item=>(shelf==="all"||(shelf==="beginner"?item.beginner:shelf.startsWith("status:")?statuses[item.id]===shelf.slice(7):hasTag(item,shelf)))&&matchesQuery(item)).sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true}))},[query,shelf,statuses,libraryShelf]);
 
+  // Lab tiles only under the Exercise chip or a search that finds one; the unfiltered Library opens on the music.
+  const labs=tagKey(shelf)==="exercise"||query.trim()?items.filter(item=>item.exercise):[],rows=items.filter(item=>!item.exercise);
   const lead=LEAD_TAGS.map(key=>tags.find(tag=>tagKey(tag)===key)).filter((tag):tag is string=>!!tag);
   const viewLabels:Record<View,string>={list:zh?"列表":"List",shelf:zh?"书架":"Shelf",timeline:zh?"时间线":"Timeline"};
 
@@ -114,7 +118,10 @@ export default function MusicLibrary(){
         {!ready?null:view==="timeline"?<ComposerTimeline items={items} zh={zh}/>
           :view==="shelf"?<MusicShelf items={items} zh={zh} focus={pickedView?undefined:fromUrl.focus} filtered={shelf!=="all"||!!query.trim()}/>
           :<>
-            <section className="library-list">{items.map(item=><MusicRow key={item.id} item={item} tagLabel={tagLabel}/>)}</section>
+            {/* Labs (Scale Studio, Long tones, Daily exercises) are tools, not music: they show as the Exercises tab's
+                tiles above the list, and the rows are the music and exercise books (Nov 23). */}
+            {labs.length>0&&<div className="library-labs"><ExerciseTiles label={zh?"练习工具":"Labs"} only={labs.map(item=>item.id)} tricky={false}/></div>}
+            <section className="library-list">{rows.map(item=><MusicRow key={item.id} item={item} tagLabel={tagLabel}/>)}</section>
             {!items.length&&<div className="no-results"><span>♫</span><b>{t.library.noMatchingMusic}</b><p>{t.library.changeFilters}</p></div>}
           </>}
       </div>

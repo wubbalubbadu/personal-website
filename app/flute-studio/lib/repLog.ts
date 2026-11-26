@@ -3,6 +3,7 @@
 import {useSyncExternalStore} from "react";
 import {bumpTally} from "./tallyLog";
 import {recordTempo} from "./tempoHistory";
+import {storedReadable} from "./storeGuard";
 
 /**
  * Every repetition you count, by day: {"2026-10-08": {"scale:c-major-thirds": {title, reps: {"72": 3}}}}.
@@ -21,14 +22,38 @@ export function repDay(time=Date.now()){
   const day=new Date(time);
   return `${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,"0")}-${String(day.getDate()).padStart(2,"0")}`;
 }
-function read():Log{try{const value=JSON.parse(localStorage.getItem(REP_LOG_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch{return {}}}
+const isObject=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==="object"&&!Array.isArray(value);
+const KINDS=new Set(["scale","tricky-bit","exercise","piece"]);
+/**
+ * The log from its saved text, every day and entry checked (Nov 26): a null entry or one without its reps would break
+ * the day report and lose the next counted rep. Counts must be numbers of zero or more; a title that is not text reads "".
+ */
+export function parseRepLog(text:string|null):Log{
+  let value:unknown;
+  try{value=JSON.parse(text||"{}")}catch{return {}}
+  if(!isObject(value))return {};
+  const log:Log={};
+  for(const [day,page] of Object.entries(value)){
+    if(!isObject(page))continue;
+    const clean:DayEntry={};
+    for(const [key,entry] of Object.entries(page)){
+      if(!isObject(entry))continue;
+      const reps=Object.fromEntries(Object.entries(isObject(entry.reps)?entry.reps:{})
+        .filter((pair):pair is [string,number]=>typeof pair[1]==="number"&&Number.isFinite(pair[1])&&pair[1]>=0));
+      clean[key]={title:typeof entry.title==="string"?entry.title:"",...(KINDS.has(entry.kind as string)?{kind:entry.kind as RepItem["kind"]}:{}),reps};
+    }
+    log[day]=clean;
+  }
+  return log;
+}
+function read():Log{try{return parseRepLog(localStorage.getItem(REP_LOG_KEY))}catch{return {}}}
 
 /** Count one more (or one less) at a tempo, on today's page of the log. */
 export function logRep(item:RepItem,tempo:number,delta:number,day=repDay()){
   const log=read(),page={...(log[day]??{})},entry=page[item.key]??{title:item.title,kind:item.kind,reps:{}};
   const at=String(Math.round(tempo)),reps={...entry.reps,[at]:bumpTally(entry.reps[at]??0,delta)};
   page[item.key]={title:item.title,kind:item.kind??entry.kind,reps};log[day]=page;
-  try{localStorage.setItem(REP_LOG_KEY,JSON.stringify(log))}catch{/* storage may be disabled */}
+  if(storedReadable(REP_LOG_KEY,"map"))try{localStorage.setItem(REP_LOG_KEY,JSON.stringify(log))}catch{/* storage may be disabled */}
   window.dispatchEvent(new Event(CHANGED));
   // A counted rep is practice at that tempo: it goes on the tempo-over-weeks line too.
   if(delta>0)recordTempo(item,tempo,day);
@@ -42,7 +67,7 @@ const snapshot=()=>{try{return localStorage.getItem(REP_LOG_KEY)??""}catch{retur
 /** The whole log, live. Empty on the server and the first paint. */
 export function useRepLog():Log{
   const raw=useSyncExternalStore(subscribe,snapshot,()=>"");
-  try{const value=raw?JSON.parse(raw):{};return value&&typeof value==="object"?value:{}}catch{return {}}
+  return parseRepLog(raw||null);
 }
 
 const sum=(reps:Record<string,number>)=>Object.values(reps).reduce((total,count)=>total+(Number(count)||0),0);

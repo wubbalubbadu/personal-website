@@ -5,12 +5,12 @@
 /* No ring or border, ever (Nov 14): typing a tempo deepens the fill; a keyboard-focused button gets its hover circle. */
 .tempo-pill:has(input:focus){background:#dbe8f9}
 .tempo-pill.is-sounding{background:#cfe0f6}
-.tempo-pill__sound,.tempo-pill__step{width:18px;height:18px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#6a8ec0;cursor:pointer;padding:0}
+.tempo-pill__sound,.tempo-pill__step{width:18px;height:18px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#6a8ec0;cursor:default;padding:0}
 .tempo-pill__sound svg{width:13px;height:13px}
 .tempo-pill__sound:hover,.tempo-pill__step:hover:not(:disabled),.tempo-pill__sound:focus-visible,.tempo-pill__step:focus-visible{outline:none;background:#c9dcf4;color:#2f5d99}
 .tempo-pill__step:disabled{opacity:.35;cursor:default}
 .tempo-pill__value{display:inline-flex;align-items:center;padding:0 1px}
-.tempo-pill__value input{width:27px;border:0;background:transparent;padding:0;color:inherit;text-align:center;-moz-appearance:textfield;cursor:pointer}
+.tempo-pill__value input{width:27px;border:0;background:transparent;padding:0;color:inherit;text-align:center;-moz-appearance:textfield;cursor:default}
 .tempo-pill__value input::-webkit-outer-spin-button,.tempo-pill__value input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .tempo-pill__value input:focus{outline:none;cursor:text}
 /* Large: the same pill where tempo is the main control (tricky bits). */

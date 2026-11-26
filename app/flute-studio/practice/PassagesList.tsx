@@ -5,6 +5,7 @@ import {barSpan,activeBits,bitHistoryKey,bitHref,removeBit,setBitDone,type Trick
 import {hasTrend,tempoPoints,useTempoHistory} from "../lib/tempoHistory";
 import {TempoTrend,shortDay} from "../components/TempoTrend";
 import {PracticeIcon} from "../components/PracticeIcon";
+import {removeKeepingFocus} from "../lib/focusTrap";
 import {ItemCard} from "../components/ItemCard";
 
 /**
@@ -44,12 +45,12 @@ export function PassagesList({bits,titleOf,toneOf,zh,labels,heading,actions,firs
     return <ItemCard as="li" key={bit.id} className={bit.done?"working-card passages__tile is-done":"working-card passages__tile"} data-tone={toneOf?.(bit)}>
       <Link className="item-card__body" href={bitHref(bit,{back:"studio"})}><b>{title}</b><small>{meta}</small>
         {hasTrend(points)&&!bit.done&&<span className="passages__trend"><TempoTrend points={points} zh={zh} small/></span>}</Link>
-      <button type="button" className="passages__done-pill" aria-pressed={!!bit.done} onClick={()=>setBitDone(bit.id,!bit.done)}
-        aria-label={bit.done?(zh?`${name}：放回正在练`:`Put ${name} back on your list`):(zh?`${name}：标记为练好了`:`Mark ${name} done`)}>
-        {bit.done?(zh?"放回去练":"Put back"):(zh?"标记为练好":"Mark done")}</button>
+      {/* No "Mark done" any more (Nov 23, her call). Passages marked done before keep "Put back". */}
+      {bit.done&&<button type="button" className="passages__done-pill" aria-pressed onClick={()=>setBitDone(bit.id,false)}
+        aria-label={zh?`${name}：放回正在练`:`Put ${name} back on your list`}>{zh?"放回去练":"Put back"}</button>}
       <button type="button" className={armed===bit.id?"routine-delete passages__trash is-armed":"routine-delete passages__trash"}
         aria-label={armed===bit.id?(zh?`再点一下删除${name}`:`Tap again to delete ${name}`):(zh?`删除${name}`:`Delete ${name}`)}
-        onClick={()=>{if(armed!==bit.id){setArmed(bit.id);return}removeBit(bit.id);setArmed(null)}}><PracticeIcon name="delete"/></button>
+        onClick={event=>{if(armed!==bit.id){setArmed(bit.id);return}removeKeepingFocus(".passages__trash",event.currentTarget,()=>{removeBit(bit.id);setArmed(null)})}}><PracticeIcon name="delete"/></button>
     </ItemCard>;
   };
 

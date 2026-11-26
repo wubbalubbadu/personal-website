@@ -1,5 +1,6 @@
 import { centsFromMidi, median } from './pitch';
 import { toneSummary, type ToneAttempt } from './toneSession';
+import { storedReadable } from './storeGuard';
 
 /**
  * A few earlier pitch traces per written note, so a long tone can be laid
@@ -67,10 +68,30 @@ export function trimTraces(list: PitchTrace[]) {
   return [steadiest, ...newest].sort((a, b) => a.at - b.at);
 }
 
+const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+function isTrace(value: unknown): value is PitchTrace {
+  if (!value || typeof value !== 'object') return false;
+  const t = value as Record<string, unknown>;
+  return typeof t.id === 'string' && finite(t.at) && finite(t.ms) && finite(t.step) && t.step > 0 && finite(t.wobble) && finite(t.center)
+    && Array.isArray(t.c) && t.c.every(v => v === null || finite(v));
+}
+/** Every note's traces, keeping only whole ones, so a damaged list cannot break saving a take or Clear in Long tones. */
+export function parseTraces(text: string | null): Record<string, PitchTrace[]> {
+  let saved: unknown;
+  try { saved = JSON.parse(text ?? '{}'); } catch { return {}; }
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {};
+  const all: Record<string, PitchTrace[]> = {};
+  for (const [midi, list] of Object.entries(saved)) {
+    const traces = Array.isArray(list) ? list.filter(isTrace) : [];
+    if (traces.length) all[midi] = traces;
+  }
+  return all;
+}
 export function readAllTraces(): Record<string, PitchTrace[]> {
-  try { const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}'); return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}; } catch { return {}; }
+  try { return parseTraces(localStorage.getItem(KEY)); } catch { return {}; }
 }
 function writeAll(all: Record<string, PitchTrace[]>) {
+  if (!storedReadable(KEY, 'map')) return;
   try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* quota or private mode: the comparison just has less to show */ }
 }
 export function readTraces(midi: number): PitchTrace[] {

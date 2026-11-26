@@ -645,6 +645,7 @@ export function printedTempoAnchor(root:HTMLElement,width:number,height:number):
   }
   // It may rise into the blank space between the title block and the first line, never into the title block.
   const heading=root.parentElement?.querySelector<HTMLElement>(":scope > .custom-score-heading");
-  const floor=heading&&heading.offsetParent===root.offsetParent?Math.min(0,heading.offsetTop+heading.offsetHeight+4-root.offsetTop):0;
+  // A heading kept only for screen readers is a 1px box: treat it as absent, as when it was display:none.
+  const floor=heading&&heading.offsetHeight>1&&heading.offsetParent===root.offsetParent?Math.min(0,heading.offsetTop+heading.offsetHeight+4-root.offsetTop):0;
   return {x:left+x,y:Math.max(floor,top+y)};
 }

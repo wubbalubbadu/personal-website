@@ -90,7 +90,7 @@ const firstOctave: NoteFingerings[] = [
     fingerings: [
       { keys: ["T", "L1", "R1", "REb"], label: "1-1", zhLabel: "1-1", kind: "standard", use: "The default, and the one to learn first. Works in any key, and lets a passage move between B♭ and B♮ without resetting the thumb.", zhUse: "默认指法，也是最先要学会的。任何调都能用，并且在同一乐句里 B♭ 与还原 B 交替时不必重新调整拇指。" },
       { keys: ["TBb", "L1", "REb"], label: "Thumb B♭", zhLabel: "拇指 B♭", kind: "alternate", use: "For flat keys with no B♮ in sight: the thumb moves once and every B in the piece is flat.", zhUse: "适用于整段没有还原 B 的降号调：拇指换一次位置，全曲的 B 都是降 B。" },
-      { keys: ["T", "L1", "RBb", "REb"], label: "Side lever", zhLabel: "侧键", kind: "alternate", use: "For fast B♮–B♭ movement, where neither the thumb nor 1-1 can switch in time.", zhUse: "用于 B 与降 B 的快速交替，此时拇指或 1-1 都来不及切换。" },
+      { keys: ["T", "L1", "RBb", "REb"], label: "Side lever", zhLabel: "侧键", kind: "alternate", use: "For fast B♮ to B♭ movement, where neither the thumb nor 1-1 can switch in time.", zhUse: "用于 B 与降 B 的快速交替，此时拇指或 1-1 都来不及切换。" },
     ],
   },
   { pitch: "B4", names: ["B"], fingerings: [std(["T", "L1", "REb"])] },
@@ -147,7 +147,7 @@ const thirdOctave: NoteFingerings[] = [
     pitch: "G♯6", names: ["G♯", "A♭"],
     fingerings: [
       std(["L2", "L3", "LGs", "REb"]),
-      { keys: ["L2", "L3", "LGs", "R2", "R3", "REb"], label: "With right 2–3", zhLabel: "加右手二三指", kind: "alternate", use: "Adding the right middle and ring fingers.", zhUse: "再加上右手中指与无名指。" },
+      { keys: ["L2", "L3", "LGs", "R2", "R3", "REb"], label: "With right 2 and 3", zhLabel: "加右手二三指", kind: "alternate", use: "Adding the right middle and ring fingers.", zhUse: "再加上右手中指与无名指。" },
     ],
   },
   { pitch: "A6", names: ["A"], fingerings: [std(["T", "L2", "R1", "REb"])] },

@@ -34,7 +34,7 @@
 .exercise-hub__section+.exercise-hub__section{margin-top:26px}
 
 /* A saved set's remove button: a quiet 40px square at the row's right edge. */
-.exercise-hub__remove{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:#a8aab1;font-size:20px;line-height:1;cursor:pointer;transition:background-color .16s ease,color .16s ease}
+.exercise-hub__remove{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:#a8aab1;font-size:20px;line-height:1;cursor:default;transition:background-color .16s ease,color .16s ease}
 .exercise-hub__remove:hover{background:transparent;color:#292a33}.exercise-hub__remove svg{width:17px;height:17px}
 .exercise-hub__remove:focus-visible{outline:2px solid rgba(103,137,86,.5);outline-offset:1px}
 
@@ -64,7 +64,7 @@
    <a> does not, and without these the tool rows sat a few pixels off the
    link rows above them in the same list. */
 button.exercise-hub__row-main{
-  border:0;background:none;font:inherit;text-align:left;cursor:pointer;width:100%;
+  border:0;background:none;font:inherit;text-align:left;cursor:default;width:100%;
 }
 
 /* Rows without an icon: copy on the left, tag pills on the right; on a
@@ -107,3 +107,23 @@ html body .exercise-hub__row--tagged .exercise-hub__remove{position:relative;z-i
 html body .exercise-hub__row--tagged .exercise-hub__remove:hover{color:#292a33}
 html body .exercise-hub__row--tagged .exercise-hub__remove.is-armed{color:#a5372f}
 html body .exercise-hub__row--tagged .exercise-hub__remove:focus-visible{outline:none;background:#edf1f5}
+
+/* Melodies tile (Nov 23): the first melody's opening engraved on sand, laid out like the Tricky bits tile. */
+.preview-card--melodies .preview-card__stage{background:#f7f1e6;display:flex;align-items:center;justify-content:center}
+.practice-tiles .preview-card--melodies .tricky-preview{width:100%;padding:0 12px;box-sizing:border-box}
+.preview-card--melodies{--tile-tint:var(--tint-sand,#f7f1e6)}
+
+/* A Daily exercises row: its tags sit after the words, like a Library row (Nov 23). */
+.book-row__tags{display:inline-flex;flex-wrap:wrap;gap:4px 10px;margin-left:auto;padding-left:12px}
+
+/* Labs as tiles at the top of the Library list (Nov 23), the same Practice tiles as the Exercises tab. */
+.library-labs{margin:0 0 20px}
+.library-labs .practice-tiles{margin:0}
+.exercise-hub__books .exercise-hub__subtitle{margin-left:0}
+.daily-range{display:contents}
+html:root body .reader-settings-panel .daily-range.daily-range>.scale-book__field-label{margin-top:14px!important}
+/* Daily exercises header: meta, 20, tag chips, 20, list (the Library's rhythm, Nov 24). */
+html body .exercise-hub .daily-tags:not(#_){margin-top:-4px}
+html body .exercise-hub .daily-tags+.book-page__list:not(#_){margin-top:0}
+/* Phone: the tags take their own line under the composer, so titles keep the row's width (Nov 25). */
+@media (max-width:600px){html body .book-row__main:has(.book-row__tags):not(#_){flex-wrap:wrap;row-gap:6px}html body .book-row__tags:not(#_){flex-basis:100%;margin-left:0;padding-left:0}}

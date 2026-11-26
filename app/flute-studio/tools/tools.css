@@ -1,6 +1,6 @@
 /* Tool cards are buttons (a tool opens over the page rather than
    navigating), so they need a button reset to look like the link cards. */
-button.preview-card{width:100%;padding:0;border:0;text-align:left;font:inherit;cursor:pointer}
+button.preview-card{width:100%;padding:0;border:0;text-align:left;font:inherit;cursor:default}
 .preview-card--tuner .preview-card__stage{background:var(--tint-green)}
 .preview-card--metronome .preview-card__stage{background:var(--tint-sand)}
 .preview-card--drone .preview-card__stage{background:var(--tint-pink)}

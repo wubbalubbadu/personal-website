@@ -9,7 +9,7 @@
 
 /* The pill's history button: the same 18px round step as − and +. */
 .tempo-pill .reader-popover-anchor{display:inline-flex}
-.tempo-pill__trend{width:18px;height:18px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#6a8ec0;cursor:pointer;padding:0}
+.tempo-pill__trend{width:18px;height:18px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#6a8ec0;cursor:default;padding:0}
 .tempo-pill__trend:hover,.tempo-pill__trend[aria-expanded="true"]{background:#c9dcf4;color:#2f5d99}
 .tempo-pill__trend svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tempo-pill--large .tempo-pill__trend{width:32px;height:32px}

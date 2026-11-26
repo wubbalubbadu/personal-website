@@ -30,7 +30,7 @@ export type MusicItem={private?:boolean;id:string;title:string;/** The title Chi
   /** Treat one whole bar as the metronome pulse. */
   pulsePerMeasure?:boolean;
   /** Set on exercises shown in the Library; their skill is a separate tag set from a piece's genre tags. */
-  exercise?:{focus:ExerciseFocus;detail:string;zhDetail:string;zhTitle:string};
+  exercise?:{focus:ExerciseFocus;detail:string;zhDetail:string;zhTitle:string;/** Searched, not shown (Nov 26): finds Long tones by "harmonics". */description:string};
   /** A numbered piece inside a book (Köhler Op. 33 No. 4). The Library lists the book, not each piece. */
   book?:{id:string;number:number;opening?:string;bars?:number;time?:string};
   /** Set on a book's own Library row: how many pieces it holds. */
@@ -76,7 +76,7 @@ export const libraryShelf:MusicItem[]=([
   ...exerciseCatalog.filter(entry=>entry.scorePath!==null).map((entry):MusicItem=>({
     id:entry.id,title:entry.title,composer:"Labs",tags:["Exercise"],
     status:entry.href?"published":"coming-soon",scorePath:null,viewerPath:entry.href,
-    exercise:{focus:entry.focus,detail:entry.detail,zhDetail:entry.zhDetail,zhTitle:entry.zhTitle},
+    exercise:{focus:entry.focus,detail:entry.detail,zhDetail:entry.zhDetail,zhTitle:entry.zhTitle,description:entry.description},
   })),
 ] as MusicItem[]).filter(item=>!!item.viewerPath);
 
@@ -103,6 +103,9 @@ export const composerName=(name:string,zh:boolean)=>zh&&ZH_COMPOSERS[name]?`${na
 const ZH_TAGS:Record<string,string>={pop:"流行",folk:"民谣",classical:"古典","k-pop":"韩流","j-pop":"日本流行",film:"电影",excerpt:"管弦乐片段",etude:"练习曲",exercise:"练习",accompaniment:"伴奏"};
 export const tagName=(tag:string,zh:boolean)=>zh?ZH_TAGS[tagKey(tag)]??tag:tagKey(tag)==="excerpt"?"Orchestral excerpts":tag;
 export const hasTag=(item:Pick<MusicItem,"tags">,tag:string)=>item.tags.some(value=>tagKey(value)===tagKey(tag));
+/** Pop songs show no dates: no year on the piece, no life dates for the artist, and no place on the composer timeline
+ *  (Nov 23, her call). Classical, folk, études and excerpts keep theirs. */
+export const showsDates=(item:Pick<MusicItem,"tags">)=>!hasTag(item,"pop");
 
 /** Every tag in use, most-used first, spelled the way it was first typed. */
 export function libraryTags(items:Pick<MusicItem,"tags">[]=musicLibrary){

@@ -8,7 +8,7 @@ import {barSpan,activeBits,useTrickyBits} from "./lib/trickyBits";
 import {useRecents} from "./lib/storage";
 import {useDeadlines} from "./lib/deadlines";
 import {repDay,useRepLog} from "./lib/repLog";
-import {practiceDay,readSessions,routineForDay,type PracticeSession,type RoutineItem} from "./practice-data";
+import {practiceDay,readRoutine,readSessions,routineForDay,type PracticeSession,type RoutineItem} from "./practice-data";
 import {musicLibrary as publicMusic,libraryShelf as publicShelf,fullTitle} from "../../content/music-library";
 import TrickyPreview from "./tricky-bits/TrickyPreview";
 import {HomeTodayCard} from "./HomeTodayCard";
@@ -31,7 +31,7 @@ export default function HomeStudioCards(){
   useEffect(()=>{
     const load=()=>{
       setSessions(readSessions());setNow(Date.now());
-      try{const saved=JSON.parse(localStorage.getItem("cookie:practice-routine")??"[]");setRoutine(Array.isArray(saved)?saved:[])}catch{setRoutine([])}
+      setRoutine(readRoutine());
     };
     load();
     window.addEventListener("cookie:practice-updated",load);window.addEventListener("storage",load);
@@ -53,7 +53,7 @@ export default function HomeStudioCards(){
   const week=Array.from({length:7},(_,i)=>{
     const start=new Date(new Date(now).toDateString()).getTime()-(6-i)*DAY_MS;
     const minutes=sessions.filter(s=>{const at=new Date(s.startedAt).getTime();return at>=start&&at<start+DAY_MS}).reduce((sum,s)=>sum+s.durationSeconds,0)/60;
-    return {label:new Date(start).toLocaleDateString(zh?"zh-CN":undefined,{weekday:"narrow"}),minutes,reps:Object.values(repLog[repDay(start)]??{}).reduce((sum,entry)=>sum+Object.values(entry.reps).reduce((a,b)=>a+b,0),0)};
+    return {label:new Date(start).toLocaleDateString(zh?"zh-CN":"en-US",{weekday:"narrow"}),minutes,reps:Object.values(repLog[repDay(start)]??{}).reduce((sum,entry)=>sum+Object.values(entry.reps).reduce((a,b)=>a+b,0),0)};
   });
   const weekMinutes=Math.round(week.reduce((sum,day)=>sum+day.minutes,0)),weekDays=week.filter(day=>day.minutes>0).length,weekReps=week.reduce((sum,day)=>sum+day.reps,0);
   const most=Math.max(1,...week.map(day=>day.minutes));
@@ -71,7 +71,7 @@ export default function HomeStudioCards(){
           {week.map((day,i)=><span key={i}><i style={{height:`${day.minutes?Math.max(8,Math.round(day.minutes/most*100)):0}%`}} data-empty={day.minutes?undefined:""}/><small>{day.label}</small></span>)}
         </div>
       </div>
-      <div className="preview-card__copy"><b>{zh?"本周":"This week"}</b><small>{[zh?`${weekMinutes} 分钟`:`${weekMinutes} min`,zh?`${weekDays} 天`:`${weekDays} ${weekDays===1?"day":"days"}`,weekReps?(zh?`${weekReps} 次重复`:`${weekReps} reps`):null].filter(Boolean).join(" · ")}</small></div>
+      <div className="preview-card__copy"><b>{zh?"本周":"This week"}</b><small>{[zh?`${weekMinutes} 分钟`:`${weekMinutes} min`,zh?`${weekDays} 天`:`${weekDays} ${weekDays===1?"day":"days"}`,weekReps?(zh?`${weekReps} 次重复`:`${weekReps} ${weekReps===1?"rep":"reps"}`):null].filter(Boolean).join(" · ")}</small></div>
     </Link>,
   ].filter(Boolean);
 

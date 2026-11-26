@@ -89,7 +89,8 @@
   body .restored-reader .practice-bar .reader-pages__top{display:none!important}
   body .restored-reader .practice-bar .reader-pages>:nth-child(2){margin-left:auto}
   /* The tab bar already names Library, Exercises, Learn and My Studio. */
-  .studio-route [data-tab-title]{display:none!important}
+  /* Out of sight, but still each page's heading for screen readers (Nov 26): display:none left them with no h1. */
+  .studio-route [data-tab-title]{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .cookie-pet-wrap{bottom:calc(20px + env(safe-area-inset-bottom))!important;right:16px!important}
 }
 
@@ -131,7 +132,7 @@
   .scale-book__phone-tabs::-webkit-scrollbar{display:none}
   .scale-book__phone-tabs button{
     flex:0 0 auto;height:32px;padding:0 13px;border:0;border-radius:999px;
-    background:#edf1f5;color:#45464f;font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;
+    background:#edf1f5;color:#45464f;font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:default;
   }
   .scale-book__phone-tabs button[aria-selected="true"]{background:#292a33;color:#fff}
   body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__section:not([data-phone-active]){display:none!important}
@@ -169,7 +170,8 @@ html body .reader-settings-panel .scale-book__set.is-active .scale-book__set-ope
    cards; the tab bar (Learn) already says where you are, as on the other
    tab pages. */
 @media(max-width:760px){
-  .studio-route .theory-home__header{display:none!important}
+  /* Out of sight on phones but still the page's heading for screen readers (Nov 26; display:none left no h1). */
+  .studio-route .theory-home__header{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 }
 
 /* The reader's settings sheets on a phone (ReaderPopover): a grip row like
@@ -492,7 +494,7 @@ html body .recorder-pop{
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,Arial,sans-serif;color:#292a33;
 }
 html body .recorder-pop header span{font-size:14px!important;font-weight:600;letter-spacing:0!important;text-transform:none!important;color:#292a33!important}
-html body .recorder-pop header button{width:28px;height:28px;border:0;background:none!important;color:#8a8d94;font-size:20px;line-height:1;cursor:pointer}
+html body .recorder-pop header button{width:28px;height:28px;border:0;background:none!important;color:#8a8d94;font-size:20px;line-height:1;cursor:default}
 html body .recorder-pop header button:hover{color:#292a33}
 html body .recorder-pop p{margin:0;font-size:13px!important;color:#6f7178!important;line-height:1.4}
 html body .recorder-pop small{font-size:12px!important;color:#6b6d76!important}
@@ -521,7 +523,7 @@ html body .recorder-pop header{display:flex;align-items:baseline;justify-content
 html body .recorder-pop header small{font-size:13px!important;color:#6b6d76!important;font-variant-numeric:tabular-nums;margin:0!important}
 html body .recorder-pop audio{width:100%;height:40px;margin:12px 0 10px}
 html body .recorder-pop .recorder-actions{display:flex;gap:8px}
-html body .recorder-pop .recorder-actions button{flex:1;height:40px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+html body .recorder-pop .recorder-actions button{flex:1;height:40px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:500;cursor:default}
 html body .recorder-pop .recorder-delete{background:#edf1f5;color:#b04a3c}
 html body .recorder-pop .recorder-save{background:#edf1f5;color:#292a33}
 html body .recorder-pop .recorder-note{display:block;margin-top:8px;text-align:center}
@@ -712,7 +714,6 @@ html:root body .restored-reader .practice-bar :is(.tool,.reader-pages>button,.sm
   html:root body .restored-reader .topbar>div:last-child{gap:4px!important}
   html:root body .restored-reader .topbar .book-stepper{order:-2!important;margin-left:4px!important}
   html:root body .restored-reader .topbar .status-button{order:-1!important}
-  html:root body .restored-reader .topbar .topbar-tools-slot{margin-left:auto!important}
   html:root body .restored-reader .topbar>div:last-child>.topbar-toolbar-slot:not(:empty)+*{margin-left:0}
 }
 html:root body .restored-reader .topbar .book-stepper{height:36px;padding:0 2px;border-radius:12px;background:#edf1f5;color:#45464f;font-size:14px;font-weight:500}
@@ -865,13 +866,11 @@ html:root body .restored-reader .practice-bar .transport-pill :is(.tempo-group>.
 /* Drone shows only its label; the small note line underneath was clipped by the bar. */
 html:root body .restored-reader .practice-bar .drone-tool small{display:none!important}
 /* Scale Studio's header line (Major scales · Two octaves · 12 keys) is its title; it had room to be larger. */
-/* Cursor, Apple-style: buttons and controls keep the normal arrow; the hand is
-   only for links that take you somewhere. Drag handles and draggable notes keep
+/* Cursor, Apple-style: everything clickable keeps the normal arrow, links included
+   (Nov 23: no hand cursor anywhere). Drag handles and draggable notes keep
    their grab cursors (excluded below). */
 html:root body :is(button,[role="button"],[role="tab"],[role="switch"],summary,select,label,input[type="checkbox"],input[type="radio"],input[type="range"]):not(:disabled):not([class*="handle"]):not([class*="grip"]):not([class*="drag"]):not(.sequence-note):not(.cookie-pet):not(.rhythm-note.is-draggable [role="button"]){cursor:default!important}
-html:root body a[href]{cursor:pointer!important}
-/* The book stepper's ‹ › and the reader's back arrow are links under the hood but act as buttons, so they keep the arrow. */
-html:root body :is(a[href].book-stepper__arrow,a[href].back,a[href].detail-header__back){cursor:default!important}
+html:root body a[href]{cursor:default!important}
 /* The metronome's options chevron is part of the grey tempo box: same grey, no gap, no rounding, no fill of its own
    on hover (only the chevron darkens), so the box stays one piece [ metronome ⌄ − 63 + Tap ].
    !important only to override the toolbar's popover-button rules above. */
@@ -1003,7 +1002,6 @@ html body .reader-settings-panel .scale-book__set .scale-book__set-delete.scale-
    row's spare space is shared equally (the page arrows and their number stay together as one group). The tempo pill
    on the first row sits flush right, lined up with full screen below it. Score pages, Scale Studio and PDF pages. */
 @media(max-width:760px){
-  html:root body .restored-reader .practice-bar.practice-bar{column-gap:0!important}
   html:root body .restored-reader .practice-bar.practice-bar :is(.reader-view>.reader-popover-anchor,.drone-group,.reader-pages__top,.reader-pages__top+button,.reader-pages>button.tool){margin-left:auto!important;margin-right:0!important}
   html:root body .restored-reader .practice-bar.practice-bar .reader-view>.reader-popover-anchor:first-child{margin-left:0!important}
   html:root body .restored-reader .practice-bar.practice-bar .reader-pages>:is(span,button:not(.reader-pages__top):not(.tool)):not(.reader-pages__top+button){margin-left:0!important;margin-right:0!important}
@@ -1070,8 +1068,9 @@ html body .reader-settings-panel .scale-book__set .scale-book__set-delete.scale-
 
   /* Hidden: behind the dots, or dropped. */
   html:root body .restored-reader .topbar:not(#_) :is(.practice-clock-button,.account-menu__trigger){display:none!important}
-  /* The tools slot stays laid out (1px, invisible): PracticeToolDock only mounts its launcher in a displayed slot. */
-  html:root body .restored-reader .topbar:not(#_) .topbar-tools-slot{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;margin:0!important;padding:0!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+  /* The tools slot stays laid out (1px, invisible): PracticeToolDock only mounts its launcher in a displayed slot.
+     visibility:hidden (Nov 26) also takes it out of Tab and VoiceOver; the dots menu still presses it with click(). */
+  html:root body .restored-reader .topbar:not(#_) .topbar-tools-slot{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;margin:0!important;padding:0!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
   html:root body .restored-reader .topbar:not(#_) .account-menu{width:0!important;min-width:0!important;padding:0!important;margin:0!important}
   html:root body .restored-reader .practice-bar:not(#_) :is(.reader-tap,.reader-pages__top){display:none!important}
   html:root body .restored-reader .practice-bar:not(#_) .tool-group>button:has(svg[data-icon="markup"]):not(.on){display:none!important}
@@ -1153,7 +1152,7 @@ html:root body .restored-reader .practice-bar .transport-pill :is(.tool,button):
   html:root body .restored-reader .workspace:not(:has(.topbar :is(.book-stepper,.format-switch))){grid-template-areas:"header" "markup" "score"!important;grid-template-rows:auto auto minmax(0,1fr)!important}
   html:root body .restored-reader .workspace:not(:has(.topbar :is(.book-stepper,.format-switch)))>.topbar:not(#_):not(#_){grid-area:header!important;justify-self:start;align-self:center;width:auto!important;height:44px!important;padding:0 0 0 6px!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:5}
   html:root body .restored-reader .workspace:not(:has(.topbar :is(.book-stepper,.format-switch)))>.topbar:not(#_):not(#_) :is(.back__name,strong){display:none!important}
-  html:root body .restored-reader .workspace:not(:has(.topbar :is(.book-stepper,.format-switch)))>.topbar:not(#_):not(#_)>div:last-child{position:fixed!important;top:4px;right:10px;width:36px!important;height:40px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+  html:root body .restored-reader .workspace:not(:has(.topbar :is(.book-stepper,.format-switch)))>.topbar:not(#_):not(#_)>div:last-child{position:fixed!important;top:4px;right:10px;width:36px!important;height:40px!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
   html:root body .restored-reader .workspace:not(:has(.topbar :is(.book-stepper,.format-switch)))>.practice-bar.practice-bar:not(#_):not(#_){padding:4px 10px 4px 46px!important}
 }
 

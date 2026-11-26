@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,type ReactNode,type Ref} from "react";
-import {nextFocusIndex,tabbableWithin} from "../lib/focusTrap";
+import {nextFocusIndex,returnFocus,tabbableWithin} from "../lib/focusTrap";
 import {CloseButton} from "./CloseButton";
 import "./dialog.css";
 
@@ -33,7 +33,8 @@ export function Dialog({label,closeLabel,onClose,title,width="medium",panelClass
     return()=>{
       // Only when focus was left in the dialog (now gone, so on the page body): a caller that moved it keeps it.
       const active=document.activeElement;
-      if(opener?.isConnected&&(!active||active===document.body||dialog?.contains(active)))opener.focus();
+      // returnFocus: an opener now gone or hidden (phone reader tucks its buttons behind the dots) hands focus to the dots.
+      if(!active||active===document.body||dialog?.contains(active))returnFocus(opener?.isConnected?opener:null);
     };
   },[]);
   // Tab wraps at the two ends. The tab stops are read at each key press because the contents change.

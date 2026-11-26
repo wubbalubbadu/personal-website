@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {LEARN_PAGES} from "../learn-pages";
-import {TheoryPreview,EmbouchurePreview,FingeringPreview,TrillPreview,RoadmapPreview} from "../LearnPreviews";
+import {TheoryPreview,EmbouchurePreview,FingeringPreview,TrillPreview,RoadmapPreview,RecipePreview} from "../LearnPreviews";
 import RhythmDrillsPreview from "../rhythm-drills/RhythmDrillsPreview";
 import ToolCards from "../tools/ToolCards";
 import {useLanguage} from "../i18n/LanguageContext";
@@ -29,6 +29,7 @@ export default function ResourcesHub() {
   const preview=(key:string)=>{
     switch(key){
       case "theory": return <TheoryPreview/>;
+      case "recipes": return <RecipePreview/>;
       case "rhythm-drills": return <RhythmDrillsPreview/>;
       case "fingerings": return <FingeringPreview/>;
       case "trills": return <TrillPreview/>;

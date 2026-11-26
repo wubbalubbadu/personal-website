@@ -15,7 +15,7 @@ const lineSeek=(e:{clientX:number;currentTarget:Element})=>{const r=e.currentTar
 
 export default function Breathing(){
  const {lang}=useLanguage(),zh=lang==='zh';
- const host=useRef<HTMLDivElement>(null),phaseRef=useRef(1),running=useRef(true),inhaling=useRef(false),cycleRef=useRef(0);
+ const host=useRef<HTMLDivElement>(null),phaseRef=useRef(1),running=useRef(true),inhaling=useRef(false),cycleRef=useRef(0),reset=useRef(()=>{});
  const [phase,setPhase]=useState(1),[playing,setPlaying]=useState(true),[error,setError]=useState(false),[inhale,setInhale]=useState(false),[cyclePosition,setCyclePosition]=useState(0);
  useEffect(()=>{
   const container=host.current!;let renderer:THREE.WebGLRenderer;
@@ -30,12 +30,15 @@ export default function Breathing(){
   const camera=new THREE.PerspectiveCamera(35,1,.1,50);camera.position.set(3.0,1.8,11.4);
   const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.08,0);controls.enablePan=false;controls.enableDamping=true;controls.minDistance=7;controls.maxDistance=14;controls.minAzimuthAngle=-Math.PI/2;controls.maxAzimuthAngle=Math.PI/2;controls.minPolarAngle=1.05;controls.maxPolarAngle=1.75;controls.enabled=false;renderer.domElement.style.touchAction='pan-y';
   controls.listenToKeyEvents(container);
+  reset.current=()=>{camera.position.set(3.0,1.8,11.4);controls.target.set(0,.08,0);controls.update();};
   // Touch keeps vertical swipes for the page (pan-y), so swiping over the model scrolls and a sideways drag turns it.
   let touching=false;
   const activate=(on:boolean)=>{controls.enabled=on;renderer.domElement.style.touchAction=on&&!touching?'none':'pan-y';container.dataset.active=String(on);};
   const pointer=(e:PointerEvent)=>{touching=e.pointerType==='touch';activate(container.contains(e.target as Node));};
   const focus=(e:FocusEvent)=>activate(container.contains(e.target as Node));
-  const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'){activate(false);container.blur();}};
+  // Escape stops turning but keeps focus on the model, so Tab carries on from here (it used to drop focus to the top of
+  // the page, Nov 26); Enter turns it on again. Keys pressed elsewhere on the page are left alone.
+  const escape=(e:KeyboardEvent)=>{if(!container.contains(document.activeElement))return;if(e.key==='Escape')activate(false);else if(e.key==='Enter'&&e.target===container)activate(true);};
   document.addEventListener('pointerdown',pointer,true);document.addEventListener('focusin',focus);document.addEventListener('keydown',escape);
   const model=createBreathingModel();scene.add(model.root);
   const resize=new ResizeObserver(()=>{const {width,height}=container.getBoundingClientRect();renderer.setSize(width,height);camera.aspect=width/Math.max(height,1);camera.updateProjectionMatrix();});resize.observe(container);
@@ -70,9 +73,10 @@ export default function Breathing(){
  return <Workbench viewport={<>
   {/* OrbitControls handles Shift+arrow rotation on this focusable 3D application. */}
   {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-  <div ref={host} tabIndex={0} role="application" aria-label={zh?"三维呼吸模型。按住 Shift 并按方向键旋转，按 Escape 退出。":"3D breathing model. Hold Shift and press arrow keys to rotate; press Escape to exit."} className="emb-canvas breath-canvas"/>
+  <div ref={host} tabIndex={0} role="application" aria-label={zh?"三维呼吸模型。按住 Shift 并按方向键旋转，按 Escape 停止，按 Enter 重新旋转。":"3D breathing model. Hold Shift and press arrow keys to rotate; press Escape to stop and Enter to turn it again."} className="emb-canvas breath-canvas"/>
   {error&&<p role="alert" className="emb-error">{(zh?"三维视图需要 WebGL，请尝试其他浏览器。":"The 3D viewer needs WebGL. Please try another browser.")}</p>}
-  <div className="emb-overlay emb-overlay--top"><span className="emb-hint">{zh?"拖动可以转动模型":"Drag to turn the model"}</span></div>
+  <div className="emb-overlay emb-overlay--top"><span className="emb-hint">{zh?"拖动可以转动模型":"Drag to turn the model"}</span>
+    {/* Nov 23: the same hint and Reset view, in the same place, as the embouchure model. */}<button type="button" className="text-action" onClick={()=>reset.current()}>{zh?"恢复视角":"Reset view"}</button></div>
   <div className="emb-overlay emb-overlay--bottom emb-air-key" aria-hidden="true"><span><i data-tone="release"/>{zh?"放松":"Releasing"}</span><span><i data-tone="engage"/>{zh?"发力":"Engaging"}</span></div>
  </>} panel={<>
   <section className="emb-block">

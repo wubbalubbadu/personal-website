@@ -1,0 +1,61 @@
+/* Recipe book (Nov 25): contents as Exercise books per shelf; a recipe page is one tile (the core) and plain lists. */
+.recipe-search{margin:0 0 16px}
+.recipe-shelf{margin:0 0 8px}
+.recipe-shelf .exercise-hub__subtitle{margin:20px 0 0}
+.recipe-shelf .book-page__list{margin:6px 0 12px}
+
+/* Search results: one line per tip, where it came from in grey above. */
+.recipe-hits{display:grid;gap:4px;margin:0 0 60px}
+.recipe-hit{display:grid;gap:3px;padding:8px 0;color:#292a33;text-decoration:none;cursor:default}
+.recipe-hit small{font-size:12px;color:#71747e}
+.recipe-hit span{font-size:15px;line-height:1.45}
+.recipe-hit:hover span{color:#111}
+.recipe-empty{margin:20px 0;color:#71747e}
+
+/* A recipe. */
+/* Same left edge as every page; only the reading width is capped. */
+.recipe-core,.recipe-groups,.recipe-section{max-width:860px}
+.recipe-page h2{margin:0 0 8px;font-size:15px;font-weight:600;color:#292a33}
+.recipe-core{margin:4px 0 28px;padding:18px 22px 16px;border-radius:3px;background:#edf1f5}
+.recipe-core__list{margin:0;padding-left:22px;display:grid;gap:7px;font-size:16px;line-height:1.45;color:#292a33}
+.recipe-core__list li::marker{color:#71747e;font-variant-numeric:tabular-nums}
+.recipe-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px 36px;margin:0 0 28px}
+.recipe-groups--wide{grid-template-columns:1fr}
+.recipe-section{margin:0 0 28px}
+.recipe-list{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px;line-height:1.45;color:#3a3c44}
+.recipe-list li::marker{color:#a2a4ab}
+.recipe-next{display:inline-block;margin:4px 0 60px;font-size:14px;font-weight:500;color:#71747e;text-decoration:none;cursor:default}
+.recipe-next:hover{color:#292a33}
+
+/* My cues. */
+.recipe-glossary{display:grid;gap:4px;margin:0 0 60px}
+.recipe-glossary div{display:grid;grid-template-columns:minmax(160px,240px) 1fr;gap:16px;padding:8px 0}
+.recipe-glossary dt{font-weight:600;color:#292a33}
+.recipe-glossary dd{margin:0;color:#3a3c44;line-height:1.45}
+@media(max-width:600px){
+  .recipe-core{padding:14px 16px 12px}
+  .recipe-groups{grid-template-columns:1fr}
+  .recipe-glossary div{grid-template-columns:1fr;gap:4px}
+}
+.recipe-search .library-find{max-width:420px}
+html body .recipe-core__list:not(#_){list-style:decimal}
+html body .recipe-list:not(#_){list-style:disc}
+/* In the studio: links to where a recipe is practised (Nov 25). Grey text actions, ink on hover. */
+.recipe-tools{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:14px;color:#71747e}
+.recipe-tools a{font-weight:500;color:#71747e;text-decoration:none;cursor:default}
+.recipe-tools a:hover{color:#292a33}
+.recipe-hit mark{background:none;color:#111;font-weight:600}
+.recipe-glossary--inline{margin:0;font-size:15px}
+/* My notes (Nov 25): the My Studio session note field's look (no border, radius 10, grows with the text). */
+.recipe-note{margin-top:4px}
+html body .recipe-note__field:not(#_){display:block;box-sizing:border-box;width:100%;padding:10px 14px;border:0;border-radius:10px;background:#edf1f5;font:inherit;font-size:15px;line-height:1.45;color:#292a33;resize:none;field-sizing:content;min-block-size:calc(3lh + 20px)}
+html body .recipe-note__field:not(#_):focus{outline:none}
+.recipe-note__field::placeholder{color:#71747e}
+.recipe-note__error{margin:6px 0 0;font-size:13px;color:#8d5814}
+/* Not sorted yet: Move this line to... (the tools panel's select chip). Sized to its text, not the meter's 64px. */
+.recipe-note__sort{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:14px;color:#71747e}
+html body .recipe-note__move.tp-meter-select:not(#_){flex:none;width:auto}
+html body .recipe-note__move select:not(#_){padding:0 26px 0 12px;text-align:left;text-align-last:left}
+html body .recipe-note__move .chevron-icon:not(#_){right:10px}
+.recipe-note__sort a{font-weight:500;color:#292a33;text-decoration:none;cursor:default}
+html body .recipe-note__move select:disabled:not(#_){color:#a2a4ab;background:#f3f5f8}

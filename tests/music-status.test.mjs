@@ -51,3 +51,15 @@ test('labels and tints exist for every status', ()=>{
 });
 
 test.after(()=>{Date.now=realNow});
+
+test('damaged entries are dropped, removals kept, and unreadable lists are never written over', ()=>{
+  assert.deepEqual(status.parseStatuses(JSON.stringify({a:{status:'want',at:3},b:{status:null,at:4},c:{status:'loved',at:5},d:7,e:{status:'learned',at:'x'}})),
+    {a:{status:'want',at:3},b:{status:null,at:4},e:{status:'learned',at:0}});
+  assert.equal(status.parseStatuses('not json'),null);
+  assert.equal(status.parseStatuses('[1,2]'),null);
+  store.clear();store.set('cookie:music-status:from-favorites','1');
+  store.set('cookie:music-status:v1','{broken');
+  status.setStatus('syrinx','want');
+  assert.equal(store.get('cookie:music-status:v1'),'{broken');
+  assert.deepEqual(status.useStatusEntries(),[]);
+});

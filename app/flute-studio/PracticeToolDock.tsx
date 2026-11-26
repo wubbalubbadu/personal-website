@@ -1,6 +1,7 @@
 "use client";
 
 import {CloseButton} from "./components/CloseButton";
+import {returnFocus} from "./lib/focusTrap";
 import {Stepper} from "./components/Stepper";
 import {PULSE_LIMITS,type PulseState} from "./lib/metronomeSetup";
 import { closeMic, openMic } from "./lib/audioSession";
@@ -23,7 +24,7 @@ import "./practice-tool-dock.css";
 import "./tools-panel.css";
 // The detector lives in lib/pitch.ts now — the tuner is one consumer of
 // it, not its owner.
-import {centsFromMidi, detectPitch, median, midiFromHz} from "./lib/pitch";
+import {centsFromMidi, detectPitch, median, midiFromHz, signedCents} from "./lib/pitch";
 import {prepareClickSounds} from "./components/clickSounds";
 import {bookClick,pitchFrequency,usePracticeAudio} from "./PracticeAudio";
 import {droneSamplesIfReady,droneVoice} from "./components/sampledDrone";
@@ -94,7 +95,9 @@ function Volume({zh,label,value,onChange}:{zh:boolean;label:[string,string];valu
  * The metronome's "More": what the tempo counts, the meter and its grouping, subdivision ticks, and one dot per click
  * to tap through normal, accent and silent. Changes reach the running click immediately (PracticeAudio).
  */
-function MetronomeMore({zh,open,setup,setSetup,beats,accent,setAccent,toolBeat,toolPulse,preview}:{zh:boolean;open:boolean;
+function MetronomeMore({zh,open,setup,setSetup,beats,accent,setAccent,toolBeat,toolPulse,preview,part}:{zh:boolean;open:boolean;
+  /** Nov 23: the beat dots sit in the Metronome heading ("dots"); the options open under the controls ("more"). */
+  part:"dots"|"more";
   /** Pulse training: where the bar sounding now sits in its round of click and silent bars. */
   toolPulse:(()=>(PulseState&{silent:boolean})|null)|null;
   setup:MetronomeSetup;setSetup:(next:MetronomeSetup)=>void;beats:number;accent:boolean;setAccent:(on:boolean)=>void;toolBeat:(()=>number|null)|null;
@@ -119,13 +122,13 @@ function MetronomeMore({zh,open,setup,setSetup,beats,accent,setAccent,toolBeat,t
     wasOpen.current=open;
   },[open]);
   useEffect(()=>{
-    if(!playing)return;
+    if(!playing||part!=="dots")return;
     let frame=0;const tick=()=>{
       const beat=read.current?.()??null;setNow(previous=>previous===beat?previous:beat);
       const p=readPulse.current?.()??null;setPulseNow(previous=>previous?.round===p?.round&&previous?.index===p?.index?previous:p);
       frame=requestAnimationFrame(tick)};
     frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);
-  },[playing]);
+  },[playing,part]);
   const mark=(i:number)=>{
     const list=[...marks];list[i]=nextMark(list[i]);
     // Asking for an accent means you want to hear it, so the simple Accent switch comes on.
@@ -134,8 +137,7 @@ function MetronomeMore({zh,open,setup,setSetup,beats,accent,setAccent,toolBeat,t
     if(same)delete saved[key];else saved[key]=list;
     setSetup({...setup,marks:saved});
   };
-  return <>
-      <div className="tp-metro__foot">
+  if(part==="dots")return <div className="tp-metro__foot">
       {/* One dot per click, a little gap where a group starts. Tap: normal → accent → silent. */}
       <div className={pulse?.silent?"tp-beats is-silent":"tp-beats"} role="group" aria-label={zh?"每一拍":"Each beat"}>
         {clicks.map((c,i)=>{const shown=marks[i]==="accent"&&!accent?"normal":marks[i];
@@ -145,7 +147,8 @@ function MetronomeMore({zh,open,setup,setSetup,beats,accent,setAccent,toolBeat,t
       {custom&&<div className="tp-row tp-beats__foot">
         {custom&&<button type="button" className="text-action" onClick={()=>{const saved={...setup.marks};delete saved[key];setSetup({...setup,marks:saved})}}>{zh?"重置":"Reset"}</button>}
       </div>}
-      </div>
+      </div>;
+  return <>
     {open&&<div className="tp-more__body" ref={bodyRef}>
       {groupings.length>1&&<div className="tp-row">
         <span className="tp-label">{zh?"分组":"Grouping"}</span>
@@ -499,10 +502,14 @@ export default function PracticeToolDock() {
   // Follow panel visibility. A late permission response cannot revive a closed tuner.
   const tunerActions=useRef({start:tuner,stop:stopListening});
   useEffect(()=>{tunerActions.current={start:tuner,stop:stopListening}});
+  // Nov 23: the tuner also rests while a metronome clicks. An open mic puts iPad Safari into call routing, so the
+  // click came out faint or silent right after the panel opened ("no sound until I reload"), and the tuner would
+  // only have heard the clicks anyway. Closing the mic hands the click a fresh, full volume audio context
+  // (PracticeAudio's MIC_CLOSED swap); stopping the metronome brings the tuner back.
   useEffect(()=>{
-    if(open&&view==="main")void tunerActions.current.start();
+    if(open&&view==="main"&&!metro)void tunerActions.current.start();
     return()=>tunerActions.current.stop();
-  },[open,view]);
+  },[open,view,metro]);
 
   useEffect(() => {
     if (!open) return;
@@ -520,7 +527,7 @@ export default function PracticeToolDock() {
     const dismiss = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
-        launcherRef.current?.focus();
+        returnFocus(launcherRef.current);
       }
     };
     position();
@@ -558,7 +565,8 @@ export default function PracticeToolDock() {
       ref={launcherRef}
       className={open ? "dock-launcher" : "dock-launcher has-tip"}
       aria-expanded={open}
-      aria-controls="practice-console"
+      // Only while the panel exists: pointing at a missing id is an error to screen readers (Nov 26).
+      aria-controls={open ? "practice-console" : undefined}
       aria-label={open ? t.toolDock.hideTools : t.toolDock.practiceTools}
       // The studio's own tooltip, like the clock and account buttons beside it (not the browser's slow native one); none while the panel is open.
       data-tip={open ? undefined : t.toolDock.practiceTools}
@@ -610,7 +618,7 @@ export default function PracticeToolDock() {
                 if(delta){event.preventDefault();movePanel(anchor.top+delta[0],anchor.right+delta[1])}
               }}
             ><span aria-hidden="true"/></button>
-            <CloseButton className="tools-panel__close" label={t.toolDock.close} onClick={()=>{setOpen(false);launcherRef.current?.focus()}}/>
+            <CloseButton className="tools-panel__close" label={t.toolDock.close} onClick={()=>{setOpen(false);returnFocus(launcherRef.current)}}/>
           </div>
 
           {view==="main"?<div className="tools-panel__body">
@@ -633,7 +641,7 @@ export default function PracticeToolDock() {
               <div className="tp-meter" style={rulerStyle}>
                 <div className="tp-meter__track"><span className="tp-meter__band"/><i className="tp-meter__center"/><em className="tp-meter__needle"/></div>
                 {/* The reading rides under the needle, so the eye stays on one spot. */}
-                <span className="tp-meter__cents">{signalActive?`${reading.cents>0?"+":""}${Math.round(reading.cents)}¢`:listening?tunerMessage:""}</span>
+                <span className="tp-meter__cents">{signalActive?`${signedCents(reading.cents)}¢`:listening?tunerMessage:""}</span>
               </div>
               {micProblem&&<div className="tp-mic-note"><MicBlocked zh={zh} unavailable={micProblem==="unavailable"}/><button type="button" className="text-action" onClick={tuner}>{zh?"重试":"Retry"}</button></div>}
               {tunerMore&&<div className="tp-more__body">
@@ -677,6 +685,8 @@ export default function PracticeToolDock() {
             <section ref={metroSection} className="tp-metro" tabIndex={-1}>
               <div className="tp-row tp-head">
                 <span className="tp-label">{zh?"节拍器":"Metronome"}</span>
+                <MetronomeMore part="dots" zh={zh} open={more}
+                  setup={setup} setSetup={setSetup} beats={beats} accent={accent} setAccent={setAccent} toolBeat={toolMode?toolBeat:null} toolPulse={toolMode?toolPulse:null} preview={previewClick}/>
                 <Options open={more} onToggle={()=>{const next=!more;setMore(next);try{localStorage.setItem(MORE_KEY,next?"1":"0")}catch{/* fine */}}} label={zh?"节拍器选项":"Metronome options"}/>
               </div>
               <button type="button" className={`tp-play ${metro?"is-on":""}`} onClick={toggleToolMetro} aria-label={metro?t.toolDock.stopMetronome:t.toolDock.startMetronome} aria-pressed={metro}>
@@ -699,7 +709,7 @@ export default function PracticeToolDock() {
                 <ChevronIcon/>
               </span>
               <button type="button" className={`tp-chip ${accent?"is-on":""}`} aria-pressed={accent} onClick={()=>setAccent(!accent)}>{zh?"重音":"Accent"}</button>
-              <MetronomeMore zh={zh} open={more}
+              <MetronomeMore part="more" zh={zh} open={more}
                 setup={setup} setSetup={setSetup} beats={beats} accent={accent} setAccent={setAccent} toolBeat={toolMode?toolBeat:null} toolPulse={toolMode?toolPulse:null} preview={previewClick}/>
             </section>
           </div>:<div className="tools-panel__body">

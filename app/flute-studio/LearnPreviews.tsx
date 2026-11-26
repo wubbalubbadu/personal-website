@@ -2,6 +2,7 @@
 
 import {useEffect,useRef,useState,type RefObject} from "react";
 import {FluteDiagram} from "./components/FluteDiagram";
+import {useLanguage} from "./i18n/LanguageContext";
 import {fingeringsForMidi} from "../../content/fingerings/flute";
 import {trills,movingKeys} from "../../content/fingerings/trills";
 import {MIN_NOTE,MAX_NOTE} from "./embouchure/poses";
@@ -36,6 +37,17 @@ const midiOf=(name:string)=>(Number(name[1])+1)*12+PC[LETTERS.indexOf(name[0])];
  * Theory lessons: a few expression words set as they are printed in a part (italic serif, dynamics in bold italic).
  * Still, in ink (Nov 12): the tile reads as a page of music, not a diagram.
  */
+/** Recipe book (Nov 25): one recipe's name and a few of its cues, in the same printed ink as the Theory words. */
+export function RecipePreview(){
+  // In Chinese only the recipe name changes, as in the Recipe book: the cues are your teacher's own words (Nov 26).
+  const zh=useLanguage().lang==="zh";
+  return <div className="learn-demo theory-words recipe-words" aria-hidden="true">
+    <span><b>{zh?"低音":"Low notes"}</b></span>
+    <span><i>soft jaw</i><i>roll out</i></span>
+    <span><i>wasabi</i><i>blow down</i></span>
+  </div>;
+}
+
 export function TheoryPreview(){
   return <div className="learn-demo theory-words" aria-hidden="true">
     <span><i>dolce</i><b>mf</b></span>
@@ -48,11 +60,11 @@ export function TheoryPreview(){
 const EMB_NOTES=["C4","G4","E5","C6","G6"];
 export function EmbouchurePreview(){
   const root=useRef<HTMLDivElement>(null),on=useOnScreen(root),i=useStep(EMB_NOTES.length,2400,on);
-  const midi=midiOf(EMB_NOTES[i]),pct=(midi-MIN_NOTE)/(MAX_NOTE-MIN_NOTE)*100;
+  const midi=midiOf(EMB_NOTES[i]),pct=(midi-MIN_NOTE)/(MAX_NOTE-MIN_NOTE)*100,zh=useLanguage().lang==="zh";
   return <div className="learn-demo emb-demo" ref={root} aria-hidden="true">
     <div className="emb-demo__side">
       <div className="emb-demo__track"><i style={{left:`${pct}%`}}/></div>
-      <p className="emb-demo__ends"><span>low</span><span>high</span></p>
+      <p className="emb-demo__ends"><span>{zh?"低音区":"low"}</span><span>{zh?"高音区":"high"}</span></p>
     </div>
   </div>;
 }

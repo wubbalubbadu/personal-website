@@ -34,6 +34,8 @@ function Embouchure(){
    const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(-.5,.0,8.8);
    const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(-.55,-.1,0);controls.enablePan=false;controls.minDistance=5;controls.maxDistance=12;controls.minAzimuthAngle=-.4;controls.maxAzimuthAngle=.4;controls.minPolarAngle=1.2;controls.maxPolarAngle=1.9;controls.enableDamping=true;
    controls.enabled=false;
+   // Shift and the arrow keys turn it, like the breathing model (Nov 26; it was a tab stop that did nothing).
+   controls.listenToKeyEvents(container);
    renderer.domElement.style.touchAction='pan-y';
    container.tabIndex=0;
    // On a touch screen the page keeps vertical swipes (touch-action stays pan-y), so a swipe over the model scrolls the
@@ -42,7 +44,9 @@ function Embouchure(){
    let touching=false;
    const pointer=(event:PointerEvent)=>{touching=event.pointerType==='touch';activate(container.contains(event.target as Node),touching);};
    const focus=(event:FocusEvent)=>activate(container.contains(event.target as Node),touching);
-   const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){activate(false);container.blur();}};
+   // Escape stops turning but keeps focus on the model (it used to drop focus to the top of the page, Nov 26); Enter
+   // turns it on again. Keys pressed elsewhere on the page are left alone.
+   const escape=(event:KeyboardEvent)=>{if(!container.contains(document.activeElement))return;if(event.key==='Escape')activate(false,touching);else if(event.key==='Enter'&&event.target===container)activate(true,touching);};
    document.addEventListener('pointerdown',pointer,true);
    document.addEventListener('focusin',focus);
    document.addEventListener('keydown',escape);
@@ -63,7 +67,7 @@ function Embouchure(){
  const toggle=()=>{if(playing){setPlaying(false);}else{direction.current=1;setNote(MIN_NOTE);setPlaying(true);}};
  return <Workbench
   viewport={<>
-   <div ref={host} className="emb-canvas"/>
+   <div ref={host} role="application" aria-label={zh?"三维口型剖面模型。按住 Shift 并按方向键旋转，按 Escape 停止，按 Enter 重新旋转。":"3D embouchure cutaway. Hold Shift and press arrow keys to rotate; press Escape to stop and Enter to turn it again."} className="emb-canvas"/>
    <div className="emb-overlay emb-overlay--top">
     <span className="emb-hint">{zh?"拖动可以转动模型":"Drag to turn the model"}</span>
     <button type="button" className="text-action" onClick={()=>reset.current()}>{zh?"恢复视角":"Reset view"}</button>
@@ -82,7 +86,7 @@ function Embouchure(){
    </section>
    <section className="emb-block emb-note-block" aria-label={zh?"长笛音高选择":"Flute note selection"}>
     <div className="emb-note-row">
-     <div className="emb-staff"><StaffNote midi={note}/></div>
+     <div className="emb-staff"><StaffNote midi={note} width={140}/></div>
      <strong className="emb-note">{noteName(note)}</strong>
      <button type="button" className="emb-action action-button action-button--compact" onClick={toggle}><PracticeIcon name={playing?'pause':'play'}/>{playing?(zh?"暂停":"Pause"):(zh?"播放音阶":"Play scale")}</button>
     </div>
@@ -92,8 +96,8 @@ function Embouchure(){
      <span>{noteName(MAX_NOTE)}</span>
     </div>
    </section>
-   <section className="emb-block emb-block--side" aria-labelledby="emb-changes-label">
-    <span className="emb-label" id="emb-changes-label">{zh?`${copy.name[1]}的变化`:`In the ${copy.name[0].toLowerCase()} register`}</span>
+   {/* Nov 23: no "In the low register" heading; the Register switch beside it already says which. */}
+   <section className="emb-block emb-block--side" aria-label={zh?`${copy.name[1]}的变化`:`In the ${copy.name[0].toLowerCase()} register`}>
     <dl className="emb-parts">
      <div><dt>{zh?"气流":"Air"}</dt><dd>{copy.air[l]}</dd></div>
      <div><dt>{zh?"嘴唇和下巴":"Lips and jaw"}</dt><dd>{copy.lips[l]}</dd></div>

@@ -47,3 +47,15 @@ test('deletion in the same millisecond still gets a strictly newer timestamp',t=
   const before=records()[0];deadlines.deleteDeadline(draft.id);
   assert.ok(records()[0].at>before.at,'A deletion must outrank the saved record even within one clock tick');
 });
+
+test('parseDeadlines keeps good and deleted entries, drops a live one without a real day (Nov 26)',()=>{
+  const good={id:'a',at:5,name:'Audition',date:'2026-12-01',pieces:['x']};
+  const out=deadlines.parseDeadlines(JSON.stringify([good,{id:'b',name:'No day'},{id:'c',date:'soon'},{id:'d',deleted:true,at:'x'},
+    {id:'e',date:'2026-12-02',name:7,pieces:'x'},{id:'f',date:'2026-12-03',pieces:['y',3]},null,4]));
+  assert.deepEqual(out.map(d=>d.id),['a','d','e','f']);
+  assert.deepEqual(out[0],good);
+  assert.deepEqual(out[1],{id:'d',at:0,name:'',date:'',pieces:[],deleted:true});
+  assert.deepEqual([out[2].name,out[2].pieces],['',[]]);
+  assert.deepEqual(out[3].pieces,['y']);
+  assert.deepEqual(deadlines.parseDeadlines('{"a":1}'),[]);
+});

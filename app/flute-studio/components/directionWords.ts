@@ -37,8 +37,14 @@ export function refineDirectionWords(root:Element){
     // What a word must stay clear of, as small boxes: stems, noteheads, and the outlines of slurs and beams.
     const solids:Box[]=[];
     const add=(left:number,right:number,top:number,bottom:number)=>solids.push({left,right,top,bottom});
-    svg.querySelectorAll<SVGGraphicsElement>("path.vf-stem,.vf-notehead").forEach(part=>solids.push(box(part)));
+    // Only parts near a new word can matter: the word's own span and the room it may be lifted through. Checking
+    // every part's box first and sampling only the nearby curves keeps this cheap on a long score drawn bit by bit
+    // (Nov 23: sampling every slur in Taffanel No. 4 took ~0.5 s per pass and froze the page while it drew).
+    const reach=measured.map(({box:b})=>({left:b.left-4,right:b.right+4,top:b.top-MAX_LIFT-MARGIN,bottom:b.bottom+MARGIN}));
+    const near=(b:Box)=>reach.some(r=>b.right>r.left&&b.left<r.right&&b.bottom>r.top&&b.top<r.bottom);
+    svg.querySelectorAll<SVGGraphicsElement>("path.vf-stem,.vf-notehead").forEach(part=>{const b=box(part);if(near(b))solids.push(b)});
     svg.querySelectorAll<SVGPathElement>("g.vf-curve > path,.vf-beam path").forEach(path=>{
+      if(!near(box(path)))return;
       let length=0;try{length=path.getTotalLength()}catch{return}
       for(let at=0;at<=length;at+=Math.max(2.5,length/120)){const point=path.getPointAtLength(at);add(point.x-1.5,point.x+1.5,point.y-1.5,point.y+1.5)}
     });

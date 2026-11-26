@@ -82,6 +82,21 @@ function sound(audio:BaseAudioContext,click:ClickSound,accent:AccentSound,kind:C
   }
 }
 
+const LOUDER=1.6;
+const limiters=new WeakMap<BaseAudioContext,AudioNode>();
+/** One fast limiter per context, shared by every click: it only acts on peaks near full scale. */
+function limiterFor(audio:BaseAudioContext){
+  let node=limiters.get(audio);
+  if(!node){
+    // Without a compressor (an old browser, a test stand-in) the click goes straight out.
+    if(typeof audio.createDynamicsCompressor!=="function")return audio.destination;
+    const limiter=audio.createDynamicsCompressor();
+    limiter.threshold.value=-4;limiter.knee.value=2;limiter.ratio.value=20;limiter.attack.value=.001;limiter.release.value=.08;
+    limiter.connect(audio.destination);node=limiter;limiters.set(audio,node);
+  }
+  return node;
+}
+
 /**
  * Books one metronome sound at `time` with the studio's current choice. `count` is the beat's number in the bar
  * (1 based) for the counting voice; 0 when unknown. Returns the source, to stop it if the click is cancelled.
@@ -96,9 +111,10 @@ export function bookSound(audio:BaseAudioContext,time:number,kind:ClickKind,coun
   if(click==="voice"&&kind!=="tick"&&voices.has(audio)){
     source.playbackRate.value=Math.max(kind==="accent"&&accent==="higher"?1.08:1,beatSeconds?buffer.duration/(beatSeconds*.9):1);
   }
-  // The defaults (0.8) play exactly at the levels above; full volume is a quarter louder.
-  gain.gain.value=(kind==="accent"?accentVolume:clickVolume)/.8;
-  source.connect(gain).connect(audio.destination);
+  // Nov 23 ("very pale, very soft"): every click is 1.6x the old level, through a limiter so the loud end and the
+  // accent cannot clip. The defaults (0.8) play at 1.6x the levels above; full volume is a quarter louder again.
+  gain.gain.value=(kind==="accent"?accentVolume:clickVolume)/.8*LOUDER;
+  source.connect(gain).connect(limiterFor(audio));
   source.onended=()=>{source.disconnect();gain.disconnect()};
   source.start(time);
   return source;

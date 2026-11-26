@@ -130,3 +130,11 @@ test('barSpan: a saved "12–15" reads as words on screen, the stored label keep
   bits.addBit({pieceId:'syrinx',from:1,to:3,label:'1–3'});
   assert.equal(json(bits.BITS_KEY)[0].label,'1–3');
 });
+
+test('damaged tempo history lines are dropped and whole ones kept',()=>{
+  const good={title:'Scale',days:{'2026-11-01':80,'2026-11-10':92}};
+  const parsed=history.parseTempoHistory(JSON.stringify({a:good,b:null,c:1,d:'x',e:{},f:{days:{'2026-11-01':60}}}));
+  assert.deepEqual(Object.keys(parsed),['a','f']);assert.equal(parsed.f.title,'');
+  assert.equal(history.gettingFaster(parsed).length,1);
+  assert.deepEqual(history.parseTempoHistory('{broken'),{});assert.deepEqual(history.parseTempoHistory('[1]'),{});
+});

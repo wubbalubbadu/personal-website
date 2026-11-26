@@ -29,7 +29,7 @@
 /* Step 3: the grey sharp in brackets that says the last F is still sharp. */
 
 /* Tap target over a notehead (step 1). Notes take no colour of their own on hover: colour has fixed jobs. */
-.acc-hit{fill:transparent;cursor:pointer}
+.acc-hit{fill:transparent;cursor:default}
 .acc-note-hit{outline:none}
 .acc-note-hit:focus-visible{fill:#b9362e;fill-opacity:.12}
 
@@ -38,12 +38,12 @@
 .acc-preview{fill:#292a33;opacity:.18}
 .acc-closeup .acc-preview{opacity:.3;pointer-events:none}
 .acc-stroke{fill:none;stroke:#292a33;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.acc-pointer{cursor:pointer;touch-action:none}
+.acc-pointer{cursor:default;touch-action:none}
 /* The pen cursor only while there is a sign to draw. */
 .acc-closeup.is-drawing .acc-pointer{cursor:crosshair}
 /* Matching: the top note picked, waiting for its partner. */
 /* The question mark between C and D: the sound with no note of its own yet. Red while it sounds, like a note. */
-.acc-question{cursor:pointer;outline:none}
+.acc-question{cursor:default;outline:none}
 .acc-question text{font:700 80px var(--font,sans-serif);fill:#9a9ca3}
 .acc-question.is-hot text{fill:#b9362e}
 .acc-question:focus-visible text{fill:#6b6d74}
@@ -54,13 +54,13 @@
 .acc-closeup .engraved-row__acc{animation:none}
 @keyframes acc-guide-in{from{opacity:0}to{opacity:.3}}
 /* Naturals: the second sharp is tapped away and fades where it stood. */
-.acc-sign-hit,.acc-gap-hit{fill:transparent;cursor:pointer;outline:none}
+.acc-sign-hit,.acc-gap-hit{fill:transparent;cursor:default;outline:none}
 .acc-gap-hit:focus-visible{fill:#b9362e;fill-opacity:.08}
 .acc-sign-hit:focus-visible{fill:#b9362e;fill-opacity:.1}
 .acc-erasing{fill:#1b1b1f;animation:acc-fade .5s ease forwards;pointer-events:none}
 
 /* Matching: lines between two columns of small staffs. A wrong line fades away. */
-.acc-match{cursor:pointer}
+.acc-match{cursor:default}
 .acc-match-line{stroke:#9a9ca3;stroke-width:3;stroke-linecap:round;pointer-events:none}
 .acc-match-line.is-right{stroke:#678956}
 .acc-match-line.is-fading{animation:acc-fade .5s ease forwards}

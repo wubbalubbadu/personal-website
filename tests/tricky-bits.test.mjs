@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import ts from 'typescript';
 
 const compile=source=>ts.transpile(source,{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022});
-const load=name=>import('data:text/javascript,'+encodeURIComponent(compile(fs.readFileSync(new URL(`../app/flute-studio/lib/${name}.ts`,import.meta.url),'utf8').replace('import {useEffect,useSyncExternalStore} from "react";','const useSyncExternalStore=()=>"",useEffect=()=>{};').replace('import {bumpTally} from "./tallyLog";','const bumpTally=(c,d)=>Math.max(0,Math.floor(c)+d);'))));
+const load=name=>import('data:text/javascript,'+encodeURIComponent(compile(fs.readFileSync(new URL(`../app/flute-studio/lib/${name}.ts`,import.meta.url),'utf8').replace('import {useEffect,useSyncExternalStore} from "react";','const useSyncExternalStore=()=>"",useEffect=()=>{};').replace('import {bumpTally} from "./tallyLog";','const bumpTally=(c,d)=>Math.max(0,Math.floor(c)+d);').replace('import {storedReadable} from "./storeGuard";','const storedReadable=()=>true;'))));
 
 test('tally groups cross every fifth stick', async()=>{
   const {tallyGroups,bumpTally}=await import('data:text/javascript,'+encodeURIComponent(compile(fs.readFileSync(new URL('../app/flute-studio/lib/tallyLog.ts',import.meta.url),'utf8'))));
@@ -48,4 +48,19 @@ test('reps belong to a tempo; old totals move onto the fastest tempo once',async
   bumpRep('p:1-2',60,1);bumpRep('p:1-2',60,1);bumpRep('p:1-2',66,-1);
   assert.deepEqual(readReps()['p:1-2'],{'66':6,'60':2});
   assert.ok(localStorage.getItem(REPS_KEY));
+});
+
+test('removing or moving a bit leaves a marker under the old id; saving that range again clears it (Nov 26)',async()=>{
+  globalThis.localStorage=makeStore();globalThis.window={dispatchEvent(){}};globalThis.Event=class{};
+  const bits=await load('trickyBits');
+  const raw=()=>JSON.parse(localStorage.getItem(bits.BITS_KEY));
+  const a=bits.addBit({pieceId:'p',from:1,to:4,label:'1–4',tempo:60});
+  bits.moveBit(a.id,{from:2,to:4,label:'2–4'});
+  assert.deepEqual(raw().filter(item=>item.deleted).map(item=>item.id),['p:1-4']);
+  bits.removeBit('p:2-4');
+  assert.deepEqual(raw().filter(item=>item.deleted).map(item=>item.id).sort(),['p:1-4','p:2-4']);
+  assert.equal(bits.readBits().length,0);
+  bits.addBit({pieceId:'p',from:1,to:4,label:'1–4'});
+  assert.deepEqual(raw().filter(item=>item.deleted).map(item=>item.id),['p:2-4']);
+  assert.deepEqual(bits.readBits().map(bit=>bit.id),['p:1-4']);
 });

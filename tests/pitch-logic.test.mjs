@@ -61,3 +61,13 @@ test('trace height keeps in-tune centered and clips outliers without changing sc
     assert.equal(traceY(cents), expected);
   }
 });
+
+test('signedCents rounds before choosing the sign and uses a true minus', async () => {
+  const {signedCents} = await import(tsModule('app/flute-studio/lib/pitch.ts'));
+  assert.equal(signedCents(0), '0');
+  assert.equal(signedCents(0.4), '0');
+  assert.equal(signedCents(-0.4), '0');
+  assert.equal(signedCents(0.6), '+1');
+  assert.equal(signedCents(-12.2), '−12');
+  assert.equal(signedCents(25), '+25');
+});

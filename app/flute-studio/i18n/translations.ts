@@ -104,7 +104,7 @@ const en = {
     calendarMonthAria: "Calendar month",
     previousMonth: "Previous month",
     nextMonth: "Next month",
-    minutesPracticedLabel: (n: number) => `${n} minutes practiced`,
+    minutesPracticedLabel: (n: number) => n===1?"1 minute practiced":`${n} minutes practiced`,
     noPractice: "No practice",
     nothingLogged: "Nothing was logged on this day.",
     minutesFooterLabel: "Minutes",
@@ -135,7 +135,7 @@ const en = {
   },
   library: {
     title: "Library",
-    materialsCount: (n: number) => `${n} materials`,
+    materialsCount: (n: number) => `${n} material${n === 1 ? "" : "s"}`,
     intro: "Search, filter, and save music for practice.",
     searchPlaceholder: "Search music",
     filterAria: "Open library filters",
@@ -168,7 +168,7 @@ const en = {
   },
   exercises: {
     title: "Exercises",
-    studiesCount: (n: number) => `${n} focused studies`,
+    studiesCount: (n: number) => n === 1 ? "1 focused study" : `${n} focused studies`,
     intro: "Here's all sorts of my favorite exercises! My usual routine: technique for 30 minutes, tone for 20, then extended techniques to finish.",
     comingSoon: "Coming soon",
     categoryAll: "All",
@@ -202,7 +202,7 @@ const en = {
   },
   practiceData: {
     title: "Your practice activity",
-    sessionsRecorded: (n: number) => `${n} sessions recorded`,
+    sessionsRecorded: (n: number) => n===1?"1 session recorded":`${n} sessions recorded`,
     minutesToday: "minutes today",
     minutesThisWeek: "minutes this week",
     activeDays: "active days",
@@ -211,7 +211,7 @@ const en = {
   },
   toolDock: {
     hideTools: "Hide tools",
-    practiceTools: "Practice tools",
+    practiceTools: "Tuner, metronome, drone",
     toolRunning: "A practice tool is running",
     dragToMove: "Drag to move",
     close: "Close practice tools",
@@ -342,7 +342,7 @@ const en = {
     pause: "Pause",
     resume: "Resume",
     reset: "Reset",
-    roundsDone: (n: number) => `${n} focus rounds today`,
+    roundsDone: (n: number) => `${n} focus round${n === 1 ? "" : "s"} today`,
     focusDone: "Focus round complete. Time for a short break!",
     breakDone: "Break's over. Ready for another round?",
     startBreak: "Start break",
@@ -664,7 +664,7 @@ const zh: typeof en = {
   },
   toolDock: {
     hideTools: "隐藏工具",
-    practiceTools: "练习工具",
+    practiceTools: "调音器、节拍器、持续音",
     toolRunning: "有一个练习工具正在运行",
     dragToMove: "拖动以移动",
     close: "关闭练习工具",

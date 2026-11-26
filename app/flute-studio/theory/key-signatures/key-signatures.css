@@ -1,7 +1,7 @@
 /* Lesson 5. The frame, scene and keyboard come from lesson 4 (accidentals.css); this adds the key signature's moments. */
 
 /* Step 1: the empty place beside the clef, a dashed box that breathes until it is tapped. */
-.ks-slot{cursor:pointer;outline:none}
+.ks-slot{cursor:default;outline:none}
 .ks-slot rect{fill:#b9362e;fill-opacity:.05;stroke:#b9362e;stroke-width:2;stroke-dasharray:7 6;animation:ks-breathe 1.8s ease-in-out infinite}
 .ks-slot:hover rect,.ks-slot:focus-visible rect{fill-opacity:.12}
 @keyframes ks-breathe{50%{fill-opacity:.13;stroke-opacity:.55}}

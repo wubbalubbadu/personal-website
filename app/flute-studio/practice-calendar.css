@@ -14,7 +14,7 @@
    holds up next to the focus timer in a narrow column. */
 .calendar-card__nav{display:flex;align-items:center;gap:6px;font-size:13px;color:#5a5c63}
 .calendar-card__nav span{min-width:104px;text-align:center;font-weight:600}
-.calendar-card__nav button{width:26px;height:26px;border:0;border-radius:8px;background:rgba(41,42,51,.06);color:#5a5c63;font-size:15px;line-height:1;cursor:pointer}
+.calendar-card__nav button{width:26px;height:26px;border:0;border-radius:8px;background:rgba(41,42,51,.06);color:#5a5c63;font-size:15px;line-height:1;cursor:default}
 .calendar-card__nav button:hover:not(:disabled){background:rgba(41,42,51,.11)}
 .calendar-card__nav button:disabled{opacity:.35;cursor:default}
 /* Capped, not fluid: a month is 7 columns of a fixed readable size, and
@@ -36,7 +36,7 @@
 .calendar-card__summary{margin:12px 0 0;font-size:13px;color:#6b6d76;line-height:1.5}
 
 /* Picking a day (My Studio): every day is a button; the picked one gets a dark ring. */
-.calendar-grid__cell.is-pickable{cursor:pointer}
+.calendar-grid__cell.is-pickable{cursor:default}
 .calendar-grid__cell.is-pickable:hover{filter:brightness(.96)}
 .calendar-grid__cell.is-selected{box-shadow:inset 0 0 0 2px #292a33;color:#292a33}
 .calendar-grid__cell.is-selected[data-level="3"]{box-shadow:inset 0 0 0 2px #292a33,inset 0 0 0 4px #fff;color:#fff}
@@ -49,3 +49,10 @@
 .calendar-card__legend i[data-level="1"]{background:#e4ecdf}
 .calendar-card__legend i[data-level="2"]{background:#bcd3b0}
 .calendar-card__legend i[data-level="3"]{background:#7fa06f}
+/* Nov 23: no rings on the calendar (no borders, state shows as fill; the 2px ring read as an underline). Today and
+   the chosen day show by their number: ink at 700. A chosen day with no practice turns full white. */
+html body .calendar-grid__cell:is(.is-today,.is-selected):not(#_){box-shadow:none}
+html body .calendar-grid__cell.is-today:not(#_){font-weight:700}
+html body .calendar-grid__cell.is-selected:not(#_){font-weight:700;color:#292a33}
+html body .calendar-grid__cell.is-selected[data-level="0"]:not(#_){background:#fff}
+html body .calendar-grid__cell.is-selected[data-level="3"]:not(#_){color:#fff}

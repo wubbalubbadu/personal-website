@@ -1,10 +1,10 @@
 "use client";
-import {usePrivateMusic} from "../../lib/privateMusic";
+import {hasSavedCode,usePrivateMusic} from "../../lib/privateMusic";
 
 import Link from "next/link";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useSyncExternalStore} from "react";
 import {useParams} from "next/navigation";
-import {musicLibrary as publicMusic,musicBooks,bookPieces,bookPath,composerInfo,composerName,pieceTitle,pieceAbout} from "../../../../content/music-library";
+import {musicLibrary as publicMusic,musicBooks,bookPieces,bookPath,composerInfo,composerName,pieceTitle,pieceAbout,showsDates} from "../../../../content/music-library";
 import {ScoreViewer,type ScoreViewerConfig} from "../../components/ScoreViewer";
 import {PracticeIcon} from "../../components/PracticeIcon";
 import KeyExerciseViewer from "../../components/KeyExerciseViewer";
@@ -15,8 +15,11 @@ import {recordOpened} from "../../lib/bookProgress";
 import {useLanguage} from "../../i18n/LanguageContext";
 import "../books/book.css";
 
+const noSubscribe=()=>()=>{};
 export default function UploadedMusicPage(){
   const privateMusic=usePrivateMusic();
+  // True on the server too, so the first paint is blank and a device with no code shows the message once hydrated.
+  const unlocking=useSyncExternalStore(noSubscribe,hasSavedCode,()=>true);
   const musicLibrary=[...publicMusic,...privateMusic.items];
   const params=useParams<{id:string}>();
   const {lang}=useLanguage(),zh=lang==="zh";
@@ -47,6 +50,10 @@ export default function UploadedMusicPage(){
   const xmlPassage=item?.excerpt?.passages?.find(p=>p.id===interactive);
   const xmlPath=xmlPassage?.scorePath??item?.scorePath;
   const xmlId=xmlPassage&&xmlPassage.id!==item?.excerpt?.passages?.[0].id?`${item!.id}:${xmlPassage.id}`:item?.id;
+  // A remembered code unlocks private music after the first paint, so until it has, a private piece shows nothing rather
+  // than flashing "enter your access code" (Nov 26). Once unlocked, a piece that is still missing says so instead.
+  if(!item&&privateMusic.loading||!item&&unlocking&&!privateMusic.unlocked&&!privateMusic.error)return <main/>;
+  if(!item&&privateMusic.unlocked)return <main style={{padding:"120px 24px",textAlign:"center"}}><h1>{zh?"曲库里没有这首曲子":"This piece is not in your library"}</h1><p>{zh?"它可能已经被移除了。":"It may have been removed."}</p><Link className="text-action" href="/flute-studio/music">{zh?"打开曲库":"Open the Library"}</Link></main>;
   if(!item||!xmlPath)return <main style={{padding:"120px 24px",textAlign:"center"}}><h1>{zh?"乐谱不可用":"Score unavailable"}</h1><p>{zh?"私人乐谱需在设置中输入访问码。":"For private music, enter your access code in Settings."}</p></main>;
   const config:ScoreViewerConfig={
     // The back link already names the book, so the header just says which
@@ -73,7 +80,7 @@ export default function UploadedMusicPage(){
     ...(item.pdfPath?{pdfPath:item.pdfPath}:{}),
     ...(item.defaultTempo?{defaultTempo:item.defaultTempo}:{}),
     ...(item.excerpt&&interactive?{tempoHistoryKey:`excerpt:${item.id}:${interactive}`}:{}),
-    ...(composerInfo(item.composer)||item.about?{story:{composer:composerInfo(item.composer),name:composerName(item.composer,zh),year:item.year,about:pieceAbout(item,zh),tempoHint:zh?item.excerpt?.zhTempoHint??item.excerpt?.tempoHint:item.excerpt?.tempoHint}}:{}),
+    ...(composerInfo(item.composer)||item.about?{story:{composer:showsDates(item)||!composerInfo(item.composer)?composerInfo(item.composer):{...composerInfo(item.composer)!,born:undefined,died:undefined},name:composerName(item.composer,zh),year:showsDates(item)?item.year:undefined,about:pieceAbout(item,zh),tempoHint:zh?item.excerpt?.zhTempoHint??item.excerpt?.tempoHint:item.excerpt?.tempoHint}}:{}),
   };
   // Hidden while a book has only one number in (Taffanel, Nov 20: "4 / 1" read as a bug).
   const stepper=book&&item.book&&siblings.length>1?<span className="book-stepper">

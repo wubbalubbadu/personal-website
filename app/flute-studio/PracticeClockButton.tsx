@@ -60,8 +60,10 @@ export default function PracticeClockButton({target}:{target?:ClockTarget}={}){
     <button ref={anchor} type="button" className="practice-clock-running__time has-tip" data-tip={clock.running?(zh?`暂停 · ${title}`:`Pause · ${title}`):(zh?`继续 · ${title}`:`Resume · ${title}`)}
       aria-label={clock.running?(zh?`暂停计时，${title}，${time}`:`Pause the clock, ${title}, ${time}`):(zh?`继续计时，${title}，${time}`:`Resume the clock, ${title}, ${time}`)}
       onClick={clock.running?pauseClock:resumeClock}>
-      {/* Says what a tap does: pause while it runs, play while it is paused (the same pair as the My Studio clock). */}<PracticeIcon name={clock.running?"pause":"play"}/>{time}
+      {/* Says what a tap does: pause while it runs, play while it is paused (the same pair as the My Studio clock). */}<PracticeIcon name={clock.running?"pause":"play"}/>
     </button>
+    {/* Nov 23: the time is words, not part of the pause button, so the hover square covers only the icon. */}
+    <span className="practice-clock-running__count" aria-hidden="true">{time}</span>
     <button type="button" className="practice-clock-running__stop has-tip" data-tip={zh?"结束":"Stop"} aria-label={zh?`结束 ${title}`:`Stop ${title}`} onClick={()=>stopClock(fallback)}>
       <span aria-hidden="true"/>
     </button>

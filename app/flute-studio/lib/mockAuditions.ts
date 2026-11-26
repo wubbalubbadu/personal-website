@@ -2,6 +2,7 @@
 
 import {useSyncExternalStore} from "react";
 import type {MusicItem} from "../../../content/music-library";
+import {storedReadable} from "./storeGuard";
 
 /**
  * Mock auditions: the studio picks a few excerpts from a deadline at random and you play them back to back, the way
@@ -20,10 +21,39 @@ export type MockRun={id:string;at:number;deadlineId:string;deadlineName:string;s
 export const MOCK_RUNS_KEY="cookie:practice-mock-runs:v1";
 const CHANGED="cookie:practice-mock-runs";
 
+const isObject=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==="object"&&!Array.isArray(value);
+const time=(value:unknown)=>typeof value==="number"&&Number.isFinite(value)&&value>=0?value:undefined;
+/**
+ * Saved runs from their text, each one checked (Nov 26): a run needs a real start time (the list sorts and dates by
+ * it), and each excerpt a piece id, or the page would throw reading it. A deleted run is kept with its id and time so
+ * an older transfer cannot bring it back.
+ */
+export function parseMockRuns(text:string|null):MockRun[]{
+  let value:unknown;
+  try{value=JSON.parse(text||"[]")}catch{return []}
+  if(!Array.isArray(value))return [];
+  return value.flatMap((run:unknown):MockRun[]=>{
+    if(!isObject(run)||typeof run.id!=="string")return [];
+    const base={id:run.id,at:time(run.at)??0,deadlineId:typeof run.deadlineId==="string"?run.deadlineId:"",
+      deadlineName:typeof run.deadlineName==="string"?run.deadlineName:"",pause:time(run.pause)??0};
+    if(run.deleted===true)return [{...base,startedAt:time(run.startedAt)??0,items:[],deleted:true}];
+    const startedAt=time(run.startedAt),endedAt=time(run.endedAt);
+    if(startedAt===undefined||!Array.isArray(run.items))return [];
+    const items=run.items.flatMap((item:unknown):MockExcerpt[]=>{
+      if(!isObject(item)||typeof item.piece!=="string")return [];
+      const seconds=time(item.seconds);
+      return [{piece:item.piece,...(typeof item.passage==="string"?{passage:item.passage}:{}),
+        ...(seconds!==undefined?{seconds}:{}),...(typeof item.note==="string"?{note:item.note}:{})}];
+    });
+    // A run whose excerpts were all damaged has nothing to show (one saved with none is left as it was).
+    return items.length||!run.items.length?[{...base,startedAt,...(endedAt!==undefined?{endedAt}:{}),items}]:[];
+  });
+}
 function read():MockRun[]{
-  try{const value=JSON.parse(localStorage.getItem(MOCK_RUNS_KEY)||"[]");return Array.isArray(value)?value.filter(item=>item&&typeof item.id==="string"&&Array.isArray(item.items)):[]}catch{return []}
+  try{return parseMockRuns(localStorage.getItem(MOCK_RUNS_KEY))}catch{return []}
 }
 function write(all:MockRun[]){
+  if(!storedReadable(MOCK_RUNS_KEY,"list"))return;
   try{localStorage.setItem(MOCK_RUNS_KEY,JSON.stringify(all))}catch{/* storage may be disabled */}
   window.dispatchEvent(new Event(CHANGED));
 }

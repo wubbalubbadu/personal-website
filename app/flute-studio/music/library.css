@@ -1,6 +1,6 @@
 .library-shell{color:#292a33}.library-main{scrollbar-gutter:stable}.library-content{margin:0 auto}
 @keyframes filterMenuReveal{from{opacity:0;transform:translateY(6px)}}
-.category-tabs{display:flex;gap:6px;overflow:auto;padding:18px 2px 20px;scrollbar-width:none}.category-tabs::-webkit-scrollbar{display:none}.category-tabs button{flex:0 0 auto;height:34px;display:inline-flex;align-items:center;justify-content:center;line-height:1;border:0;border-radius:17px;padding:0 15px;background:#edf1f5;color:#5a5c63;font-size:12px;text-transform:uppercase;letter-spacing:.02em;font-weight:600;cursor:pointer;transition:background-color .16s ease,color .16s ease}.category-tabs button:hover{background:#e2e8ef}.category-tabs button.active{background:#292a33!important;color:white!important}.library-list{background:white;overflow:hidden}.no-results{text-align:center;padding:80px 20px}.no-results span{display:block;font-size:40px;color:#a6a7ad}.no-results b{display:block;font-size:20px;margin:15px 0 7px}.no-results p{font-size:15px;color:#6b6d76;margin:0}@media(min-width:900px){.library-main{padding-left:32px!important;padding-right:32px!important}}
+.category-tabs{display:flex;gap:6px;overflow:auto;padding:18px 2px 20px;scrollbar-width:none}.category-tabs::-webkit-scrollbar{display:none}.category-tabs button{flex:0 0 auto;height:34px;display:inline-flex;align-items:center;justify-content:center;line-height:1;border:0;border-radius:17px;padding:0 15px;background:#edf1f5;color:#5a5c63;font-size:12px;text-transform:uppercase;letter-spacing:.02em;font-weight:600;cursor:default;transition:background-color .16s ease,color .16s ease}.category-tabs button:hover{background:#e2e8ef}.category-tabs button.active{background:#292a33!important;color:white!important}.library-list{background:white;overflow:hidden}.no-results{text-align:center;padding:80px 20px}.no-results span{display:block;font-size:40px;color:#a6a7ad}.no-results b{display:block;font-size:20px;margin:15px 0 7px}.no-results p{font-size:15px;color:#6b6d76;margin:0}@media(min-width:900px){.library-main{padding-left:32px!important;padding-right:32px!important}}
 
 /* Shared Cookie Studio hierarchy and row interaction. */
 .library-shell{
@@ -100,3 +100,9 @@
 .library-content .category-tabs.library-chips button[data-tone="teal"]:not(#_):not(#_){background:#e9f5f4;color:#2f6664!important}
 .library-content .category-tabs.library-chips button[data-tone="butter"]:not(#_):not(#_){background:#f9f3e1;color:#7a5d17!important}
 .library-content .category-tabs.library-chips button[data-tone="periwinkle"]:not(#_):not(#_){background:#eff0fb;color:#4c5294!important}
+/* Nov 23, phones: the tag row is tighter. Shorter chips, smaller gaps, and less space above and below the row. */
+@media(max-width:600px){
+  html body .studio-route .library-content .category-tabs.library-chips:not(#_){margin:4px -14px 6px!important}
+  html body .library-content .library-chips__row{gap:2px!important;padding-top:0!important;padding-bottom:0!important}
+  html body .library-content .category-tabs.library-chips button:not(#_):not(#_){height:24px!important;min-height:0!important;padding:0 7px 0 6px!important}
+}

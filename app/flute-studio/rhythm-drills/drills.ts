@@ -128,7 +128,6 @@ const LEVELS:Record<number,Level>={
   14:{meters:[M(4),M(3),M(2),M(5),M(6,8)],cells:[...SIMPLE,'SES','QT',...COMPOUND],ties:'both'},
 };
 const levelOf=(level:number)=>LEVELS[Math.min(level,TOP_RANK)];
-export const wantedRank=(level:number)=>Math.min(level,TOP_RANK);
 const rankOk=(rank:number,level:number)=>level>=TOP_RANK?rank>=10:rank===level;
 const ladder=(level:number):Spec=>({L:levelOf(level),ok:rank=>rankOk(rank,level),restStart:level>=5,tieOdds:level===7||level===10?1:.35});
 

@@ -5,6 +5,7 @@ import {measureStops,cursorAt,type CursorBeat} from './playbackCursor';
 import {usePracticeAudio,pitchFrequency} from '../PracticeAudio';
 import {installGhostNoteFix} from '../lib/ghostNoteFix';
 import {PracticeIcon} from './PracticeIcon';
+import {useLanguage} from '../i18n/LanguageContext';
 import {fermataAttackIndexes} from './practiceTechniques';
 import {installReminderAccidentalFix,setReminderAccidentals,reminderAccidentalsOn} from '../lib/reminderAccidentalFix';
 import {decorateRow,withReminders,noDisplay,type PracticeDisplay} from './practiceDisplay';
@@ -13,6 +14,7 @@ export function PracticeNotation({xml,label,quarterBpm,playing,onPlay,onStop,loo
   /** Flow onto as many lines as the width needs instead of one line you scroll sideways. */wrap?:boolean;
   /** More controls in the row with Listen (a tempo, a counter). */controls?:ReactNode;
   /** Called each time the music has finished drawing (the caller can wait to show itself). */onDrawn?:()=>void}){
+  const zh=useLanguage().lang==='zh';
   const root=useRef<HTMLDivElement>(null),sequence=useRef<ReturnType<typeof deriveScoreEvents>|null>(null);
   const {getAudio}=usePracticeAudio();
   const [ready,setReady]=useState(false),[error,setError]=useState(''),[version,setVersion]=useState(0),[hostEl,setHostEl]=useState<HTMLDivElement|null>(null);
@@ -36,7 +38,9 @@ export function PracticeNotation({xml,label,quarterBpm,playing,onPlay,onStop,loo
       score.setOptions({pageFormat:'Endless',drawMeasureNumbers:true,newSystemFromXML:false,autoBeam});
       score.EngravingRules.MinNoteDistance=1.4;score.EngravingRules.RenderSingleHorizontalStaffline=!wrap;score.EngravingRules.RenderTimeSignatures=!hideTime;score.EngravingRules.SlurNoteHeadYOffset=.9;
       // Wrapped lines with marks under them (Rhythm's tap line) need room between the lines.
-      if(wrap)score.EngravingRules.MinSkyBottomDistBetweenSystems=10;
+      // Plain wrapped exercises (the close-up's "Show every line", Nov 23) sit close: no big gap between lines.
+      if(wrap&&marks)score.EngravingRules.MinSkyBottomDistBetweenSystems=10;
+      else if(wrap){score.EngravingRules.MinSkyBottomDistBetweenSystems=2;score.EngravingRules.MinimumDistanceBetweenSystems=1.5}
       score.EngravingRules.RenderMultipleRestMeasures=false;score.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures=false;
       await score.load(source);if(disposed)return;score.Zoom=zoom;
       // The reminder flag is shared with the reader's own engraver: borrow it for this draw only.
@@ -55,12 +59,12 @@ export function PracticeNotation({xml,label,quarterBpm,playing,onPlay,onStop,loo
       setReady(true);setVersion(v=>v+1);drawnRef.current?.();
       let width=host.clientWidth;
       let frame=0;resize=new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(!disposed&&host.clientWidth>0&&Math.abs(width-host.clientWidth)>2){width=host.clientWidth;draw();if(display)decorateRow(next,source,derived,shown,reminded?.reminders??[]);setVersion(v=>v+1)}})});resize.observe(host);
-    }catch(e){if(!disposed)setError(e instanceof Error?e.message:'Could not draw this exercise.')}})();
+    }catch(e){if(!disposed)setError(zh?'这个练习画不出来。':e instanceof Error?e.message:'Could not draw this exercise.')}})();
     // A redraw (display toggle, Shuffle) keeps the music on screen until its replacement is drawn and swaps it out;
     // removing it here blanked the row for the whole redraw, the flicker. Only an unfinished drawing is dropped.
     return()=>{disposed=true;resize?.disconnect();if(!swapped)next.remove()};
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `display` is a fresh object each render; its three fields are the real inputs.
-  },[xml,sempreStaccato,autoBeam,zoom,hideTime,wrap,display?.names,display?.accidentals,display?.rhythm]);
+  },[xml,sempreStaccato,autoBeam,zoom,hideTime,wrap,!!marks,display?.names,display?.accidentals,display?.rhythm]);
   useEffect(()=>{
     if(!playing||!ready||!sequence.current){return}
     const context=getAudio(),seq=sequence.current,seconds=60/quarterBpm/seq.unitsPerBeat;
@@ -122,7 +126,7 @@ export function PracticeNotation({xml,label,quarterBpm,playing,onPlay,onStop,loo
     const tap=(e:MouseEvent)=>{const node=(e.target as Element).closest<SVGGElement>('.vf-stavenote[data-event]');if(node)onNote(Number(node.dataset.event))};
     hostEl.addEventListener('click',tap);return()=>hostEl.removeEventListener('click',tap);
   },[hostEl,onNote]);
-  return <div className="practice-notation"><div className="practice-notation__stage"><div className="practice-notation__music" ref={hostRef} data-pills={display&&display.names!=='off'?'on':undefined} data-marks={marks?'on':undefined} data-wrap={wrap?'':undefined} aria-label={`${label} notation`}/>{marks&&hostEl&&ready&&<div className="practice-notation__marks">{marks({root:hostEl,version})}</div>}</div>{error?<p role="alert">{error}</p>:!ready?<p role="status">Preparing notation…</p>:null}<button type="button" className="practice-listen" aria-label={`${playing?'Stop':'Listen to'} ${label}`} disabled={!ready||!!error} onClick={playing?onStop:onPlay}><PracticeIcon name={playing?'pause':'play'}/>{playing?'Stop':'Listen'}</button>{controls}</div>;
+  return <div className="practice-notation"><div className="practice-notation__stage"><div className="practice-notation__music" ref={hostRef} data-pills={display&&display.names!=='off'?'on':undefined} data-marks={marks?'on':undefined} data-wrap={wrap?'':undefined} aria-label={zh?`${label}的乐谱`:`${label} notation`}/>{marks&&hostEl&&ready&&<div className="practice-notation__marks">{marks({root:hostEl,version})}</div>}</div>{error?<p role="alert">{error}</p>:!ready?<p role="status">Preparing notation…</p>:null}<button type="button" className="practice-listen" aria-label={zh?`${playing?'停止':'听'}${label}`:`${playing?'Stop':'Listen to'} ${label}`} disabled={!ready||!!error} onClick={playing?onStop:onPlay}><PracticeIcon name={playing?'pause':'play'}/>{playing?'Stop':'Listen'}</button>{controls}</div>;
 }
 
 /** OSMD draws on a canvas with blank margins of its own (wider on the right, and as wide as the row when wrapped),

@@ -17,6 +17,8 @@ import './passage-guide.css';
 
 type Mode='technique'|'pitch'|'rhythm';
 const MODE_KEY='cookie:closeup-mode';
+// Nov 23: exercises show on one line you scroll sideways (a quick preview), or every line wrapped to the width.
+const WRAP_KEY='cookie:closeup-wrap';
 
 /** Your bars are drawn at one size in every mode (Technique, Pitch, Rhythm), so switching modes never resizes them. */
 const ORIGINAL_ZOOM=.8;
@@ -29,6 +31,8 @@ export function PassageGuide({xml,events,from,to,quarterBpm,numbers,onClose,semp
   const label=(text:string)=>zh?(labels[text]??text.replace(/^(\d+) as /,"$1 分为 ")):text;
   const [active,setActive]=useState<string|null>(null),[display,setDisplay]=useState(initialDisplay),repeat=false;
   // Technique is the default; the last choice is remembered so reopening costs no click.
+  const [wrapAll,setWrapAll]=useState(()=>{try{return localStorage.getItem(WRAP_KEY)==='1'}catch{return false}});
+  const toggleWrap=()=>{const next=!wrapAll;setActive(null);setWrapAll(next);try{localStorage.setItem(WRAP_KEY,next?'1':'0')}catch{/* this visit only */}};
   const [mode,setMode]=useState<Mode>(()=>{try{const saved=localStorage.getItem(MODE_KEY);return saved==='pitch'||saved==='rhythm'?saved:'technique'}catch{return 'technique'}});
   const source=useMemo(()=>{try{return {xml:extractMeasures(xml,from,to),error:''}}catch(e){return {xml:'',error:zh?'无法打开这些小节。':e instanceof Error?e.message:'Could not open these measures.'}}},[xml,from,to,zh]);
   const pitch=usePitchPractice({xml:source.xml,title,on:mode==='pitch',silence:active!==null,onStart:()=>setActive(null)});
@@ -60,15 +64,16 @@ export function PassageGuide({xml,events,from,to,quarterBpm,numbers,onClose,semp
     return list;
   },[runs,ctx,source.xml,seed,groupSeed,drills]);
   const low=Math.min(from,to),high=Math.max(from,to);
-  const player=(id:string,score:string,name:string,staccato=false,autoBeam=false,shown?:PracticeDisplay,tone?:{marks:Parameters<typeof PracticeNotation>[0]['marks'];onNote:(event:number)=>void},hideTime=autoBeam,bpm=quarterBpm)=><PracticeNotation marks={tone?.marks} onNote={tone?.onNote} autoBeam={autoBeam} hideTime={hideTime} zoom={id==='original'?ORIGINAL_ZOOM:.65} xml={score} label={name} quarterBpm={bpm} playing={active===id} onPlay={()=>setActive(id)} onStop={()=>setActive(null)} loop={repeat} sempreStaccato={staccato} display={shown}/>;
+  const player=(id:string,score:string,name:string,staccato=false,autoBeam=false,shown?:PracticeDisplay,tone?:{marks:Parameters<typeof PracticeNotation>[0]['marks'];onNote:(event:number)=>void},hideTime=autoBeam,bpm=quarterBpm)=><PracticeNotation marks={tone?.marks} onNote={tone?.onNote} autoBeam={autoBeam} hideTime={hideTime} zoom={id==='original'?ORIGINAL_ZOOM:.65} xml={score} label={name} quarterBpm={bpm} playing={active===id} onPlay={()=>setActive(id)} onStop={()=>setActive(null)} loop={repeat} sempreStaccato={staccato} display={shown} wrap={wrapAll&&id!=='original'}/>;
   const flip=(next:PracticeDisplay)=>{setActive(null);setDisplay(next)};
   const cycleNames=()=>flip({...display,names:display.names==='off'?'names':display.names==='names'?'solfege':'off'});
   const namesLabel=display.names==='off'?s.noteDisplay:display.names==='names'?s.noteNames:s.solfege;
   // The View panel's own three toggles (same glyphs and wording), icon only here.
-  const toggles:{glyph:'noteNames'|'beatSticks'|'sharp';label:string;on:boolean;onClick:()=>void}[]=[
+  const toggles:{glyph:'noteNames'|'beatSticks'|'sharp'|'wrapLines';label:string;on:boolean;onClick:()=>void}[]=[
     {glyph:'noteNames',label:namesLabel,on:display.names!=='off',onClick:cycleNames},
     {glyph:'beatSticks',label:s.rhythm,on:display.rhythm,onClick:()=>flip({...display,rhythm:!display.rhythm})},
-    {glyph:'sharp',label:s.accidentals,on:display.accidentals,onClick:()=>flip({...display,accidentals:!display.accidentals})}];
+    {glyph:'sharp',label:s.accidentals,on:display.accidentals,onClick:()=>flip({...display,accidentals:!display.accidentals})},
+    {glyph:'wrapLines',label:zh?'显示所有行':'Show every line',on:wrapAll,onClick:toggleWrap}];
   // Your bars, centred in their grey card with no "Original" label: every mode shows them first, so the card says it.
   const original=(marks?:Parameters<typeof PracticeNotation>[0]['marks'],onNote?:(event:number)=>void)=><div className="passage-guide__row passage-guide__row--original">{player('original',source.xml,'original',sempreStaccato,false,display,marks?{marks,onNote:onNote!}:undefined)}</div>;
   return <section className="passage-guide" aria-label={zh?"乐谱近看":"Music close-up"}>
@@ -87,7 +92,7 @@ export function PassageGuide({xml,events,from,to,quarterBpm,numbers,onClose,semp
           side by side and wrap, so short exercises do not each take a whole row. */}
       <div className="passage-guide__technique" hidden={mode!=='technique'}>
         {/* Why the rhythm drills are missing, first, so it is read before the cards that are there. */}
-        <div className="passage-guide__cards-flow">
+        <div className="passage-guide__cards-flow" data-wrap={wrapAll?'':undefined}>
         {scale&&<div className="passage-guide__card">{player('scale',scale.xml,scale.label)}<h3>{scale.label}<Link href={`/flute-studio/exercises/scales?key=${encodeURIComponent(scale.key)}&type=${scale.type}${'form' in scale&&scale.form==='arpeggio'?'&form=arpeggio':''}&back=${encodeURIComponent(pathname)}`}>{zh?"音阶练习 ›":"Scale Studio ›"}</Link></h3></div>}
         {sections.flatMap(section=>section.rows).map(r=><div className="passage-guide__card" key={r.id}>{player(r.id,r.xml,r.title.toLowerCase(),false,!!r.gen&&!r.beamed,undefined,undefined,true,r.gen?drillBpm:quarterBpm)}<h3>{label(r.title)}{r.shuffle&&<button type="button" className="passage-guide__shuffle" onClick={()=>{setActive(null);r.shuffle!()}}>{zh?"重新排列":"Shuffle"}</button>}</h3></div>)}
         </div>

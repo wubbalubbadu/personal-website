@@ -54,18 +54,35 @@ test('practice tempo switch: one value for the whole studio, the old excerpt cho
   assert.equal(store.get('cookie:excerpt-tempo-mark'),'0','old value left in place');
 });
 
-test('melody keys: twelve keys, kept where written when they fit, else an octave down, then up', async ()=>{
+test('melody keys: up by half steps to the top of the range, then down from the written key to its bottom', async ()=>{
   const keys=await import(tsModule('app/flute-studio/lib/melodyKeys.ts'));
   const {FLUTE_LOW,FLUTE_HIGH}=await import(tsModule('app/flute-studio/lib/transpose.ts'));
   assert.equal(keys.fitToFlute(FLUTE_LOW,FLUTE_HIGH),0);
   assert.equal(keys.fitToFlute(FLUTE_LOW+14,FLUTE_HIGH+2),-1);
   assert.equal(keys.fitToFlute(FLUTE_LOW-2,FLUTE_LOW+10),1);
   assert.equal(keys.fitToFlute(FLUTE_LOW-1,FLUTE_HIGH+1),null,'wider than the flute');
-  const list=keys.melodyKeys(72,84);
-  assert.equal(list.length,12);
-  assert.deepEqual(list.map(k=>k.semitones),[0,1,2,3,4,5,6,7,8,9,10,11]);
-  assert.ok(list.every(k=>k.fits&&k.octave===0),'a one-octave melody from C5 fits in every key');
-  const wide=keys.melodyKeys(FLUTE_LOW,FLUTE_HIGH);
-  assert.equal(wide[0].fits,true);
-  assert.ok(wide.slice(1).every(k=>!k.fits&&k.octave===0),'the full range fits only where written');
+  // The Copland (D5 to E6) in low C to high C: up eight to C7 on top, then down fourteen to C4 at the bottom.
+  const copland=keys.melodyKeys(74,88,{low:60,high:96});
+  assert.deepEqual(copland.map(k=>k.semitones),[0,1,2,3,4,5,6,7,8,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14]);
+  assert.ok(copland.every(k=>k.fits&&k.octave===0),'no octave jumps');
+  assert.deepEqual([...copland].reverse().sort(keys.keyOrder).map(k=>k.semitones),copland.map(k=>k.semitones),'keyOrder gives the same order');
+  // A narrow custom range still keeps the written key and turns sooner.
+  assert.deepEqual(keys.melodyKeys(74,88,{low:72,high:89}).map(k=>k.semitones),[0,1,-1,-2]);
+  // Written too high for the range: the whole walk moves an octave down.
+  const low=keys.melodyKeys(86,93,{low:60,high:84});
+  assert.ok(low.length>1&&low.every(k=>k.octave===-1));
+  assert.equal(keys.melodyKeys(FLUTE_LOW,FLUTE_HIGH,{low:60,high:84})[0].fits,false,'nothing fits');
+});
+
+test('reading aids: unreadable text is never saved over, and a damaged part is dropped instead of spread into junk', ()=>{
+  const names={noteDisplay:'letters',accidentals:true,fingering:false,rhythmMode:'off',namePlace:'above',nameScope:'all'};
+  store.set('cookie:reading-aids:v1','{broken');
+  aids.saveAids('syrinx','piece',names);
+  assert.equal(store.get('cookie:reading-aids:v1'),'{broken');
+  assert.equal(aids.parseAidsStore('[1]'),null);
+  store.set('cookie:reading-aids:v1',JSON.stringify({defaults:'oops',pieces:{syrinx:names}}));
+  aids.saveAids('badinerie','piece',names);
+  const saved=JSON.parse(store.get('cookie:reading-aids:v1'));
+  assert.deepEqual(Object.keys(saved.pieces).sort(),['badinerie','syrinx']);
+  assert.deepEqual(Object.keys(saved.defaults),['piece']);
 });

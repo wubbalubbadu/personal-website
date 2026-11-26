@@ -2,6 +2,7 @@
 
 import {useEffect,useMemo,useRef,useState} from "react";
 import {traceY} from "./lib/toneTrace";
+import {signedCents} from "./lib/pitch";
 
 /**
  * The Long tones card acts out pitch detection: a trace draws itself the way
@@ -19,7 +20,6 @@ const NOTES=[
   {pitch:"A",cents:(t:number)=>19*Math.exp(-t*5)+2+2*Math.sin(t*13)},
   {pitch:"B",cents:(t:number)=>1+2*Math.sin(t*12)-24*Math.max(0,(t-.62)/.38)**1.5},
 ];
-const signed=(n:number)=>`${n>0?"+":n<0?"−":""}${Math.abs(Math.round(n))}`;
 
 export default function LongTonePreview({zh}:{zh:boolean}){
   const root=useRef<HTMLDivElement>(null);
@@ -64,7 +64,7 @@ export default function LongTonePreview({zh}:{zh:boolean}){
   return <div className="tone-preview" ref={root} aria-hidden="true">
     <div className="tone-preview__head">
       <span className="tone-preview__labels">{NOTES.map((n,i)=><b key={n.pitch} className={ms>=i*NOTE_MS?"is-on":""}>{n.pitch}</b>)}</span>
-      <span className="tone-preview__live">{drawing&&live?<>{NOTES[playingNote].pitch} <em className={`is-${band(live.cents)}`}>{signed(live.cents)}¢</em></>:zh?"已记录":"Saved"}</span>
+      <span className="tone-preview__live">{drawing&&live?<>{NOTES[playingNote].pitch} <em className={`is-${band(live.cents)}`}>{signedCents(live.cents)}¢</em></>:zh?"已记录":"Saved"}</span>
     </div>
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="presentation">
       <rect x="0" y={traceY(10)} width={W} height={traceY(-10)-traceY(10)} className="tone-preview__band"/>

@@ -93,7 +93,8 @@
    !important padding; the bottom padding is matched with !important here because the controls end the page. */
 @media(max-width:760px){
   .studio-route .breathing-lab{padding-left:16px;padding-right:16px;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
-  .bl-header{display:none}
+  /* Out of sight on phones but still the page's heading for screen readers (Nov 26; display:none left no h1). */
+  .bl-header{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .bl-workspace{display:flex;flex-direction:column;gap:10px;max-height:none}
   .bl-exercises{flex:none;flex-direction:row;gap:6px;overflow-x:auto;margin-right:-16px;padding-right:16px}
   .bl-exercises button{flex:0 0 auto;height:34px;display:inline-flex;align-items:center;padding:0 14px;border-radius:17px;background:#edf1f5}
@@ -116,3 +117,7 @@
 .bl-controls{gap:12px;padding:12px}
 .bl-exercises{align-content:start}
 .breathing-lab .bl-play-row{grid-template-columns:1fr}
+/* Nov 23 (swappable, she wasn't sure): the cue sits at the top of the stage with the drawing under it, instead of a
+   band of its own along the bottom. Delete these lines to put it back. */
+html body .breathing-lab .bl-stage>.bl-cue{order:-1;margin:18px 16px 0;padding:0;background:transparent!important;border:0!important;box-shadow:none!important}
+@media(max-width:760px){html body .breathing-lab .bl-stage>.bl-cue{margin:10px 12px 0}}

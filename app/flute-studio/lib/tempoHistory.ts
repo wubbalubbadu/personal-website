@@ -2,6 +2,7 @@
 
 import {useSyncExternalStore} from "react";
 import {repDay,type RepItem} from "./repLog";
+import {storedReadable} from "./storeGuard";
 
 /**
  * How fast you play each thing, day by day, so a few weeks of practice show up as a line going up. Nothing to fill in:
@@ -20,7 +21,16 @@ export const PLAYED_ENOUGH=30;
 export type TempoLine={title:string;kind?:RepItem["kind"];days:Record<string,number>};
 type History=Record<string,TempoLine>;
 
-function read():History{try{const value=JSON.parse(localStorage.getItem(TEMPO_HISTORY_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch{return {}}}
+const isObject=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==="object"&&!Array.isArray(value);
+/** Saved lines, keeping only ones with a days map: one damaged line used to take down My Studio (Nov 26). */
+export function parseTempoHistory(text:string|null):History{
+  try{
+    const value:unknown=JSON.parse(text||"{}");if(!isObject(value))return {};
+    return Object.fromEntries(Object.entries(value).filter(([,line])=>isObject(line)&&isObject(line.days))
+      .map(([key,line])=>{const saved=line as TempoLine;return [key,{...saved,title:typeof saved.title==="string"?saved.title:""}]}));
+  }catch{return {}}
+}
+function read():History{try{return parseTempoHistory(localStorage.getItem(TEMPO_HISTORY_KEY))}catch{return {}}}
 
 /** Today's tempo for this thing, if it beats what today already has. */
 export function recordTempo(item:RepItem,tempo:number,day=repDay()){
@@ -28,6 +38,7 @@ export function recordTempo(item:RepItem,tempo:number,day=repDay()){
   const history=read(),line=history[item.key]??{title:item.title,kind:item.kind,days:{}};
   if((line.days[day]??0)>=bpm&&line.title===item.title)return;
   history[item.key]={title:item.title||line.title,kind:item.kind??line.kind,days:{...line.days,[day]:Math.max(line.days[day]??0,bpm)}};
+  if(!storedReadable(TEMPO_HISTORY_KEY,"map"))return;
   try{localStorage.setItem(TEMPO_HISTORY_KEY,JSON.stringify(history))}catch{/* storage may be disabled */}
   window.dispatchEvent(new Event(CHANGED));
 }
@@ -40,7 +51,7 @@ const snapshot=()=>{try{return localStorage.getItem(TEMPO_HISTORY_KEY)??""}catch
 /** The whole history, live. Empty on the server and the first paint. */
 export function useTempoHistory():History{
   const raw=useSyncExternalStore(subscribe,snapshot,()=>"");
-  try{const value=raw?JSON.parse(raw):{};return value&&typeof value==="object"?value:{}}catch{return {}}
+  return parseTempoHistory(raw);
 }
 
 export type TempoPoint={day:string;bpm:number};

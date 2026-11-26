@@ -68,14 +68,16 @@ export function PracticeCalendar({sessions,selected=null,onSelect,legend=false,c
     for(let day=1;day<=daysInMonth;day+=1){
       const date=new Date(month.getFullYear(),month.getMonth(),day);
       const key=dayKey(date);
-      const minutes=Math.round(minutesByDay.get(key)??0),reps=repsByDay.get(key)??0;
+      // Any practice counts: a short session (under half a minute) used to round to 0 and leave the day uncoloured, while
+      // the day's list said "1 min" (Nov 23). A day with any clock time is at least 1 minute.
+      const raw=minutesByDay.get(key)??0,minutes=raw>0?Math.max(1,Math.round(raw)):0,reps=repsByDay.get(key)??0;
       if(minutes>0||reps>0)practisedDays+=1;
       totalMinutes+=minutes;
       cells.push({key,day,minutes,reps,isToday:key===today});
     }
     return {
       cells,practisedDays,totalMinutes,
-      monthLabel:month.toLocaleDateString(lang==="zh"?"zh-CN":undefined,{month:"long",year:"numeric"}),
+      monthLabel:month.toLocaleDateString(lang==="zh"?"zh-CN":"en-US",{month:"long",year:"numeric"}),
     };
   },[sessions,repLog,offset,lang,todayKey]);
 

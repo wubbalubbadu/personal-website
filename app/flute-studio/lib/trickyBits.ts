@@ -2,6 +2,7 @@
 
 import {useEffect,useSyncExternalStore} from "react";
 import {bumpTally} from "./tallyLog";
+import {storedReadable} from "./storeGuard";
 
 /**
  * Tricky bits: short passages you saved from a piece to drill. Each is a
@@ -19,6 +20,9 @@ export type TrickyBit={
   tempos:number[];goal?:number;step?:number;
   /** When you marked it done. A done bit leaves your active list for the folded Done group; it is kept, not deleted. */
   done?:number;
+  /** When anything on it last changed (Nov 26). Device transfer takes the done mark, goal, step and label from the
+   *  copy changed last, so "not done any more" or a cleared goal is not undone by the other device. */
+  editedAt?:number;
 };
 
 export const BITS_KEY="cookie:tricky-bits:v1",TALLIES_KEY="cookie:tricky-bits:tallies:v1",CHANGED="cookie:tricky-bits";
@@ -26,15 +30,35 @@ export const BITS_KEY="cookie:tricky-bits:v1",TALLIES_KEY="cookie:tricky-bits:ta
  *  The old one-number tallies (TALLIES_KEY) move onto the bit's fastest tempo once and are then left alone. */
 export const REPS_KEY="cookie:tricky-bits:reps:v1";
 export type BitReps=Record<string,number>;
-export const DEFAULT_STEP=4;
 
-const readJson=<T,>(key:string,fallback:T):T=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value??fallback}catch{return fallback}};
-const write=(key:string,value:unknown)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{/* storage may be disabled */}window.dispatchEvent(new Event(CHANGED))};
+const readText=(key:string)=>{try{return localStorage.getItem(key)}catch{return null}};
+const parseJson=(text:string|null|undefined):unknown=>{try{return text?JSON.parse(text):null}catch{return null}};
+const asMap=(value:unknown)=>value&&typeof value==="object"&&!Array.isArray(value)?value as Record<string,unknown>:{};
+/** Saved bits from their text: a bit needs its id and piece. One reader for both the one-off read and the live hook. */
+export const parseBits=(text:string|null|undefined):TrickyBit[]=>{const list=parseJson(text);return Array.isArray(list)?(list as TrickyBit[]).filter(bit=>bit&&typeof bit.id==="string"&&typeof bit.pieceId==="string"&&!(bit as {deleted?:unknown}).deleted):[]};
+/**
+ * Removing a bit, or moving it to other bars, leaves a marker `{id,deleted:true,removedAt}` under its old id (Nov 26),
+ * so a Device transfer from a device that still has it cannot bring it back (lib/transfer.ts). Saving that range
+ * again replaces the marker. Markers ride along on every write of the list.
+ */
+export type RemovedBit={id:string;deleted:true;removedAt:number};
+const isRemoved=(item:unknown):item is RemovedBit=>!!item&&typeof item==="object"&&(item as RemovedBit).deleted===true&&typeof (item as RemovedBit).id==="string"&&typeof (item as RemovedBit).removedAt==="number";
+const removedIn=(text:string|null)=>{const list=parseJson(text);return Array.isArray(list)?list.filter(isRemoved):[]};
+const writeBits=(bits:TrickyBit[],removed:string[]=[])=>{
+  const kept=new Set(bits.map(bit=>bit.id)),marks=new Map<string,RemovedBit>();
+  const now=Date.now();
+  for(const mark of [...removedIn(readText(BITS_KEY)),...removed.map(id=>({id,deleted:true as const,removedAt:now}))])
+    if(!kept.has(mark.id)&&mark.removedAt>=(marks.get(mark.id)?.removedAt??-Infinity))marks.set(mark.id,mark);
+  write(BITS_KEY,[...bits,...marks.values()]);
+};
+const parseTallies=(text:string|null|undefined)=>asMap(parseJson(text)) as Record<string,number>;
+const parseReps=(text:string|null|undefined)=>asMap(parseJson(text)) as Record<string,BitReps>;
+const write=(key:string,value:unknown)=>{if(!storedReadable(key,key===BITS_KEY?"list":"map"))return;try{localStorage.setItem(key,JSON.stringify(value))}catch{/* storage may be disabled */}window.dispatchEvent(new Event(CHANGED))};
 
-export const readBits=():TrickyBit[]=>{const list=readJson<unknown>(BITS_KEY,[]);return Array.isArray(list)?(list as TrickyBit[]).filter(bit=>bit&&typeof bit.id==="string"&&typeof bit.pieceId==="string"):[]};
-export const readTallies=():Record<string,number>=>{const map=readJson<unknown>(TALLIES_KEY,{});return map&&typeof map==="object"&&!Array.isArray(map)?map as Record<string,number>:{}};
+export const readBits=():TrickyBit[]=>parseBits(readText(BITS_KEY));
+export const readTallies=():Record<string,number>=>parseTallies(readText(TALLIES_KEY));
 
-export const readReps=():Record<string,BitReps>=>{const map=readJson<unknown>(REPS_KEY,{});return map&&typeof map==="object"&&!Array.isArray(map)?map as Record<string,BitReps>:{}};
+export const readReps=():Record<string,BitReps>=>parseReps(readText(REPS_KEY));
 /** A bit's reps across all tempos. */
 export const totalReps=(reps:BitReps|undefined)=>Object.values(reps??{}).reduce((sum,count)=>sum+(Number(count)||0),0);
 /** Old single tallies become reps at the bit's fastest tempo (or its only one), once per bit. */
@@ -64,13 +88,13 @@ export function addBit(input:{pieceId:string;from:number;to:number;label:string;
   const id=bitId(input.pieceId,input.from,input.to),all=readBits();
   if(all.some(bit=>bit.id===id))return all.find(bit=>bit.id===id)!;
   const bit:TrickyBit={id,pieceId:input.pieceId,from:input.from,to:input.to,label:input.label,addedAt:Date.now(),tempos:input.tempo&&input.tempo>0?[Math.round(input.tempo)]:[]};
-  write(BITS_KEY,[...all,bit]);return bit;
+  writeBits([...all,bit]);return bit;
 }
 export function updateBit(id:string,change:(bit:TrickyBit)=>TrickyBit){
-  write(BITS_KEY,readBits().map(bit=>bit.id===id?change(bit):bit));
+  writeBits(readBits().map(bit=>bit.id===id?{...change(bit),editedAt:Date.now()}:bit));
 }
 export function removeBit(id:string){
-  write(BITS_KEY,readBits().filter(bit=>bit.id!==id));
+  writeBits(readBits().filter(bit=>bit.id!==id),[id]);
   const tallies=readTallies();if(id in tallies){delete tallies[id];write(TALLIES_KEY,tallies)}
   const reps=readReps();if(id in reps){delete reps[id];write(REPS_KEY,reps)}
 }
@@ -80,8 +104,8 @@ export function moveBit(id:string,range:{from:number;to:number;label:string}){
   const nextId=bitId(bit.pieceId,range.from,range.to);if(nextId===id){updateBit(id,entry=>({...entry,label:range.label}));return}
   const moved:TrickyBit={...bit,id:nextId,from:range.from,to:range.to,label:range.label};
   const target=all.find(entry=>entry.id===nextId);
-  const merged=target?{...target,tempos:[...new Set([...target.tempos,...moved.tempos])].sort((a,b)=>a-b),goal:target.goal??moved.goal}:moved;
-  write(BITS_KEY,[...all.filter(entry=>entry.id!==id&&entry.id!==nextId),merged]);
+  const merged={...(target?{...target,tempos:[...new Set([...target.tempos,...moved.tempos])].sort((a,b)=>a-b),goal:target.goal??moved.goal}:moved),editedAt:Date.now()};
+  writeBits([...all.filter(entry=>entry.id!==id&&entry.id!==nextId),merged],[id]);
   const tallies=readTallies();tallies[nextId]=(tallies[nextId]??0)+(tallies[id]??0);delete tallies[id];write(TALLIES_KEY,tallies);
   const reps=readReps(),from=reps[id]??{},into={...(reps[nextId]??{})};
   for(const [tempo,count] of Object.entries(from))into[tempo]=(into[tempo]??0)+count;
@@ -113,18 +137,15 @@ const subscribe=(onChange:()=>void)=>{
   window.addEventListener(CHANGED,onChange);window.addEventListener("storage",onChange);
   return()=>{window.removeEventListener(CHANGED,onChange);window.removeEventListener("storage",onChange)};
 };
-const snapshot=()=>{try{return `${localStorage.getItem(BITS_KEY)??""}|${localStorage.getItem(TALLIES_KEY)??""}|${localStorage.getItem(REPS_KEY)??""}`}catch{return ""}};
+/** The three saved texts in one string, so one change re-renders once. Joined with NUL, which JSON always escapes, so
+ *  no saved text can contain the separator (Nov 26: it was "|", which a saved text could hold). */
+const SEPARATOR="\u0000";
+const snapshot=()=>[BITS_KEY,TALLIES_KEY,REPS_KEY].map(key=>readText(key)??"").join(SEPARATOR);
 
 /** The saved bits and tallies, live. Empty on the server and the first paint. */
 export function useTrickyBits(){
   const raw=useSyncExternalStore(subscribe,snapshot,()=>"");
   useEffect(migrateTallies,[]);
-  const [bitsRaw,talliesRaw,repsRaw]=raw.split("|");
-  const parse=<T,>(text:string|undefined,fallback:T):T=>{try{return text?JSON.parse(text)??fallback:fallback}catch{return fallback}};
-  const list=parse<unknown>(bitsRaw,[]),map=parse<unknown>(talliesRaw,{}),repMap=parse<unknown>(repsRaw,{});
-  return {
-    bits:Array.isArray(list)?(list as TrickyBit[]).filter(bit=>bit&&typeof bit.id==="string"):[],
-    tallies:map&&typeof map==="object"&&!Array.isArray(map)?map as Record<string,number>:{},
-    reps:repMap&&typeof repMap==="object"&&!Array.isArray(repMap)?repMap as Record<string,BitReps>:{},
-  };
+  const [bitsRaw,talliesRaw,repsRaw]=raw.split(SEPARATOR);
+  return {bits:parseBits(bitsRaw),tallies:parseTallies(talliesRaw),reps:parseReps(repsRaw)};
 }

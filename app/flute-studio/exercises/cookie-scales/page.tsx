@@ -28,29 +28,23 @@ function RoutineReader({exercise,zh}:{exercise:RoutineExercise;zh:boolean}){
   useEffect(()=>{recordOpened(bookId,index+1)},[index]);
   const [showTempos,setShowTempos]=usePracticeTempoMarks();
   const [tempos,setTempos]=useState<Record<string,number>>(()=>{
-    try{
-      const shared=JSON.parse(localStorage.getItem(SCALE_TEMPO_KEY)??'{}');
-      const legacy=JSON.parse(localStorage.getItem('cookie-routine-tempos')??'{}');
-      for(const item of routine)for(const block of routineBlocks(item)){
-        const oldId=`cookie-routine-${item.id}-${block.key.id}-${block.form}`;
-        const id=scaleTrackingId(block,'full',routineSpan,item.groups);
-        if(shared[id]===undefined&&Number.isFinite(legacy[oldId]))shared[id]=legacy[oldId];
-      }
-      return shared;
-    }catch{return {}}
+    // Read apart (Nov 26): a damaged old routine key must not hide the tempos Scale Studio shares with this page.
+    const shared:Record<string,number>={...(readTempoMap(SCALE_TEMPO_KEY)??{})},legacy=readTempoMap('cookie-routine-tempos')??{};
+    for(const item of routine)for(const block of routineBlocks(item)){
+      const oldId=`cookie-routine-${item.id}-${block.key.id}-${block.form}`;
+      const id=scaleTrackingId(block,'full',routineSpan,item.groups);
+      if(shared[id]===undefined&&Number.isFinite(legacy[oldId]))shared[id]=legacy[oldId];
+    }
+    return shared;
   });
+  const changeTempo=(id:string,tempo:number)=>{setTempos(previous=>({...previous,[id]:tempo}));storeTempo(id,tempo)};
   const [activeBlock,setActiveBlock]=useState<string|null>(null);
   const blocks=useMemo(()=>routineBlocks(exercise),[exercise]);
   const starts=useMemo(()=>blocks.reduce<number[]>((out,block)=>[...out,out[out.length-1]+scaleNotes(block.key,'custom',block.type,block.form,'hold','lowest',routineSpan,exercise.groups).length],[0]),[blocks,exercise.groups]);
   const xml=useMemo(()=>routineXML(exercise),[exercise]);
   return <ScoreViewer key={exercise.id} unmetered onTempoChange={tempo=>{
     if(!activeBlock)return;
-    setTempos(previous=>{
-      if(previous[activeBlock]===tempo)return previous;
-      const updated={...previous,[activeBlock]:tempo};
-      try{localStorage.setItem(SCALE_TEMPO_KEY,JSON.stringify(updated))}catch{/* Storage can be unavailable. */}
-      return updated;
-    });
+    if(tempos[activeBlock]!==tempo)changeTempo(activeBlock,tempo);
   }}
     settings={reader=><ScaleTemposPanel reader={reader} zh={zh} activeBlock={activeBlock} onActive={setActiveBlock}
       rows={blocks.map((block,index)=>{
@@ -59,11 +53,7 @@ function RoutineReader({exercise,zh}:{exercise:RoutineExercise;zh:boolean}){
       })}
       onTempo={(id,tempo)=>{
         setActiveBlock(id);
-        setTempos(previous=>{
-          const updated={...previous,[id]:tempo};
-          try{localStorage.setItem(SCALE_TEMPO_KEY,JSON.stringify(updated))}catch{/* Storage can be unavailable. */}
-          return updated;
-        });
+        changeTempo(id,tempo);
       }}
       tempoMarks={showTempos} onTempoMarks={setShowTempos}/>}
     extraSystemSpacing={showTempos?3:0}
@@ -76,11 +66,7 @@ function RoutineReader({exercise,zh}:{exercise:RoutineExercise;zh:boolean}){
       soundingId={context.controls.metronome?activeBlock:null}
       onChange={(id,tempo)=>{
         setActiveBlock(id);
-        setTempos(previous=>{
-          const updated={...previous,[id]:tempo};
-          try{localStorage.setItem(SCALE_TEMPO_KEY,JSON.stringify(updated))}catch{/* Storage can be unavailable. */}
-          return updated;
-        });
+        changeTempo(id,tempo);
         context.controls.setTempo(tempo);
       }}
       onSound={(id,tempo)=>{
@@ -96,6 +82,21 @@ function RoutineReader({exercise,zh}:{exercise:RoutineExercise;zh:boolean}){
     {next?<Link className="book-stepper__arrow" href={href(next.id)} aria-label={zh?'下一个练习':'Next exercise'}><PracticeIcon name="next"/></Link>:<span className="book-stepper__arrow is-off" aria-hidden="true"><PracticeIcon name="next"/></span>}
   </span>}/>;
 }
+/** A saved {id: bpm} map, or null when the text cannot be read (so nothing is written over it). */
+function readTempoMap(key:string):Record<string,number>|null{
+  try{const value:unknown=JSON.parse(localStorage.getItem(key)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,number>:{}}catch{return null}
+}
+/**
+ * One tempo saved into the map Scale Studio shares (Nov 26). Read fresh and merged, never this page's copy written
+ * whole: that copy could be stale (Scale Studio open in another tab) and wiped tempos saved there. Unreadable saved
+ * text is left alone rather than replaced by this one tempo.
+ */
+function storeTempo(id:string,tempo:number){
+  const saved=readTempoMap(SCALE_TEMPO_KEY);
+  if(!saved)return;
+  try{localStorage.setItem(SCALE_TEMPO_KEY,JSON.stringify({...saved,[id]:tempo}))}catch{/* Storage can be unavailable. */}
+}
+
 export default function CookieScaleRoutine(){
   const params=useSearchParams(),{lang}=useLanguage(),zh=lang==='zh';
   const exercise=routine.find(e=>e.id===params.get('exercise'));

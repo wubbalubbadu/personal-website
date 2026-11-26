@@ -15,6 +15,7 @@ import {droneSamplesIfReady,droneVoice} from "./sampledDrone";
 import {droneEvents,droneCountIn,droneChangesOf,type DroneChange} from "./smartDrone";
 import {solfege,placeNoteLabels,addReminderAccidentals} from "./scoreLabels";
 import {refineDirectionWords} from "./directionWords";
+import {tightenAccidentals} from "./accidentalSpacing";
 import PracticeRecorder from "../PracticeRecorder";
 import {ReaderPopover} from "./ReaderPopover";
 import {PassageGuide} from "./PassageGuide";
@@ -26,6 +27,7 @@ import { createPortal } from "react-dom";
 import type { MusicSheetCalculator, OpenSheetMusicDisplay as OSMDType } from "opensheetmusicdisplay";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useRecents } from "../lib/storage";
+import { storedReadable } from "../lib/storeGuard";
 import {readAids,saveAids,type AidsKind,type ReadingAids} from "../lib/readingAids";
 import { deriveScoreEvents, resolveKeyAccidentals } from "./deriveScoreEvents";
 import type { ComposerInfo } from "../../../content/music-library";
@@ -34,6 +36,7 @@ import {readScoreFacts,keySignatureFromFifths,keySignatureFromNotes,timeSignatur
 import {measureBeatOffsets,meterGrid} from "./rhythmGrid";
 import {installGhostNoteFix} from "../lib/ghostNoteFix";
 import {installReminderAccidentalFix,setReminderAccidentals} from "../lib/reminderAccidentalFix";
+import {installCourtesyKeyFix,setCourtesyKeys} from "../lib/courtesyKeyFix";
 import {scheduledTempoAt,type TempoPoint} from "../lib/scoreTempo";
 import {pieceScales} from "./practiceExcerpt";
 import {usePracticeAudio,pitchFrequency,bookClick,bookTick} from "../PracticeAudio";
@@ -80,7 +83,7 @@ export type ScoreViewerConfig={title:string;composer:string;
   story?:{composer?:ComposerInfo;/** The composer as the card heads it, with the Chinese name in Chinese; else the plain name. */name?:string;year?:number;about?:string;tempoHint?:string};
   asset:string;id:string;backHref:string;backLabel?:string;/** Bars (measure positions) to have selected when the piece opens, e.g. from a saved Tricky bit. */initialBars?:{from:number;to:number};/** Open the close-up on those bars too, ready to practise. */initialCloseup?:boolean;/** The Tricky bit being edited: the next bar selection saved with the bookmark moves it instead of adding a new one. */changeBit?:string;/** Short visible name beside the back arrow on a phone (a book piece's composer, "Köhler"). */backName?:string;practiceGuide?:boolean;
   /** Which list entry the list button changes, when not this score's own id (a book's numbers share the book's). */
-  accompaniment?:{asset:string;readingPartId:string;kind:"piano"|"chords"};smartDrone?:DroneChange[];/** The reader can move the whole piece into another key (View > Key). Library pieces only: exercises build their own keys. */transposable?:boolean;smartDroneCountInBeats?:number;hideRehearsalMarks?:boolean;sempreStaccatoFromMeasure?:number;pulsePerMeasure?:boolean;listId?:string;/** false when the page tracks its own tempos (Scale Studio): skip the reader's per-score tempo memory. */rememberTempo?:boolean;/** The tempo-history key for playback on this page (lib/tempoHistory.ts); default piece:<id>. An excerpt passage passes its RepPill key so both land on one line. */tempoHistoryKey?:string;/** No Want-to-learn button in the top bar: a collection that keeps it on its own list page instead (Cookie's scale routine). */hideListStatus?:boolean;pdfPath?:string;defaultTempo?:number;pitches?:(string|null)[];events?:{p:string|null;d:number;tied?:boolean;articulation?:ArticulationMode;slurContinuation?:boolean;level?:number;dynamics?:DynamicPoint[];accent?:boolean;trill?:string}[];measureStarts?:number[];subtitle?:string;tempoHint?:string;displayPitches?:(string|null)[];noteKeySignatures?:string[][];syllables?:(string|null)[]};
+  accompaniment?:{asset:string;readingPartId:string;kind:"piano"|"chords"};smartDrone?:DroneChange[];/** The reader can move the whole piece into another key (View > Key). Library pieces only: exercises build their own keys. */transposable?:boolean;smartDroneCountInBeats?:number;hideRehearsalMarks?:boolean;sempreStaccatoFromMeasure?:number;pulsePerMeasure?:boolean;listId?:string;/** false when the page tracks its own tempos (Scale Studio): skip the reader's per-score tempo memory. */rememberTempo?:boolean;/** The tempo-history key for playback on this page (lib/tempoHistory.ts); default piece:<id>. An excerpt passage passes its RepPill key so both land on one line. */tempoHistoryKey?:string;/** No Want-to-learn button in the top bar: a collection that keeps it on its own list page instead (Cookie's scale routine). */hideListStatus?:boolean;/** No courtesy key or time signature at the end of a line (lib/courtesyKeyFix.js): melodies, where every key starts a line. */noCourtesyKeys?:boolean;/** Stretch the last line across the page like the others (melodies: every line is one key, Nov 23). */stretchLastLine?:boolean;pdfPath?:string;defaultTempo?:number;pitches?:(string|null)[];events?:{p:string|null;d:number;tied?:boolean;articulation?:ArticulationMode;slurContinuation?:boolean;level?:number;dynamics?:DynamicPoint[];accent?:boolean;trill?:string}[];measureStarts?:number[];subtitle?:string;tempoHint?:string;displayPitches?:(string|null)[];noteKeySignatures?:string[][];syllables?:(string|null)[]};
 /**
  * Fingerings come from content/fingerings/flute.ts, the same data the
  * fingering chart and the practice dock read. The two tables that used to
@@ -282,7 +285,9 @@ function balanceSystemBreaks(xml:string,noteCapacity:number){
     };
     // Start from the fewest lines that could hold it and add one whenever
     // the best split still overfills a line.
-    let lines=Math.ceil(total/noteCapacity),positions=cut(lines);
+    // Never more lines than bars: one bar per line is as far as splitting goes (a block of two long 9-note groups
+    // asked for three lines and cut past its last bar, Nov 25).
+    let lines=Math.min(block.length,Math.ceil(total/noteCapacity)),positions=cut(lines);
     while(lines<block.length){
       const bounds=[0,...positions,block.length];
       const overfull=bounds.slice(1).some((end,index)=>{
@@ -703,6 +708,12 @@ export function placePracticeOverlays(...args:Parameters<typeof placePracticeOve
  *
  * Runs after every engrave (reader and PDF), on the SVG itself.
  */
+/** When you last touched, typed, scrolled or stepped through history: background drawing waits for it. */
+let lastInputAt=0;
+if(typeof window!=="undefined"){
+  const touched=()=>{lastInputAt=performance.now()};
+  for(const type of ["pointerdown","keydown","wheel","touchstart","popstate"])window.addEventListener(type,touched,{capture:true,passive:true});
+}
 function reshapeSlurs(root:Element){
   root.querySelectorAll<SVGSVGElement>("svg").forEach(svg=>{
     const curves=[...svg.querySelectorAll<SVGPathElement>("g.vf-curve > path")];
@@ -1149,11 +1160,16 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   const memoryId=storageId??config.id;
   const pinsKey=`cookie:practice-pins:${memoryId}`;
   useEffect(()=>{
-    let saved:PracticePin[]=[];try{const raw=JSON.parse(localStorage.getItem(pinsKey)??"[]");if(Array.isArray(raw))saved=raw.filter(p=>Number.isInteger(p?.from)&&Number.isInteger(p?.to))}catch{/* none */}
+    const load=(text:string|null)=>{let saved:PracticePin[]=[];try{const raw=JSON.parse(text??"[]");if(Array.isArray(raw))saved=raw.filter(p=>Number.isInteger(p?.from)&&Number.isInteger(p?.to))}catch{/* none */}return saved};
+    let text:string|null=null;try{text=localStorage.getItem(pinsKey)}catch{/* none */}
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPracticePinsState(saved);
+    setPracticePinsState(load(text));
+    // The same piece open in another tab (Nov 26): take its pins, so a change here never saves an older list over them.
+    const onStorage=(event:StorageEvent)=>{if(event.key===pinsKey)setPracticePinsState(load(event.newValue))};
+    window.addEventListener("storage",onStorage);
+    return()=>window.removeEventListener("storage",onStorage);
   },[pinsKey]);
-  const setPracticePins=(next:PracticePin[])=>{setPracticePinsState(next);try{if(next.length)localStorage.setItem(pinsKey,JSON.stringify(next));else localStorage.removeItem(pinsKey)}catch{/* this visit only */}};
+  const setPracticePins=(next:PracticePin[])=>{setPracticePinsState(next);if(!storedReadable(pinsKey,"list"))return;try{if(next.length)localStorage.setItem(pinsKey,JSON.stringify(next));else localStorage.removeItem(pinsKey)}catch{/* this visit only */}};
   const samePin=(a:PracticePin,b:PracticePin)=>a.from===b.from&&a.to===b.to;
   // Which pin's metronome is looping its bars, so only that pill shows as sounding.
   const [soundingPin,setSoundingPin]=useState<string|null>(null);
@@ -1200,7 +1216,9 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   const viewPrefsLoaded=useRef(false);
   useEffect(()=>{
     try{
-      const own=JSON.parse(localStorage.getItem(viewPrefsKey)||"null"),shared=JSON.parse(localStorage.getItem(screenPrefsKey)||"null");
+      // Each copy read on its own (Nov 26): one damaged copy must not also drop the other and the tablet layout.
+      const parse=(key:string)=>{try{return JSON.parse(localStorage.getItem(key)||"null")}catch{return null}};
+      const own=parse(viewPrefsKey),shared=parse(screenPrefsKey);
       // The shared screen settings win; a device that has only the older per-kind copy keeps using that.
       const saved=own||shared?{...own,...shared}:null;
       /* eslint-disable react-hooks/set-state-in-effect */
@@ -1593,6 +1611,8 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       reshapeSlurs(scoreRef.current);
       // Then lift only the slurs that still cut through a note (high runs, Arnold Fantasy); the rest stay as drawn.
       liftCollidingSlurs(scoreRef.current);
+      // Before the words are measured: "D♭ Major" drawn with a borrowed full-width ♭ is wider than it reads.
+      tightenAccidentals(scoreRef.current);
       refineDirectionWords(scoreRef.current);
       scoreRef.current.querySelectorAll<SVGTextElement>('svg text').forEach(text=>{
         if(!/^expressif et souple Solo$/i.test(text.textContent?.trim()??''))return;
@@ -1631,11 +1651,21 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     // The paper is stretched to the window, so its own height says nothing: measure where the music ends.
     const paperBottom=parseFloat(getComputedStyle(paper).paddingBottom)||0;
     const fits=(zoom:number)=>{osmd.zoom=zoom;renderScore(osmd);return root.offsetTop+root.offsetHeight+paperBottom<=room};
-    const perUnit=notationScale(Math.min(900,scroller.clientWidth),scroller.clientHeight,1),smallest=.5;
-    if(!fits(smallest))return null;
-    let low=smallest,high=3;
-    for(let step=0;step<7;step++){const middle=(low+high)/2;if(fits(middle))low=middle;else high=middle}
-    return {preference:Math.max(.6,Math.min(2,Math.round(low/perUnit*20)/20)),capped:low/perUnit>2};
+    // Nov 23 (her note: Fit page came out a little different depending on the size you started from). Two causes,
+    // both removed: (1) with always-shown scrollbars, a big start has a vertical scrollbar and a small one does not,
+    // so every trial was laid out at a different width; the scrollbar is hidden for the search and the trial width
+    // pinned to the scrollbar-free one. (2) The answer was rounded to the nearest 0.05, which could land just above
+    // the largest size that fit; it now rounds down.
+    const keepOverflow=scroller.style.overflowY;scroller.style.overflowY="hidden";
+    try{
+      const layoutWidth=Math.min(pageWidthRef.current==="900"?900:Infinity,scroller.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight));
+      paper.style.setProperty("--score-layout-width",`${layoutWidth}px`);
+      const perUnit=notationScale(Math.min(900,scroller.clientWidth),scroller.clientHeight,1),smallest=.5;
+      if(!fits(smallest))return null;
+      let low=smallest,high=3;
+      for(let step=0;step<7;step++){const middle=(low+high)/2;if(fits(middle))low=middle;else high=middle}
+      return {preference:Math.max(.6,Math.min(2,Math.floor(low/perUnit*20+1e-6)/20)),capped:low/perUnit>2};
+    }finally{scroller.style.overflowY=keepOverflow}
   }
   /** Phone: a short piece opens as large as it can while the whole of it is still on screen. Only ever enlarges, and is not saved. */
   function autoFitPhone(){
@@ -1669,7 +1699,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     setSpreadShown(spread);
     const paged=spread;
     root.classList.toggle("score-spread",spread);
-    osmd.setOptions({pageFormat:paged?"A4 P":"Endless",drawTitle:!config.subtitle,drawComposer:!config.subtitle,newSystemFromXML:lineBreak?.value??false});
+    osmd.setOptions({pageFormat:paged?"A4 P":"Endless",drawTitle:!config.subtitle,drawComposer:!config.subtitle,newSystemFromXML:(lineBreak?.value??false)||unmetered});/* Exercise books only write a break where it belongs (a long tone's turnaround, a register heading; scale and key books only with Line breaks on), so theirs are always kept. Repertoire's breaks are MuseScore's layout: only with Line breaks on (Nov 25). */
     scroller.classList.toggle("spread-viewport",spread);
     const margins=originalPageMargins.current;
     if(margins){osmd.EngravingRules.PageLeftMargin=paged?8:margins.left;osmd.EngravingRules.PageRightMargin=paged?8:margins.right;osmd.EngravingRules.PageTopMargin=paged?8:margins.top;osmd.EngravingRules.PageTopMarginNarrow=paged?8:margins.narrow;osmd.EngravingRules.PageBottomMargin=paged?8:margins.bottom;}
@@ -1850,7 +1880,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
 
   useEffect(()=>{let mounted=true;let backgroundTimer=0;const reminders=accidentals;
   // Same piece, different setting: keep the reading position, which means drawing it in one go (an incremental draw would not have reached the place yet).
-  const resume=osmdRef.current&&lastLoadedAsset.current===asset;lastLoadedAsset.current=asset;if(resume)rememberPosition(); async function load(){ try { if(unmetered&&!asset.includes("<note>")){scoreRef.current?.replaceChildren();osmdRef.current=null;setLoading(false);return;} setLoading(true); const {OpenSheetMusicDisplay,VexFlowConverter,AccidentalCalculator,MusicSheetCalculator}=await import("opensheetmusicdisplay");installGhostNoteFix(VexFlowConverter);installReminderAccidentalFix(AccidentalCalculator,MusicSheetCalculator);setReminderAccidentals(reminders);remindersOn.current=reminders; if(!mounted||!scoreRef.current)return; scoreRef.current.replaceChildren(); const osmd=new OpenSheetMusicDisplay(scoreRef.current,{backend:"svg",autoResize:false,drawTitle:!config.subtitle,drawComposer:!config.subtitle,drawingParameters:"compacttight"}); osmd.setOptions({pageFormat:"Endless",drawMeasureNumbers:true,drawPartNames:false,drawMetronomeMarks:true,newSystemFromXML:lineBreak?.value??false}); applySlurRules(osmd); osmd.EngravingRules.RenderRehearsalMarks=!config.hideRehearsalMarks; /* Chord symbols stay in the MusicXML (for a future accompaniment) but are never drawn. OSMD builds them inside load(), so this has to be set first. */ osmd.EngravingRules.RenderChordSymbols=false; if(unmetered)osmd.EngravingRules.MeasureRightMargin=2; /* Each rest bar drawn on its own, never folded into a multi-bar rest: notes are matched to the event list by drawing order, so three rests drawn as one "3" shifted every later note (and bar selection, and playback start) by three. */ osmd.EngravingRules.RenderMultipleRestMeasures=false; osmd.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures=false; osmd.OnXMLRead = original=>{const xml=transposeForReader(original,transposition);guideXml.current=xml;scoreFactsRef.current=readScoreFacts(xml,{openingTempo:config.pulsePerMeasure?undefined:config.defaultTempo});
+  const resume=osmdRef.current&&lastLoadedAsset.current===asset;lastLoadedAsset.current=asset;if(resume)rememberPosition(); async function load(){ try { if(unmetered&&!asset.includes("<note>")){scoreRef.current?.replaceChildren();osmdRef.current=null;setLoading(false);return;} setLoading(true); const {OpenSheetMusicDisplay,VexFlowConverter,AccidentalCalculator,MusicSheetCalculator,MusicSystemBuilder}=await import("opensheetmusicdisplay");installGhostNoteFix(VexFlowConverter);installCourtesyKeyFix(MusicSystemBuilder);setCourtesyKeys(!config.noCourtesyKeys);installReminderAccidentalFix(AccidentalCalculator,MusicSheetCalculator);setReminderAccidentals(reminders);remindersOn.current=reminders; if(!mounted||!scoreRef.current)return; scoreRef.current.replaceChildren(); const osmd=new OpenSheetMusicDisplay(scoreRef.current,{backend:"svg",autoResize:false,drawTitle:!config.subtitle,drawComposer:!config.subtitle,drawingParameters:"compacttight"}); osmd.setOptions({pageFormat:"Endless",drawMeasureNumbers:true,drawPartNames:false,drawMetronomeMarks:true,newSystemFromXML:(lineBreak?.value??false)||unmetered}); applySlurRules(osmd); osmd.EngravingRules.RenderRehearsalMarks=!config.hideRehearsalMarks; /* Chord symbols stay in the MusicXML (for a future accompaniment) but are never drawn. OSMD builds them inside load(), so this has to be set first. */ osmd.EngravingRules.RenderChordSymbols=false; if(unmetered)osmd.EngravingRules.MeasureRightMargin=2; /* Each rest bar drawn on its own, never folded into a multi-bar rest: notes are matched to the event list by drawing order, so three rests drawn as one "3" shifted every later note (and bar selection, and playback start) by three. */ osmd.EngravingRules.StretchLastSystemLine=!!config.stretchLastLine; osmd.EngravingRules.RenderMultipleRestMeasures=false; osmd.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures=false; osmd.OnXMLRead = original=>{const xml=transposeForReader(original,transposition);guideXml.current=xml;scoreFactsRef.current=readScoreFacts(xml,{openingTempo:config.pulsePerMeasure?undefined:config.defaultTempo});
         // The page's own opening mark wins over the catalog's suggestion (69,
         // not the uploader's rounded 70), counted in the mark's beat.
         // Only on the piece's first draw: redrawing the same piece (accidentals, layout) must not reset the tempo you set.
@@ -1905,6 +1935,12 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       // Long scores can show their first two systems while OSMD draws the
       // rest in later browser tasks. Spread mode needs complete page layout.
       const incremental=longScore&&!(resume&&readerAnchor.current)&&!(pageWidthRef.current==="spread"&&(initialWidth??0)>=1000);
+      // Nov 23 ("a glitch of a smaller page scale to a big"): on a phone a short score is engraved once at the
+      // reader's size, then autoFitPhone() below grows it to fill the screen. Both were visible, so the music
+      // jumped. The first pass is now kept hidden until the fitted one is in place.
+      const hideFirstPass=!incremental&&!resume&&window.matchMedia("(max-width:760px)").matches;
+      if(hideFirstPass&&scoreRef.current)scoreRef.current.style.visibility="hidden";
+      const revealScore=()=>{if(scoreRef.current)scoreRef.current.style.visibility=""};
       if(incremental){osmd.renderNext({systems:2});finishRenderedScore()}else renderScore(osmd);
       // Ties may only exist once the first engrave has run; patch then and redraw once.
       const tiesPatched=patchTieShape(osmd),tupletsPatched=patchTupletPlacement(osmd),stemsPatched=patchStemLengths(osmd);
@@ -1943,7 +1979,8 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
           let systemMeasures=boxes.length?1:0;
           for(let index=1;index<boxes.length&&boxes[index].left>boxes[0].left+4;index++)systemMeasures++;
           const noteCapacity=nodes.slice(0,systemMeasures).reduce((sum,node)=>sum+node.querySelectorAll(".vf-stavenote").length,0);
-          const balanced=noteCapacity>=8?balanceSystemBreaks(asset,noteCapacity):asset;
+          // 4, not 8: Held notes has one note a bar, so a line holds 4 or 5 (Nov 25: its register breaks left a 2-bar line).
+          const balanced=noteCapacity>=4?balanceSystemBreaks(asset,noteCapacity):asset;
           if(balanced!==asset){
             await osmd.load(balanced,title);
             if(!mounted||!scoreRef.current)return;
@@ -1955,19 +1992,33 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
           }
         }
         setLoading(false);
-        if(!resume&&!incremental)window.requestAnimationFrame(()=>{if(mounted&&osmdRef.current===osmd)autoFitPhone()});
+        if(!resume&&!incremental)window.requestAnimationFrame(()=>{try{if(mounted&&osmdRef.current===osmd)autoFitPhone()}finally{revealScore()}});
+        else revealScore();
         if(incremental&&osmd.IncrementalRenderingActive){
+          let lastFinish=performance.now();
           const drawMore=()=>{
             if(!mounted||osmdRef.current!==osmd||!osmd.IncrementalRenderingActive||osmd.IncrementalRenderingComplete)return;
-            try{osmd.renderNext({systems:2});finishRenderedScore();resync(labelledEvents.current);}
-            catch(error){setError(error instanceof Error?error.message:t.scoreViewer.engravingFailed);return}
-            if(!osmd.IncrementalRenderingComplete)backgroundTimer=window.setTimeout(drawMore,0);
+            // You did something (tap, key, wheel, Back): let it finish first. A route change is a React transition
+            // that yields every few ms, and each yield used to let another chunk in, so Back took 2 to 3 s.
+            if(performance.now()-lastInputAt<800){backgroundTimer=window.setTimeout(drawMore,200);return}
+            // Nov 23 (Taffanel froze Back while drawing): the finishing passes (slurs, words, metronome marks)
+            // walk the whole score drawn so far, so running them after every two systems grew to ~0.4 s a chunk
+            // and the page never had a free moment. Now they run every 2 s and once at the end; the systems drawn
+            // in between are below the fold.
+            try{osmd.renderNext({systems:2});
+              // Notes, overlays and the page's own pills (Scale Studio) all re-measure the whole score, so they
+              // follow the same 2 s beat; only the page count stays current every chunk.
+              if(osmd.IncrementalRenderingComplete||performance.now()-lastFinish>2000){finishRenderedScore();lastFinish=performance.now();resync(labelledEvents.current)}
+              else computePages();}
+            catch(error){setError(!zh&&error instanceof Error?error.message:t.scoreViewer.engravingFailed);return}
+            // A short breath between chunks, so a tap (Back, Listen) is handled at once rather than queued behind drawing.
+            if(!osmd.IncrementalRenderingComplete)backgroundTimer=window.setTimeout(drawMore,30);
           };
           requestAnimationFrame(()=>{backgroundTimer=window.setTimeout(drawMore,0)});
         }
       },0);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- reloads only when the music itself changes (asset, accidentals, transposition); the rest is fixed per piece, read through refs, or kept current by the effects below.
-      } catch(e){setError(e instanceof Error?e.message:t.scoreViewer.engravingFailed);setLoading(false);} } load(); return()=>{mounted=false;window.clearTimeout(backgroundTimer)};},[asset,accidentals,transposition.semitones,transposition.octave]);
+      } catch(e){setError(!zh&&e instanceof Error?e.message:t.scoreViewer.engravingFailed);setLoading(false);} } load(); return()=>{mounted=false;window.clearTimeout(backgroundTimer)};},[asset,accidentals,transposition.semitones,transposition.octave]);
   useEffect(()=>{const root=scoreRef.current;if(!root)return;root.dataset.noteDisplay=noteDisplay;root.classList.toggle("show-accidentals",accidentals);root.dataset.rhythm=activeRhythmMode;root.dataset.tonguing=tonguing?"on":"off";
     const next={names:noteDisplay==="names",solfege:noteDisplay==="solfege",accidentals,tonguing,sticks:activeRhythmMode!=="off",eighths:activeRhythmMode==="eighths"};
     const previous=overlayVisibilityRef.current;
@@ -2646,7 +2697,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   async function togglePlayback(withAccompaniment=false){
     if(!playing)playbackAccompaniment.current=withAccompaniment?accompanimentMode:"off";
     if(!playing&&playbackAccompaniment.current!=='off'){
-      setPianoLoading(true);setPianoError('');try{const context=audio();await context.resume();pianoSamples.current=await loadPiano(context);if(!accompanimentNotes.current.length)throw new Error('Accompaniment is not ready');countInPending.current=true}catch(error){setPianoError(error instanceof Error?error.message:'Could not load piano');return}finally{setPianoLoading(false)}
+      setPianoLoading(true);setPianoError('');try{const context=audio();await context.resume();pianoSamples.current=await loadPiano(context);if(!accompanimentNotes.current.length)throw new Error('Accompaniment is not ready');countInPending.current=true}catch(error){setPianoError(zh?'钢琴伴奏载入失败。':error instanceof Error?error.message:'Could not load piano');return}finally{setPianoLoading(false)}
     }
     smartMode.current=false;
     if(playing){if(playingEvent!==null)playheadRef.current=playingEvent;stopPlayback();return}
@@ -3232,7 +3283,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       pdf.text(BYLINE,PAGE_MM.width/2,19,{align:"center"});
       pdf.save(`${printTitle}.pdf`);
     }catch(e){
-      setError(e instanceof Error?e.message:t.scoreViewer.engravingFailed);
+      setError(!zh&&e instanceof Error?e.message:t.scoreViewer.engravingFailed);
     }finally{
       stage.remove();
       exportingRef.current=false;
@@ -3384,7 +3435,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
         <div className="reader-pages" data-mode="pages">{/* Back to the first page. A long exercise book is a lot of
             arrow presses to get home, and in scroll mode there are no
             arrows at all — this is the only way back to the top. */}
-          <button className="reader-pages__top" aria-label={zh?"回到开头":"Back to top"} data-tip={zh?"回到开头":"Back to top"} disabled={pageIndex<=0&&(scoreScrollRef.current?.scrollTop??0)<8} onClick={backToTop}><PracticeIcon name="top"/></button><button aria-label={t.scoreViewer.previousPage} disabled={pageIndex<=0} onClick={()=>goToPage(pageIndex-1)}><PracticeIcon name="previous"/></button><button aria-label={t.scoreViewer.nextPage} disabled={pageIndex>=pageCount-1} onClick={()=>goToPage(pageIndex+1)}><PracticeIcon name="next"/></button><span aria-live="polite">{spreadPageCount?`${pageIndex*2+1}${pageIndex*2+2<=spreadPageCount?`–${pageIndex*2+2}`:""} / ${spreadPageCount}`:`${pageIndex+1} / ${pageCount}`}</span><button className="tool has-tip" data-tip={focusMode?t.scoreViewer.exitFocusMode:t.scoreViewer.focusModeTip} aria-label={focusMode?t.scoreViewer.exitFocusMode:t.scoreViewer.enterFocusMode} onClick={toggleFocusMode}><PracticeIcon name={focusMode?"exitFullscreen":"fullscreen"}/></button></div>
+          <button className="reader-pages__top" aria-label={zh?"回到开头":"Back to top"} data-tip={zh?"回到开头":"Back to top"} disabled={pageIndex<=0&&(scoreScrollRef.current?.scrollTop??0)<8} onClick={backToTop}><PracticeIcon name="top"/></button><button aria-label={t.scoreViewer.previousPage} disabled={pageIndex<=0} onClick={()=>goToPage(pageIndex-1)}><PracticeIcon name="previous"/></button><button aria-label={t.scoreViewer.nextPage} disabled={pageIndex>=pageCount-1} onClick={()=>goToPage(pageIndex+1)}><PracticeIcon name="next"/></button><span aria-live="polite">{spreadPageCount?`${pageIndex*2+1}${pageIndex*2+2<=spreadPageCount?`-${pageIndex*2+2}`:""} / ${spreadPageCount}`:`${pageIndex+1} / ${pageCount}`}</span><button className="tool has-tip" data-tip={focusMode?t.scoreViewer.exitFocusMode:t.scoreViewer.focusModeTip} aria-label={focusMode?t.scoreViewer.exitFocusMode:t.scoreViewer.enterFocusMode} onClick={toggleFocusMode}><PracticeIcon name={focusMode?"exitFullscreen":"fullscreen"}/></button></div>
 </div>
 </div>
       <div className="reader-rows">{practiceRow}<div className="markup-row" ref={setAnnotationToolbar}/></div>

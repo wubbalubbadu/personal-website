@@ -57,6 +57,24 @@ test('practice sessions from both devices are kept, in time order',()=>{
   assert.deepEqual(merged.map(x=>x.startedAt),['2026-10-03T09:00:00Z','2026-10-02T09:00:00Z','2026-10-01T09:00:00Z']);
 });
 
+test('practice sessions: a deleted session stays deleted, and the newer note wins (Nov 26)',()=>{
+  const s=(id,extra={})=>({id,startedAt:`2026-10-0${id}T09:00:00Z`,durationSeconds:600,reflection:'',...extra});
+  const key='cookie:practice-sessions:v1';
+  // Deleted here (a marker), still on the other device: stays deleted.
+  const here=[s('2'),{id:'1',startedAt:'2026-10-01T09:00:00Z',deleted:true,editedAt:500}];
+  const merged=JSON.parse(merge(JSON.stringify(here),JSON.stringify([s('2'),s('1')]),key));
+  assert.ok(merged.find(x=>x.id==='1').deleted);
+  // A note written here survives a copy without it; the other way round, the newer note wins.
+  const noted=JSON.parse(merge(JSON.stringify([s('3',{reflection:'mine',editedAt:900})]),JSON.stringify([s('3')]),key));
+  assert.equal(noted[0].reflection,'mine');
+  const theirs=JSON.parse(merge(JSON.stringify([s('3',{reflection:'old',editedAt:100})]),JSON.stringify([s('3',{reflection:'new',editedAt:200})]),key));
+  assert.equal(theirs[0].reflection,'new');
+  // Undo after a delete is newer than the marker, so the session comes back.
+  const undone=JSON.parse(merge(JSON.stringify(here),JSON.stringify([s('1',{editedAt:800})]),key));
+  assert.equal(undone.find(x=>x.id==='1').deleted,undefined);
+  assert.deepEqual(undone.map(x=>x.id),['2','1']);
+});
+
 test('book progress and a tick list behave as before',()=>{
   assert.deepEqual(JSON.parse(merge('{"kohler":[1,2]}','{"kohler":[2,3]}','cookie:book-progress:v1')).kohler.sort(),[1,2,3]);
   assert.deepEqual(JSON.parse(merge('[true,false,false]','[false,true,false]','cookie:practice-plan')),[false,true,false]);
@@ -174,4 +192,68 @@ test('panel states, reader sizes and a running clock stay on the device; your se
     'cookie:language':'zh','cookie:practice-tempo-marks':'0','cookie:reader-click-subdivision':'2','cookie:reading-aids:v1':'{}','cookie:practice-pending':'[]'});
   const keys=Object.keys(withStore(store,()=>collect(false)).data).sort();
   assert.deepEqual(keys,['cookie:language','cookie:practice-pending','cookie:practice-tempo-marks','cookie:reader-click-subdivision','cookie:reading-aids:v1']);
+});
+
+test('recipe book notes: per recipe, the later edit wins and notes only on one device are kept',()=>{
+  const here=JSON.stringify({soft:{text:'old',at:1},low:{text:'laptop only',at:5}});
+  const arriving=JSON.stringify({soft:{text:'new',at:9},inbox:{text:'ipad only',at:3}});
+  assert.deepEqual(JSON.parse(merge(here,arriving,'cookie:recipe-notes:v1')),{soft:{text:'new',at:9},low:{text:'laptop only',at:5},inbox:{text:'ipad only',at:3}});
+  assert.equal(JSON.parse(merge(arriving,here,'cookie:recipe-notes:v1')).soft.text,'new');
+});
+
+test('sorting notes: the caret line, or every line a selection touches, moves out whole',async()=>{
+  const {tsModule}=await import('./helpers/ts-module.mjs');
+  const {takeLines,appendLines}=await import(tsModule('app/flute-studio/lib/noteLines.ts'));
+  const text='one\ntwo\nthree';
+  assert.deepEqual(takeLines(text,5,5),{taken:'two',rest:'one\nthree'});          // caret inside "two"
+  assert.deepEqual(takeLines(text,0,0),{taken:'one',rest:'two\nthree'});          // caret at the very start
+  assert.deepEqual(takeLines(text,2,6),{taken:'one\ntwo',rest:'three'});          // selection across two lines
+  assert.deepEqual(takeLines(text,4,8),{taken:'two',rest:'one\nthree'});          // selection ending right after the newline
+  assert.deepEqual(takeLines(text,13,13),{taken:'three',rest:'one\ntwo'});        // caret at the end
+  assert.deepEqual(takeLines('\nsolo',0,0),{taken:'',rest:'solo'});
+  assert.equal(appendLines('',"a"),'a');
+  assert.equal(appendLines('x\n\n','a'),'x\na');
+});
+
+test('an import that runs out of room changes nothing and says so (Nov 26)',()=>{
+  const store=makeStore({'cookie:a':'"old a"','cookie:b':'"old b"'});
+  let writes=0;const setItem=store.setItem;
+  // The second write fails, as a full device would.
+  store.setItem=(k,v)=>{if(++writes===2)throw new Error('QuotaExceededError');setItem(k,v)};
+  const snapshot={at:'2026-11-26T00:00:00Z',data:{'cookie:a':'"new a"','cookie:b':'"new b"','cookie:c':'"new c"'}};
+  assert.throws(()=>withStore(store,()=>apply(snapshot)));
+  store.setItem=setItem;
+  assert.deepEqual(store.dump(),{'cookie:a':'"old a"','cookie:b':'"old b"'});
+});
+
+test('an emptied recipe note stays empty when an older copy of the note arrives (Nov 26)',()=>{
+  const here=JSON.stringify({soft:{text:'',at:9}});
+  const arriving=JSON.stringify({soft:{text:'air first',at:4}});
+  assert.equal(JSON.parse(merge(here,arriving,'cookie:recipe-notes:v1')).soft.text,'');
+  assert.equal(JSON.parse(merge(arriving,here,'cookie:recipe-notes:v1')).soft.text,'');
+});
+
+test('a removed tricky bit stays removed, unless that range was saved again later (Nov 26)',()=>{
+  const key='cookie:tricky-bits:v1',bit={id:'p:1-4',pieceId:'p',from:1,to:4,label:'1–4',addedAt:5,tempos:[60]};
+  const removed={id:'p:1-4',deleted:true,removedAt:9};
+  for(const [a,b] of [[[removed],[bit]],[[bit],[removed]]])assert.deepEqual(JSON.parse(merge(JSON.stringify(a),JSON.stringify(b),key)),[removed]);
+  const again={...bit,addedAt:12,tempos:[66]};
+  assert.deepEqual(JSON.parse(merge(JSON.stringify([removed]),JSON.stringify([again]),key)),[again]);
+});
+
+test('a deleted saved exercise stays deleted when an older copy arrives (Nov 26)',()=>{
+  const key='cookie:saved-exercises:v1',set={id:'set-a',kind:'scales',name:'Monday',savedAt:'2026-11-01T00:00:00Z',config:{}};
+  const gone={id:'set-a',deleted:true,savedAt:'2026-11-20T00:00:00Z'};
+  assert.deepEqual(JSON.parse(merge(JSON.stringify([gone]),JSON.stringify([set]),key)),[gone]);
+  assert.deepEqual(JSON.parse(merge(JSON.stringify([set]),JSON.stringify([gone]),key)),[gone]);
+});
+
+test('a tricky bit taken off Done, or its goal cleared, stays that way when an older copy arrives (Nov 26)',()=>{
+  const key='cookie:tricky-bits:v1';
+  const here=JSON.stringify([{id:'p:1-2',pieceId:'p',addedAt:1,tempos:[60],editedAt:20}]);
+  const arriving=JSON.stringify([{id:'p:1-2',pieceId:'p',addedAt:1,tempos:[66],done:10,goal:120,editedAt:10}]);
+  for(const [a,b] of [[here,arriving],[arriving,here]]){
+    const [bit]=JSON.parse(merge(a,b,key));
+    assert.equal(bit.done,undefined);assert.equal(bit.goal,undefined);assert.deepEqual(bit.tempos,[60,66]);
+  }
 });

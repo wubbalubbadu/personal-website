@@ -1,2 +1,11 @@
 /* Position in the score overlay, independently of the page hosting the reader. */
 .score-tempo-mark { position:absolute; transform:translateY(-100%); pointer-events:auto; display:inline-flex; align-items:center; gap:4px; }
+
+/* Phone: numbers only until tapped (ScoreTempoMarks, COMPACT). Closed, a tap anywhere on the pair opens it, so the
+   number fields don't take the tap; open, the pair floats over its neighbour with its − + and trend back. */
+@media (max-width: 520px){
+  .score-tempo-mark:not(.is-open) :is(.tempo-pill__step,.rep-pill__step,.tempo-pill__trend,.rep-total){display:none}
+  .score-tempo-mark:not(.is-open) :is(.tempo-pill,.rep-pill){padding-right:7px}
+  .score-tempo-mark:not(.is-open) input{pointer-events:none}
+  .score-tempo-mark.is-open{z-index:4}
+}

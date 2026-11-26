@@ -3,6 +3,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {STATUSES,STATUS_LABELS,STATUS_TONES,setStatus,useStatuses} from "../lib/musicStatus";
+import {returnFocus} from "../lib/focusTrap";
 
 /**
  * How the studio keeps things (there is no star): put a piece, a book or an
@@ -22,7 +23,9 @@ export function StatusButton({id,zh,compact=false,ensureId}:{id:string;zh:boolea
   const status=useStatuses()[id];
   const [open,setOpen]=useState(false);
   const wrap=useRef<HTMLSpanElement>(null);
-  const menu=useRef<HTMLSpanElement>(null);
+  const menu=useRef<HTMLSpanElement>(null),trigger=useRef<HTMLButtonElement>(null);
+  // Closing from inside the menu (a choice, Escape) gives focus back to the button, so the keyboard isn't left on the page's start (Nov 26).
+  const closeMenu=()=>{setOpen(false);returnFocus(trigger.current)};
   const [position,setPosition]=useState({left:0,top:0,placed:false});
   useLayoutEffect(()=>{
     if(!open)return;
@@ -41,7 +44,7 @@ export function StatusButton({id,zh,compact=false,ensureId}:{id:string;zh:boolea
   useEffect(()=>{
     if(!open)return;
     const away=(event:PointerEvent)=>{if(!wrap.current?.contains(event.target as Node)&&!menu.current?.contains(event.target as Node))setOpen(false)};
-    const key=(event:KeyboardEvent)=>{if(event.key==="Escape")setOpen(false)};
+    const key=(event:KeyboardEvent)=>{if(event.key==="Escape"){setOpen(false);returnFocus(trigger.current)}};
     window.addEventListener("pointerdown",away);window.addEventListener("keydown",key);
     return()=>{window.removeEventListener("pointerdown",away);window.removeEventListener("keydown",key)};
   },[open]);
@@ -50,7 +53,7 @@ export function StatusButton({id,zh,compact=false,ensureId}:{id:string;zh:boolea
   const own=(event:React.MouseEvent)=>{event.preventDefault();event.stopPropagation()};
   const choose=(value:typeof STATUSES[number])=>{const target=ensureId?ensureId():id;if(target)setStatus(target,value)};
   return <span className={`status-button${compact?" status-button--compact":""}`} ref={wrap}>
-    <button type="button" className="status-button__trigger" data-status={status??undefined} aria-haspopup="menu" aria-expanded={open}
+    <button ref={trigger} type="button" className="status-button__trigger" data-status={status??undefined} aria-haspopup="menu" aria-expanded={open}
       aria-label={status?`${label}. ${zh?"更改列表":"Change list"}`:zh?"加入想学列表":"Add to Want to learn"}
       onClick={event=>{own(event);if(!status)choose("want");setOpen(value=>!value)}}>
       {status?<i className="status-dot" data-tone={STATUS_TONES[status]} aria-hidden="true"/>:<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>}
@@ -58,10 +61,10 @@ export function StatusButton({id,zh,compact=false,ensureId}:{id:string;zh:boolea
     </button>
     {open&&createPortal(<span ref={menu} className="status-button__menu" role="menu" style={{left:position.left,top:position.top,visibility:position.placed?"visible":"hidden"}}>
       {STATUSES.map(value=><button key={value} type="button" role="menuitemradio" aria-checked={status===value} className={status===value?"is-on":""}
-        onClick={event=>{own(event);choose(value);setOpen(false)}}>
+        onClick={event=>{own(event);choose(value);closeMenu()}}>
         <i className="status-dot" data-tone={STATUS_TONES[value]} aria-hidden="true"/><span>{STATUS_LABELS[value][zh?"zh":"en"]}</span>
       </button>)}
-      {status&&<button type="button" role="menuitem" className="status-button__remove" onClick={event=>{own(event);setStatus(id,null);setOpen(false)}}>{zh?"从列表中移除":"Remove from lists"}</button>}
+      {status&&<button type="button" role="menuitem" className="status-button__remove" onClick={event=>{own(event);setStatus(id,null);closeMenu()}}>{zh?"从列表中移除":"Remove from lists"}</button>}
     </span>,document.body)}
   </span>;
 }

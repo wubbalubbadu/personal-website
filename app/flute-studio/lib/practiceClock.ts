@@ -1,6 +1,7 @@
 "use client";
 import {useSyncExternalStore} from "react";
-import {readSessions,sessionsKey,type PracticeSession} from "../practice-data";
+import {parseSessions,readSessions,sessionsKey,writeSessions,type PracticeSession} from "../practice-data";
+import {storedReadable} from "./storeGuard";
 export type {PracticeSession};
 
 /**
@@ -14,10 +15,21 @@ export type Clock={running:boolean;/** When the current stretch began (start, re
 
 const KEY="cookie:practice-live",EVENT="cookie:practice-clock",MIN_LOG_SECONDS=10;
 let cached:string|null|undefined,snapshot:Clock|null=null;
+const isTime=(value:unknown):value is number=>typeof value==="number"&&Number.isFinite(value)&&value>=0;
+/** The saved clock, or null when any part is missing or damaged: a text "banked" would join onto the running time and
+ *  the top bar would read "NaN:NaN" (Nov 26). */
+export function parseClock(raw:string|null):Clock|null{
+  let value:unknown;
+  try{value=raw?JSON.parse(raw):null}catch{return null}
+  if(!value||typeof value!=="object")return null;
+  const {running,since,banked,total,target}=value as Record<string,unknown>;
+  if(!isTime(since)||!isTime(banked)||!isTime(total)||!target||typeof target!=="object"||typeof (target as ClockTarget).title!=="string")return null;
+  return {running:running===true,since,banked,total,target:target as ClockTarget};
+}
 function read():Clock|null{
   let raw:string|null=null;
   try{raw=localStorage.getItem(KEY)}catch{/* No saved clock. */}
-  if(raw!==cached){cached=raw;try{const parsed=raw?JSON.parse(raw):null;snapshot=parsed&&typeof parsed.since==="number"&&parsed.target?parsed:null}catch{snapshot=null}}
+  if(raw!==cached){cached=raw;snapshot=parseClock(raw)}
   return snapshot;
 }
 function write(next:Clock|null){
@@ -40,11 +52,13 @@ export const formatClock=(ms:number)=>{const s=Math.floor(ms/1000),h=Math.floor(
  * Discard, so a clock started by mistake never lands in your log. Several can wait (each step of a routine is one).
  */
 const PENDING_KEY="cookie:practice-pending";
+const historyReadable=()=>storedReadable(sessionsKey,"list");
 let pendingRaw:string|null|undefined,pendingSnapshot:PracticeSession[]=[];
 function readPending():PracticeSession[]{
   let raw:string|null=null;
   try{raw=localStorage.getItem(PENDING_KEY)}catch{/* Nothing waiting. */}
-  if(raw!==pendingRaw){pendingRaw=raw;try{const parsed=raw?JSON.parse(raw):[];pendingSnapshot=Array.isArray(parsed)?parsed:[]}catch{pendingSnapshot=[]}}
+  // Same check as the saved log, so a damaged entry never shows as a "NaN s" session waiting for Save.
+  if(raw!==pendingRaw){pendingRaw=raw;pendingSnapshot=parseSessions(raw)}
   return pendingSnapshot;
 }
 function writePending(next:PracticeSession[]){
@@ -54,22 +68,34 @@ function writePending(next:PracticeSession[]){
 const noPending:PracticeSession[]=[];
 /** Finished stretches waiting for Save or Discard, oldest first. */
 export function usePendingSessions(){return useSyncExternalStore(subscribe,readPending,()=>noPending)}
-/** Save a waiting session to your practice log, with your note. */
-export function savePending(id:string,note:string){
+/** Save a waiting session to your practice log, with your note and, if given, a new name. */
+export function savePending(id:string,note:string,title?:string){
   const all=readPending(),session=all.find(item=>item.id===id);if(!session)return;
-  try{localStorage.setItem(sessionsKey,JSON.stringify([{...session,reflection:note.trim()},...readSessions()]))}catch{/* Not saved. */}
+  // Unreadable history: the session keeps waiting rather than wiping every other one (Nov 26).
+  if(!historyReadable())return;
+  // A name typed in the save question replaces the clock's own ("Practice"); left empty, the old name stays.
+  const named=title?.trim()?{title:title.trim()}:{};
+  try{writeSessions([{...session,...named,reflection:note.trim()},...readSessions()])}catch{/* Not saved. */}
   writePending(all.filter(item=>item.id!==id));
   window.dispatchEvent(new Event("cookie:practice-updated"));
 }
 export function discardPending(id:string){writePending(readPending().filter(item=>item.id!==id))}
 /** Take a session back out of the log (deleted from the day it was on). */
 export function deleteSession(id:string){
-  try{localStorage.setItem(sessionsKey,JSON.stringify(readSessions().filter(item=>item.id!==id)))}catch{/* Not changed. */}
+  if(!historyReadable())return;
+  try{const all=readSessions(),gone=all.find(item=>item.id===id);writeSessions(all.filter(item=>item.id!==id),gone?[{id,startedAt:gone.startedAt,deleted:true,editedAt:Date.now()}]:[])}catch{/* Not changed. */}
+  window.dispatchEvent(new Event("cookie:practice-updated"));
+}
+/** Write or change a logged session's note (My Studio's day panel). An empty note removes it. */
+export function setSessionNote(id:string,note:string){
+  if(!historyReadable())return;
+  try{writeSessions(readSessions().map(item=>item.id===id&&item.reflection!==note.trim()?{...item,reflection:note.trim(),editedAt:Date.now()}:item))}catch{/* Not changed. */}
   window.dispatchEvent(new Event("cookie:practice-updated"));
 }
 /** Put a deleted session back (Undo). */
 export function restoreSession(session:PracticeSession){
-  try{localStorage.setItem(sessionsKey,JSON.stringify([session,...readSessions()].sort((a,b)=>b.startedAt.localeCompare(a.startedAt))))}catch{/* Not changed. */}
+  if(!historyReadable())return;
+  try{writeSessions([{...session,editedAt:Date.now()},...readSessions().filter(item=>item.id!==session.id)].sort((a,b)=>b.startedAt.localeCompare(a.startedAt)))}catch{/* Not changed. */}
   window.dispatchEvent(new Event("cookie:practice-updated"));
 }
 

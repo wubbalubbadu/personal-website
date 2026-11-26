@@ -51,7 +51,7 @@ export function summarizeMonths(kind:HistoryKind,stores:HistoryStores):HistoryMo
   const months=new Map<string,HistoryMonth>();
   const at=(month:string)=>months.get(month)??months.set(month,{month,sessions:0,minutes:0,repDays:0,reps:0,tempoDays:0,notes:0,traces:0}).get(month)!;
   if(kind==="practice"){
-    for(const session of stores.sessions??[]){const time=sessionStart(session);if(Number.isNaN(time))continue;const row=at(monthOf(time));row.sessions+=1;row.minutes+=(Number(session.durationSeconds)||0)/60}
+    for(const session of stores.sessions??[]){const time=sessionStart(session);if(Number.isNaN(time)||(session as {deleted?:unknown}).deleted===true)continue;const row=at(monthOf(time));row.sessions+=1;row.minutes+=(Number(session.durationSeconds)||0)/60}
     for(const [day,page] of Object.entries(stores.reps??{})){const month=dayMonth(day),count=repCount(page);if(!month||!count)continue;const row=at(month);row.repDays+=1;row.reps+=count}
     // A day counts once however many things had a tempo on it.
     const tempoDays=new Set<string>();

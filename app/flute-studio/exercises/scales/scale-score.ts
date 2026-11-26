@@ -18,8 +18,8 @@ export type MajorKey=typeof majorKeys[number];
 export const ranges=[
   {id:"one",label:"One octave",zh:"一个八度"},
   {id:"two",label:"Two octaves",zh:"两个八度"},
-  {id:"standard",label:"Low C to high C",zh:"低音 C 至高音 C",notes:"C4–C7"},
-  {id:"full",label:"Low B to high D",zh:"低音 B 至高音 D",notes:"B3–D7"},
+  {id:"standard",label:"Low C to high C",zh:"低音 C 至高音 C",notes:"C4 to C7"},
+  {id:"full",label:"Low B to high D",zh:"低音 B 至高音 D",notes:"B3 to D7"},
   {id:"custom",label:"Custom",zh:"自定义"},
 ] as const;
 
@@ -341,10 +341,17 @@ export function scaleNotes(key:MajorKey,range:ScaleRange,typeId:ScaleTypeId="maj
   const type=typeById(typeId),spelled=keyForType(key,type);
   const card=degreesPerOctave(type);
   let low=0,high=range==="one"?card:card*2;
-  // "One octave"/"Two octaves" bound the span the exercise walks; the
-  // instrument ranges bound what the flute can physically play, so only
-  // those cap how high an interval's upper note may reach.
+  // "One octave"/"Two octaves" bound the span the exercise walks; an
+  // interval's upper note may reach past it, up to the flute's top D. The
+  // instrument ranges cap it at their own top.
   let ceiling=Infinity;
+  if(range==="one"||range==="two"){
+    // Nov 26: the octave ranges still let an interval or a grouped arpeggio reach past the span, but never past
+    // the flute's top D. Sevenths in B major over two octaves used to climb to A7 and octaves to B7.
+    const top=(degree:number)=>Math.max(noteAt(spelled,degree,type).midi,noteAt(spelled,degree,type,true).midi);
+    ceiling=high;
+    while(top(ceiling+1)<=SCALE_HIGHEST_MIDI)ceiling++;
+  }
   if(range==="standard"||range==="full"||range==="custom"){
     // A custom range is the same idea as the two built-in instrument
     // ranges — a pair of real pitches the exercise may not pass — so it

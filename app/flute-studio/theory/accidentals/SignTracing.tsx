@@ -3,6 +3,7 @@ import {useRef,useState,type PointerEvent,type ReactNode} from 'react';
 import {ACCIDENTALS} from '../accidentalGlyphs';
 import EngravedRow,{type Meter,type RowLayout} from '../EngravedRow';
 import {noteY} from '../model';
+import {useLanguage} from '../../i18n/LanguageContext';
 import {judgeSign,guideParts,GLYPH_SCALE,TRACE_TOLERANCE,type Pt} from './signJudge';
 import type {Acc,ReadNote} from './pitch';
 
@@ -30,6 +31,7 @@ type Props={
   attempt?:number;
 };
 export default function SignTracing({notes,bars=[],meter,target,sign,active=-1,faint=[],hidden=[],appear=[],circle,extra,label,onComplete,onTapNote,right,attempt=0}:Props){
+  const zh=useLanguage().lang==='zh';
   const drawing=sign!==null&&target!==null;
   // Ink and the finished state belong to one drawing (this note, this sign, this attempt): a new one starts clean without remounting the staff.
   const drawKey=`${target}:${sign}:${attempt}`;
@@ -82,7 +84,7 @@ export default function SignTracing({notes,bars=[],meter,target,sign,active=-1,f
         {circle!==undefined&&<circle className="measure-circle" cx={noteAt(circle).x} cy={noteAt(circle).y} r="22"/>}
         {strokes.map((stroke,i)=><polyline key={i} points={stroke.map(q=>`${q.x},${q.y}`).join(' ')} className="acc-stroke"/>)}
         {drawing&&<rect className="acc-pointer" x="0" y="40" width="1200" height="260" fill="transparent" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{current.current=null;setStrokes(old=>drawing&&!done?old.slice(0,-1):old)}}/>}
-        {!drawing&&notes.map((_,i)=>!hidden.includes(i)&&<rect key={`note-${i}`} className="acc-hit" x={noteAt(i).x-24} y={noteAt(i).y-26} width="48" height="52" role="button" tabIndex={0} aria-label={`Play note ${i+1}`} onClick={()=>onTapNote?.(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onTapNote?.(i)}}}/>)}
+        {!drawing&&notes.map((_,i)=>!hidden.includes(i)&&<rect key={`note-${i}`} className="acc-hit" x={noteAt(i).x-24} y={noteAt(i).y-26} width="48" height="52" role="button" tabIndex={0} aria-label={zh?`播放第 ${i+1} 个音`:`Play note ${i+1}`} onClick={()=>onTapNote?.(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onTapNote?.(i)}}}/>)}
         {/* Over the pointer layer, so anything here (the question mark) can be touched itself. */}
         {extra?.(layout)}
       </>;

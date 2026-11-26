@@ -19,7 +19,7 @@
 .composer-timeline__row{padding:10px 0 6px}
 .composer-timeline__who{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;max-width:max-content}
 /* The composer's name opens their card: a plain button that reads as a name, no underline. */
-.composer-timeline__name{padding:0;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#292a33;cursor:pointer}
+.composer-timeline__name{padding:0;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#292a33;cursor:default}
 /* Green hover on text removed (Nov 14): links stay ink, no colour change on hover. */
 .composer-timeline__name:focus-visible{outline:2px solid #b8bac2;outline-offset:2px;border-radius:4px}
 .composer-timeline__life{font-size:13px;color:#6b6d76;font-variant-numeric:tabular-nums}

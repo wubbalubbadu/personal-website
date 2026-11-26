@@ -13,7 +13,7 @@ export function SuggestField({id,items,value,onChange,onText,onPick,placeholder,
   /** A match picked from the list. */onPick:(item:SuggestItem)=>void;
   placeholder:string;label:string;submitLabel:string;icon?:ReactNode;
   /** Focus the field as it appears (it was opened by a button the user just pressed). */focusOnOpen?:boolean;
-  /** Left with nothing typed, or Escape: the caller can put its button back. */onLeave?:()=>void;
+  /** Left with nothing typed (`blur`), or Escape (`escape`): the caller can put its button back, and after Escape focus it. */onLeave?:(how:"blur"|"escape")=>void;
 }){
   // The list opens as soon as you click in (everything you could pick), and narrows as you type.
   const [at,setAt]=useState(-1),[open,setOpen]=useState(Boolean(focusOnOpen));
@@ -25,12 +25,14 @@ export function SuggestField({id,items,value,onChange,onText,onPick,placeholder,
   return <div className="suggest-field">
     <form className="routine-add" onSubmit={e=>{e.preventDefault();if(at>=0&&matches[at])pick(matches[at]);else if(value.trim()){onText(value.trim());setAt(-1);setOpen(false)}}}>
       {icon}
-      <input value={value} onChange={e=>{onChange(e.target.value);setAt(-1);setOpen(true)}} onFocus={()=>setOpen(true)} onBlur={()=>{setOpen(false);if(!value.trim())onLeave?.()}} ref={field} placeholder={placeholder} aria-label={label}
+      <input value={value} onChange={e=>{onChange(e.target.value);setAt(-1);setOpen(true)}} onFocus={()=>setOpen(true)} onBlur={()=>{setOpen(false);if(!value.trim())onLeave?.("blur")}} ref={field} placeholder={placeholder} aria-label={label}
         role="combobox" aria-expanded={matches.length>0} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={at>=0?`${id}-${at}`:undefined}
         onKeyDown={e=>{
           if(e.key==="ArrowDown"&&matches.length){e.preventDefault();setAt(i=>Math.min(matches.length-1,i+1))}
           else if(e.key==="ArrowUp"&&matches.length){e.preventDefault();setAt(i=>Math.max(-1,i-1))}
-          else if(e.key==="Escape"){onChange("");setAt(-1);setOpen(false);onLeave?.()}
+          // Escape works like a standard combobox (Nov 26): first it closes the list and keeps what you typed, then it
+          // clears the field and leaves. It used to throw the text away on the first press.
+          else if(e.key==="Escape"){e.preventDefault();setAt(-1);if(matches.length)setOpen(false);else{onChange("");onLeave?.("escape")}}
         }}/>
       {value.trim()&&<button type="submit">{submitLabel}</button>}
     </form>

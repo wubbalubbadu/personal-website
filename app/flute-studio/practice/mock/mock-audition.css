@@ -9,7 +9,7 @@
 .mock-card .deadline-card__head{align-items:center}
 .mock-card__title{margin:0;font-size:16px;font-weight:600;color:#292a33}
 .mock-card__when{font-size:13px;color:#6b6d76;font-variant-numeric:tabular-nums}
-.mock-card__delete{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:none;color:#9a9ca3;cursor:pointer}
+.mock-card__delete{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:none;color:#9a9ca3;cursor:default}
 .mock-card__delete:hover{color:#292a33}
 
 /* The running order: numbered like an audition list. */
@@ -52,8 +52,8 @@ body:has(.mock-stage) .studio-navigation,.studio-route:has(.mock-stage)~.dock-la
 
 /* Playing: the reader's own Record gives way to the run's, shown in the stepper with its time. */
 .mock-run .score-recorder{display:none}
-.mock-stepper .mock-stepper__next{padding:0;border:0;background:none;cursor:pointer}
+.mock-stepper .mock-stepper__next{padding:0;border:0;background:none;cursor:default}
 @media (hover:hover) and (pointer:fine){.mock-stepper .mock-stepper__next:hover{background:#e2e8ef;color:#292a33}}
-.mock-stepper__rec{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:0;border-radius:8px;background:none;color:#a64334;font:inherit;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer}
+.mock-stepper__rec{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:0;border-radius:8px;background:none;color:#a64334;font:inherit;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;cursor:default}
 .mock-stepper__rec i{width:8px;height:8px;border-radius:50%;background:#c23a2d;animation:practicePulse 1s infinite}
 @media(max-width:560px){.mock-setting>span{min-width:0;flex-basis:100%}.mock-stage h1{font-size:28px}}

@@ -4,7 +4,7 @@
 .status-button__trigger{
   display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 9px;
   border:0;border-radius:999px;background:#edf1f5;color:#45464f;
-  font:inherit;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;
+  font:inherit;font-size:12px;font-weight:500;white-space:nowrap;cursor:default;
 }
 /* One size for every status pill (Nov 14): the Library's list chips (28px, 12px type, 11px/9px sides), so the
    reader, book pages and cards no longer carry a big 34px pill. */
@@ -35,7 +35,7 @@
 }
 .status-button__menu button{
   display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;border-radius:10px;
-  background:none;font:inherit;color:#292a33;text-align:left;cursor:pointer;
+  background:none;font:inherit;color:#292a33;text-align:left;cursor:default;
 }
 .status-button__menu button span{flex:1}
 .status-button__menu button b{font-size:13px;font-weight:500}

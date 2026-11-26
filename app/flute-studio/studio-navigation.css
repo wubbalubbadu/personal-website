@@ -85,7 +85,7 @@
   background:transparent!important;color:#5a5c63!important;
   font-size:12px!important;line-height:1!important;
   box-shadow:none!important;
-  cursor:pointer;
+  cursor:default;
   transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .16s ease;
 }
 .studio-navigation__actions .dock-launcher:hover,.topbar-tools-slot .dock-launcher:hover,
@@ -124,7 +124,7 @@
 @media(min-width:1200px){
   .studio-navigation__inner{padding:0 20px 0 12px;gap:10px}
   .studio-navigation__tabs{display:none}
-  .studio-navigation__menu{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#292a33;cursor:pointer;transition:background-color .16s ease}
+  .studio-navigation__menu{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#292a33;cursor:default;transition:background-color .16s ease}
   .studio-navigation__menu:hover{background:#edf1f5}
   .studio-navigation__menu:focus-visible{outline:3px solid rgba(103,137,86,.35);outline-offset:0}
   .studio-navigation__menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -153,7 +153,7 @@
   .studio-rail:not([data-open]) .studio-rail__children{display:none}
   html[data-rail="open"] .studio-rail .studio-rail__children{display:grid}
   /* Tools sit apart from the places, since they open over the page. */
-  button.studio-rail__item,.studio-rail__children button{border:0;background:transparent;font-family:inherit;cursor:pointer;width:100%;text-align:left}
+  button.studio-rail__item,.studio-rail__children button{border:0;background:transparent;font-family:inherit;cursor:default;width:100%;text-align:left}
   .studio-rail__children button{display:flex;align-items:center;min-height:40px;padding:0 12px 0 53px;border-radius:10px;color:#5f6169;font-size:14px;font-weight:500}
   .studio-rail__children button:hover{background:#f4f6f9;color:#292a33}
   /* Long names (a saved set like "Major & natural minor thirds") wrap to

@@ -5,6 +5,7 @@ import {useEffect,useState} from "react";
 import {useLanguage} from "../i18n/LanguageContext";
 import "../music/books/book.css";
 import "./roadmap.css";
+import {storedReadable} from "../lib/storeGuard";
 
 const STORAGE_KEY="cookie:roadmap-learned";
 
@@ -15,14 +16,18 @@ export default function TechniqueRoadmapPage(){
 
   useEffect(()=>{
     // Restore the browser checklist after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(Array.isArray(saved))setLearned(saved);}catch{/* Keep the in-memory checklist if storage is unavailable. */}
+    const load=(text:string|null)=>{try{const saved:unknown=JSON.parse(text||"[]");if(Array.isArray(saved))setLearned(saved.filter((id):id is string=>typeof id==="string"));}catch{/* Keep the in-memory checklist. */}};
+    try{load(localStorage.getItem(STORAGE_KEY))}catch{/* Keep the in-memory checklist if storage is unavailable. */}
+    // Ticked in another tab (Nov 26): take that list, so a tick here never saves an older one over it.
+    const onStorage=(event:StorageEvent)=>{if(event.key===STORAGE_KEY)load(event.newValue)};
+    window.addEventListener("storage",onStorage);
+    return()=>window.removeEventListener("storage",onStorage);
   },[]);
 
   function toggle(id:string){
     setLearned(prev=>{
       const next=prev.includes(id)?prev.filter(x=>x!==id):[...prev,id];
-      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));}catch{/* Keep the in-memory checklist if storage is unavailable. */}
+      if(storedReadable(STORAGE_KEY,"list"))try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));}catch{/* Keep the in-memory checklist if storage is unavailable. */}
       return next;
     });
   }

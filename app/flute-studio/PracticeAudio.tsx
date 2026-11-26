@@ -2,6 +2,7 @@
 import {createContext,useContext,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 
 import {SCORE_TEMPO_KEY,readTempoRatios,clampTempo} from "./lib/scoreTempo";
+import {storedReadable} from "./lib/storeGuard";
 import {MIC_CLOSED,preferPlayback} from "./lib/audioSession";
 import {hasTouchScreen} from "./lib/pencilMode";
 import {droneSamplesIfReady,droneVoice,loadDroneSamples} from "./components/sampledDrone";
@@ -36,6 +37,8 @@ const semitones:Record<string,number>={C:0,"C♯":1,"D♭":1,D:2,"D♯":3,"E♭"
  * studio's choice in the tools panel (components/clickSounds.ts). `count` is the beat's number in the bar, for the
  * counting voice.
  */
+/** Seconds between the audio clock and what reaches the ear (output + base latency). */
+export const heardLag=(audio:BaseAudioContext)=>{const a=audio as AudioContext;return Math.max(0,Math.min(.5,(a.outputLatency||0)+(a.baseLatency||0)))};
 export function bookClick(audio:BaseAudioContext,time:number,strong:boolean,count=0,beatSeconds?:number){
   return bookSound(audio,time,strong?"accent":"normal",count,beatSeconds);
 }
@@ -61,20 +64,23 @@ function useAudioEngine(){
   // The tools panel's metronome options (lib/metronomeSetup.ts), used only while the panel started the click (toolMode).
   // Read once on the client (the panel that shows it never renders on the server).
   const [setup,setSetupState]=useState<MetronomeSetup>(()=>{if(typeof window==="undefined")return DEFAULT_SETUP;try{return readSetup(localStorage.getItem(SETUP_KEY))}catch{return DEFAULT_SETUP}}),[toolMode,setToolMode]=useState(false);
+  // Nov 23: a score only takes the click over while it lays real beats. A held grid (playback stopped, e.g. on
+  // opening a close-up of a few bars) used to silence the panel's own free-running click too.
+  const following=!!grid&&!grid.hold;
   const setupRef=useRef(setup),beatsRef=useRef(beats),accentRef=useRef(accent),toolRetime=useRef<(()=>void)|null>(null),resetup=useRef<(()=>void)|null>(null);
   const toolBars=useRef<{start:number;bar:Bar}[]>([]);
-  const bpmRef=useRef(60),retime=useRef<(()=>void)|null>(null),context=useRef<AudioContext|null>(null),voices=useRef(new Map<string,Voice>()),tempoRatios=useRef<Record<string,number>|null>(null),printedTempo=useRef(60),score=useRef<string|null>(null);
+  const bpmRef=useRef(60),retime=useRef<(()=>void)|null>(null),context=useRef<AudioContext|null>(null),voices=useRef(new Map<string,Voice>()),printedTempo=useRef(60),score=useRef<string|null>(null);
   const getAudio=()=>{preferPlayback();let audio=context.current;if(!audio||audio.state==='closed'){audio=context.current=new AudioContext();droneSamplesIfReady(audio)/* fetch the drone samples early */}void audio.resume();void prepareClickSounds(audio).then(loaded=>{if(loaded&&context.current===audio){resetup.current?.();retime.current?.()}});return audio};
+  // Read fresh each time (Nov 26): a copy kept from the first read would write back over tempos another tab saved since.
   function ratios(){
-    if(tempoRatios.current===null){try{tempoRatios.current=readTempoRatios(localStorage.getItem(SCORE_TEMPO_KEY))}catch{tempoRatios.current={}}}
-    return tempoRatios.current;
+    try{return readTempoRatios(localStorage.getItem(SCORE_TEMPO_KEY))}catch{return {}}
   }
   function setBpm(value:number){
     if(!Number.isFinite(value))return;
     const next=clampTempo(value);
     if(score.current){
       const saved=ratios();saved[score.current]=next/printedTempo.current;
-      try{localStorage.setItem(SCORE_TEMPO_KEY,JSON.stringify(saved))}catch{/* Keep this visit's preference when storage is unavailable. */}
+      if(storedReadable(SCORE_TEMPO_KEY,"map"))try{localStorage.setItem(SCORE_TEMPO_KEY,JSON.stringify(saved))}catch{/* Keep this visit's preference when storage is unavailable. */}
     }
     setBpmState(next);
   }
@@ -93,6 +99,17 @@ function useAudioEngine(){
     printedTempo.current=tempo;
     const saved=remember?ratios():{};setBpmState(clampTempo(tempo*(saved[id]??1)));
   }
+  // The same piece's tempo changed in another tab (Nov 26): show it here too, worked out the way opening the score does.
+  // Pages that keep their own tempos (remember=false) have no score id, so they are left alone.
+  useEffect(()=>{
+    const onStorage=(event:StorageEvent)=>{
+      if(event.key!==SCORE_TEMPO_KEY||!score.current)return;
+      const ratio=readTempoRatios(event.newValue)[score.current];
+      if(ratio)setBpmState(clampTempo(printedTempo.current*ratio));
+    };
+    window.addEventListener("storage",onStorage);
+    return()=>window.removeEventListener("storage",onStorage);
+  },[]);
   function toggleMetro(){getAudio();setToolMode(false);setMetro(value=>!value)}
   /** The tools panel's play button: the same metronome, played with the panel's options. */
   function toggleToolMetro(){getAudio();setToolMode(true);setMetro(value=>!value)}
@@ -104,15 +121,16 @@ function useAudioEngine(){
   }
   /** Which click of the bar is sounding now (silent ones included), for the panel's beat dots. */
   function toolBeat():number|null{
-    const audio=context.current;if(!audio||!metro||!toolMode||grid)return null;
-    const now=audio.currentTime,entry=toolBars.current.findLast(b=>b.start<=now);
+    const audio=context.current;if(!audio||!metro||!toolMode||following)return null;
+    // What you hear lags the audio clock by the output latency (large on Bluetooth), so the dots follow the sound.
+    const now=audio.currentTime-heardLag(audio),entry=toolBars.current.findLast(b=>b.start<=now);
     if(!entry||now>=entry.start+entry.bar.length)return null;
     let click=0;entry.bar.clickAt.forEach((t,i)=>{if(entry.start+t<=now)click=i});return click;
   }
   /** Pulse training: the round the bar sounding now belongs to, and whether this bar is a silent one. */
   function toolPulse():(PulseState&{silent:boolean})|null{
-    const audio=context.current;if(!audio||!metro||!toolMode||grid)return null;
-    const now=audio.currentTime,entry=toolBars.current.findLast(b=>b.start<=now);
+    const audio=context.current;if(!audio||!metro||!toolMode||following)return null;
+    const now=audio.currentTime-heardLag(audio),entry=toolBars.current.findLast(b=>b.start<=now);
     return entry&&now<entry.start+entry.bar.length?entry.bar.pulse??null:null;
   }
   function stopMetro(){setMetro(false)}
@@ -223,7 +241,7 @@ function useAudioEngine(){
   },[metro,accent,beats,grid,subdivision,audioEpoch,toolMode]);
   /** The tools panel has its own bar scheduler. Edits cancel and rebuild pending sounds immediately. */
   useEffect(()=>{
-    if(!metro||!toolMode||grid)return;
+    if(!metro||!toolMode||following)return;
     const audio=getAudio();
     const scheduler=createToolMetronomeScheduler(audio,
       ()=>({setup:setupRef.current,beats:beatsRef.current,accent:accentRef.current,bpm:bpmRef.current}),
@@ -237,7 +255,7 @@ function useAudioEngine(){
       resetup.current=null;toolRetime.current=null;toolBars.current=[];scheduler.dispose();
     };
   // Refs let edits rebuild future sounds without restarting the effect.
-  },[metro,toolMode,grid,audioEpoch]);
+  },[metro,toolMode,following,audioEpoch]);
   useEffect(()=>{retime.current?.();toolRetime.current?.()},[bpm]);
   useEffect(()=>{resetup.current?.()},[setup,beats,accent]);
   useEffect(()=>{
@@ -314,7 +332,7 @@ function useAudioEngine(){
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
   useEffect(()=>()=>{voices.current.forEach(voice=>stopVoice(voice));void context.current?.close();context.current=null;voices.current.clear()},[]);
-  return {bpm,setBpm,setPlaybackBpm,metro,toggleMetro,stopMetro,accent,setAccent,beats,setBeats,drones,toggleDrone,stopAllDrones,initializeScore,getAudio,alignMetronome:setGrid,subdivision,setSubdivision,metroHeld:metro&&!!grid?.hold,setup,setSetup,toggleToolMetro,toolMode:metro&&toolMode&&!grid,toolBeat,toolPulse};
+  return {bpm,setBpm,setPlaybackBpm,metro,toggleMetro,stopMetro,accent,setAccent,beats,setBeats,drones,toggleDrone,stopAllDrones,initializeScore,getAudio,alignMetronome:setGrid,subdivision,setSubdivision,metroHeld:metro&&!!grid?.hold,setup,setSetup,toggleToolMetro,toolMode:metro&&toolMode&&!following,toolBeat,toolPulse};
 }
 const Context=createContext<ReturnType<typeof useAudioEngine>|null>(null);
 export function PracticeAudioProvider({children}:{children:ReactNode}){const value=useAudioEngine();return <Context.Provider value={value}>{children}</Context.Provider>}

@@ -14,7 +14,8 @@ html body .item-card.item-card:not([data-tone]):is(:has(>a:hover),:has(>a:focus-
 html body .item-card.item-card[data-tone="lilac"]{background:#f2eef8}
 html body .item-card.item-card[data-tone="pink"]{background:#faf0f6}
 html body .item-card.item-card[data-tone="sage"]{background:#eef4ec}
-html body .item-card.item-card[data-tone="blue"]{background:#edf1f7}
+/* Nov 23: a clearer sky blue; #edf1f7 was almost the studio's neutral slate #edf1f5, so Exercise tiles read as untagged. */
+html body .item-card.item-card[data-tone="blue"]{background:#e8f0fb}
 html body .item-card.item-card[data-tone="peach"]{background:#fcf0ea}
 html body .item-card.item-card[data-tone="teal"]{background:#e9f5f4}
 html body .item-card.item-card[data-tone="butter"]{background:#f9f3e1}

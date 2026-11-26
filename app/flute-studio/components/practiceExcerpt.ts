@@ -2,7 +2,6 @@ import {majorKeys,scaleTypes,scaleMusicXML,keyForType,type ScaleTypeId} from '..
 import {pitchClass,type PassageEvent} from './passageAnalysis';
 
 const serialize=(doc:Document)=>new XMLSerializer().serializeToString(doc);
-export type PracticeVariation='original'|'even'|'slur'|'tongue'|'staccato';
 
 /** Keep the source notation, carrying the active clef, key, meter and divisions into the selection. */
 export function extractMeasures(xml:string,from:number,to:number){
@@ -39,29 +38,6 @@ export function extractMeasures(xml:string,from:number,to:number){
   return serialize(doc);
 }
 
-export function practiceVariation(xml:string,variation:PracticeVariation){
-  if(variation==='original')return xml;
-  const doc=new DOMParser().parseFromString(xml,'application/xml');
-  doc.querySelectorAll('direction,harmony,notations > slur,notations > articulations').forEach(n=>n.remove());
-  const pitched=Array.from(doc.querySelectorAll('note')).filter(n=>n.querySelector('pitch')&&!n.querySelector('grace'));
-  if(variation==='even'){
-    // Rebuild attack order in 4/4: tied continuations are not new attacks.
-    const attacks=pitched.filter(n=>!n.querySelector('tie[type="stop"]'));
-    const part=doc.querySelector('part')!,key=doc.querySelector('key')?.outerHTML??'<key><fifths>0</fifths></key>';
-    part.replaceChildren();
-    for(let i=0;i<attacks.length;i+=8){
-      const bar=doc.createElement('measure');bar.setAttribute('number',String(i/8+1));
-      const group=attacks.slice(i,i+8);
-      bar.innerHTML=`${i===0?`<attributes><divisions>2</divisions>${key}<time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>`:''}${group.map(n=>`<note>${n.querySelector('pitch')!.outerHTML}<duration>1</duration><type>eighth</type></note>`).join('')}${Array.from({length:8-group.length},()=>'<note><rest/><duration>1</duration><type>eighth</type></note>').join('')}`;
-      part.append(bar);
-    }
-  }else{
-    let run:Element[]=[];
-    const finish=()=>{if(variation==='slur'&&run.length>1){[run[0],run.at(-1)!].forEach((note,i)=>{let ns=note.querySelector('notations');if(!ns){ns=doc.createElement('notations');note.append(ns)}const s=doc.createElement('slur');s.setAttribute('type',i?'stop':'start');s.setAttribute('number','1');ns.append(s)})}run=[]};
-    doc.querySelectorAll('note').forEach(note=>{if(note.querySelector('rest')){finish();return}if(note.querySelector('grace'))return;run.push(note);if(variation==='staccato'&&!note.querySelector('tie[type="stop"]')){let ns=note.querySelector('notations');if(!ns){ns=doc.createElement('notations');note.append(ns)}const a=doc.createElement('articulations');a.append(doc.createElement('staccato'));ns.append(a)}});finish();
-  }
-  return serialize(doc);
-}
 
 /** A preparation exercise, ranked by shared pitches and stepwise motion, not a claim about the passage's key. */
 export function relatedScale(events:PassageEvent[],sourceXml?:string){

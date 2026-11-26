@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect,useRef,useState,type RefObject} from "react";
+import {signedCents} from "./lib/pitch";
 
 /**
  * Demos for the Tools cards, drawn in the look of the dock's own panels: the
@@ -29,7 +30,7 @@ export function TunerPreview(){
   const root=useRef<HTMLDivElement>(null),on=useOnScreen(root),i=useStep(TUNER_CENTS.length,650,on);
   const cents=TUNER_CENTS[i],band=Math.abs(cents)<=5?"in":Math.abs(cents)<=12?"near":"off";
   return <div className="tool-demo tuner-demo" ref={root} aria-hidden="true">
-    <div className="tuner-demo__read"><em className={`is-${band}`}>{cents>0?"+":""}{cents}¢</em></div>
+    <div className="tuner-demo__read"><em className={`is-${band}`}>{signedCents(cents)}¢</em></div>
     <div className="tuner-demo__ruler">
       {Array.from({length:21},(_,tick)=><i key={tick} className={tick%5===0?"is-major":""}/>)}
       <span className={`tuner-demo__needle is-${band}`} style={{left:`${50+cents}%`}}/>

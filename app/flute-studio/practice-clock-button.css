@@ -1,18 +1,18 @@
 /* The practice clock in the top bar. Idle, it is an icon button like the tools beside it; running, the time itself is
    the button (tap to pause), with a small stop square beside it. */
 /* Its own icon button, the same size as the tuning fork and the account button beside it, in the studio bar and in the reader's. */
-.practice-clock-button{display:grid;place-items:center;flex:0 0 auto;width:36px;height:36px;padding:0;border:0;border-radius:11px;background:transparent;color:#5a5c63;cursor:pointer}
+.practice-clock-button{display:grid;place-items:center;flex:0 0 auto;width:36px;height:36px;padding:0;border:0;border-radius:11px;background:transparent;color:#5a5c63;cursor:default}
 .practice-clock-button:hover{background:#edf1f5;color:#292a33}
 .practice-clock-button:focus-visible{outline:2px solid #b8bac2;outline-offset:1px}
 .practice-clock-button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .practice-clock-running{flex:0 0 auto}
 .practice-clock-running{display:flex;align-items:center;gap:2px;height:36px;padding:0 3px 0 4px;border-radius:12px;background:#edf1f5}
-.practice-clock-running__time{display:flex;align-items:center;gap:7px;height:30px;padding:0 9px;border:0;border-radius:9px;background:transparent;color:#292a33;font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.practice-clock-running__time{display:flex;align-items:center;gap:7px;height:30px;padding:0 9px;border:0;border-radius:9px;background:transparent;color:#292a33;font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;cursor:default}
 .practice-clock-running__time:hover{background:#e2e8ef}
 .practice-clock-running__time i{width:8px;height:8px;border-radius:50%;background:#678956;animation:practice-clock-pulse 1.6s ease-in-out infinite}
 .practice-clock-running.is-paused .practice-clock-running__time{color:#6b6d76}
 .practice-clock-running.is-paused .practice-clock-running__time i{background:#b8bac2;animation:none}
-.practice-clock-running__stop{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:transparent;cursor:pointer}
+.practice-clock-running__stop{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:transparent;cursor:default}
 .practice-clock-running__stop span{width:10px;height:10px;border-radius:2px;background:#5a5c63}
 .practice-clock-running__stop:hover{background:#e2e8ef}
 .practice-clock-running button:focus-visible{outline:2px solid #b8bac2;outline-offset:1px}
@@ -41,7 +41,7 @@ html body .studio-navigation__actions :is(.dock-launcher,.account-menu__trigger)
 .session-review textarea{box-sizing:border-box;width:100%;resize:vertical;min-height:72px;padding:10px 12px;border:0;border-radius:12px;background:#f4f6f9;font:inherit;font-size:14px;line-height:1.45;color:#292a33}
 .session-review textarea:focus{outline:2px solid #c9cbd1;outline-offset:0}
 .session-review .recorder-actions{display:flex;justify-content:flex-end;gap:8px;margin:0}
-.session-review .recorder-actions button{height:40px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.session-review .recorder-actions button{height:40px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:600;cursor:default}
 .session-review .recorder-delete{background:#edf1f5;color:#3d3f47}
 .session-review .recorder-save{background:#edf1f5;color:#292a33}
 /* In the floating panel (outside My Studio): white, roomy, above the page. */
@@ -66,3 +66,44 @@ html body .studio-navigation__actions :is(.dock-launcher,.account-menu__trigger)
   .studio-navigation__actions .practice-clock-running__time svg,
   .studio-navigation__actions .practice-clock-running__stop{display:none}
 }
+/* Nov 23: pause (an icon button, 30px square like Stop) | the time | stop. */
+html body .practice-clock-running .practice-clock-running__time{width:30px;padding:0;justify-content:center}
+.practice-clock-running__count{padding:0 6px 0 2px;color:#292a33;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.practice-clock-running.is-paused .practice-clock-running__count{color:#6b6d76}
+/* Nov 23 fix: on narrow phones the pause icon is hidden, which left the tap on an empty 30px square and the time
+   untappable ("phone timer doesn't work"). There the pause button covers the whole pill again, so tapping the time
+   pauses and resumes as before. */
+@media(max-width:420px){
+  html body .studio-navigation__actions .practice-clock-running{position:relative}
+  html body .studio-navigation__actions .practice-clock-running .practice-clock-running__time{position:absolute;inset:0;width:auto;height:auto;background:transparent!important;border-radius:inherit}
+  /* The time alone in the pill: equal space each side so it sits in the middle. */
+  html body .studio-navigation__actions .practice-clock-running .practice-clock-running__count{padding:0 8px}
+}
+/* Nov 23 restyle, "Save this practice?" (floating and in My Studio's Today card), to the COMPONENTS.md section 6 rules:
+   the piece name in ink at 500 (not grey bold); Discard is a text action (grey 500, ink on hover, no red, no fill);
+   Save is a 32px fully round slate pill at 14 / 500, both sitting at the right instead of stretched across. */
+html body .session-review .session-review__what b{font-weight:500;color:#292a33}
+html body .session-review .session-review__what span{color:#6b6d76}
+html body .session-review .recorder-actions:not(#_){display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-top:2px}
+html body .session-review .recorder-actions button:not(#_){flex:none;height:32px;padding:0 16px;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:500;cursor:default}
+html body .session-review .recorder-actions .recorder-delete:not(#_){padding:0;background:none;color:#6b6d76}
+html body .session-review .recorder-actions .recorder-delete:not(#_):hover{color:#292a33}
+html body .session-review .recorder-actions .recorder-save:not(#_){background:#edf1f5;color:#292a33}
+html body .session-review .recorder-actions .recorder-save:not(#_):hover{background:#e2e8ef}
+/* Nov 23: the note field. Two lines to start, growing as you type where the browser can (field-sizing), no resize
+   grip, 10px corners like the studio's other fields. */
+html body .session-review textarea:not(#_){min-height:0;height:auto;field-sizing:content;min-block-size:calc(2lh + 16px);max-height:160px;padding:8px 12px;border-radius:10px;resize:none;font-size:14px;line-height:1.4}
+html body .session-review textarea:not(#_):focus{outline:none;box-shadow:none}
+html body .session-review textarea::placeholder{color:#8a8d94}
+/* Nov 23: the save question is one line: the question at the left, Discard and Save at the right. */
+html body .session-review.session-review--line:not(#_){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+html body .session-review--line .session-review__ask{margin:0;font-size:14px;font-weight:500;color:#292a33;font-variant-numeric:tabular-nums}
+html body .session-review--line .session-review__ask small{color:#6b6d76;font-size:13px;font-weight:400}
+html body .session-review--line .recorder-actions:not(#_){margin:0 0 0 auto}
+/* The name field: one white 36px field (slate in the white floating panel), the time grey at its right edge. */
+html body .session-review--line .session-review__name{flex:1 0 100%;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;box-sizing:border-box;border-radius:10px;background:#fff}
+html body .recorder-pop .session-review--line .session-review__name{background:#f4f6f9}
+html body .session-review--line .session-review__name input{flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;font-size:14px;font-weight:500;color:#292a33;outline:none}
+html body .session-review--line .session-review__name input::placeholder{color:#8a8d94;font-weight:400}
+html body .session-review--line .session-review__name span{flex:none;font-size:13px;color:#6b6d76;font-variant-numeric:tabular-nums}
+html body .session-review--line .session-review__more{font-size:13px;color:#6b6d76}

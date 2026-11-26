@@ -4,9 +4,10 @@ import {memo,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {PracticeIcon} from './PracticeIcon';
 import {usePencilOnly} from '../lib/pencilMode';
-import {AnnotationContacts,AnnotationHistory,emptyAnnotations,hitsInk,isInk,markPath,moveMark,paperPoint,penOutline,stampAnnotations,type AnnotationDocument,type InkMark,type Mark,type MarkPoint,type TextMark} from '../lib/annotationDocument';
+import {AnnotationContacts,AnnotationHistory,emptyAnnotations,hitsInk,isInk,markPath,moveMark,paperPoint,penOutline,type AnnotationDocument,type InkMark,type Mark,type MarkPoint,type TextMark} from '../lib/annotationDocument';
 import '../annotation-layer.css';
 import {annotationLayout,attachMark,placeMark,type AnnotationLayout} from '../lib/annotationAnchors';
+import {annotationSaveText} from '../lib/annotationSave';
 
 type Tool=InkMark['kind']|'eraser'|'text'|'sticky'|'select';
 function ToolIcon({tool}:{tool:Tool}){return <PracticeIcon name={tool==='pen'?'markup':tool}/>}
@@ -42,6 +43,8 @@ export function AnnotationLayer({id,active,layoutReady,layoutVersion,toolbar,zh,
   const [storageError,setStorageError]=useState(false),[ready,setReady]=useState(false);
   const [historyState,setHistoryState]=useState({canUndo:false,canRedo:false});
   const dirty=useRef(false);
+  /** The saved copy this tab last loaded or wrote: edits are timed against it, not against another tab's newer save. */
+  const base=useRef<AnnotationDocument>(emptyAnnotations());
   const history=useRef(new AnnotationHistory()),layer=useRef<HTMLDivElement>(null),livePath=useRef<SVGPathElement>(null);
   const [layout,setLayout]=useState<AnnotationLayout>(new Map());
   const layoutRef=useRef<AnnotationLayout>(new Map());
@@ -52,14 +55,31 @@ export function AnnotationLayer({id,active,layoutReady,layoutVersion,toolbar,zh,
   const touchStart=useRef(new Map<number,{x:number;y:number;moved:boolean}>());
   const liveConfig=useRef({active,only,tool,zoom,onZoom,color});
   useEffect(()=>{liveConfig.current={active,only,tool,zoom,onZoom,color}},[active,only,tool,zoom,onZoom,color]);
+  /** Saves the marks with their edit and erase times (Device transfer merges by them). Saved text this page can't read is
+   * left alone and shown as a save error, not replaced (Nov 26). */
+  function save(){
+    try{
+      // Timed against what this tab last loaded or saved, then merged into what is stored now (lib/annotationSave.ts).
+      const key=`cookie:${id}:annotations:v2`,text=annotationSaveText(localStorage.getItem(key),docRef.current,base.current,key);
+      if(text===null){setStorageError(true);return}
+      localStorage.setItem(key,text);dirty.current=false;setStorageError(false);
+      adopt(JSON.parse(text));
+    }catch{setStorageError(true)}
+  }
+  /** Takes a saved copy as this tab's own. Marks from another tab show up here; undo starts again from this copy. */
+  function adopt(saved:AnnotationDocument){
+    base.current=saved;
+    if(JSON.stringify(saved.marks)===JSON.stringify(docRef.current.marks))return;
+    const next={...saved,marks:saved.marks.map(mark=>mark.anchor?mark:attachMark(mark,layoutRef.current))};
+    history.current=new AnnotationHistory(next);publish(next);
+  }
+  const adoptLatest=useRef(adopt);
+  useEffect(()=>{adoptLatest.current=adopt});
+  const saveLatest=useRef(save);
+  useEffect(()=>{saveLatest.current=save});
   function persist(){
     if(pointer.current!==null){saveTimer.current=window.setTimeout(persist,350);return}
-    try{
-      const key=`cookie:${id}:annotations:v2`,stored=JSON.parse(localStorage.getItem(key)||'null');
-      const previous=stored?.version===2&&Array.isArray(stored.marks)?stored:emptyAnnotations();
-      const stamped=stampAnnotations(docRef.current,previous);
-      localStorage.setItem(key,JSON.stringify(stamped));setStorageError(false);
-    }catch{setStorageError(true)}
+    save();
   }
   function publish(next:AnnotationDocument){docRef.current=next;setDoc(next);setHistoryState({canUndo:history.current.canUndo,canRedo:history.current.canRedo})}
   function commit(next:AnnotationDocument,key:string|null=null){history.current.commit(next,key);dirty.current=true;publish(next);window.clearTimeout(saveTimer.current);saveTimer.current=window.setTimeout(persist,350)}
@@ -75,7 +95,7 @@ export function AnnotationLayer({id,active,layoutReady,layoutVersion,toolbar,zh,
     let loaded=emptyAnnotations();
     try{
       const value=JSON.parse(localStorage.getItem(`cookie:${id}:annotations:v2`)||'null');
-      if(value?.version===2&&Array.isArray(value.marks))loaded=value;
+      if(value?.version===2&&Array.isArray(value.marks)){loaded=value;base.current=value}
       else{
         const notes=JSON.parse(localStorage.getItem(`cookie:${id}:notes`)||'[]');
         loaded.marks=Array.isArray(notes)?notes.filter(n=>n&&(n.kind==='text'||n.kind==='sticky')).map(n=>({...n,color:'#292a33'})):[];
@@ -86,10 +106,18 @@ export function AnnotationLayer({id,active,layoutReady,layoutVersion,toolbar,zh,
     }catch{setStorageError(true);return}
     loaded={...loaded,marks:loaded.marks.map(mark=>mark.anchor?mark:attachMark(mark,layoutRef.current))};
     history.current=new AnnotationHistory(loaded);publish(loaded);setReady(true);
-    const flush=()=>{window.clearTimeout(saveTimer.current);if(!dirty.current)return;try{localStorage.setItem(`cookie:${id}:annotations:v2`,JSON.stringify(docRef.current))}catch{/* Keep the original legacy keys intact. */}};
+    // Leaving the page saves the same way as drawing does. It used to write the marks without their edit and erase times,
+    // so a mark erased here could come back from another device's copy in Device transfer (fixed Nov 26).
+    const flush=()=>{window.clearTimeout(saveTimer.current);if(dirty.current)saveLatest.current()};
     const hidden=()=>{if(document.hidden)flush()};
-    window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',hidden);
-    return()=>{flush();cancelAnimationFrame(frame.current);window.removeEventListener('pagehide',flush);document.removeEventListener('visibilitychange',hidden)};
+    // The same score drawn on in another tab: take its marks now, unless this tab has a stroke or a save under way, in
+    // which case the next save merges them in.
+    const onStorage=(event:StorageEvent)=>{
+      if(event.key!==`cookie:${id}:annotations:v2`||dirty.current||pointer.current!==null)return;
+      try{const value=JSON.parse(event.newValue||'null');if(value?.version===2&&Array.isArray(value.marks))adoptLatest.current(value)}catch{/* Unreadable: keep what is shown. */}
+    };
+    window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',hidden);window.addEventListener('storage',onStorage);
+    return()=>{flush();cancelAnimationFrame(frame.current);window.removeEventListener('pagehide',flush);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('storage',onStorage)};
   },[id,layoutReady]);
   useEffect(()=>{if(!active){setEditing(null);setSelected(null);history.current.boundary();contacts.current.pen=null;contacts.current.touches.clear();contacts.current.blocked.clear()}},[active]);
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -293,8 +321,9 @@ export function AnnotationLayer({id,active,layoutReady,layoutVersion,toolbar,zh,
       <button data-extra="" className="markup-icon history-control has-tip" aria-label={zh?'清除批注':'Clear'} data-tip={zh?'清除批注':'Clear'} disabled={!doc.marks.length&&!doc.legacy} aria-pressed={clearArmed} onClick={()=>{if(!clearArmed){armClear();return}disarmClear();endEditing();setSelected(null);commit(emptyAnnotations())}}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5.5 7h13M10 7V5.5h4V7M7.5 7l.7 11.1a1 1 0 0 0 1 .9h5.6a1 1 0 0 0 1-.9L16.5 7"/></svg></button>
       <button className="markup-icon markup-more" aria-expanded={moreTools} aria-label={moreTools?(zh?'收起工具':'Fewer tools'):(zh?'更多工具':'More tools')} onClick={()=>setMoreTools(value=>!value)}><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15.5" cy="10" r="1.6"/></svg></button>
       <CloseButton className="markup-icon markup-close" label={zh?'关闭批注':'Close markup'} onClick={()=>{endEditing();onClose()}}/>
-      {storageError&&<span role="status">{zh?'无法保存。请保持页面打开。':'Could not save. Keep this page open.'}</span>}
     </div>,toolbar)}
+    {/* Its own line under the tools (Nov 26): inside the phone's one-row grid it was squeezed into a one-word column. */}
+    {active&&toolbar&&storageError&&createPortal(<p className="annotation-save-error" role="status">{zh?'无法保存。请保持页面打开。':'Could not save. Keep this page open.'}</p>,toolbar)}
     {clearArmed&&createPortal(<div className="drone-hint" role="status">{zh?'再点一次“清除”，删除本页所有批注':'Tap Clear again to remove every mark on this page'}</div>,document.body)}
     {/* A keyboard-enabled drawing application contains its own text editor. */}
     {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}

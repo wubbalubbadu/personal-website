@@ -62,7 +62,7 @@ export function HomeTodayCard({zh,now,library,recentIds,statuses,deadlines,routi
   const working=statuses.filter(entry=>entry.status==="working"&&entry.id!==last?.item?.id)
     .map(entry=>itemFor(entry.id)).filter((item):item is MusicItem=>!!item?.viewerPath);
   const next=deadlines.find(item=>daysUntil(item.date,now)>=0);
-  const when=(date:string)=>{const days=daysUntil(date,now);if(days===0)return zh?"今天":"Today";if(days===1)return zh?"明天":"Tomorrow";if(days<15)return zh?`${days} 天后`:`in ${days} days`;const [y,m,d]=date.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(zh?"zh-CN":undefined,{month:"short",day:"numeric"})};
+  const when=(date:string)=>{const days=daysUntil(date,now);if(days===0)return zh?"今天":"Today";if(days===1)return zh?"明天":"Tomorrow";if(days<15)return zh?`${days} 天后`:`in ${days} days`;const [y,m,d]=date.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(zh?"zh-CN":"en-US",{month:"short",day:"numeric"})};
   const {steps,done,today}=routine,nextStep=steps.find(step=>step.doneOn!==today);
 
   const rows=[

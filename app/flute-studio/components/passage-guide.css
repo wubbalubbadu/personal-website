@@ -2,7 +2,7 @@
 .passage-guide header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .passage-guide h2,.passage-guide h3{margin:0;font-size:18px;font-weight:600}
 .passage-guide h2{font-size:22px}
-.passage-guide button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit;min-height:40px;padding:6px 12px;box-shadow:none}
+.passage-guide button{font:inherit;cursor:default;border:0;background:transparent;color:inherit;min-height:40px;padding:6px 12px;box-shadow:none}
 /* Pressed = selected, so the studio's selected purple (not the old green); the View switch keeps its white chosen tab. */
 html body .passage-guide button[aria-pressed=true]:not(.reader-choice button):not(.passage-guide__chips button):not(.pitch-row button){background:#f1e5f5!important;color:#6d4585!important}
 .passage-guide__options{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
@@ -68,7 +68,7 @@ html body .range-bar button.on,html body .range-bar button.on:hover{background:#
 /* Selection bar, round two: a light, fully round pill of icons in the toolbar's light grey, above the selection, starting from the middle of its last line (reaching left near the window's right edge).
    Tooltips name each icon and open upward. */
 html:root body .range-bar{position:fixed;right:auto;bottom:auto;transform:none;z-index:60;display:flex;align-items:center;border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-html:root body .range-bar button{min-height:0!important;padding:0!important;gap:0!important;font-size:0!important;display:grid!important;place-items:center;border:0!important;border-radius:999px!important;background:transparent!important;cursor:pointer}
+html:root body .range-bar button{min-height:0!important;padding:0!important;gap:0!important;font-size:0!important;display:grid!important;place-items:center;border:0!important;border-radius:999px!important;background:transparent!important;cursor:default}
 html:root body .range-bar button:disabled{cursor:default}
 html:root body .range-bar .has-tip::after{top:auto!important;bottom:calc(100% + 10px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
 /* Selection pill, round three: dark and compact. Near-black with white icons, 34px buttons; hover a faint white circle, active a soft purple. */
@@ -198,7 +198,7 @@ html:root body .range-bar.range-bar button.on{background:#e6d5ee!important}
 /* Technique, Pitch and Rhythm (and the Rhythm click choices): the Library's filter chips, grey, dark when chosen.
    (Restored 2026-10-15: these rules went missing in a later commit, so the chosen mode stopped showing.) */
 html body .passage-guide .passage-guide__chips{display:flex;gap:6px}
-html body .passage-guide .passage-guide__chips.passage-guide__chips button{height:32px!important;min-height:0!important;padding:0 13px!important;border:0!important;border-radius:999px!important;background:#edf1f5!important;color:#5f6169!important;font:inherit;font-size:13px!important;font-weight:500!important;cursor:pointer}
+html body .passage-guide .passage-guide__chips.passage-guide__chips button{height:32px!important;min-height:0!important;padding:0 13px!important;border:0!important;border-radius:999px!important;background:#edf1f5!important;color:#5f6169!important;font:inherit;font-size:13px!important;font-weight:500!important;cursor:default}
 @media(hover:hover){html body .passage-guide .passage-guide__chips.passage-guide__chips button:hover{background:#e2e8ef!important}}
 html body .passage-guide .passage-guide__chips.passage-guide__chips button[aria-pressed="true"]{background:#292a33!important;color:#fff!important}
 /* Close-up Pitch row: words, never boxes (the .text-action look): grey, darker on hover; Graph while shown is dark.
@@ -301,3 +301,7 @@ html body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[ar
    on the same pale grey as your bars. Your bars keep the slightly darker slate so they read as the source. */
 html body .passage-guide .passage-guide__card.passage-guide__card{border:0!important;border-radius:3px!important;background:#f6f7f9!important;box-shadow:none!important}
 html body .passage-guide .passage-guide__row--original.passage-guide__row--original{border-radius:3px!important;background:#edf1f5!important}
+/* Nov 23, "Show every line": each exercise takes the full row and wraps to it, instead of one line you scroll. */
+html body .passage-guide .passage-guide__cards-flow[data-wrap]>.passage-guide__card{flex:1 1 100%}
+html body .passage-guide .passage-guide__cards-flow[data-wrap] .practice-notation__music>div{width:100%!important;max-width:100%}
+html body .passage-guide .passage-guide__cards-flow[data-wrap] .practice-notation__music{overflow-x:hidden}

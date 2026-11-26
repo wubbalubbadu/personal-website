@@ -1,6 +1,7 @@
-import {majorKeys,ranges,scaleForms,scaleGroupings,scaleTypes,type ScaleSpan,type ScaleEnding,type ScaleFormId,type ScaleRange,type ScaleStart,type ScaleTypeId} from "./scale-score";
+import {SCALE_HIGHEST_MIDI,SCALE_LOWEST_MIDI,majorKeys,ranges,scaleForms,scaleGroupings,scaleTypes,type ScaleSpan,type ScaleEnding,type ScaleFormId,type ScaleRange,type ScaleStart,type ScaleTypeId} from "./scale-score";
 import type {ArticulationSelection,RhythmChoice,SyllableScheme} from "../../components/notePatterns";
-import {deleteSaved,findSaved,readSaved,renameSaved,saveSaved,savedExercisesEvent,type SavedExercise} from "../../lib/savedExercises";
+import {savedSpan} from "../../lib/noteSpan";
+import {deleteSaved,findSaved,readSaved,saveSaved,savedExercisesEvent,type SavedExercise} from "../../lib/savedExercises";
 
 /**
  * A saved set is a whole Scale Studio setup under a name, so a routine you
@@ -42,8 +43,25 @@ export type ScaleSet=SavedExercise<ScaleSetConfig>;
 /** Same-tab notification when any saved exercise changes, sets included. */
 export const scaleSetsEvent=savedExercisesEvent;
 
-export function readScaleSets():ScaleSet[]{return readSaved("scales") as ScaleSet[]}
-export function findScaleSet(id:string){const found=findSaved(id);return found?.kind==="scales"?found as ScaleSet:null}
+const LIST_FIELDS=["types","forms","keys"] as const;
+/**
+ * A saved set's setup with its lists made safe (Nov 26): types, forms and keys must be lists of names, or a damaged
+ * set (a name saved as plain text, say) made Scale Studio throw on every render and broke the hub's summary line.
+ * Not-a-list becomes "not saved" (the field is optional for old sets anyway); other list entries are kept as saved.
+ */
+export function cleanSetConfig(config:ScaleSetConfig):ScaleSetConfig{
+  const out={...config} as Record<string,unknown>;
+  for(const field of LIST_FIELDS){
+    const value=out[field];
+    if(Array.isArray(value))out[field]=value.filter(entry=>typeof entry==="string");else delete out[field];
+  }
+  for(const field of ["rhythms","articulationRotation"])if(field in out&&!Array.isArray(out[field]))delete out[field];
+  if("customSpan" in out){const span=savedSpan(out.customSpan,SCALE_LOWEST_MIDI,SCALE_HIGHEST_MIDI);if(span)out.customSpan=span;else delete out.customSpan}
+  return out as ScaleSetConfig;
+}
+const cleanSet=(set:ScaleSet):ScaleSet=>({...set,config:cleanSetConfig(set.config)});
+export function readScaleSets():ScaleSet[]{return (readSaved("scales") as ScaleSet[]).map(cleanSet)}
+export function findScaleSet(id:string){const found=findSaved(id);return found?.kind==="scales"?cleanSet(found as ScaleSet):null}
 
 /**
  * When each set was last *played*, for Home's warm-up rotation (the set played longest ago comes up next). Opening a
@@ -64,7 +82,6 @@ export function warmUpSet(sets:ScaleSet[],plays:SetPlay[]):ScaleSet|null{
   return [...sets].sort((a,b)=>(last.get(a.id)??-1)-(last.get(b.id)??-1)||a.savedAt.localeCompare(b.savedAt))[0]??null;
 }
 export function deleteScaleSet(id:string){deleteSaved(id)}
-export function renameScaleSet(id:string,name:string){renameSaved(id,name)}
 /** Saving under a name that already exists replaces that set (see saveSaved). */
 export function saveScaleSet(name:string,config:ScaleSetConfig):ScaleSet|null{return saveSaved("scales",name,config)}
 
@@ -88,7 +105,8 @@ export function typeWordFor(types:readonly {id:string;label:string;zh:string}[],
  * what it contains, then how much of it — "Major & harmonic minor thirds ·
  * 12 keys · two octaves".
  */
-export function describeSet(config:ScaleSetConfig,zh:boolean){
+export function describeSet(saved:ScaleSetConfig,zh:boolean){
+  const config=cleanSetConfig(saved);
   const types=scaleTypes.filter(t=>config.types?.includes(t.id));
   const forms=scaleForms.filter(f=>config.forms?.includes(f.id));
   const range=ranges.find(r=>r.id===config.range);

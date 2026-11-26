@@ -63,7 +63,8 @@
 /* Phones: the tab bar already says Learn, so no title; the page fits one screen. */
 @media(max-width:760px){
   .fingering-chart{padding:0 16px 16px}
-  .studio-route .fingering-chart__header{display:none}
+  /* Out of sight on phones but still the page's heading for screen readers (Nov 26; display:none left no h1). */
+  .studio-route .fingering-chart__header{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 }
 
 /* iPad and up: staff and name side by side, centred, the fingering large under them; the picker centred below. */

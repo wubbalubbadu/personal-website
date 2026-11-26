@@ -5,15 +5,15 @@
 .tricky-group h2{margin:0 4px 12px;font-size:18px;font-weight:600;letter-spacing:-.01em;color:#292a33;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .tricky-group h2 small{font-size:14px;font-weight:400;color:#6b6d76}
 .tricky-grid{display:grid;gap:14px}
-.tricky-card__open{display:block;width:100%;padding:14px 16px 12px;border:0;border-radius:inherit;background:transparent;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tricky-card__open{display:block;width:100%;padding:14px 16px 12px;border:0;border-radius:inherit;background:transparent;text-align:left;font:inherit;color:inherit;cursor:default}
 .tricky-card__bars{font-size:14px;font-weight:600;color:#45464f;padding-right:36px}
 .tricky-card__note{margin:14px 0;font-size:13px;color:#6b6d76;min-height:60px}
 .tricky-card__meta{display:flex;justify-content:space-between;gap:8px;min-height:20px;margin-top:6px;font-size:13px;font-weight:500;color:#6f7178;font-variant-numeric:tabular-nums}
-.tricky-card__more{position:absolute;top:8px;right:8px;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:999px;background:transparent;color:#6f7178;cursor:pointer}
+.tricky-card__more{position:absolute;top:8px;right:8px;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:999px;background:transparent;color:#6f7178;cursor:default}
 .tricky-card__more svg{width:20px;height:20px}
 .tricky-card__more:hover,.tricky-card__more[aria-expanded="true"]{background:#edf1f5;color:#292a33}
 .tricky-card__menu{position:absolute;z-index:20;top:44px;right:8px;width:190px;padding:6px;display:grid;gap:2px;border:1px solid #e6e7e3;border-radius:16px;background:#fff;box-shadow:0 16px 44px rgba(41,42,51,.16)}
-.tricky-card__menu a,.tricky-card__menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;font:inherit;font-size:14px;font-weight:400;color:#292a33;text-align:left;text-decoration:none;cursor:pointer}
+.tricky-card__menu a,.tricky-card__menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;font:inherit;font-size:14px;font-weight:400;color:#292a33;text-align:left;text-decoration:none;cursor:default}
 .tricky-card__menu a:hover,.tricky-card__menu button:hover{background:#f4f6f9}
 .tricky-card__menu button{color:#6f7178}
 
@@ -22,13 +22,13 @@
 .tricky-dialog__panel .dialog__head{margin-bottom:0}
 .tricky-dialog__heading{display:flex;align-items:center;gap:12px;min-width:0}
 .tricky-dialog__pager{display:inline-flex;align-items:center;gap:0;padding:0 2px;height:36px;border-radius:12px;background:#edf1f5;font-size:14px;font-weight:500;color:#45464f;font-variant-numeric:tabular-nums}
-.tricky-dialog__pager button{width:30px;height:36px;border:0;border-radius:12px;background:transparent;color:#45464f;display:grid;place-items:center;cursor:pointer}
+.tricky-dialog__pager button{width:30px;height:36px;border:0;border-radius:12px;background:transparent;color:#45464f;display:grid;place-items:center;cursor:default}
 .tricky-dialog__pager button:hover:not(:disabled){background:#e2e8ef}.tricky-dialog__pager button:disabled{opacity:.35;cursor:default}
 .tricky-dialog__pager svg{width:18px;height:18px}.tricky-dialog__pager span{padding:0 6px}
 .tricky-dialog__title{display:grid;gap:1px;min-width:0}
 .tricky-dialog__title strong{font-size:16px;font-weight:600;color:#292a33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tricky-dialog__title span{font-size:13px;color:#6b6d76}
-.tricky-dialog__panel .practice-listen{border:0;background:#edf1f5;border-radius:12px;padding:0 14px;min-height:40px;font:inherit;font-size:14px;font-weight:500;color:#292a33;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.tricky-dialog__panel .practice-listen{border:0;background:#edf1f5;border-radius:12px;padding:0 14px;min-height:40px;font:inherit;font-size:14px;font-weight:500;color:#292a33;cursor:default;display:inline-flex;align-items:center;gap:7px}
 .tricky-dialog__panel .practice-listen:hover:not(:disabled){background:#e2e8ef}
 .tricky-dialog__panel .practice-notation__stage{display:flex;align-items:center;gap:12px}.tricky-dialog__panel .practice-notation__music{flex:1;min-width:0;overflow-x:auto}
 .tricky-dialog__panel footer{padding-top:2px}
@@ -45,7 +45,7 @@ html body .tricky-dialog__panel .practice-notation__music,html body .tricky-dial
 .bit-practice__music .practice-notation__stage{flex-basis:100%;min-width:0}
 .bit-practice__music .practice-notation__music{overflow:visible}
 .bit-practice__music .practice-notation__music svg{width:100%!important;height:auto!important}
-.bit-practice__music .practice-listen{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border:1px solid #d4d5da;border-radius:999px;background:#fff;font:inherit;font-size:14px;font-weight:500;color:#292a33;cursor:pointer}
+.bit-practice__music .practice-listen{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border:1px solid #d4d5da;border-radius:999px;background:#fff;font:inherit;font-size:14px;font-weight:500;color:#292a33;cursor:default}
 .bit-practice__music .practice-listen:hover:not(:disabled){background:#edf1f5}
 .bit-practice__note{margin:24px 0;font-size:14px;color:#6b6d76}
 /* Tempo pill on the left, Listen pushed to the right. */
@@ -60,10 +60,10 @@ html body .tricky-dialog__panel .practice-notation__music,html body .tricky-dial
 .bit-practice__ladder .tally-sticks--empty{display:none}
 .bit-practice__steps{margin-left:4px}
 .bit-practice__ladder li.is-current{background:#f4eff7}
-.bit-practice__tempo{height:30px;padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:500;color:#6f7078;text-align:left;font-variant-numeric:tabular-nums;cursor:pointer}
+.bit-practice__tempo{height:30px;padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:500;color:#6f7078;text-align:left;font-variant-numeric:tabular-nums;cursor:default}
 .bit-practice__ladder li.is-current .bit-practice__tempo{color:#79588e;font-weight:600}
 .bit-practice__count{font-size:14px;font-weight:500;color:#45464f;font-variant-numeric:tabular-nums}
-.bit-practice__step{display:inline-grid;place-items:center;border-radius:999px;font:inherit;line-height:1;cursor:pointer}
+.bit-practice__step{display:inline-grid;place-items:center;border-radius:999px;font:inherit;line-height:1;cursor:default}
 .bit-practice__step:disabled{opacity:.35;cursor:default}
 .bit-practice__total{margin:0;font-size:13px;color:#6b6d76}
 .tricky-sheet{display:grid;gap:18px}
@@ -89,13 +89,13 @@ html body .tricky-dialog__panel .practice-notation__music,html body .tricky-dial
 
 /* Done passages (marked done in My Studio or a card's menu): folded at the bottom, quiet rows with a way back and trash. */
 .tricky-done{margin-top:28px}
-.tricky-done summary{width:max-content;padding:4px 0;font-size:13px;font-weight:600;color:#6b6d76;cursor:pointer}
+.tricky-done summary{width:max-content;padding:4px 0;font-size:13px;font-weight:600;color:#6b6d76;cursor:default}
 .tricky-done ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
 .tricky-done li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;border-radius:12px}
 .tricky-done li>a{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6f7178;text-decoration:none;font-size:14px}
 .tricky-done li>a b{font-weight:600}
 .tricky-done li>a small{font-size:13px;color:#9a9ba2}
-.tricky-done__delete{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:10px;background:transparent;color:#6b6d76;cursor:pointer}
+.tricky-done__delete{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:10px;background:transparent;color:#6b6d76;cursor:default}
 .tricky-done__delete:hover{color:#292a33}
 .tricky-done__delete.is-armed{color:#a5372f}
 /* Nov 19: on a phone the passage preview's own width (over 1100px) stretched the 1fr column, so tiles ran off

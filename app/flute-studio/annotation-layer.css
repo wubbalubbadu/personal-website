@@ -17,16 +17,16 @@
 .reader-workspace .markup-row .annotation-toolbar .markup-icon{color:#626971;border-radius:6px}
 .reader-workspace .markup-row .annotation-toolbar .markup-icon svg{width:22px;height:22px;stroke-width:1.7;pointer-events:none}
 .reader-workspace .markup-row .annotation-toolbar .markup-close{position:static;background:transparent;color:#727982;font-size:13px;font-weight:400}
-.reader-workspace .markup-row .annotation-toolbar button,.reader-workspace .markup-row .annotation-toolbar button:hover{cursor:pointer}
+.reader-workspace .markup-row .annotation-toolbar button,.reader-workspace .markup-row .annotation-toolbar button:hover{cursor:default}
 .reader-workspace .markup-row .annotation-toolbar button *,.reader-workspace .markup-row .annotation-toolbar button::after{pointer-events:none;cursor:inherit}
 .reader-workspace .markup-row .annotation-toolbar button:disabled{cursor:default}
-.reader-workspace .annotation-toolbar button{min-height:40px;padding:6px 9px;border:0;border-radius:5px;background:transparent;color:#41464b;font:500 13px var(--font,sans-serif);cursor:pointer}
+.reader-workspace .annotation-toolbar button{min-height:40px;padding:6px 9px;border:0;border-radius:5px;background:transparent;color:#41464b;font:500 13px var(--font,sans-serif);cursor:default}
 .reader-workspace .annotation-toolbar button[aria-pressed=true]{background:#e6ece2;color:#354b2e}
 .reader-workspace .annotation-toolbar button:disabled{opacity:.35;cursor:default}
 .annotation-colors{display:flex;gap:4px;margin:0 8px}
 .reader-workspace .annotation-colors button{background:var(--ink-color)!important;width:22px;min-height:22px;height:22px;border:3px solid white;border-radius:50%;padding:0;box-shadow:0 0 0 1px #ddd}
 .reader-workspace .annotation-colors button[aria-pressed=true]{box-shadow:0 0 0 2px #454b52}
-.annotation-toolbar>span[role=status]{font-size:12px;color:#6c7075;padding:4px 8px}
+.reader-workspace .annotation-save-error{margin:0;padding:4px 12px;font-size:12px;color:#6c7075;background:#fafbf9;text-align:center}
 @media(pointer:coarse){.reader-workspace .annotation-toolbar button{min-height:44px}.reader-workspace .annotation-colors button{width:28px;min-height:28px}}
 /* Close shares the tools' hover; the transparent reset above had outranked it. */
 .reader-workspace .markup-row .annotation-toolbar .markup-close:hover{background:#f0f3f6;color:#41464b}

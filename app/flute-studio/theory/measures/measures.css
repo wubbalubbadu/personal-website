@@ -19,14 +19,14 @@
 .beat-counter{display:flex;gap:18px;font:700 22px Arial,sans-serif;color:#cfc8bd}
 .beat-counter span{transition:color .1s}
 .beat-counter .is-lit{color:#b9362e}
-.measure-hit{fill:#b9362e;fill-opacity:0;cursor:pointer;transition:fill-opacity .15s}
+.measure-hit{fill:#b9362e;fill-opacity:0;cursor:default;transition:fill-opacity .15s}
 .measure-hit:hover{fill-opacity:.04}
 .measure-hit.is-playing{fill-opacity:.07}
 .measure-hit:focus{outline:none}
 .measure-hit:focus-visible{fill-opacity:.07}
 
 /* Page 5: the time signature can be tapped to show its symbol (C, cut time); Cookie says so. */
-.sig-hit{fill:#b9362e;fill-opacity:0;cursor:pointer;transition:fill-opacity .15s}
+.sig-hit{fill:#b9362e;fill-opacity:0;cursor:default;transition:fill-opacity .15s}
 .sig-hit:hover,.sig-hit:focus-visible{fill-opacity:.06}
 .sig-hit:focus{outline:none}
 

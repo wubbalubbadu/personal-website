@@ -3,7 +3,7 @@
 .account-menu__trigger{
   /* A plain icon, the same as the tuning fork beside it. */
   width:36px;height:36px;border:0;border-radius:10px;
-  display:grid;place-items:center;cursor:pointer;
+  display:grid;place-items:center;cursor:default;
   background:transparent;color:#5a5c63;padding:0;
   transition:background-color .16s ease;
 }
@@ -30,7 +30,7 @@
   text-decoration:none;box-sizing:border-box;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   width:100%;padding:8px 10px;border:0;border-radius:10px;
-  background:none;font:inherit;font-size:14px;font-weight:400;color:#292a33;cursor:pointer;text-align:left;
+  background:none;font:inherit;font-size:14px;font-weight:400;color:#292a33;cursor:default;text-align:left;
 }
 /* !important: the reader gives every button a green hover. */
 /* Hover only where a real hover exists: on iPad a tapped row kept its hover grey, a third state between off and on. */
@@ -38,16 +38,16 @@
 /* On = the studio's selected purple on every page (it was green outside the reader and purple inside). */
 .account-menu .account-menu__item.is-on,.account-menu .account-menu__item.is-on:hover{background-color:var(--studio-on-bg,#eee7f2)!important;color:var(--studio-on-ink,#79588e);font-weight:500}
 .account-menu__item b{font-size:13px;font-weight:500;color:inherit}
-.account-menu__footnote{color:#9a9ca3}
+.account-menu__footnote{color:#6b6d76}
 .account-menu__about{gap:2px}
 .account-menu__about span{font-size:14px;font-weight:500}
-.account-menu__about small{font-size:12px;color:#9a9ca3}
+.account-menu__about small{font-size:12px;color:#6b6d76}
 @media(max-width:760px){
   /* A plain icon in the slim phone bar, like the tuning fork beside it. */
   .account-menu__trigger{width:40px;height:40px;border:0;background:transparent;color:#45464f}
 }
 
-.account-menu__private{display:grid;padding:4px 12px 12px}.account-menu__private label{gap:5px;font-size:12px}.account-menu__private input{width:100%;box-sizing:border-box;border:1px solid #dadbe0;border-radius:8px;font:inherit}.account-menu__private button{border:0;font:inherit;cursor:pointer}.account-menu__private p{margin:0;font-size:12px}
+.account-menu__private{display:grid;padding:4px 12px 12px}.account-menu__private label{gap:5px;font-size:12px}.account-menu__private input{width:100%;box-sizing:border-box;border:1px solid #dadbe0;border-radius:8px;font:inherit}.account-menu__private button{border:0;font:inherit;cursor:default}.account-menu__private p{margin:0;font-size:12px}
 
 html body .account-menu__private button{justify-self:start;background:#edf1f5!important;color:#494953!important;font-weight:500}
 html body .account-menu__private button:hover:not(:disabled){background:#f4f6f9!important}
@@ -73,7 +73,8 @@ html body .account-menu .account-menu__item.is-on:hover{background-color:#f4f6f9
 /* Backup reminder: a small dot on the gear when one is due, and the line under Sync devices. */
 .account-menu__trigger{position:relative}
 .account-menu__dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#d9822b;box-shadow:0 0 0 2px #fff}
-.account-menu__backup.is-due{color:#a8621c}
+/* Raised to beat the footnote restyle in reader-cards.css, which had turned the overdue reminder grey (Nov 26). */
+html:root body .account-menu__backup.is-due{color:#a8621c}
 
 /* Nov 17 rewrite: compact groups with space between them and no rules; switches for pick-one; a round on/off
    switch for Apple Pencil only; the about line is one grey line at the end. Desktop dropdown and phone sheet alike. */
@@ -81,12 +82,13 @@ html body .account-menu .account-menu__item.is-on:hover{background-color:#f4f6f9
 .account-menu__section{display:grid;gap:6px}
 .account-menu__group{margin:0!important;padding:0 2px!important;font-size:13px!important;font-weight:600!important;color:#292a33!important}
 html body .account-menu .account-menu__switch{display:flex;width:100%;box-sizing:border-box;gap:2px;padding:3px;border-radius:999px;background:#edf1f5}
-html body .account-menu .account-menu__switch>button{flex:1 1 0;min-width:0;height:30px;padding:0 8px;border:0;border-radius:999px;background:transparent!important;color:#6f7178;font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:default}
+/* flex:auto (Nov 23): "Follows the music" is twice as long as "Tap a note"; equal halves pushed it against the right edge on iPad. Each side now gets its text plus an equal share of what is left. */
+html body .account-menu .account-menu__switch>button{flex:1 1 auto;min-width:0;height:30px;padding:0 8px;border:0;border-radius:999px;background:transparent!important;color:#6f7178;font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:default}
 html body .account-menu .account-menu__switch>button[aria-pressed="true"]{background:#fff!important;color:#292a33;box-shadow:0 0 0 1px #e1e1e5,0 1px 3px rgba(41,42,51,.06)} /* the shared View switch look (Nov 20) */
 html body .account-menu .account-menu__item{padding:8px 2px;min-height:36px}
 html body .account-menu .account-menu__item:hover{background-color:transparent!important}
 .account-menu__footnote{margin:0!important;padding:0 2px;font-size:12px;line-height:1.4}
-.account-menu__about{margin:0;padding:0 2px;display:block;font-size:12px;color:#9a9ca3}
+.account-menu__about{margin:0;padding:0 2px;display:block;font-size:12px;color:#6b6d76}
 .account-menu__toggle-row{cursor:default}
 .account-menu__toggle{position:relative;flex:none;width:40px;height:24px;border-radius:999px;background:#dfe3e8;transition:background-color .2s ease}
 .account-menu__toggle::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(41,42,51,.25);transition:transform .2s cubic-bezier(.32,.72,0,1)}
@@ -106,3 +108,8 @@ html body .account-menu .account-menu__private{padding:0}
 html:root body .account-menu .account-menu__choices{margin-inline:0;gap:0}
 html:root body .account-menu .account-menu__panel :is(.account-menu__group,.account-menu__footnote,.account-menu__about){padding-left:0!important;padding-right:0!important}
 html:root body .account-menu .account-menu__panel .account-menu__item{padding-left:0!important;padding-right:0!important;font-weight:400!important}
+/* Nov 23: on phones the fork and gear are 32px tall like the clock pill beside them; at 40px their pressed fill
+   looked too big next to it. */
+@media(max-width:760px){
+  html:root body .studio-navigation__actions :is(.dock-launcher,.account-menu__trigger):not(#_){height:32px!important;border-radius:10px!important}
+}

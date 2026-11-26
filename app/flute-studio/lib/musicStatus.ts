@@ -23,12 +23,30 @@ export const STATUS_TONES:Record<MusicStatus,string>={want:"blue",working:"sand"
 type Entry={status:MusicStatus|null;at:number};
 const KEY="cookie:music-status:v1",UPDATED="cookie:music-status";
 
-function read():Record<string,Entry>{
-  try{const value=JSON.parse(localStorage.getItem(KEY)||"{}");return value&&typeof value==="object"?value:{}}catch{return {}}
+/**
+ * Every entry, removals (status null) included so a transfer cannot bring them back. Damaged entries are dropped.
+ * Null when the stored text cannot be read: then nothing is written over it, so your lists are never wiped.
+ */
+export function parseStatuses(text:string|null):Record<string,Entry>|null{
+  let value:unknown;
+  try{value=JSON.parse(text||"{}")}catch{return null}
+  if(!value||typeof value!=="object"||Array.isArray(value))return null;
+  const all:Record<string,Entry>={};
+  for(const [id,entry] of Object.entries(value)){
+    if(!entry||typeof entry!=="object")continue;
+    const {status,at}=entry as {status?:unknown;at?:unknown};
+    if(status===null||STATUSES.includes(status as MusicStatus))all[id]={status:status as MusicStatus|null,at:typeof at==="number"&&Number.isFinite(at)?at:0};
+  }
+  return all;
+}
+
+function read():Record<string,Entry>|null{
+  try{return parseStatuses(localStorage.getItem(KEY))}catch{return null}
 }
 
 export function setStatus(id:string,status:MusicStatus|null){
   const all=read();
+  if(!all)return;
   // Keep removal timestamps so older transfer codes cannot resurrect a status.
   all[id]={status,at:Date.now()};
   try{localStorage.setItem(KEY,JSON.stringify(all))}catch{/* storage may be disabled */}
@@ -54,6 +72,7 @@ function migrateFavorites(){
     if(localStorage.getItem(MIGRATED))return;
     const favorites=JSON.parse(localStorage.getItem("cookie:music-favorites")||"[]");
     const all=read(),now=Date.now();
+    if(!all)return;
     if(Array.isArray(favorites))favorites.forEach((id,i)=>{if(typeof id==="string"&&!all[id])all[id]={status:"want",at:now-i}});
     localStorage.setItem(KEY,JSON.stringify(all));
     localStorage.setItem(MIGRATED,"1");
@@ -66,13 +85,9 @@ export function useStatusEntries():StatusEntry[]{
   useEffect(migrateFavorites,[]);
   const raw=useSyncExternalStore(subscribe,snapshot,()=>"");
   if(!raw)return [];
-  try{
-    const parsed=JSON.parse(raw) as Record<string,Entry>;
-    return Object.entries(parsed)
-      .filter(([,entry])=>entry?.status!==null&&STATUSES.includes(entry?.status))
-      .map(([id,entry])=>({id,status:entry.status as MusicStatus,at:Number(entry.at)||0}))
-      .sort((a,b)=>b.at-a.at);
-  }catch{return []}
+  return Object.entries(parseStatuses(raw)??{})
+    .flatMap(([id,entry])=>entry.status?[{id,status:entry.status,at:entry.at}]:[])
+    .sort((a,b)=>b.at-a.at);
 }
 
 /** Every status, as {id: status}. */

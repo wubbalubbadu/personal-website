@@ -69,7 +69,8 @@ export function collect(withDrawings:boolean):Snapshot{
 /** Bytes the drawings on this device take, so the page can say what leaving them out saves. */
 export function drawingSize(){
   let size=0;
-  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&isDrawing(key))size+=localStorage.getItem(key)?.length??0}
+  // Read during render, so a browser that blocks storage gets 0 instead of a broken page.
+  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&isDrawing(key))size+=localStorage.getItem(key)?.length??0}}catch{return 0}
   return size;
 }
 
@@ -111,8 +112,20 @@ export async function decode(input:string):Promise<Snapshot|DecodeError>{
   }catch{return "damaged"}
 }
 
+/**
+ * All or nothing (Nov 26): every merged value is worked out first, and if the device runs out of room partway
+ * through, what was already written goes back to how it was. Throws so the page can say so; before, a full
+ * device stopped the import halfway with no message.
+ */
 export function apply(snapshot:Snapshot){
-  for(const [key,value] of Object.entries(snapshot.data))localStorage.setItem(key,merge(localStorage.getItem(key),value,key));
+  const before=new Map<string,string|null>(),after=new Map<string,string>();
+  for(const [key,value] of Object.entries(snapshot.data)){const here=localStorage.getItem(key);before.set(key,here);after.set(key,merge(here,value,key))}
+  const written:string[]=[];
+  try{for(const [key,value] of after){localStorage.setItem(key,value);written.push(key)}}
+  catch(error){
+    for(const key of written){const old=before.get(key);try{if(old===null||old===undefined)localStorage.removeItem(key);else localStorage.setItem(key,old)}catch{/* Putting back is smaller than what failed, so it fits. */}}
+    throw error;
+  }
   // Months cleared on either device stay cleared: combining lists would otherwise bring them back.
   pruneCleared();
 }
@@ -130,6 +143,8 @@ export function apply(snapshot:Snapshot){
  * - Tempo history keeps, for each thing and day, the higher tempo.
  * - Pitch traces combine per note, then keep five: the steadiest and the newest.
  * - Current annotations merge by mark ID and edit/deletion timestamp.
+ * - A removed tricky bit or deleted saved exercise stays removed unless it was saved again later.
+ * - Practice sessions merge by ID: the copy whose note changed last wins, and a deleted session stays deleted.
  * - A music list status (Want to learn, Working on, Learned) keeps whichever
  *   was set last, on either device, including a timestamped removal.
  * - Preferences (Scale Studio and Long tones setups) take the code's value
@@ -159,11 +174,33 @@ export function merge(here:string|null,arriving:string,key=""){
       }
       return JSON.stringify({...old,...next,marks:[...marks.values()],sync});
     }
+    // Practice sessions (Nov 26): per session, the copy changed last wins. A note edit or a deletion carries editedAt;
+    // with no edit on either side, the code's copy as before. Deletion markers are kept, so another device that still
+    // has the session can't bring it back later either. Newest session first, the order the studio writes.
+    if(key==="cookie:practice-sessions:v1"&&Array.isArray(old)&&Array.isArray(next)){
+      const edited=(item:Record<string,unknown>)=>typeof item.editedAt==="number"?item.editedAt:0;
+      const start=(item:Record<string,unknown>)=>Date.parse(String(item.startedAt))||0;
+      const byId=new Map<string,Record<string,unknown>>();
+      for(const item of [...old,...next]){
+        if(!isObject(item))continue;
+        const id=typeof item.id==="string"?item.id:JSON.stringify(item),existing=byId.get(id);
+        if(existing&&edited(existing)>edited(item))continue;
+        byId.set(id,item);
+      }
+      return JSON.stringify([...byId.values()].sort((a,b)=>start(b)-start(a)));
+    }
     if(key==="cookie:tricky-bits:v1"&&Array.isArray(old)&&Array.isArray(next)){
       const bits=new Map<string,Record<string,unknown>>();
+      // A removal marker (Nov 26) beats a bit added before it and loses to one saved again after it.
+      const when=(item:Record<string,unknown>)=>Number(item.deleted===true?item.removedAt:item.addedAt)||0;
       for(const bit of [...old,...next])if(isObject(bit)&&typeof bit.id==="string"){
         const previous=bits.get(bit.id);
-        bits.set(bit.id,{...previous,...bit,tempos:[...new Set([...(Array.isArray(previous?.tempos)?previous.tempos:[]),...(Array.isArray(bit.tempos)?bit.tempos:[])])].sort((a,b)=>Number(a)-Number(b))});
+        if(bit.deleted===true||previous?.deleted===true){if(!previous||when(bit)>=when(previous))bits.set(bit.id,bit);continue}
+        // Edited on either side (Nov 26): the copy changed last gives every field, so a mark taken off or a goal
+        // cleared stays that way. Neither edited (older data): the code's copy wins field by field, as before.
+        const edited=(item?:Record<string,unknown>)=>Number(item?.editedAt)||0;
+        const base=!previous||(!edited(previous)&&!edited(bit))?{...previous,...bit}:edited(bit)>=edited(previous)?bit:previous;
+        bits.set(bit.id,{...base,tempos:[...new Set([...(Array.isArray(previous?.tempos)?previous.tempos:[]),...(Array.isArray(bit.tempos)?bit.tempos:[])])].sort((a,b)=>Number(a)-Number(b))});
       }
       return JSON.stringify([...bits.values()]);
     }
@@ -198,7 +235,7 @@ export function merge(here:string|null,arriving:string,key=""){
 /** Stored whole: the code's copy replaces this device's. */
 const WHOLE=[/:preferences:/];
 /** `{id:{status,at}}`: per piece, the later change wins. */
-const STATUS=/^cookie:music-status:v1$/;
+const STATUS=/^cookie:(music-status|recipe-notes):v1$/;
 function newest(here:unknown,arriving:unknown){
   if(!isObject(here)||!isObject(arriving))return arriving;
   const out:Record<string,unknown>={...here};
@@ -267,6 +304,7 @@ const GROUPS:{id:string;en:string;zh:string;match:RegExp}[]=[
   {id:"practice",en:"Practice history, routine and timer",zh:"练习记录、日程和计时",match:/^cookie:practice-|^cookie:pomodoro|^cookie:tricky-bits/},
   {id:"pitch",en:"Pitch history and pitch tests",zh:"音准记录和音准测试",match:/^cookie:pitch-(history|traces)|^cookie:tendency-tests/},
   {id:"progress",en:"Lessons, books and roadmap",zh:"课程、练习曲集和路线图进度",match:/theory|^cookie:book-progress|^cookie:roadmap/},
+  {id:"recipes",en:"Your recipe book notes",zh:"配方本里你的笔记",match:/^cookie:recipe-notes/},
   {id:"drawings",en:"Pencil drawings",zh:"铅笔标注",match:/:ink$|:annotations:v2$/},
   {id:"marks",en:"Notes and marks on scores",zh:"谱子上的笔记和记号",match:/:annotations|:notes$/},
   {id:"recent",en:"Recently opened",zh:"最近打开",match:/-recents$/},

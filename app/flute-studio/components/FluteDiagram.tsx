@@ -1,6 +1,7 @@
 "use client";
 
 import { fluteBody, fluteKeys, type FluteKey, type FluteKeyId } from "../../../content/fingerings/keys";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./flute-diagram.css";
 
 /**
@@ -53,12 +54,13 @@ export function FluteDiagram({
       (!key.onlyWhenPressed || down.has(key.id) || moving.includes(key.id)),
   );
 
+  const zh = useLanguage().lang === "zh";
   return (
     <svg
       className={`flute-diagram ${interactive ? "is-interactive" : ""} ${className}`}
       viewBox={`0 0 ${fluteBody.width} ${fluteBody.height}`}
       role={interactive || inspectable ? "group" : "img"}
-      aria-label={interactive ? "Flute keys" : "Flute fingering"}
+      aria-label={zh ? (interactive ? "长笛按键" : "长笛指法") : interactive ? "Flute keys" : "Flute fingering"}
     >
       {keys.map(key => (
         <g
@@ -84,7 +86,9 @@ export function FluteDiagram({
             : inspectable ? {
                 role: "button" as const,
                 tabIndex: 0,
-                "aria-label": `${key.label}: ${down.has(key.id) ? "pressed" : "released"}${moving.includes(key.id) ? ", moving key" : ""}`,
+                "aria-label": zh
+                  ? `${key.zh}：${down.has(key.id) ? "按下" : "松开"}${moving.includes(key.id) ? "，活动键" : ""}`
+                  : `${key.label}: ${down.has(key.id) ? "pressed" : "released"}${moving.includes(key.id) ? ", moving key" : ""}`,
                 onPointerEnter: () => onInspect?.(key.id),
                 onFocus: () => onInspect?.(key.id),
                 onClick: () => onInspect?.(key.id),
@@ -93,7 +97,7 @@ export function FluteDiagram({
                 },
               } : {})}
         >
-          <title>{key.label}</title>
+          <title>{zh?key.zh:key.label}</title>
           {keyShape(key)}
         </g>
       ))}
