@@ -11,6 +11,7 @@ import {useLanguage} from "../i18n/LanguageContext";
 import {musicLibrary,libraryShelf,hasTag,tagName} from "../../../content/music-library";
 import MusicRow from "../MusicRow";
 import TrickyPreview from "../tricky-bits/TrickyPreview";
+import {DAILY_SAMPLE} from "../lib/dailySample";
 import ScaleStudioPreview from "../ScaleStudioPreview";
 import LongTonePreview from "../LongTonePreview";
 import BreathingPreview from "../BreathingPreview";
@@ -38,7 +39,7 @@ function Preview({id,zh}:{id:string;zh:boolean}){
     case "long-tones": return <LongTonePreview zh={zh}/>;
     case "breathing-lab": return <BreathingPreview zh={zh}/>;
     // The first melody's opening, engraved like the Tricky bits tile.
-    case "melodies": return <TrickyPreview scorePath="/melodies/prokofiev-classical-symphony-larghetto.musicxml" from={1} to={2} label="Prokofiev, Classical Symphony, Larghetto"/>;
+    case "melodies": return <TrickyPreview {...DAILY_SAMPLE}/>;
     default: return null;
   }
 }

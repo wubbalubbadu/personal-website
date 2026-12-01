@@ -1,0 +1,16 @@
+/* Make a request (RequestNote.tsx): Cookie, one sentence and a button on the page itself, no box. */
+.request-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:26px 0 42px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif}
+.request-line>svg{flex:none}
+.request-line p{margin:0;font-size:15px;line-height:1.4;color:#292a33}
+/* The studio's "button with a word": a 32px round pill, slate on white. */
+html body .request-line__button:not(#_){height:32px;padding:0 14px;border:0;border-radius:999px;background:#edf1f5;color:#45464f;font:inherit;font-size:14px;font-weight:500;white-space:nowrap;cursor:default}
+@media(hover:hover) and (pointer:fine){html body .request-line__button:not(#_):hover{background:#e2e8ef}}
+/* Phones: Cookie beside the sentence, the button under the words. */
+@media(max-width:760px){.request-line p{flex:1 1 calc(100% - 52px);width:0}.request-line__button{margin-left:52px}}
+
+.request-note__title{display:flex;align-items:center;gap:8px}
+html body .request-note__field.note-field:not(#_){margin-top:12px;min-block-size:calc(5lh + 20px);max-block-size:40dvh;overflow-y:auto}
+.request-note__actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:12px}
+.request-note__actions button{cursor:default}
+.request-note__actions button:disabled{opacity:.45}
+.request-note__help{margin:12px 0 0;font-size:13px;line-height:1.45;color:#6b6d76;overflow-wrap:anywhere}

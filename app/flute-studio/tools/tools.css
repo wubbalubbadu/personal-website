@@ -11,7 +11,6 @@ button.preview-card{width:100%;padding:0;border:0;text-align:left;font:inherit;c
 .tuner-demo__read b{font-size:30px;font-weight:700;letter-spacing:-.03em}
 .tuner-demo__read sup{font-size:13px;font-weight:600;color:#6b7078;margin-left:1px}
 .tuner-demo__read em{font-style:normal;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-.tool-demo .is-in{color:#4f8a45}.tool-demo .is-near{color:#c3881f}.tool-demo .is-off{color:#c54a3d}
 .tuner-demo__ruler{position:relative;height:22px;display:flex;justify-content:space-between;align-items:center}
 .tuner-demo__ruler i{width:1px;height:8px;background:#b9bcc2}
 .tuner-demo__ruler i.is-major{height:14px;background:#8a8d94}

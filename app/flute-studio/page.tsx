@@ -4,6 +4,7 @@ import {useLanguage} from "./i18n/LanguageContext";
 import HomePreviewCards from "./HomePreviewCards";
 import ToolCards from "./tools/ToolCards";
 import HomeStudioCards from "./HomeStudioCards";
+import RequestNote from "./RequestNote";
 
 export default function StudioHome(){
   const {lang}=useLanguage(),zh=lang==="zh";
@@ -25,6 +26,8 @@ export default function StudioHome(){
         {/* Your studio at a glance (HomeStudioCards): today, what you're working on, your latest tricky bit, this
             week. Only cards with something in them; My Studio has the detail. */}
         <HomeStudioCards/>
+
+        <RequestNote/>
       </div>
     </section>
   </main>

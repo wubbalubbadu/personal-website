@@ -100,13 +100,6 @@ body .library-content .category-tabs.library-chips button.is-mine.active { font-
 .library-list .tag-pills { gap: 6px 14px; align-items: center; }
 .library-list .tag-pill { height: auto; padding: 0; gap: 6px; background: transparent !important; color: #5f6169 !important; box-shadow: none !important; font-size: 12px; font-weight: 500; }
 .library-list .tag-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #b9bac0; flex: none; }
-.library-list .tag-pill[data-tone="sage"]::before { background: #6c8f5f; }
-.library-list .tag-pill[data-tone="sand"]::before { background: #b08a45; }
-.library-list .tag-pill[data-tone="blue"]::before { background: #6f8aa3; }
-.library-list .tag-pill[data-tone="lavender"]::before { background: #8a7aa8; }
-.library-list .tag-pill[data-tone="coral"]::before { background: #b47a63; }
-.library-list .tag-pill[data-tone="soon"] { color: #9a9ba2 !important; }
-.library-list .tag-pill[data-tone="soon"]::before { display: none; }
 @media (max-width: 650px) { .library-list .tag-pill { height: auto; padding: 0; font-size: 11.5px; } }
 
 /* Hover, one behaviour for every pill on the filter line (Nov 14): a tag gets the slate fill, a list pill goes one

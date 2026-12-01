@@ -5,6 +5,7 @@ import Link from "next/link";
 import ScaleStudioPreview from "./ScaleStudioPreview";
 import LongTonePreview from "./LongTonePreview";
 import TrickyPreview from "./tricky-bits/TrickyPreview";
+import {DAILY_SAMPLE} from "./lib/dailySample";
 import MusicSweep from "./MusicSweep";
 import BreathingPreview from "./BreathingPreview";
 
@@ -38,6 +39,11 @@ export default function HomePreviewCards(){
         <div className="practice-tile__fit"><ScaleStudioPreview zh={lang==="zh"} bar/></div>
       </div>
       <div className="preview-card__copy"><b>{t.quickTools.scaleStudio}</b><small>{lang==="zh"?"不用照着音阶书练，音阶随你搭配。":"Unlike a printed scale book, build any scale any way you like."}</small></div>
+    </Link>
+    {/* Daily exercises: the first melody's opening, as on the Exercises page (Nov 30). */}
+    <Link className="preview-card preview-card--melodies" href="/flute-studio/exercises/daily" onPointerEnter={warmScoreReader} onFocus={warmScoreReader}>
+      <div className="preview-card__stage" aria-hidden="true"><TrickyPreview {...DAILY_SAMPLE}/></div>
+      <div className="preview-card__copy"><b>{lang==="zh"?"每日练习":"Daily exercises"}</b></div>
     </Link>
     <Link className="preview-card preview-card--tones" href="/flute-studio/exercises/long-tones" onPointerEnter={warmScoreReader} onFocus={warmScoreReader}>
       <div className="preview-card__stage">

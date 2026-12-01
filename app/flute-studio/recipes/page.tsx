@@ -117,7 +117,7 @@ function MyNote({id,heading,hint,zh,sortable=false}:{id:string;heading:string;hi
   }
   return <section className="recipe-section recipe-note">
     <h2>{heading}</h2>
-    <textarea ref={field} key={id} className="recipe-note__field" defaultValue={notes[id]?.text??""} placeholder={hint} aria-label={heading}
+    <textarea ref={field} key={id} className="note-field" defaultValue={notes[id]?.text??""} placeholder={hint} aria-label={heading}
       onChange={event=>{setMoved(null);setFailed(!saveRecipeNote(id,event.target.value))}}/>
     {sortable&&<div className="recipe-note__sort">
       <span className="tp-meter-select recipe-note__move">

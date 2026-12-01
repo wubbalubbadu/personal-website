@@ -646,7 +646,10 @@ body .studio-route .practice-page .calendar-card__nav button{width:26px;height:2
 body .studio-route .practice-page .studio-month .calendar-card .calendar-grid{grid-template-columns:repeat(7,30px);gap:3px}
 body .studio-route .practice-page .studio-month .calendar-card .calendar-grid__cell{height:30px;border-radius:2px;font-size:12px;box-shadow:none}
 body .studio-route .practice-page .calendar-grid__cell.is-pickable:not([data-level="1"],[data-level="2"],[data-level="3"]){background:rgba(255,255,255,.7)}
-body .studio-route .practice-page .calendar-grid__cell.is-today{font-weight:700;color:#292a33}
+/* Today is bold ink, except on the darkest green, where it stays white like every other day there (Nov 26: it went dark
+   on green once another day was picked). */
+body .studio-route .practice-page .calendar-grid__cell.is-today{font-weight:700}
+body .studio-route .practice-page .calendar-grid__cell.is-today:not([data-level="3"]){color:#292a33}
 body .studio-route .practice-page .calendar-grid__cell.is-selected{box-shadow:none;outline:0}
 body .studio-route .practice-page .calendar-grid__cell.is-selected:not([data-level="1"],[data-level="2"],[data-level="3"]){background:#fff;color:#292a33}
 body .studio-route .practice-page .calendar-grid__cell.is-selected:is([data-level="1"],[data-level="2"],[data-level="3"]){box-shadow:inset 0 -2px 0 #292a33}

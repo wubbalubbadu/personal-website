@@ -46,11 +46,8 @@ html body .recipe-list:not(#_){list-style:disc}
 .recipe-tools a:hover{color:#292a33}
 .recipe-hit mark{background:none;color:#111;font-weight:600}
 .recipe-glossary--inline{margin:0;font-size:15px}
-/* My notes (Nov 25): the My Studio session note field's look (no border, radius 10, grows with the text). */
+/* My notes (Nov 25): the field is the shared .note-field (studio-shared.css). */
 .recipe-note{margin-top:4px}
-html body .recipe-note__field:not(#_){display:block;box-sizing:border-box;width:100%;padding:10px 14px;border:0;border-radius:10px;background:#edf1f5;font:inherit;font-size:15px;line-height:1.45;color:#292a33;resize:none;field-sizing:content;min-block-size:calc(3lh + 20px)}
-html body .recipe-note__field:not(#_):focus{outline:none}
-.recipe-note__field::placeholder{color:#71747e}
 .recipe-note__error{margin:6px 0 0;font-size:13px;color:#8d5814}
 /* Not sorted yet: Move this line to... (the tools panel's select chip). Sized to its text, not the meter's 64px. */
 .recipe-note__sort{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:14px;color:#71747e}

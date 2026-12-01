@@ -2,15 +2,6 @@
    icon: a row can carry several, and each one says something. */
 .tag-pills{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .tag-pill{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:#edf1f5;color:#5f6169;font-size:12px;font-weight:500;white-space:nowrap}
-/* Tag tints (lib/tagTone.ts), the technique roadmap's six region colours.
-   The Library chips use the same pairs. */
-.tag-pill[data-tone="sage"]{background:#e4ecdf;color:#46633d}
-.tag-pill[data-tone="sand"]{background:#f3ead6;color:#765d31}
-.tag-pill[data-tone="blue"]{background:#e2eaf1;color:#4b6378}
-.tag-pill[data-tone="pink"]{background:#f1e4ef;color:#7c4f78}
-.tag-pill[data-tone="lavender"]{background:#e9e5f1;color:#62567a}
-.tag-pill[data-tone="coral"]{background:#f4e4de;color:#825747}
-.tag-pill[data-tone="soon"]{background:transparent;color:#9a9ba2;box-shadow:inset 0 0 0 1px #e4e4e7}
 @media(max-width:650px){
   .tag-pills{justify-content:flex-start}
   .tag-pill{height:22px;padding:0 8px;font-size:11.5px}
@@ -21,20 +12,11 @@
    per-page pill rules (Practice cards, Home). */
 html body .tag-pill.tag-pill{height:auto!important;min-height:0!important;padding:0!important;gap:6px;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#5f6169!important;font-size:12px!important;font-weight:500!important}
 html body .tag-pill.tag-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:#b9bac0;flex:none}
-html body .tag-pill.tag-pill[data-tone="sage"]::before{background:#6c8f5f}
-html body .tag-pill.tag-pill[data-tone="sand"]::before{background:#b08a45}
-html body .tag-pill.tag-pill[data-tone="blue"]::before{background:#6f8aa3}
-html body .tag-pill.tag-pill[data-tone="lavender"]::before{background:#8a7aa8}
-html body .tag-pill.tag-pill[data-tone="coral"]::before{background:#b47a63}
 html body .tag-pill.tag-pill[data-tone="soon"]{color:#9a9ba2!important}
 html body .tag-pill.tag-pill[data-tone="soon"]::before{display:none}
 html body .tag-pills{column-gap:14px}
-/* Nov 18: tags use the four Learn and Home tile tints (lib/tagTone): lilac, pink, sage, slate. The dot is a deeper
-   step of the tile tint, so a tag, its Library chip and a tile it colours read as one family. */
-html body .tag-pill.tag-pill[data-tone="lilac"]::before{background:#9277c9}
-html body .tag-pill.tag-pill[data-tone="pink"]::before{background:#d27aa8}
-html body .tag-pill.tag-pill[data-tone="slate"]::before{background:#6b93c4}
-/* Nov 18 (second pass): each tag its own tone (lib/tagTone), Learn tile tints plus neighbours. Replaces the four-tone block above. */
+/* Nov 18: each tag its own tone (lib/tagTone), the Learn and Home tile tints plus four neighbours at the same lightness.
+   The older per-tone pill fills and four-tone dot block were removed Nov 26 (all overridden by these). */
 html body .tag-pill.tag-pill.tag-pill[data-tone="lilac"]::before{background:#9070d0}
 html body .tag-pill.tag-pill.tag-pill[data-tone="pink"]::before{background:#dc6fa6}
 html body .tag-pill.tag-pill.tag-pill[data-tone="sage"]::before{background:#62a650}

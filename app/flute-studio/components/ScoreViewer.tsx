@@ -710,6 +710,12 @@ export function placePracticeOverlays(...args:Parameters<typeof placePracticeOve
  */
 /** When you last touched, typed, scrolled or stepped through history: background drawing waits for it. */
 let lastInputAt=0;
+/**
+ * Lines drawn per batch of a long score. OSMD lays out everything from bar 1 again for each batch, so small batches
+ * are slower overall: a 47-line exercise took 739 ms of drawing at 2 lines, 454 ms at 6, 424 ms at 10 (Nov 30).
+ * 6 is most of the gain while one batch stays short enough not to hold up a tap.
+ */
+const SYSTEMS_PER_BATCH=6;
 if(typeof window!=="undefined"){
   const touched=()=>{lastInputAt=performance.now()};
   for(const type of ["pointerdown","keydown","wheel","touchstart","popstate"])window.addEventListener(type,touched,{capture:true,passive:true});
@@ -1878,7 +1884,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   // eslint-disable-next-line react-hooks/exhaustive-deps -- added once; applyMagnify only uses refs, a state setter and the memoised follow.browse.
   },[]);
 
-  useEffect(()=>{let mounted=true;let backgroundTimer=0;const reminders=accidentals;
+  useEffect(()=>{let mounted=true;let backgroundTimer=0;const openedAt=performance.now();const reminders=accidentals;
   // Same piece, different setting: keep the reading position, which means drawing it in one go (an incremental draw would not have reached the place yet).
   const resume=osmdRef.current&&lastLoadedAsset.current===asset;lastLoadedAsset.current=asset;if(resume)rememberPosition(); async function load(){ try { if(unmetered&&!asset.includes("<note>")){scoreRef.current?.replaceChildren();osmdRef.current=null;setLoading(false);return;} setLoading(true); const {OpenSheetMusicDisplay,VexFlowConverter,AccidentalCalculator,MusicSheetCalculator,MusicSystemBuilder}=await import("opensheetmusicdisplay");installGhostNoteFix(VexFlowConverter);installCourtesyKeyFix(MusicSystemBuilder);setCourtesyKeys(!config.noCourtesyKeys);installReminderAccidentalFix(AccidentalCalculator,MusicSheetCalculator);setReminderAccidentals(reminders);remindersOn.current=reminders; if(!mounted||!scoreRef.current)return; scoreRef.current.replaceChildren(); const osmd=new OpenSheetMusicDisplay(scoreRef.current,{backend:"svg",autoResize:false,drawTitle:!config.subtitle,drawComposer:!config.subtitle,drawingParameters:"compacttight"}); osmd.setOptions({pageFormat:"Endless",drawMeasureNumbers:true,drawPartNames:false,drawMetronomeMarks:true,newSystemFromXML:(lineBreak?.value??false)||unmetered}); applySlurRules(osmd); osmd.EngravingRules.RenderRehearsalMarks=!config.hideRehearsalMarks; /* Chord symbols stay in the MusicXML (for a future accompaniment) but are never drawn. OSMD builds them inside load(), so this has to be set first. */ osmd.EngravingRules.RenderChordSymbols=false; if(unmetered)osmd.EngravingRules.MeasureRightMargin=2; /* Each rest bar drawn on its own, never folded into a multi-bar rest: notes are matched to the event list by drawing order, so three rests drawn as one "3" shifted every later note (and bar selection, and playback start) by three. */ osmd.EngravingRules.StretchLastSystemLine=!!config.stretchLastLine; osmd.EngravingRules.RenderMultipleRestMeasures=false; osmd.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures=false; osmd.OnXMLRead = original=>{const xml=transposeForReader(original,transposition);guideXml.current=xml;scoreFactsRef.current=readScoreFacts(xml,{openingTempo:config.pulsePerMeasure?undefined:config.defaultTempo});
         // The page's own opening mark wins over the catalog's suggestion (69,
@@ -1932,7 +1938,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       patchArticulationSpacing(osmd);
       patchTieShape(osmd);
       const initialWidth=scoreScrollRef.current?.clientWidth;
-      // Long scores can show their first two systems while OSMD draws the
+      // Long scores show their first full screen while OSMD draws the
       // rest in later browser tasks. Spread mode needs complete page layout.
       const incremental=longScore&&!(resume&&readerAnchor.current)&&!(pageWidthRef.current==="spread"&&(initialWidth??0)>=1000);
       // Nov 23 ("a glitch of a smaller page scale to a big"): on a phone a short score is engraved once at the
@@ -1941,12 +1947,18 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       const hideFirstPass=!incremental&&!resume&&window.matchMedia("(max-width:760px)").matches;
       if(hideFirstPass&&scoreRef.current)scoreRef.current.style.visibility="hidden";
       const revealScore=()=>{if(scoreRef.current)scoreRef.current.style.visibility=""};
-      if(incremental){osmd.renderNext({systems:2});finishRenderedScore()}else renderScore(osmd);
+      if(incremental)osmd.renderNext({systems:2});else renderScore(osmd);
       // Ties may only exist once the first engrave has run; patch then and redraw once.
       const tiesPatched=patchTieShape(osmd),tupletsPatched=patchTupletPlacement(osmd),stemsPatched=patchStemLengths(osmd);
       if(tiesPatched||tupletsPatched||stemsPatched){
-        if(incremental){osmd.resetIncrementalRendering();osmd.renderNext({systems:2});finishRenderedScore()}
+        if(incremental){osmd.resetIncrementalRendering();osmd.renderNext({systems:2})}
         else renderScore(osmd);
+      }
+      // Nov 30 (her note: two rows at a time): fill the whole screen before anything shows, then finish it once.
+      if(incremental){
+        const bottom=()=>scoreRef.current?.getBoundingClientRect().bottom??Infinity,screen=scoreScrollRef.current?.getBoundingClientRect().bottom??0;
+        for(let i=0;i<8&&!osmd.IncrementalRenderingComplete&&bottom()<screen;i++)osmd.renderNext({systems:SYSTEMS_PER_BATCH});
+        finishRenderedScore();
       }
       osmdRef.current=osmd; if(!config.pitches)sequenceRef.current={...deriveScoreEvents(osmd,config.sempreStaccatoFromMeasure),keyAccidentals:new Set()};
       // Independent of whether the note sequence itself is auto-derived or
@@ -2000,15 +2012,19 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
             if(!mounted||osmdRef.current!==osmd||!osmd.IncrementalRenderingActive||osmd.IncrementalRenderingComplete)return;
             // You did something (tap, key, wheel, Back): let it finish first. A route change is a React transition
             // that yields every few ms, and each yield used to let another chunk in, so Back took 2 to 3 s.
-            if(performance.now()-lastInputAt<800){backgroundTimer=window.setTimeout(drawMore,200);return}
+            // The tap that opened the piece doesn't count. Nor does scrolling up to the last drawn line: the next rows
+            // are what you are waiting for (only until a screen is ready below, so Back still gets its turn).
+            const scroller=scoreScrollRef.current,ends=scoreRef.current?.getBoundingClientRect().bottom??0;
+            const atEdge=!!scroller&&scroller.scrollTop>8&&ends-scroller.getBoundingClientRect().bottom<scroller.clientHeight/2;
+            if(!atEdge&&lastInputAt>openedAt&&performance.now()-lastInputAt<800){backgroundTimer=window.setTimeout(drawMore,200);return}
             // Nov 23 (Taffanel froze Back while drawing): the finishing passes (slurs, words, metronome marks)
-            // walk the whole score drawn so far, so running them after every two systems grew to ~0.4 s a chunk
-            // and the page never had a free moment. Now they run every 2 s and once at the end; the systems drawn
-            // in between are below the fold.
-            try{osmd.renderNext({systems:2});
+            // walk the whole score drawn so far, so running them after every batch grew to ~0.4 s a chunk
+            // and the page never had a free moment. Now they run every 2 s and once at the end (or at once
+            // when you have scrolled to them); the other systems drawn in between are below the fold.
+            try{osmd.renderNext({systems:SYSTEMS_PER_BATCH});
               // Notes, overlays and the page's own pills (Scale Studio) all re-measure the whole score, so they
               // follow the same 2 s beat; only the page count stays current every chunk.
-              if(osmd.IncrementalRenderingComplete||performance.now()-lastFinish>2000){finishRenderedScore();lastFinish=performance.now();resync(labelledEvents.current)}
+              if(osmd.IncrementalRenderingComplete||atEdge||performance.now()-lastFinish>2000){finishRenderedScore();lastFinish=performance.now();resync(labelledEvents.current)}
               else computePages();}
             catch(error){setError(!zh&&error instanceof Error?error.message:t.scoreViewer.engravingFailed);return}
             // A short breath between chunks, so a tap (Back, Listen) is handled at once rather than queued behind drawing.

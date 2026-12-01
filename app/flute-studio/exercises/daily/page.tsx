@@ -101,6 +101,8 @@ export default function DailyExercises(){
   const params=useSearchParams(),{lang}=useLanguage(),zh=lang==="zh";
   // One tag at a time, like the Library: tap the chosen chip again to clear it (no All chip).
   const [tag,setTag]=useState<string|null>(null);
+  // The engraver loads while you choose, so opening an exercise doesn't wait for it (iPad has no hover to warm it on).
+  useEffect(()=>{void import("opensheetmusicdisplay")},[]);
   const melody=melodies.find(m=>m.id===params.get("melody"));
   if(melody)return <MelodyReader key={melody.id} melody={melody} zh={zh}/>;
   const shown=tag?melodies.filter(m=>m.tags?.includes(tag)):melodies;

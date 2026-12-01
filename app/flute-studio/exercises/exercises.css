@@ -108,11 +108,6 @@ html body .exercise-hub__row--tagged .exercise-hub__remove:hover{color:#292a33}
 html body .exercise-hub__row--tagged .exercise-hub__remove.is-armed{color:#a5372f}
 html body .exercise-hub__row--tagged .exercise-hub__remove:focus-visible{outline:none;background:#edf1f5}
 
-/* Melodies tile (Nov 23): the first melody's opening engraved on sand, laid out like the Tricky bits tile. */
-.preview-card--melodies .preview-card__stage{background:#f7f1e6;display:flex;align-items:center;justify-content:center}
-.practice-tiles .preview-card--melodies .tricky-preview{width:100%;padding:0 12px;box-sizing:border-box}
-.preview-card--melodies{--tile-tint:var(--tint-sand,#f7f1e6)}
-
 /* A Daily exercises row: its tags sit after the words, like a Library row (Nov 23). */
 .book-row__tags{display:inline-flex;flex-wrap:wrap;gap:4px 10px;margin-left:auto;padding-left:12px}
 
