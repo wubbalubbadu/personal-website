@@ -90,12 +90,14 @@ const midiOf=(p:Spelled)=>(p.octave+1)*12+NATURAL[LETTERS.indexOf(p.step)]+p.alt
 /**
  * One note moved by the plan. A double sharp or flat comes back as the plainer neighbour, and so does an E♯, B♯,
  * C♭ or F♭ the key signature doesn't call for (`keyFifths`): a student reads C more easily than an accidental B♯.
+ * In the written key (or an octave from it) every note keeps its spelling: the F𝄪 of a G♯ minor solo is not a G♮.
  */
 export function movePitch(p:Spelled,plan:TransposePlan,keyFifths?:number):Spelled{
   const index=LETTERS.indexOf(p.step)+7*p.octave+plan.steps,midi=midiOf(p)+plan.semitones;
   const spell=(i:number):Spelled=>{const step=LETTERS[mod(i,7)],octave=Math.floor(i/7);return {step,octave,alter:0};};
   const at=(i:number)=>{const s=spell(i);s.alter=midi-midiOf(s);return s};
   const moved=at(index);
+  if(plan.fifths===0)return moved;
   const awkward=Math.abs(moved.alter)>=2||(keyFifths!==undefined&&keyAlter(keyFifths,moved.step)!==moved.alter&&(moved.alter===1&&"EB".includes(moved.step)||moved.alter===-1&&"CF".includes(moved.step)));
   if(!awkward)return moved;
   const other=at(index+Math.sign(moved.alter));

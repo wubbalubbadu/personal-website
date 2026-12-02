@@ -7,7 +7,7 @@ import KeyExerciseViewer from "../../components/KeyExerciseViewer";
 import {StatusButton} from "../../components/StatusButton";
 import {ExerciseBook} from "../../components/ExerciseBook";
 import {recordOpened} from "../../lib/bookProgress";
-import {melodyBookXml,type MelodyEntry} from "../../lib/melodyBook";
+import {melodyBookXml,phraseXml,type MelodyEntry} from "../../lib/melodyBook";
 import {melodyKeys,type MelodySpan} from "../../lib/melodyKeys";
 import {planFor,readKey,transposeXml} from "../../lib/transpose";
 import {NoteSpanPicker} from "../../components/NoteSpanPicker";
@@ -73,14 +73,14 @@ function MelodyReader({melody,zh}:{melody:MelodyEntry;zh:boolean}){
   // reader as text so it engraves once (a URL made it engrave the whole book twice: slow, Nov 23).
   const book=useMemo(()=>{
     if(!written)return null;
-    const reach=transposeXml(written,planFor(readKey(written),{semitones:0,octave:0}));
+    const reach=transposeXml(phraseXml(written,melody.phraseFrom),planFor(readKey(written),{semitones:0,octave:0}));
     if(reach.low===null||reach.high===null)return null;
     const keys=melodyKeys(reach.low,reach.high,span).filter(k=>k.fits);
-    const built=melodyBookXml(written,keys.length?keys:[{semitones:0,octave:0}]);
+    const built=melodyBookXml(written,keys.length?keys:[{semitones:0,octave:0}],melody.phraseFrom);
     return built;
   // span is rebuilt each render; its two numbers are what matter.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[written,span.low,span.high]);
+  },[written,melody.phraseFrom,span.low,span.high]);
   if(failed)return <main style={{padding:"120px 24px",textAlign:"center"}}><h1>{zh?"乐谱不可用":"Score unavailable"}</h1></main>;
   if(!book)return null;
   // No stepper between melodies (Nov 23): each one is opened from the list.
@@ -94,7 +94,7 @@ function MelodyReader({melody,zh}:{melody:MelodyEntry;zh:boolean}){
   </div>;
   return <KeyExerciseViewer key={melody.id} singleTempo pinnedTempo={false} startOnNewLine stepper={stepper} sections={book.sections} xml={book.xml} customizeExtra={rangePicker}
     config={{id:`melody:${melody.id}`,title:melody.title,composer:melody.composer,asset:book.xml,defaultTempo:melody.defaultTempo??66,
-      backHref:home,backLabel:zh?"每日练习":"Daily exercises",noCourtesyKeys:true,stretchLastLine:true,backName:melody.composer.split(" ").pop(),listId:bookId}}/>;
+      backHref:home,backLabel:zh?"每日练习":"Daily exercises",noCourtesyKeys:true,balanceRows:true,stretchLastLine:true,backName:melody.composer.split(" ").pop(),listId:bookId}}/>;
 }
 
 export default function DailyExercises(){
