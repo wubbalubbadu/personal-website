@@ -4,16 +4,19 @@ import {useSearchParams} from "next/navigation";
 import melodyList from "../../../../content/melodies.json";
 import DetailHeader from "../../components/DetailHeader";
 import KeyExerciseViewer from "../../components/KeyExerciseViewer";
-import {StatusButton} from "../../components/StatusButton";
 import {ExerciseBook} from "../../components/ExerciseBook";
 import {recordOpened} from "../../lib/bookProgress";
 import {melodyBookXml,phraseXml,type MelodyEntry} from "../../lib/melodyBook";
 import {melodyKeys,type MelodySpan} from "../../lib/melodyKeys";
+import {wedgeBook} from "../../lib/wedgeExercise";
+import {SortMenu} from "../../components/SortMenu";
+import {sortMusic,useSortBy} from "../../lib/sortMusic";
 import {planFor,readKey,transposeXml} from "../../lib/transpose";
 import {NoteSpanPicker} from "../../components/NoteSpanPicker";
 import {savedSpan} from "../../lib/noteSpan";
 import {useLanguage} from "../../i18n/LanguageContext";
 import {tagTone} from "../../lib/tagTone";
+import {STATUSES,STATUS_LABELS,STATUS_TONES,useStatuses,type MusicStatus} from "../../lib/musicStatus";
 import "../exercises.css";
 import "../../music/books/book.css";
 import "../../music/library.css";
@@ -29,10 +32,12 @@ const melodies=melodyList as MelodyEntry[];
 const home="/flute-studio/exercises/daily";
 const bookId="melodies";
 const href=(id:string)=>`${home}?melody=${id}`;
+/** Each exercise is its own entry on your lists (Dec 2): the same id the reader's list button uses. */
+const melodyListId=(id:string)=>`melody:${id}`;
 const ORDINAL_ZH:Record<string,string>={first:"一",second:"二",third:"三",fourth:"四",fifth:"五"};
 /** Composer · movement. In Chinese the tempo word stays as printed and "second movement" reads 第二乐章. */
 const detailOf=(m:MelodyEntry,zh=false)=>[m.composer,zh?m.source?.replace(/,\s*(first|second|third|fourth|fifth) movement$/i,(_,n:string)=>`，第${ORDINAL_ZH[n.toLowerCase()]}乐章`):m.source].filter(Boolean).join(" · ");
-const TAG_ZH:Record<string,string>={"Melodies":"旋律","Soft playing":"弱奏","Tonguing":"吐音","Breathing":"呼吸","Intervals":"音程","Technique":"技巧"};
+const TAG_ZH:Record<string,string>={"Melodies":"旋律","Soft playing":"弱奏","Tonguing":"吐音","Breathing":"呼吸","Intervals":"音程","Technique":"技巧","Warm-up":"热身"};
 /** Every tag in use, in the order they first appear. */
 const allTags=[...new Set(melodies.flatMap(m=>m.tags??[]))];
 
@@ -62,17 +67,21 @@ function MelodyReader({melody,zh}:{melody:MelodyEntry;zh:boolean}){
   useEffect(()=>{setRangeState(readRange())},[]);
   const setRange=(next:SavedRange)=>{setRangeState(next);try{localStorage.setItem(RANGE_KEY,JSON.stringify(next))}catch{/* Keep it for this visit. */}};
   const span:MelodySpan=range.id==="custom"?{low:Math.min(range.custom.low,range.custom.high),high:Math.max(range.custom.low,range.custom.high)}:(range.id==="full"?RANGES[1].span:RANGES[0].span);
-  const [written,setWritten]=useState<string|null>(null);
+  const [file,setFile]=useState<string|null>(null);
   const [failed,setFailed]=useState(false);
   useEffect(()=>{
     const abort=new AbortController();
-    fetch(melody.scorePath,{signal:abort.signal}).then(r=>{if(!r.ok)throw new Error("Score unavailable");return r.text()}).then(setWritten).catch(error=>{if(error.name!=="AbortError")setFailed(true)});
+    fetch(melody.scorePath,{signal:abort.signal}).then(r=>{if(!r.ok)throw new Error("Score unavailable");return r.text()}).then(setFile).catch(error=>{if(error.name!=="AbortError")setFailed(true)});
     return()=>abort.abort();
   },[melody]);
+  const written=file;
   // The written melody, moved into each key the range allows (up, then down) and joined into one score, handed to the
   // reader as text so it engraves once (a URL made it engrave the whole book twice: slow, Nov 23).
   const book=useMemo(()=>{
     if(!written)return null;
+    // Moyse's wedge is written from the Range (it reaches the top and bottom notes you allow) and moves by its home
+    // note instead of being transposed: lib/wedgeExercise.ts.
+    if(melody.generator==="wedge")return wedgeBook(written,span.low,span.high);
     const reach=transposeXml(phraseXml(written,melody.phraseFrom),planFor(readKey(written),{semitones:0,octave:0}));
     if(reach.low===null||reach.high===null)return null;
     const keys=melodyKeys(reach.low,reach.high,span).filter(k=>k.fits);
@@ -80,7 +89,7 @@ function MelodyReader({melody,zh}:{melody:MelodyEntry;zh:boolean}){
     return built;
   // span is rebuilt each render; its two numbers are what matter.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[written,melody.phraseFrom,span.low,span.high]);
+  },[written,melody.phraseFrom,melody.generator,span.low,span.high]);
   if(failed)return <main style={{padding:"120px 24px",textAlign:"center"}}><h1>{zh?"乐谱不可用":"Score unavailable"}</h1></main>;
   if(!book)return null;
   // No stepper between melodies (Nov 23): each one is opened from the list.
@@ -92,26 +101,33 @@ function MelodyReader({melody,zh}:{melody:MelodyEntry;zh:boolean}){
     <div className="scale-book__options scale-book__options--wide" role="group" aria-label={zh?"音域":"Range"}>{RANGES.map(r=><button type="button" key={r.id} className={range.id===r.id?"scale-book__chip selected":"scale-book__chip"} aria-pressed={range.id===r.id} onClick={()=>setRange({...range,id:r.id})}>{zh?r.zh:r.en}</button>)}</div>
     {range.id==="custom"&&<NoteSpanPicker span={range.custom} onChange={update=>setRange({...range,custom:update(range.custom)})} zh={zh}/>}
   </div>;
-  return <KeyExerciseViewer key={melody.id} singleTempo pinnedTempo={false} startOnNewLine stepper={stepper} sections={book.sections} xml={book.xml} customizeExtra={rangePicker}
+  return <KeyExerciseViewer key={melody.id} unmetered={melody.generator==="wedge"} singleTempo pinnedTempo={false} startOnNewLine stepper={stepper} sections={book.sections} xml={book.xml} customizeExtra={rangePicker}
     config={{id:`melody:${melody.id}`,title:melody.title,composer:melody.composer,asset:book.xml,defaultTempo:melody.defaultTempo??66,
-      backHref:home,backLabel:zh?"每日练习":"Daily exercises",noCourtesyKeys:true,balanceRows:true,stretchLastLine:true,backName:melody.composer.split(" ").pop(),listId:bookId}}/>;
+      backHref:home,backLabel:zh?"每日练习":"Daily exercises",noCourtesyKeys:true,balanceRows:true,stretchLastLine:true,backName:melody.composer.split(" ").pop()}}/>;
 }
 
 export default function DailyExercises(){
   const params=useSearchParams(),{lang}=useLanguage(),zh=lang==="zh";
   // One tag at a time, like the Library: tap the chosen chip again to clear it (no All chip).
-  const [tag,setTag]=useState<string|null>(null);
+  // One chip at a time across tags and your three lists, like the Library: "tag:Melodies" or "status:want".
+  const [filter,setFilter]=useState<string|null>(null);
+  const statuses=useStatuses();
+  // A to Z by title unless you pick Composer or Year (Dec 3); the list used to be in the order exercises were added.
+  const [sortBy,setSortBy]=useSortBy("cookie:daily-exercises:sort");
   // The engraver loads while you choose, so opening an exercise doesn't wait for it (iPad has no hover to warm it on).
   useEffect(()=>{void import("opensheetmusicdisplay")},[]);
   const melody=melodies.find(m=>m.id===params.get("melody"));
   if(melody)return <MelodyReader key={melody.id} melody={melody} zh={zh}/>;
-  const shown=tag?melodies.filter(m=>m.tags?.includes(tag)):melodies;
+  const shown=!filter?melodies:filter.startsWith("status:")?melodies.filter(m=>statuses[melodyListId(m.id)]===filter.slice(7)):melodies.filter(m=>m.tags?.includes(filter.slice(4)));
+  const chip=(value:string,label:string,status?:MusicStatus)=>{const on=filter===value;return <button type="button" key={value} className={`${on?"active":""}${status?" is-mine":""}`} aria-pressed={on} data-tone={status?undefined:tagTone(value.slice(4))} onClick={()=>setFilter(on?null:value)}>{status&&<i className="status-dot" data-tone={STATUS_TONES[status]} aria-hidden="true"/>}{label}</button>};
   return <main className="exercise-hub"><div className="exercise-hub__content">
-    <DetailHeader backHref="/flute-studio/exercises" backLabel={zh?"练习":"Exercises"} title={zh?"每日练习":"Daily exercises"} meta={zh?"我最喜欢的一些旋律和练习，用来热身，也用来攻克不同的难点。":"Some of my favorite tunes and exercises, for warming up and tackling different challenges."}
-      status={<StatusButton id={bookId} zh={zh}/>}/>
+    <DetailHeader backHref="/flute-studio/exercises" backLabel={zh?"练习":"Exercises"} title={zh?"每日练习":"Daily exercises"}/>
+    {/* No list button for the whole book (Dec 2): each exercise has its own, on its row. */}
     {allTags.length>0&&<div className="library-content daily-tags"><div className="category-tabs library-chips" aria-label={zh?"按标签筛选":"Filter by tag"}><span className="library-chips__row">
-      {allTags.map(value=><button type="button" key={value} className={tag===value?"active":""} aria-pressed={tag===value} data-tone={tagTone(value)} onClick={()=>setTag(tag===value?null:value)}>{zh?TAG_ZH[value]??value:value}</button>)}
-    </span></div></div>}
-    <ExerciseBook bookId={bookId} doneTicks={false} lastOpened={false} label={zh?"练习目录":"Exercises"} zh={zh} items={shown.map(m=>({number:melodies.indexOf(m)+1,href:href(m.id),title:m.title,detail:detailOf(m,zh),tags:(m.tags??[]).map(t=>({label:zh?TAG_ZH[t]??t:t,tone:tagTone(t)}))}))}/>
+      {allTags.map(value=>chip(`tag:${value}`,zh?TAG_ZH[value]??value:value))}
+      {/* Your three lists on the same line as the tags, as in the Library. */}
+      {STATUSES.map(value=>chip(`status:${value}`,STATUS_LABELS[value][zh?"zh":"en"],value))}
+    </span></div><SortMenu value={sortBy} onChange={setSortBy} zh={zh}/></div>}
+    <ExerciseBook bookId={bookId} doneTicks={false} lastOpened={false} label={zh?"练习目录":"Exercises"} zh={zh} items={sortMusic(shown,sortBy).map(m=>({number:melodies.indexOf(m)+1,href:href(m.id),title:m.title,detail:detailOf(m,zh),tags:(m.tags??[]).map(t=>({label:zh?TAG_ZH[t]??t:t,tone:tagTone(t)})),statusId:melodyListId(m.id)}))}/>
   </div></main>;
 }

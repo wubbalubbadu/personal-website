@@ -6,6 +6,9 @@ import {composerName,pieceTitle,type MusicItem} from "../../../content/music-lib
 import {StatusButton} from "../components/StatusButton";
 import {STATUSES,STATUS_LABELS,STATUS_TONES,setStatus,useStatusEntries,type MusicStatus} from "../lib/musicStatus";
 import {useBookProgress} from "../lib/bookProgress";
+
+/** Shelf order (Dec 2): what you're playing now on top, then what's next, then what you've learned. */
+const SHELF_ORDER:MusicStatus[]=["working","want","learned"];
 import "./music-shelf.css";
 
 const STORE_KEY="cookie:music-status:v1",STORE_EVENT="cookie:music-status";
@@ -66,7 +69,7 @@ export default function MusicShelf({items,zh,focus,filtered}:{items:MusicItem[];
   return <>
     {nothingListed&&!filtered&&<p className="music-shelf__hint">{zh?"在列表里点曲目旁的 +，它就会出现在这里。":"Tap + beside any piece in the List and it lands here."}</p>}
     <div className="music-shelf" ref={board}>
-      {STATUSES.map(status=><section key={status} data-status={status}
+      {SHELF_ORDER.map(status=><section key={status} data-status={status}
         className={`music-shelf__column${over===status?" is-over":""}${focus===status?" is-focus":""}`}
         aria-label={STATUS_LABELS[status][zh?"zh":"en"]}
         onDragOver={event=>{if(!dragging)return;event.preventDefault();event.dataTransfer.dropEffect="move";if(over!==status)setOver(status)}}

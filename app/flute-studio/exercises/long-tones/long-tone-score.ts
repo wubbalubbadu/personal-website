@@ -21,6 +21,8 @@ import { registerForMidi } from "../../../../content/fingerings/flute";
 /** Note values, as multiples of a quarter note. */
 const VALUE_BEATS = { quarter: 1, half: 2, dottedHalf: 3, whole: 4 } as const;
 export type NoteValue = keyof typeof VALUE_BEATS;
+/** How many quarter-note beats a note value lasts (the Close-up follow lane lays notes out by it). */
+export const valueBeats = (value: NoteValue) => VALUE_BEATS[value];
 
 /**
  * The B Moyse tells you to find before anything else — the high B, not the
@@ -116,9 +118,31 @@ export const DYNAMIC_SHAPES = [
   { id: "diminuendo", label: "Diminuendo", zh: "渐弱", short: "ff > pp", parts: ["ff", ">", "pp"] },
   { id: "swell", label: "Swell", zh: "渐强再渐弱", short: "pp < ff > pp", parts: ["pp", "<", "ff", ">", "pp"] },
   { id: "reverse", label: "Reverse swell", zh: "渐弱再渐强", short: "ff > pp < ff", parts: ["ff", ">", "pp", "<", "ff"] },
+  // Dec 2: every note gets one of the shapes above, drawn at random (lanePartsFor). Shuffle draws again.
+  { id: "random", label: "Random", zh: "随机", short: "random", parts: [] },
 ] as const satisfies readonly { id: string; label: string; zh: string; short: string; parts: readonly ("pp" | "ff" | "<" | ">")[] }[];
 export type DynamicShapeId = (typeof DYNAMIC_SHAPES)[number]["id"];
 export const dynamicShape = (id?: string) => DYNAMIC_SHAPES.find(shape => shape.id === id) ?? DYNAMIC_SHAPES[0];
+
+/** Whether a dynamics lane is drawn at all (a shape with marks, or Random). */
+export const dynamicsOn = (id?: string) => id === "random" || dynamicShape(id).parts.length > 0;
+
+// Random dynamics: one draw number for the page, shared by the reader and the close-up so both show the same shape
+// on the same note. Shuffle (Customize) changes it; components re-read it through useDynamicsDraw.
+let dynamicsDraw = 1 + Math.floor(Math.random() * 1e9);
+const drawListeners = new Set<() => void>();
+export const reshuffleDynamics = () => { dynamicsDraw = 1 + Math.floor(Math.random() * 1e9); drawListeners.forEach(fn => fn()); };
+export const subscribeDynamicsDraw = (fn: () => void) => { drawListeners.add(fn); return () => { drawListeners.delete(fn); }; };
+export const currentDynamicsDraw = () => dynamicsDraw;
+const RANDOM_POOL = DYNAMIC_SHAPES.filter(shape => shape.parts.length > 0);
+
+/** The marks under bar `bar` (0-based, counted across the whole exercise). */
+export function lanePartsFor(id: string | undefined, bar: number, draw = dynamicsDraw): readonly string[] {
+  if (id !== "random") return dynamicShape(id).parts;
+  let h = (draw ^ Math.imul(bar + 1, 2654435761)) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h ^ (h >>> 13)) >>> 0;
+  return RANDOM_POOL[h % RANDOM_POOL.length].parts;
+}
 
 /**
  * The PDF copy's word for the dynamics shape (Nov 26). On screen the shape is drawn by DynamicsLane, which the PDF
@@ -127,8 +151,8 @@ export const dynamicShape = (id?: string) => DYNAMIC_SHAPES.find(shape => shape.
  */
 export function withPrintedDynamics(xml: string, id: DynamicShapeId, perNote: boolean): string {
   const shape = dynamicShape(id);
-  if (!shape.parts.length) return xml;
-  const text = `${perNote ? "Every note" : "Every group"}: ${shape.short}`.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  if (!dynamicsOn(id)) return xml;
+  const text = `${perNote ? "Every note" : "Every group"}: ${id === "random" ? "a different shape each time" : shape.short}`.replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const words = `<direction placement="below"><direction-type><words font-style="italic" font-size="10">${text}</words></direction-type></direction>`;
   // Before bar 1's first note, after its repeat barline and heading.
   return xml.replace("<note>", `${words}<note>`);

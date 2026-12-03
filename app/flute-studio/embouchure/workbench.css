@@ -181,3 +181,8 @@ html body .studio-page:has(.emb) { padding-bottom: 24px; } /* studio-page.css gi
 .emb .emb-block:not(.emb-block--side):first-child { padding-bottom: 6px; }
 .emb .emb-note-block { padding-top: 6px; gap: 4px; }
 .emb .emb-note-block .emb-staff { margin-bottom: -14px; }
+
+/* Dec 2: the three registers' answers share one cell; the hidden ones still take room, so rows keep one height. */
+.emb-parts__answer { display: grid; }
+.emb-parts__answer > span { grid-area: 1 / 1; visibility: hidden; }
+.emb-parts__answer > span[data-current] { visibility: visible; }

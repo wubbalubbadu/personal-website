@@ -6,6 +6,67 @@ Source triaged October 19, 2026. Open work, local implementations awaiting accep
 
 This audit does not establish deployment status. Project policy is local edits and local testing only; the user handles Cloudflare Pages deployment. Source presence and passing automated tests do not complete iPhone, iPad, Pencil or real-flute checks.
 
+## Dec 7 demo for friends (written Dec 2, local, uncommitted)
+
+**What to show, in order (iPad, about 10 minutes)**
+1. Home: four Practice tiles (Browse music sweeps through the Badinerie). Mention the gear menu holds Make a request.
+2. Library: shelf view (Working on, then Want to learn, then Learned). Tap a composer name for the bio card. Then the timeline.
+3. Open the Badinerie in the reader: Two pages + Fit page, note display options, the purple cursor with playback.
+4. Close-up on a tricky passage: the generated exercises, Rhythm (round pad, Every beat / First beat only / No clicks), the full window button, Save to Tricky bits.
+5. "Scales from Badinerie" from the reader: scales built from the piece.
+6. Scale Studio: pick a few keys, Taffanel articulations (slur 4, tongue 1 slur 2), Random with Shuffle, save a set, see it on Exercises.
+7. Long tones: engraved dynamics (pp < ff > pp), Random dynamics with Shuffle, Pitch mode if a flute is at hand.
+8. Daily exercises, then Breathing Lab to finish.
+
+**Fixed Dec 2 (all checked at 768 x 1024 in the browser pane, not on a real iPad)**
+- Home: request moved into the gear menu; four bigger tiles (Browse music, Scale Studio, Long tones, Breathing Lab); Recipe book hidden.
+- Scale Studio: toolbar no longer shifts while icons load; tighter saved sets and smaller Save; title holds the old engraving while the new one draws (no blank flash); settings panel scrolls to Restore defaults on iPad (dvh); no jump when a saved-sets panel is open and you pick a scale; Taffanel patterns added; Random articulation per scale with Shuffle; dotted rhythm icons spaced out.
+- Library: shelf order Working on first, Want to learn second.
+- Reader: Two pages can Fit page (too long scores say so); piece scales titled "Scales from X".
+- Close-up: rhythm tap redesigned; Graph pill and grey Clear / Pitch history; full window button; Original row with no box or side padding.
+- Long tones: engraved p/f glyphs and drawn hairpins (pp no longer cropped); Close-up toggle stays lilac on hover; Start here sits below the dynamics; chips show notation; Random dynamics.
+- Daily exercises: header fades in instead of popping; explanation line removed.
+- Breathing Lab: one font and the studio type scale.
+- Matching clef and staff size on Home and Exercises previews.
+- Taffanel: no line under None.
+
+**Still open (suggested priority)**
+1. Check everything above on your iPad before Dec 7 (high: all checks so far were in a desktop browser at iPad size).
+2. Pitch graph with a real flute (high if you plan to demo Pitch mode).
+3. Scale type multiple choice is confusing (medium, needs a design talk, after the demo).
+4. Library timeline scroll could be smoother (low).
+5. Shelf drag on iPad is hard (low, not now).
+6. Note display options "stay in place": unclear what should stay; tell me what moved (low).
+7. My Studio reads as all coloured tiles and looks busy (Dec 2). Not now: rethink it after the demo, with mockups first (medium). Three My Studio mockups were shown and are unanswered; the Today card mockups are moot now that Home has no Your studio.
+8. Melody exercises can wrap one key onto two lines when it has many accidentals (Fauré Pavane in F♯ and G♯ minor, Saint-Saëns Aquarium in C♯ and D♯ minor; Dec 2). One key a row would need a system break per key plus a fit check (low).
+
+## Overnight, Dec 3 to 4: followable Breathing Lab and Long tones (local, uncommitted, awaiting your look)
+
+Full log and plan: [OVERNIGHT-BREATHING-DEC3.md](OVERNIGHT-BREATHING-DEC3.md). Old Breathing Lab files are in git
+(and a scratchpad copy) if you want the previous look back.
+
+**Built and checked in the browser pane (1280 x 800, 1024 x 768, 768 x 1024, 375 x 812)**
+- Breathing Lab redone around a breath that scrolls toward a little rider face, so the next piece is in sight before it
+  comes. Lungs fill beside it (under it on narrow screens) with dashed lines at each sip.
+- Breaths can come in pieces now. New patterns: Three sips in, Out in pulses (four pushes, like tonguing on air), Box
+  breathing (in, hold, out, hold). Patterns are cards in two groups, each with one round drawn.
+- iPads in both orientations put the controls under the stage in one row, so the stage gets the width.
+- Long tones Close-up has a follow lane: each group is one breath, a ribbon as thick as its dynamics, the same rider.
+  With the mic it follows your note and draws your loudness on the ribbon; Play along runs it at your tempo without
+  the mic and turns the groups for you.
+- Two pieces had no note and failed a test: Aquarium (1886) and The Girl with the Flaxen Hair (1910) now have one.
+
+**Not checked**
+- Anything with the mic (the pane blocks it): the loudness line on the follow lane and the rider following a real note.
+- Sound cues per sip and push (booked in code, not heard).
+- A real iPad.
+
+**Your call**
+1. The rider face: keep it, or a plain dot like before? (medium)
+2. Clouds on the Breathing Lab stage: charming or busy? (low)
+3. Follow lane in Long tones sits between the music and the graph in Close-up; it is always on there. Want a switch? (medium)
+4. Home's Breathing tile still draws the old single curve; match the new look? (low)
+
 ## Overnight tickets, November 23 (local, uncommitted, awaiting your look)
 
 Your voice-note tickets from the evening, done while you slept. Checked in the browser at desktop width unless noted; nothing is committed. "Swappable" means a judgement call I made for you, with how to undo it.

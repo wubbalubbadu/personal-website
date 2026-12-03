@@ -14,7 +14,10 @@ export type LearnPage = {
   icon: ResourceIconName;
 };
 
-export const LEARN_PAGES: readonly LearnPage[] = [
+/** Pages left out of the Learn tab and rail for now. The page itself still works at its address. */
+const HIDDEN = new Set(["recipes"]); // Recipe book hidden for the Dec 7 demo (Dec 2)
+
+const ALL_LEARN_PAGES: readonly LearnPage[] = [
   {
     key: "theory", href: "/flute-studio/theory", en: "Theory lessons", zh: "乐理课",
     enDetail: "Learn to read staff music through little games.",
@@ -67,3 +70,5 @@ export const LEARN_PAGES: readonly LearnPage[] = [
     icon: "roadmap",
   },
 ];
+
+export const LEARN_PAGES: readonly LearnPage[] = ALL_LEARN_PAGES.filter(page => !HIDDEN.has(page.key));

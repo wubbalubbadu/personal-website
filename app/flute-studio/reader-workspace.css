@@ -133,6 +133,8 @@ body:has(.restored-reader) .studio-navigation{display:none!important}
    visibility was doing for us before. */
 .restored-reader .score-paper .osmd-score,.restored-reader .score-paper canvas{transition:opacity .22s ease}
 .restored-reader .score-paper[data-loading="true"] .osmd-score,.restored-reader .score-paper[data-loading="true"] canvas{opacity:0;pointer-events:none;transition:none}
+/* The still copy of the last engraving stays visible while the new one draws (ScoreViewer holdOldEngraving, Dec 2). */
+html body .restored-reader .score-paper[data-loading="true"] .osmd-score.osmd-score--ghost{opacity:1}
 @media(prefers-reduced-motion:reduce){.restored-reader .score-paper .osmd-score,.restored-reader .score-paper canvas{transition:none}}
 .reader-popover-anchor{display:inline-flex;align-items:center}
 .reader-settings-panel{position:fixed;inset:auto;margin:0;border:1px solid var(--line);border-radius:14px;padding:14px;background:white;color:#292a33;box-shadow:0 12px 30px #26352e2b;overflow:visible;font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif}
@@ -356,7 +358,9 @@ html:root body .scale-book__chapter-inline .has-tip::after,html:root body .scale
    it used to just run off the bottom with no way to reach the rest. Cap it
    to the viewport and let it scroll. ReaderPopover measures the panel to
    place it, so the cap also keeps it anchored under its button. */
-.reader-settings-panel{max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.reader-settings-panel{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+/* dvh (Dec 2): on iPad Safari 100vh includes the strip behind the address bar, so with many sections open the end of
+   the panel (Restore defaults) sat below the screen and couldn't be scrolled to. */
 /* Two pages drops the paper padding to 12px to win back score area, which
    also dragged the title 24px up the page relative to the other layouts.
    Give the heading that 24px back so it sits identically in all three. */
@@ -1053,3 +1057,18 @@ html:root body .restored-reader .practice-bar .reader-view .reader-popover-ancho
 /* Two pages draws the title as HTML (the engraving starts on the page below it): regular weight, like the engraved
    Georgia title every other layout shows, not bold (Nov 23, "why is this font different"). */
 html body .restored-reader[data-layout="spread"] .custom-score-heading h1:not(#_){font-weight:400!important}
+
+/* Dec 2: opening a reader from a list (Daily exercises, the Library) swapped the whole header in one frame and felt
+   glitchy. The reader's bars now ease in over 180ms; the music keeps its own fade (above). */
+/* Dec 2: a plain fade; the 3px drop from above read as the header sliding in top to bottom. */
+@keyframes reader-shell-in{from{opacity:0}to{opacity:1}}
+/* No fill-mode: a held animation keeps the bars in their own stacking layer, and the score covered their tooltips. */
+.restored-reader .topbar,.restored-reader .practice-bar{animation:reader-shell-in .18s ease-out}
+@media(prefers-reduced-motion:reduce){.restored-reader .topbar,.restored-reader .practice-bar{animation:none}}
+/* Stepping between book numbers: no fade, the bars just stay put. */
+.restored-reader[data-stepped] .topbar,.restored-reader[data-stepped] .practice-bar{animation:none}
+
+/* Dec 2: the subdivision glyphs read tiny and faint in their pill ("looks bad"). Drawn about a third bigger, in ink
+   at rest (the white capsule alone says which is chosen). */
+html:root body .reader-settings-panel .panel-switch--glyphs>button{height:40px!important;color:#45464f!important}
+html:root body .reader-settings-panel .panel-switch--glyphs .subdivision-icon{width:44px;height:33px}

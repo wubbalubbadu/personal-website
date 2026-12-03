@@ -1,0 +1,13 @@
+/* Sort (SortMenu.tsx, Dec 3): the search box's slate pill and height, an arrows icon and the current order. */
+.sort-menu{position:relative;display:inline-flex;flex:none}
+.sort-menu__trigger{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 11px;border:0;border-radius:999px;background:#edf1f5;color:#45464f;font:inherit;font-size:14px;font-weight:500;white-space:nowrap;cursor:default}
+html body .sort-menu .sort-menu__trigger:hover,html body .sort-menu .sort-menu__trigger[aria-expanded="true"]{background-color:#e2e8ef!important}
+.sort-menu__trigger svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* The menu is the list button's (status-button.css); a grey caption on top and a tick for the current order. */
+.sort-menu__menu small{padding:4px 10px 4px;color:#6b6d76;font-size:12px}
+.sort-menu__menu button svg{width:16px;height:16px;fill:none;stroke:#45464f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){
+  /* Phones: the icon alone beside the search, the menu still names the choice. */
+  .sort-menu__trigger{width:36px;padding:0;justify-content:center}
+  .sort-menu__trigger>span{display:none}
+}

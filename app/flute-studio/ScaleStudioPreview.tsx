@@ -113,7 +113,8 @@ export default function ScaleStudioPreview({zh,bar=false,still=false,start=0}:{z
   return <div className="scale-preview" ref={root} aria-hidden="true">
     <svg viewBox={`40 36 ${bar?BAR_VIEW_W:640} 232`} role="presentation">
       {[0,2,4,6,8].map(p=><line key={p} x1="55" x2={bar?40+BAR_VIEW_W:668} y1={noteY(p)} y2={noteY(p)} className="scale-preview__staff"/>)}
-      <TrebleClef/>
+      {/* .86: same clef-to-staff ratio as OSMD engraving (42px clef on a 6.2px staff gap). */}
+      <TrebleClef size={.86}/>
       {Array.from({length:sigCount},(_,i)=><path key={`${now.fifths}-${i}`} className="scale-preview__fade" d={sigSharp?ACCIDENTALS.sharp:ACCIDENTALS.flat} transform={`translate(${168+i*19} ${noteY((sigSharp?SHARP_ORDER:FLAT_ORDER)[i])}) scale(${G} ${-G})`}/>)}
       {now.notes.map((n,i)=><g key={i}>
         {ledgers(n.p).map(p=><line key={p} x1={xs[i]-19} x2={xs[i]+19} y1={noteY(p)} y2={noteY(p)} className="scale-preview__staff"/>)}

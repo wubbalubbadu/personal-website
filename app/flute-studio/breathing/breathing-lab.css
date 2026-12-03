@@ -1,123 +1,151 @@
-/* Breathing Lab. Rewritten October 19, 2026 from several stacked override layers into one file.
-   Desktop and iPad: patterns | stage with its view switch under it | controls. Phone: one screen, no scrolling:
-   pattern chips, the stage (it takes whatever height is left), the view switch, then the controls card. */
+/* Breathing Lab. Redone Dec 3 around the followable stage (BreathStage.tsx): the breath scrolls toward a rider and the
+   lungs fill beside it. The pre-Dec 3 file is in the scratchpad (breathing-before-dec3) and in git.
+   Desktop and iPad landscape: patterns | stage with its view switch under it | controls.
+   iPad portrait: patterns | stage, controls under the stage. Phone: one screen, pattern chips, stage, controls. */
 .breathing-lab{height:100dvh;box-sizing:border-box;padding:64px 24px 24px;color:#292a33;background:#fff;display:flex;flex-direction:column}
+.breathing-lab,.breathing-lab :is(button,input,text,tspan,small,strong,p,span,h2){font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif}
 .breathing-lab button{font:inherit}
-.bl-header,.bl-workspace{width:min(1120px,100%);margin-inline:auto}
-.bl-header{padding:50px 4px 20px;flex-shrink:0}
-.bl-header h1{margin:0;font-size:42px;line-height:1.04;font-weight:700;letter-spacing:-.04em}
-.bl-workspace{display:grid;grid-template-columns:220px minmax(260px,1fr) 260px;gap:12px;flex:1;min-height:0;max-height:430px} /* Nov 16: three columns of one height, the stage no longer towering over its neighbours */
+.bl-header,.bl-workspace{width:min(1180px,100%);margin-inline:auto}
+.bl-header{padding:28px 0 16px;flex-shrink:0}
+.bl-header h1{margin:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.bl-workspace{display:grid;grid-template-columns:200px minmax(0,1fr) 250px;gap:14px;flex:1;min-height:0;max-height:600px}
 
-/* Patterns: filter chips. Grey, the chosen one dark (the one place dark fills are allowed). */
-.bl-exercises{display:flex;flex-direction:column;gap:10px;overflow-y:auto;scrollbar-width:none}
+/* Patterns: two small groups of cards, each with one round drawn. Chosen = selected purple tint. */
+.bl-exercises{display:flex;flex-direction:column;gap:14px;overflow-y:auto;scrollbar-width:none;min-height:0}
 .bl-exercises::-webkit-scrollbar{display:none}
-.bl-exercises button{display:block;text-align:left;padding:12px 14px;border:0;border-radius:3px;background:#edf1f5;color:#45464f}
-.bl-exercises strong{display:block;font-size:14px;font-weight:600;color:#292a33}
-.bl-exercises small{display:block;margin-top:6px;font-size:12px;color:#6b6d76}
-/* Nov 16: the chosen exercise takes the selected purple tint (DESIGN.md), not a black fill. */
+.bl-group{display:grid;gap:6px}
+.bl-group .card-label{margin:0 0 2px;font-size:12.5px;font-weight:500;color:#6b6d76}
+.bl-exercises button{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;text-align:left;padding:9px 12px;border:0;border-radius:3px;background:#f4f6f9;color:#45464f;cursor:default}
+.bl-exercises button:hover{background:#edf1f5}
+.bl-exercises strong{display:block;font-size:14px;font-weight:600;line-height:1.25;color:#292a33}
 .bl-exercises button[aria-pressed=true]{background:#eee7f2}
-.bl-exercises button[aria-pressed=true] strong{color:#292a33}
-.bl-exercises button[aria-pressed=true] small{color:#79588e}
+.bl-pattern__shape{width:44px;height:18px;overflow:visible}
+.bl-pattern__shape path{fill:none;stroke:#8d8f99;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.bl-exercises button[aria-pressed=true] .bl-pattern__shape path{stroke:#79588e}
 
-/* Stage and the view switch under it. The switch is the studio's .view-switch (studio-shared.css); only placed here. */
+/* Stage: the lilac tint (Home's Breathing tile), flat. The readout on top, the scene under it. */
 .bl-stage-column{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;min-height:0}
-.bl-stage{align-self:stretch;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:3px;background:#edf1f5}
+.bl-stage{align-self:stretch;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:3px;background:#f2eef8;container-type:inline-size}
+.bl-readout{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px 0}
+.bl-readout__words{min-width:0}
+.bl-word{margin:0;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:#292a33;animation:bl-word-in .35s ease}
+.bl-part{margin-left:10px;font-size:14px;font-weight:400;letter-spacing:0;color:#6b6d76}
+.bl-cue{margin:4px 0 0;min-height:20px;font-size:14px;line-height:1.4;color:#55575f;animation:bl-word-in .45s ease}
+@keyframes bl-word-in{from{opacity:0;transform:translateY(3px)}}
+.bl-count{margin:0;flex:none;font-size:48px;line-height:1;font-weight:700;letter-spacing:-.04em;color:#292a33;font-variant-numeric:tabular-nums}
+.bl-count span{font-size:18px;font-weight:400;letter-spacing:0;color:#6b6d76}
 .bl-scene{position:relative;flex:1;min-height:0;display:grid;place-items:center}
 .bl-illustration,.bl-body{position:absolute;inset:0;width:100%;height:100%}
 .bl-body canvas{display:block}
-.bl-body p,.bl-loading{margin:0;padding:16px;text-align:center;font-size:14px;color:#71747e}
-.bl-large-ring{width:min(86%,560px);height:100%;display:grid;place-items:center}
-.bl-ring{width:100%;max-height:100%;overflow:visible}
-.bl-phase{font:600 18px -apple-system,BlinkMacSystemFont,Arial,sans-serif;fill:#71747e}
-.bl-count{font:740 36px -apple-system,BlinkMacSystemFont,Arial,sans-serif;fill:#292a33;font-variant-numeric:tabular-nums}
-.bl-total{font-size:18px;fill:#71747e}
-.bl-cue{margin:10px 16px 18px;min-height:22px;text-align:center;font-size:16px;line-height:1.35;color:#53656a;animation:bl-cue-in .4s ease}
-@keyframes bl-cue-in{from{opacity:0}}
+.bl-body p,.bl-loading{margin:0;padding:16px;text-align:center;font-size:14px;color:#6b6d76}
 .bl-visuals{flex:none;max-width:100%}
 
-/* Controls card: white, hairline, no shadow. */
-.bl-controls{align-self:start;display:flex;flex-direction:column;border:1px solid #ececef;border-radius:3px;background:#fff;min-width:0}
+/* The followable view: landscape and lungs side by side; on a narrow stage the lungs sit small at the right. */
+.bl-follow{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,36%);align-items:stretch}
+.bl-land{position:relative;min-width:0;min-height:0;overflow:hidden}
+.bl-land svg{position:absolute;inset:0;display:block}
+.bl-land__hill{fill:#e7def1}
+.bl-cloud path{fill:#fbf9fd;opacity:.9}
+.bl-land__full{stroke:#d8cde6;stroke-width:1;stroke-dasharray:3 5}
+.bl-land__rest{fill:none;stroke:#c9bdd8;stroke-width:3;stroke-linecap:round}
+.bl-land__now{stroke:#79588e;stroke-width:1;opacity:.18}
+.bl-land__label{font-size:13px;font-weight:500;fill:#6b6d76}
+.bl-land__label.is-past{fill:#a3a0ad}
+.bl-lungs{align-self:center;justify-self:center;width:100%;max-width:190px;max-height:calc(100% - 12px);padding:0 0 12px;box-sizing:border-box;overflow:visible}
+.bl-lungs__shell{fill:#fbf9fd}
+.bl-lungs__air{transition:fill .5s ease}
+.bl-lungs.is-in .bl-lungs__air{fill:#b9d3df}
+.bl-lungs.is-hold .bl-lungs__air{fill:#ddd0b0}
+.bl-lungs.is-out .bl-lungs__air{fill:#e4bcc0}
+.bl-lungs__edge{fill:none;stroke:#79588e;stroke-width:3;stroke-linejoin:round}
+.bl-lungs__pipe{fill:none;stroke:#79588e;stroke-width:5;stroke-linecap:round}
+.bl-lungs__mark{stroke:#79588e;stroke-width:1.4;stroke-dasharray:4 5;opacity:.35}
+.bl-lungs__mark.is-reached{opacity:.7}
+.bl-lungs__num{font-size:12px;font-weight:500;fill:#a3a0ad}
+.bl-lungs__num.is-reached{fill:#79588e}
+/* A wide stage: the lungs beside the line instead of under it. */
+@container (min-width:600px){
+  .bl-follow{grid-template-columns:minmax(0,1fr) minmax(170px,28%);grid-template-rows:minmax(0,1fr)}
+  .bl-lungs{max-width:240px;max-height:calc(100% - 20px);padding:0 14px 0 0}
+}
+@container (max-width:520px){
+  .bl-readout{padding:14px 14px 0}
+  .bl-word{font-size:20px}
+  .bl-count{font-size:40px}
+}
+
+/* Controls card: white, hairline, no shadow. What the pattern is, then the settings rows, then Start. */
+.bl-controls{align-self:start;display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid #ececef;border-radius:3px;background:#fff;min-width:0}
+.bl-about strong{display:block;font-size:16px;font-weight:600;line-height:20px;color:#292a33}
+.bl-about p{margin:4px 0 0;font-size:13px;line-height:1.4;color:#6b6d76}
 .bl-counts{display:grid;gap:6px}
 .bl-count-step{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .bl-count-step>span:first-child{font-size:14px;font-weight:400;color:#45464f}
-/* The counts are the studio Stepper (components/Stepper.tsx); only its width is set here. */
 .bl-stepper{width:112px;flex:none}
+.breathing-lab .bl-stepper .stepper__value{font-size:15px;font-weight:600}
+.bl-sound{flex:none}
+.breathing-lab .bl-sound button{height:26px;padding:0 12px}
 .bl-play-row{display:grid;gap:8px}
-/* Start / Stop: the studio's plain grey action button, with its icon. */
-.bl-start{--action-padding:0 14px;--action-font-size:15px;--action-ink:#292a33;--action-cursor:default;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.bl-start{--action-padding:0 14px;--action-font-size:15px;--action-ink:#292a33;--action-cursor:default;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-weight:600}
 .bl-start svg{width:18px;height:18px}
-
-.bl-note{font-size:12px;color:#71747e}
+.bl-note{font-size:13px;color:#6b6d76}
 
 /* The eight rounds of a changing pattern (Sequence.tsx), one row. */
 .bl-sequence{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:stretch}
-.bl-sequence__legend{display:grid;grid-template-rows:1fr 1fr 4px;font-size:11px;color:#6b6d76}
+.bl-sequence__legend{display:grid;grid-template-rows:1fr 1fr 4px;font-size:12px;color:#6b6d76}
 .bl-sequence__legend span{display:flex;align-items:center;gap:4px}
 .bl-sequence__legend span::before{content:"";width:6px;height:6px;border-radius:50%;background:#87b4c8}
 .bl-sequence__legend .is-out::before{background:#ca9295}
 .bl-sequence ol{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:0;padding:0;list-style:none}
 .bl-sequence li{position:relative;display:grid;grid-template-rows:1fr 1fr 4px;justify-items:center;padding:4px 0 0;border-radius:8px;overflow:hidden}
-.bl-sequence li b{font-size:12px;font-weight:500;line-height:1.4;font-variant-numeric:tabular-nums;color:#45464f}
+.bl-sequence li b{font-size:13px;font-weight:500;line-height:1.4;font-variant-numeric:tabular-nums;color:#45464f}
 .bl-sequence li b+b{color:#6b6d76}
 .bl-sequence li i{align-self:end;width:100%;height:3px;background:#c9cad0;transform-origin:left;transform:scaleX(0)}
 .bl-sequence li[aria-current=step]{background:#eee7f2}
 .bl-sequence li[aria-current=step] b{color:#79588e}
 .bl-sequence li[aria-current=step] i{background:#79588e}
 
-/* Short windows on desktop: a smaller title so the stage keeps its room. */
+/* Short desktop windows: less air above the title. */
 @media(max-height:760px) and (min-width:761px){
-  .bl-header{padding:34px 4px 14px}
-  .bl-header h1{font-size:36px}
-  .bl-exercises button{padding:13px 12px}
+  .bl-header{padding:18px 0 12px}
 }
-/* Phone and iPad portrait: the controls card is wide and short, the three counts side by side, tempo and Start on one row. */
-@media(max-width:1000px){
-  .bl-counts{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
-  .bl-count-step{flex-direction:column;align-items:stretch;gap:4px}
-  .bl-count-step>span:first-child{text-align:center;font-size:12px}
-  .bl-stepper{width:100%}
-  .bl-play-row{grid-template-columns:minmax(0,1fr) auto}
-}
-/* iPad portrait and small laptops: a third column would squeeze the stage and the eight rounds, so the controls sit
-   under the stage, as wide as it. */
-@media(max-width:1000px) and (min-width:761px){
+/* iPads (both ways) and small laptops: controls under the stage, as wide as it; the counts side by side. */
+@media(max-width:1180px) and (min-width:761px){
   .breathing-lab{padding-inline:20px}
-  .bl-workspace{grid-template-columns:170px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:12px;max-height:880px}
+  .bl-workspace{grid-template-columns:180px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:12px;max-height:900px}
   .bl-exercises{grid-row:1/3}
   .bl-controls{grid-column:2;align-self:stretch}
-  /* A full-width tempo pill spread its − and + far from the number. */
-  .bl-play-row{grid-template-columns:240px auto;justify-content:space-between}
+  .bl-about{display:none}
+  .bl-counts{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .bl-count-step{flex-direction:column;align-items:stretch;gap:4px}
+  .bl-count-step>span:first-child{text-align:center;font-size:13px}
+  .bl-count-step .bl-sound{align-self:center}
+  .bl-stepper{width:100%}
 }
 
-/* Phone: one screen. The tab bar says where you are, so no title. studio-shell.css fixes this page to 100dvh with
-   !important padding; the bottom padding is matched with !important here because the controls end the page. */
+/* Phone: one screen. The tab bar says where you are, so the title is for screen readers only. */
 @media(max-width:760px){
   .studio-route .breathing-lab{padding-left:16px;padding-right:16px;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
-  /* Out of sight on phones but still the page's heading for screen readers (Nov 26; display:none left no h1). */
   .bl-header{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .bl-workspace{display:flex;flex-direction:column;gap:10px;max-height:none}
   .bl-exercises{flex:none;flex-direction:row;gap:6px;overflow-x:auto;margin-right:-16px;padding-right:16px}
-  .bl-exercises button{flex:0 0 auto;height:34px;display:inline-flex;align-items:center;padding:0 14px;border-radius:17px;background:#edf1f5}
-  .bl-exercises strong{font-size:13px;color:#5a5c63}
-  .bl-exercises small{display:none}
+  .bl-group{display:contents}
+  .bl-group .card-label{display:none}
+  .bl-exercises button{flex:0 0 auto;height:34px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:17px;background:#edf1f5}
+  .bl-exercises strong{font-size:13px;font-weight:500;color:#45464f;white-space:nowrap}
+  .bl-pattern__shape{display:none}
   .bl-stage-column{flex:1;min-height:0;gap:8px}
-  .bl-stage{min-height:200px}
-  .bl-cue{margin:4px 12px 10px;font-size:14px}
+  .bl-stage{min-height:240px}
+  .bl-about{display:none}
   .bl-controls{align-self:stretch;flex:none;gap:10px;padding:12px}
-  .bl-play-row .tempo-pill .tempo-pill__value input{width:34px}
+  .bl-counts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .bl-count-step{flex-direction:column;align-items:stretch;gap:4px}
+  .bl-count-step>span:first-child{text-align:center;font-size:13px}
+  .bl-count-step:nth-child(n+4){grid-column:span 3;flex-direction:row;align-items:center}
+  .bl-count-step:nth-child(n+4)>span:first-child{text-align:left}
+  .bl-count-step:nth-child(n+4) .bl-stepper{width:140px}
+  .bl-stepper{width:100%}
+  .bl-lungs{max-width:150px}
 }
 
-@media(prefers-reduced-motion:reduce){.bl-cue{animation:none}}
-
-
-/* Nov 16: the control card is five plain rows (In, Hold, Out, Tempo, Sound) and Start. Labels are 14 / 400 like any
-   settings row; Sound is the shared View switch; no custom tempo pill and no raised white highlight. */
-.bl-sound{flex:none}
-.breathing-lab .bl-sound button{height:26px;padding:0 12px}
-.bl-controls{gap:12px;padding:12px}
-.bl-exercises{align-content:start}
-.breathing-lab .bl-play-row{grid-template-columns:1fr}
-/* Nov 23 (swappable, she wasn't sure): the cue sits at the top of the stage with the drawing under it, instead of a
-   band of its own along the bottom. Delete these lines to put it back. */
-html body .breathing-lab .bl-stage>.bl-cue{order:-1;margin:18px 16px 0;padding:0;background:transparent!important;border:0!important;box-shadow:none!important}
-@media(max-width:760px){html body .breathing-lab .bl-stage>.bl-cue{margin:10px 12px 0}}
+@media(prefers-reduced-motion:reduce){.bl-word,.bl-cue{animation:none}.bl-lungs__air{transition:none}}

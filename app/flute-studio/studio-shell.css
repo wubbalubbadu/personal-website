@@ -1252,3 +1252,20 @@ html:root body .restored-reader .topbar .topbar-toolbar-slot+.status-button{marg
   html body .practice-bar .tempo-step:not(#_)::before{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
   html body .practice-bar .metronome-options:not(#_)::before{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
 }
+
+/* Saved sets, Dec 2 ("spacing is a little big, Save is a little big"): the save row sits close under the sets (or the
+   "No saved sets yet" line) instead of a full group gap away, and the field and its button are a size smaller. iPad and
+   desktop only; the phone sheet keeps its own sizes above. */
+@media(min-width:761px){
+  html:root body .reader-settings-panel .scale-panel .scale-book__save.scale-book__save{margin-top:-8px!important;padding:3px 3px 3px 12px!important}
+  html:root body .reader-settings-panel .scale-panel .scale-book__save-field input{height:28px!important;font-size:13px}
+  html:root body .reader-settings-panel .scale-panel .scale-book__save-button.scale-book__save-button{height:26px!important;padding:0 11px!important;border-radius:8px!important;font-size:12.5px!important}
+  html:root body .reader-settings-panel .scale-panel .scale-book__save-note{margin-top:-10px!important}
+  html:root body .reader-settings-panel .scale-panel .scale-book__sets-empty{margin-top:0}
+}
+
+/* Dec 2, Customize scales: more compact (Others to Keys was 30px) and Restore defaults keeps room under it once the
+   panel scrolls, the same as when it doesn't (it sat on the bottom edge). */
+html:root body .reader-settings-panel .scale-book__section-body.scale-book__section-body:not(#_){row-gap:12px}
+html:root body .reader-settings-panel .scale-book__others-toggle.scale-book__others-toggle:not(#_){padding-bottom:0!important}
+html:root body .reader-settings-panel .reader-settings-reset.reader-settings-reset:not(#_){margin-bottom:10px!important}

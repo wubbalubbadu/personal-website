@@ -1,4 +1,6 @@
 "use client";
+import {SortMenu} from "../components/SortMenu";
+import {sortMusic,useSortBy} from "../lib/sortMusic";
 import {usePrivateMusic} from "../lib/privateMusic";
 
 import {useMemo,useState,useSyncExternalStore} from "react";
@@ -69,6 +71,8 @@ export default function MusicLibrary(){
     history.replaceState(history.state,"",url);
   };
   const statuses=useStatuses();
+  // Title, composer's surname or year (Dec 3); remembered in this browser. The Timeline lays itself out by year anyway.
+  const [sortBy,setSortBy]=useSortBy("cookie:library:sort");
 
   // Search and the tag chips narrow every view, so the row above the music means the same thing in all three.
   const items=useMemo(()=>{
@@ -79,7 +83,7 @@ export default function MusicLibrary(){
       const haystack=[item.title,item.zhTitle??"",item.composer,item.excerpt?.part??"",item.excerpt?.passage??"",item.excerpt?.zhPassage??"",...item.tags,...item.tags.map(tag=>tagName(tag,true)),item.beginner?"good first piece beginner 适合入门":"",statuses[item.id]?`${STATUS_LABELS[statuses[item.id]].en} ${STATUS_LABELS[statuses[item.id]].zh}`:"",item.exercise?.detail??"",item.exercise?.description??"",item.exercise?.zhTitle??"",item.exercise?.zhDetail??""].join(" ").toLowerCase();
       return query.toLowerCase().split(/\s+/).filter(Boolean).every(word=>haystack.includes(word));
     };
-    return libraryShelf.filter(item=>(shelf==="all"||(shelf==="beginner"?item.beginner:shelf.startsWith("status:")?statuses[item.id]===shelf.slice(7):hasTag(item,shelf)))&&matchesQuery(item)).sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true}))},[query,shelf,statuses,libraryShelf]);
+    return sortMusic(libraryShelf.filter(item=>(shelf==="all"||(shelf==="beginner"?item.beginner:shelf.startsWith("status:")?statuses[item.id]===shelf.slice(7):hasTag(item,shelf)))&&matchesQuery(item)),sortBy)},[query,shelf,statuses,libraryShelf,sortBy]);
 
   // Lab tiles only under the Exercise chip or a search that finds one; the unfiltered Library opens on the music.
   const labs=tagKey(shelf)==="exercise"||query.trim()?items.filter(item=>item.exercise):[],rows=items.filter(item=>!item.exercise);
@@ -94,6 +98,7 @@ export default function MusicLibrary(){
             header and show the title in the top bar, so this row is the first thing there. */}
         <div className="library-toolbar">
           <label className="library-find"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></svg><span className="sr-only">{t.library.searchPlaceholder}</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.library.searchPlaceholder}/></label>
+          <SortMenu value={sortBy} onChange={setSortBy} zh={zh}/>
           <div className="view-switch" role="group" aria-label={zh?"显示方式":"View"}>
             {VIEWS.map(value=><button key={value} type="button" aria-pressed={ready&&view===value} onClick={()=>showView(value)}>{viewLabels[value]}</button>)}
           </div>
@@ -120,7 +125,10 @@ export default function MusicLibrary(){
           :<>
             {/* Labs (Scale Studio, Long tones, Daily exercises) are tools, not music: they show as the Exercises tab's
                 tiles above the list, and the rows are the music and exercise books (Nov 23). */}
-            {labs.length>0&&<div className="library-labs"><ExerciseTiles label={zh?"练习工具":"Labs"} only={labs.map(item=>item.id)} tricky={false}/></div>}
+            {/* Dec 2: under the Exercise chip the tiles are the Exercises tab's own (Breathing Lab and Tricky bits too); a search
+                still shows only the tiles it found. */}
+            {tagKey(shelf)==="exercise"&&!query.trim()?<div className="library-labs"><ExerciseTiles label={zh?"练习工具":"Labs"}/></div>
+              :labs.length>0&&<div className="library-labs"><ExerciseTiles label={zh?"练习工具":"Labs"} only={labs.map(item=>item.id)} tricky={false}/></div>}
             <section className="library-list">{rows.map(item=><MusicRow key={item.id} item={item} tagLabel={tagLabel}/>)}</section>
             {!items.length&&<div className="no-results"><span>♫</span><b>{t.library.noMatchingMusic}</b><p>{t.library.changeFilters}</p></div>}
           </>}

@@ -305,3 +305,42 @@ html body .passage-guide .passage-guide__row--original.passage-guide__row--origi
 html body .passage-guide .passage-guide__cards-flow[data-wrap]>.passage-guide__card{flex:1 1 100%}
 html body .passage-guide .passage-guide__cards-flow[data-wrap] .practice-notation__music>div{width:100%!important;max-width:100%}
 html body .passage-guide .passage-guide__cards-flow[data-wrap] .practice-notation__music{overflow-x:hidden}
+
+/* Rhythm tap, Dec 2 redesign: the clicks switch on top, then one round pad in the middle (Start, then the tap target,
+   then Try again), with the hint or the result under it and Stop while a run plays. Replaces the Start pill beside a
+   long strip. */
+html:root body .passage-guide .rhythm-tap__controls{display:flex;justify-content:center;flex-wrap:nowrap}
+html:root body .passage-guide .rhythm-tap__clicks{flex:0 1 auto;width:auto}
+.rhythm-tap__stage{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 6px}
+.rhythm-tap__count-slot{min-height:16px;display:flex;align-items:center;justify-content:center}
+html:root body .passage-guide .rhythm-tap__pad.rhythm-tap__pad{flex:none;width:132px;height:132px;min-height:0;padding:0;border-radius:50%;background:#edf1f5;display:grid;place-items:center;outline:0;transition:background-color .08s ease,transform .08s ease}
+html:root body .passage-guide .rhythm-tap__pad.is-running{background:#f2eef8}
+html:root body .passage-guide .rhythm-tap__pad.is-pressed{background:#e4ddf0;transform:scale(.97)}
+html:root body .passage-guide .rhythm-tap__pad>span{padding:0;font-size:16px;font-weight:500;color:#292a33}
+html:root body .passage-guide .rhythm-tap__pad.is-running>span{color:#5f4f86}
+@media(hover:hover){html:root body .passage-guide .rhythm-tap__pad:not(.is-running):hover{background:#e2e8ef}}
+.rhythm-tap__hint,html:root body .passage-guide .rhythm-tap__result{margin:0;max-width:420px;text-align:center;font-size:13px;line-height:1.4}
+.rhythm-tap__hint{color:#6b6d76}
+html body .passage-guide .rhythm-tap__stop{border:0;background:none;padding:2px 0;font:inherit;font-size:13px;font-weight:500;color:#6b6d76;cursor:default}
+@media(hover:hover){html body .passage-guide .rhythm-tap__stop:hover{color:#292a33}}
+
+/* Your bars, Dec 2: no tinted box (its blue sat too close to the cards' grey) and no empty 96px column on the left;
+   the music starts at the panel's edge, in line with the cards below, with Listen at the right. */
+html:root body .passage-guide .passage-guide__row--original.passage-guide__row--original{background:transparent!important;padding:4px 0!important;margin:2px 0 8px;border-radius:0!important}
+html:root body .passage-guide .passage-guide__row--original>.practice-notation{grid-template-columns:minmax(0,1fr) auto}
+html:root body .passage-guide .passage-guide__row--original>.practice-notation>.practice-notation__stage,html:root body .passage-guide .passage-guide__row--original>.practice-notation>p{grid-column:1}
+html:root body .passage-guide .passage-guide__row--original>.practice-notation>.practice-listen{grid-column:2}
+html:root body .passage-guide .passage-guide__row--original .practice-notation__music:not([data-wrap])>div{margin:0}
+html:root body .passage-guide .passage-guide__row--original .practice-notation__music[data-wrap] svg{margin:0}
+
+/* Full window (Dec 2): the close-up takes the whole reader below the toolbar, so the exercises don't need so much
+   scrolling. The score stays mounted underneath (row height 0). */
+html:root body .restored-reader[data-dock]:has(.passage-guide[data-full]) .workspace:not(#_){grid-template-rows:auto auto auto 0 minmax(0,1fr)!important}
+html:root body .restored-reader[data-dock]:has(.passage-guide[data-full]) .score-scroll{visibility:hidden;overflow:hidden}
+@media(max-width:760px){html:root body .restored-reader[data-dock]:has(.passage-guide[data-full]) .workspace:not(:has(.topbar :is(.book-stepper,.format-switch))):not(#_):not(#_){grid-template-rows:auto auto 0 minmax(0,1fr)!important}}
+
+/* Close-up pitch row, Dec 2 ("weird, ugly shape"): Graph is the studio's Round toggle, a 32px capsule (slate at rest,
+   lilac with ink words while on), not a 10px rounded square. Clear and Pitch history are plain grey words. */
+html:root body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed]:not(.pitch-start):not(#_):not(#_){height:32px;min-height:32px;padding:0 14px!important;border-radius:999px!important;background:#f0f3f6!important;color:#45464f!important;font-size:13px;font-weight:500!important}
+html:root body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed=true]:not(.pitch-start):not(#_):not(#_){background:#f1e5f5!important;color:#6d4585!important}
+html:root body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button:not([aria-pressed]):not(.pitch-start),html:root body .passage-guide .pitch-practice .pitch-row .pitch-history{height:32px;padding:0 8px!important;font-size:13px;font-weight:500!important;color:#6b6d76!important}

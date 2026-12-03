@@ -5,12 +5,13 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNo
 import { ScoreViewer } from '../../components/ScoreViewer';
 import { useToneSession } from '../../lib/useToneSession';
 import type { ToneAttempt } from '../../lib/toneSession';
-import { type ToneBlock, type TonePattern, dynamicShape } from './long-tone-score';
+import { type ToneBlock, type TonePattern, dynamicsOn } from './long-tone-score';
 import { appendPitchHistory, recordsFromAttempts, sessionReport, holdStats, readPitchHistory, PITCH_UPDATED, HOLD_GOAL_MS, type PitchReport } from '../../lib/pitchHistory';
 import { ToneTrace, type ToneCompare } from './ToneTrace';
 import { readAllTraces, saveTrace, removeTraces, traceFromAttempt, pickTrace, compareLine, wobbleOf, type CompareMode, type PitchTrace } from '../../lib/pitchTraces';
 import { ToneMarks, PitchMic, DynamicsLane, DYNAMICS_LANE_GAP, HoldMeter, beatsOf } from './ToneMarks';
 import { ToneNotation } from './ToneNotation';
+import { ToneFollow } from './ToneFollow';
 import { FluteDiagram } from '../../components/FluteDiagram';
 import { fingeringsForMidi } from '../../../../content/fingerings/flute';
 import { PracticeIcon, SpectrumDef } from '../../components/PracticeIcon';
@@ -132,7 +133,7 @@ export function TonePracticeReader({groups:providedGroups,pattern,zh,empty,...re
     {/* Mark up's own close button, so it looks and behaves the same. */}<button className="markup-icon markup-close" aria-label={zh?'关闭音准':'Close pitch'} data-tip={zh?'关闭':'Close'} onClick={closeMode}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
   </div></div>;
   // The chosen dynamic shape, drawn under every bar (and the badges moved below it).
-  const shapeParts=dynamicShape(pattern.dynamics).parts,laneGap=shapeParts.length?DYNAMICS_LANE_GAP:0;
+  const laneGap=dynamicsOn(pattern.dynamics)?DYNAMICS_LANE_GAP:0;
   const groupLine=targets.filter(t=>t.group===group).map(t=>t.pitch).join(' → ');
   const graph=<div className="tone-graph">
     <header className="tone-graph-head">
@@ -156,20 +157,22 @@ export function TonePracticeReader({groups:providedGroups,pattern,zh,empty,...re
       <button className="has-tip" aria-pressed={repeat} data-tip={zh?'演奏完这一组后回到开头':'Go back to the start of this group when you finish it'} onClick={()=>{setRepeat(!repeat);session.setRepeat(!repeat)}}>{zh?'重复这一组':'Repeat group'}</button>
     </nav>
     <div className="tone-closeup-music">
-      {groups[group]&&<ToneNotation block={groups[group]} pattern={pattern} active={session.cursor} cursorAfter={session.cursorAfter} startEvent={startEvent} attempts={session.attempts} onSelect={select} zh={zh} live={session.live} running={running} laneGap={laneGap}/>}
+      {groups[group]&&<ToneNotation block={groups[group]} barOffset={group} pattern={pattern} active={session.cursor} cursorAfter={session.cursorAfter} startEvent={startEvent} attempts={session.attempts} onSelect={select} zh={zh} live={session.live} running={running} laneGap={laneGap}/>}
       {fingering&&entry&&<div className="tone-fingering"><b>{shownNote.pitch}</b><FluteDiagram pressed={entry.fingerings[0].keys}/></div>}
     </div>
+    <ToneFollow groups={groups} targets={targets} group={group} cursor={session.cursor} live={session.live} attempts={session.attempts} pattern={pattern} bpm={bpm} zh={zh}
+      onGroup={g=>select(targets.findIndex(t=>t.group===g))}/>
     {details&&graph}
   </section>:undefined;
   const shownStage=!providedGroups.length&&empty?()=><section className="score-empty">{empty}</section>:stage;
   return <div className="tone-workspace">
     <ScoreViewer {...reader} onTempoChange={tempo=>{setBpm(tempo);reader.onTempoChange?.(tempo)}} extraSystemSpacing={reader.extraSystemSpacing??4} practiceActions={pitchButton} practiceRow={pitchRow} stage={shownStage}
       dock={enabled&&details&&!closeup?<div className="tone-dock">
-          {groups[group]&&<div className="tone-dock-music"><ToneNotation block={groups[group]} pattern={pattern} active={selected?.id??0} cursorAfter={review===null&&session.cursorAfter} startEvent={startEvent} attempts={session.attempts} onSelect={select} zh={zh} laneGap={laneGap}/></div>}
+          {groups[group]&&<div className="tone-dock-music"><ToneNotation block={groups[group]} barOffset={group} pattern={pattern} active={selected?.id??0} cursorAfter={review===null&&session.cursorAfter} startEvent={startEvent} attempts={session.attempts} onSelect={select} zh={zh} laneGap={laneGap}/></div>}
           {graph}<CloseButton className="tone-dock-close" label={zh?'关闭图表':'Close graph'} onClick={()=>setDetails(false)}/></div>
         :!enabled&&report?<PitchReportCard report={report} zh={zh} onDone={()=>setReport(null)}/>:undefined}
       onPracticeNote={enabled?select:undefined} practiceEvent={enabled&&!closeup?session.cursor:undefined}
-      scoreMarks={enabled||laneGap?context=><>{laneGap>0&&<DynamicsLane root={context.root} version={context.version+context.magnify} parts={shapeParts}/>}{enabled&&<ToneMarks {...context} active={session.cursor} cursorAfter={session.cursorAfter} live={session.live} attempts={session.attempts} running={running} onSelect={select} zh={zh} laneGap={laneGap}/>}</>:undefined}/>
+      scoreMarks={enabled||laneGap?context=><>{laneGap>0&&<DynamicsLane root={context.root} version={context.version+context.magnify} shape={pattern.dynamics??'none'}/>}{enabled&&<ToneMarks {...context} active={session.cursor} cursorAfter={session.cursorAfter} live={session.live} attempts={session.attempts} running={running} onSelect={select} zh={zh} laneGap={laneGap}/>}</>:undefined}/>
   </div>;
 }
 

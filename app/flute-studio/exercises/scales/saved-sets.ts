@@ -35,6 +35,8 @@ export type ScaleSetConfig={
   newLines:boolean;
   keys:string[];
   articulationRotation:{articulation:ArticulationSelection;syllables:SyllableScheme;custom?:boolean}[];
+  /** Random articulation (Dec 2): each scale gets one pattern by this shuffle number. Absent means in turn. */
+  articulationShuffle?:number;
   rhythm:RhythmChoice;
 };
 /** A Scale Studio set: a saved exercise of kind "scales" (lib/savedExercises.ts holds every kind in one list). */

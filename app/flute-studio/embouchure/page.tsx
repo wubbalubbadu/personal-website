@@ -99,9 +99,10 @@ function Embouchure(){
    {/* Nov 23: no "In the low register" heading; the Register switch beside it already says which. */}
    <section className="emb-block emb-block--side" aria-label={zh?`${copy.name[1]}的变化`:`In the ${copy.name[0].toLowerCase()} register`}>
     <dl className="emb-parts">
-     <div><dt>{zh?"气流":"Air"}</dt><dd>{copy.air[l]}</dd></div>
-     <div><dt>{zh?"嘴唇和下巴":"Lips and jaw"}</dt><dd>{copy.lips[l]}</dd></div>
-     <div><dt>{zh?"口腔形状":"Mouth shape"}</dt><dd>{copy.vowel[l]}</dd></div>
+     {/* Dec 2: each answer cell holds all three registers' text stacked in one grid cell, only the current one
+         visible, so a row is always as tall as its longest answer and the labels never shift when you switch. */}
+     {([["air",zh?"气流":"Air"],["lips",zh?"嘴唇和下巴":"Lips and jaw"],["vowel",zh?"口腔形状":"Mouth shape"]] as const).map(([part,name])=>
+      <div key={part}><dt>{name}</dt><dd className="emb-parts__answer">{(Object.keys(REGISTER_COPY) as Register[]).map(r=><span key={r} aria-hidden={r!==register||undefined} data-current={r===register||undefined}>{REGISTER_COPY[r][part][l]}</span>)}</dd></div>)}
     </dl>
    </section>
   </>}

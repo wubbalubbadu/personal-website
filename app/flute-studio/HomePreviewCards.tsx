@@ -5,9 +5,10 @@ import Link from "next/link";
 import ScaleStudioPreview from "./ScaleStudioPreview";
 import LongTonePreview from "./LongTonePreview";
 import TrickyPreview from "./tricky-bits/TrickyPreview";
-import {DAILY_SAMPLE} from "./lib/dailySample";
 import MusicSweep from "./MusicSweep";
 import BreathingPreview from "./BreathingPreview";
+import HomeToday from "./HomeToday";
+import {DAILY_SAMPLE} from "./lib/dailySample";
 
 // Pieces shown on the Browse music tile: a spread from Baroque to K-pop.
 // Browse music shows the opening of the Badinerie, engraved (TrickyPreview).
@@ -30,20 +31,24 @@ export default function HomePreviewCards(){
   // charts can sit on a row of their own at the same size.
   return <div className="home-preview">
 
-    <h2 className="home-preview__group">{lang==="zh"?"练习":"Practice"}</h2>
-    {/* Tiles: the demo fills the tile and the name sits on it (Nov 12). The demo is
-        drawn at its full stage size inside .practice-tile__fit and scaled down. */}
-    <section className="home-preview-grid practice-tiles" aria-label={lang==="zh"?"练习":"Practice"}>
+    {/* Dec 2: no "Your studio" on Home (My Studio has it). Music is the Browse music tile plus two short lines, Tune and
+        Composer of the day (HomeToday), so not everything is a tile; Exercises is the four exercise tiles. */}
+    <h2 className="home-preview__group">{lang==="zh"?"音乐":"Music"}</h2>
+    <section className="home-preview-grid practice-tiles home-music-row" aria-label={lang==="zh"?"音乐":"Music"}>
+    <Link className="preview-card preview-card--music" href="/flute-studio/music">
+      <div className="preview-card__stage" aria-hidden="true"><MusicSweep><TrickyPreview scorePath={MUSIC_SAMPLE.scorePath} from={MUSIC_SAMPLE.from} to={MUSIC_SAMPLE.to} label={MUSIC_SAMPLE.label}/></MusicSweep></div>
+      <div className="preview-card__copy"><b>{t.quickTools.browseMusic}</b></div>
+    </Link>
+    <HomeToday zh={lang==="zh"}/>
+    </section>
+
+    <h2 className="home-preview__group">{lang==="zh"?"练习":"Exercises"}</h2>
+    <section className="home-preview-grid practice-tiles" aria-label={lang==="zh"?"练习":"Exercises"}>
     <Link className="preview-card preview-card--scales" href="/flute-studio/exercises/scales?back=/flute-studio" onPointerEnter={warmScoreReader} onFocus={warmScoreReader}>
       <div className="preview-card__stage">
         <div className="practice-tile__fit"><ScaleStudioPreview zh={lang==="zh"} bar/></div>
       </div>
       <div className="preview-card__copy"><b>{t.quickTools.scaleStudio}</b><small>{lang==="zh"?"不用照着音阶书练，音阶随你搭配。":"Unlike a printed scale book, build any scale any way you like."}</small></div>
-    </Link>
-    {/* Daily exercises: the first melody's opening, as on the Exercises page (Nov 30). */}
-    <Link className="preview-card preview-card--melodies" href="/flute-studio/exercises/daily" onPointerEnter={warmScoreReader} onFocus={warmScoreReader}>
-      <div className="preview-card__stage" aria-hidden="true"><TrickyPreview {...DAILY_SAMPLE}/></div>
-      <div className="preview-card__copy"><b>{lang==="zh"?"每日练习":"Daily exercises"}</b></div>
     </Link>
     <Link className="preview-card preview-card--tones" href="/flute-studio/exercises/long-tones" onPointerEnter={warmScoreReader} onFocus={warmScoreReader}>
       <div className="preview-card__stage">
@@ -51,11 +56,10 @@ export default function HomePreviewCards(){
       </div>
       <div className="preview-card__copy"><b>{lang==="zh"?"长音":"Long tones"}</b><small>{lang==="zh"?"实时看音准，记录你的音准倾向。":"We track your pitch and record your tendencies."}</small></div>
     </Link>
-    {/* Browse music: the opening of a real piece, engraved like the Tricky bits tile (Nov 12). The whole tile opens the
-        Library; no chips (they read as buttons beside the line drawings). */}
-    <Link className="preview-card preview-card--music" href="/flute-studio/music">
-      <div className="preview-card__stage" aria-hidden="true"><MusicSweep><TrickyPreview scorePath={MUSIC_SAMPLE.scorePath} from={MUSIC_SAMPLE.from} to={MUSIC_SAMPLE.to} label={MUSIC_SAMPLE.label}/></MusicSweep></div>
-      <div className="preview-card__copy"><b>{t.quickTools.browseMusic}</b></div>
+    {/* Daily exercises: the first melody's opening, as on the Exercises page. */}
+    <Link className="preview-card preview-card--melodies" href="/flute-studio/exercises/daily" onPointerEnter={warmScoreReader} onFocus={warmScoreReader}>
+      <div className="preview-card__stage" aria-hidden="true"><TrickyPreview {...DAILY_SAMPLE}/></div>
+      <div className="preview-card__copy"><b>{lang==="zh"?"每日练习":"Daily exercises"}</b></div>
     </Link>
     <Link className="preview-card preview-card--breathing" href="/flute-studio/breathing">
       <div className="preview-card__stage"><div className="practice-tile__fit"><BreathingPreview zh={lang==="zh"}/></div></div>

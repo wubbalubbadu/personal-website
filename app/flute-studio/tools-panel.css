@@ -221,3 +221,6 @@ html body .tools-panel .tp-mic-note{display:block;margin:4px auto 0;max-width:30
 html body .tools-panel .tp-mic-note>span{display:inline}
 html body .tools-panel .tp-mic-note{line-height:1.4}
 html body .tools-panel .tp-mic-note>.text-action{display:inline;margin-left:6px;padding:0;height:auto;min-height:0;line-height:inherit;font-size:inherit;vertical-align:baseline}
+/* Dec 2: bigger, ink glyphs, same as the reader's menu. */
+.tp-more__body .tp-glyphs button{height:38px;color:#45464f}
+.tp-glyphs .subdivision-icon{width:42px;height:31px}

@@ -69,8 +69,7 @@
     "source": "Molto moderato, first movement",
     "year": 1946,
     "tags": [
-      "Melodies",
-      "Soft playing"
+      "Melodies"
     ],
     "scorePath": "/melodies/copland-symphony-3.musicxml",
     "defaultTempo": 56,
@@ -132,8 +131,7 @@
     "source": "Très modéré",
     "year": 1894,
     "tags": [
-      "Melodies",
-      "Soft playing"
+      "Melodies"
     ],
     "scorePath": "/melodies/debussy-faune.musicxml",
     "defaultTempo": 44,
@@ -268,6 +266,136 @@
     ]
   },
   {
+    "id": "faure-pavane",
+    "title": "Pavane",
+    "composer": "Gabriel Fauré",
+    "source": "Op. 50, opening",
+    "year": 1887,
+    "tags": [
+      "Melodies"
+    ],
+    "scorePath": "/melodies/faure-pavane.musicxml",
+    "defaultTempo": 84,
+    "keys": [
+      {
+        "semitones": 0,
+        "octave": 0
+      },
+      {
+        "semitones": 1,
+        "octave": 0
+      },
+      {
+        "semitones": 2,
+        "octave": 0
+      },
+      {
+        "semitones": 3,
+        "octave": 0
+      },
+      {
+        "semitones": 4,
+        "octave": 0
+      },
+      {
+        "semitones": 5,
+        "octave": 0
+      },
+      {
+        "semitones": 6,
+        "octave": 0
+      },
+      {
+        "semitones": 7,
+        "octave": 0
+      },
+      {
+        "semitones": 8,
+        "octave": 0
+      },
+      {
+        "semitones": 9,
+        "octave": 0
+      },
+      {
+        "semitones": 10,
+        "octave": 0
+      },
+      {
+        "semitones": 11,
+        "octave": 0
+      },
+      {
+        "semitones": 12,
+        "octave": 0
+      },
+      {
+        "semitones": 13,
+        "octave": 0
+      },
+      {
+        "semitones": 14,
+        "octave": 0
+      },
+      {
+        "semitones": 15,
+        "octave": 0
+      },
+      {
+        "semitones": 16,
+        "octave": 0
+      },
+      {
+        "semitones": 17,
+        "octave": 0
+      },
+      {
+        "semitones": 18,
+        "octave": 0
+      },
+      {
+        "semitones": 19,
+        "octave": 0
+      },
+      {
+        "semitones": 20,
+        "octave": 0
+      },
+      {
+        "semitones": 21,
+        "octave": 0
+      },
+      {
+        "semitones": 22,
+        "octave": 0
+      },
+      {
+        "semitones": 23,
+        "octave": 0
+      },
+      {
+        "semitones": 24,
+        "octave": 0
+      },
+      {
+        "semitones": 25,
+        "octave": 0
+      },
+      {
+        "semitones": 26,
+        "octave": 0
+      },
+      {
+        "semitones": 27,
+        "octave": 0
+      },
+      {
+        "semitones": -1,
+        "octave": 0
+      }
+    ]
+  },
+  {
     "id": "dvorak-cello-concerto",
     "title": "Cello Concerto",
     "composer": "Antonín Dvořák",
@@ -278,7 +406,6 @@
       "Soft playing"
     ],
     "scorePath": "/melodies/dvorak-cello-concerto.musicxml",
-    "phraseFrom": 5,
     "keys": [
       {
         "semitones": 0,
@@ -310,6 +437,339 @@
       },
       {
         "semitones": -3,
+        "octave": 0
+      }
+    ]
+  },
+  {
+    "id": "kincaid-praeludium",
+    "title": "Praeludium",
+    "composer": "William Kincaid",
+    "tags": [
+      "Warm-up"
+    ],
+    "scorePath": "/melodies/kincaid-praeludium.musicxml",
+    "defaultTempo": 60,
+    "keys": [
+      {
+        "semitones": 0,
+        "octave": 0
+      },
+      {
+        "semitones": 1,
+        "octave": 0
+      },
+      {
+        "semitones": 2,
+        "octave": 0
+      },
+      {
+        "semitones": 3,
+        "octave": 0
+      },
+      {
+        "semitones": 4,
+        "octave": 0
+      },
+      {
+        "semitones": 5,
+        "octave": 0
+      },
+      {
+        "semitones": 6,
+        "octave": 0
+      },
+      {
+        "semitones": 7,
+        "octave": 0
+      },
+      {
+        "semitones": 8,
+        "octave": 0
+      },
+      {
+        "semitones": 9,
+        "octave": 0
+      },
+      {
+        "semitones": 10,
+        "octave": 0
+      },
+      {
+        "semitones": 11,
+        "octave": 0
+      },
+      {
+        "semitones": 12,
+        "octave": 0
+      },
+      {
+        "semitones": 13,
+        "octave": 0
+      },
+      {
+        "semitones": 14,
+        "octave": 0
+      },
+      {
+        "semitones": 15,
+        "octave": 0
+      },
+      {
+        "semitones": 16,
+        "octave": 0
+      },
+      {
+        "semitones": 17,
+        "octave": 0
+      },
+      {
+        "semitones": 18,
+        "octave": 0
+      },
+      {
+        "semitones": 19,
+        "octave": 0
+      },
+      {
+        "semitones": -1,
+        "octave": 0
+      },
+      {
+        "semitones": -2,
+        "octave": 0
+      },
+      {
+        "semitones": -3,
+        "octave": 0
+      },
+      {
+        "semitones": -4,
+        "octave": 0
+      },
+      {
+        "semitones": -5,
+        "octave": 0
+      },
+      {
+        "semitones": -6,
+        "octave": 0
+      },
+      {
+        "semitones": -7,
+        "octave": 0
+      },
+      {
+        "semitones": -8,
+        "octave": 0
+      }
+    ]
+  },
+  {
+    "id": "saint-saens-aquarium",
+    "title": "Aquarium",
+    "composer": "Camille Saint-Saëns",
+    "source": "The Carnival of the Animals",
+    "year": 1886,
+    "tags": [
+      "Melodies",
+      "Soft playing"
+    ],
+    "scorePath": "/melodies/saint-saens-aquarium.musicxml",
+    "defaultTempo": 64,
+    "keys": [
+      {
+        "semitones": 0,
+        "octave": 0
+      },
+      {
+        "semitones": 1,
+        "octave": 0
+      },
+      {
+        "semitones": 2,
+        "octave": 0
+      },
+      {
+        "semitones": 3,
+        "octave": 0
+      },
+      {
+        "semitones": 4,
+        "octave": 0
+      },
+      {
+        "semitones": 5,
+        "octave": 0
+      },
+      {
+        "semitones": 6,
+        "octave": 0
+      },
+      {
+        "semitones": 7,
+        "octave": 0
+      },
+      {
+        "semitones": 8,
+        "octave": 0
+      },
+      {
+        "semitones": 9,
+        "octave": 0
+      },
+      {
+        "semitones": 10,
+        "octave": 0
+      },
+      {
+        "semitones": 11,
+        "octave": 0
+      },
+      {
+        "semitones": 12,
+        "octave": 0
+      },
+      {
+        "semitones": 13,
+        "octave": 0
+      },
+      {
+        "semitones": 14,
+        "octave": 0
+      },
+      {
+        "semitones": 15,
+        "octave": 0
+      },
+      {
+        "semitones": 16,
+        "octave": 0
+      },
+      {
+        "semitones": 17,
+        "octave": 0
+      },
+      {
+        "semitones": 18,
+        "octave": 0
+      },
+      {
+        "semitones": 19,
+        "octave": 0
+      },
+      {
+        "semitones": 20,
+        "octave": 0
+      },
+      {
+        "semitones": 21,
+        "octave": 0
+      },
+      {
+        "semitones": 22,
+        "octave": 0
+      },
+      {
+        "semitones": 23,
+        "octave": 0
+      },
+      {
+        "semitones": 24,
+        "octave": 0
+      },
+      {
+        "semitones": 25,
+        "octave": 0
+      },
+      {
+        "semitones": 26,
+        "octave": 0
+      },
+      {
+        "semitones": 27,
+        "octave": 0
+      },
+      {
+        "semitones": -1,
+        "octave": 0
+      },
+      {
+        "semitones": -2,
+        "octave": 0
+      },
+      {
+        "semitones": -3,
+        "octave": 0
+      },
+      {
+        "semitones": -4,
+        "octave": 0
+      },
+      {
+        "semitones": -5,
+        "octave": 0
+      },
+      {
+        "semitones": -6,
+        "octave": 0
+      },
+      {
+        "semitones": -7,
+        "octave": 0
+      },
+      {
+        "semitones": -8,
+        "octave": 0
+      }
+    ]
+  },
+  {
+    "id": "moyse-wedge",
+    "title": "Wedge",
+    "composer": "Marcel Moyse",
+    "source": "De la sonorité",
+    "year": 1934,
+    "tags": [
+      "Warm-up",
+      "Intervals"
+    ],
+    "scorePath": "/melodies/moyse-wedge.musicxml",
+    "defaultTempo": 60,
+    "keys": [
+      {
+        "semitones": 0,
+        "octave": 0
+      }
+    ],
+    "generator": "wedge"
+  },
+  {
+    "id": "moyse-fullness-of-tone",
+    "title": "Fullness of tone",
+    "composer": "Marcel Moyse",
+    "source": "De la sonorité",
+    "year": 1934,
+    "tags": [
+      "Warm-up"
+    ],
+    "scorePath": "/melodies/moyse-fullness-of-tone.musicxml",
+    "defaultTempo": 60,
+    "keys": [
+      {
+        "semitones": 0,
+        "octave": 0
+      },
+      {
+        "semitones": 1,
+        "octave": 0
+      },
+      {
+        "semitones": 2,
+        "octave": 0
+      },
+      {
+        "semitones": 3,
         "octave": 0
       }
     ]

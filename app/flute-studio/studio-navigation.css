@@ -102,6 +102,9 @@
    of the topbar don't jump sideways and back (Nov 14). 36px is the launcher here, 40px on a phone. */
 .topbar-tools-slot:empty{width:36px;flex:none}
 @media(max-width:760px){.topbar-tools-slot:empty{width:40px}}
+/* The restored reader sizes every top-bar icon at 40px on wider screens too, so the empty slot holds 40px there:
+   36px made the download and clock hop 4px when the fork arrived (Dec 2). */
+html body .restored-reader .topbar .topbar-tools-slot:empty{width:40px}
 /* Pushes the tools and avatar to the right edge of the reader's topbar,
    on the same row as the back link. */
 .topbar-spacer{flex:1 1 auto;min-width:8px}

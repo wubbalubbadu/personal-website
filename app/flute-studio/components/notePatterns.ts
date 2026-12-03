@@ -28,10 +28,23 @@ export function marksStaccato(mode: ArticulationMode, mixed: boolean) {
   return mode === "staccato" || (mixed && mode === "tongue");
 }
 
-export type ArticulationSelection = { kind: "whole"; mode: ArticulationMode } | { kind: "groups"; groups: ArticulationGroup[] };
+/** `lead`: how many of the first groups are played once before the rest repeat (Taffanel's "tongue 1, then slurred
+    pairs across the beat" is lead 1 over [tongue 1, slur 2]). */
+export type ArticulationSelection = { kind: "whole"; mode: ArticulationMode } | { kind: "groups"; groups: ArticulationGroup[]; lead?: number };
 
 export function resolveArticulationPattern(selection: ArticulationSelection, totalNotes: number): ArticulationGroup[] {
-  return selection.kind === "whole" ? [{ size: Math.max(1, totalNotes), mode: selection.mode }] : selection.groups;
+  if (selection.kind === "whole") return [{ size: Math.max(1, totalNotes), mode: selection.mode }];
+  if (!selection.lead) return selection.groups;
+  // Spelled out to the full length so it never repeats from the start: the lead groups once, then the rest in turn.
+  // A slur cut short by the end of the run becomes a single tongued note.
+  const lead = selection.groups.slice(0, selection.lead), body = selection.groups.slice(selection.lead);
+  const out: ArticulationGroup[] = [];
+  let used = 0;
+  const push = (g: ArticulationGroup) => { const size = Math.min(g.size, totalNotes - used); if (size <= 0) return; out.push(size === 1 && g.mode === "slur" ? { size: 1, mode: "tongue" } : { size, mode: g.mode }); used += size; };
+  lead.forEach(push);
+  for (let i = 0; body.length && used < totalNotes; i++) push(body[i % body.length]);
+  if (used < totalNotes) out.push({ size: totalNotes - used, mode: "tongue" });
+  return out;
 }
 
 export function resolveArticulation(pattern: ArticulationGroup[], index: number): { mode: ArticulationMode; positionInGroup: number; groupSize: number } {
@@ -45,7 +58,7 @@ export function resolveArticulation(pattern: ArticulationGroup[], index: number)
   return { mode: "tongue", positionInGroup: 0, groupSize: 1 };
 }
 
-export const articulationPresetIds = ["allSlurred", "allTenuto", "allStaccato", "slur2Tongue2", "tongue2Slur2", "slur2Tongue1", "tongue1Slur2Tongue1", "tongue1Slur3", "slur3Tongue1"] as const;
+export const articulationPresetIds = ["allSlurred", "allTenuto", "allStaccato", "slur2Tongue2", "tongue2Slur2", "slur2Tongue1", "tongue1Slur2Tongue1", "tongue1Slur3", "slur3Tongue1", "slur4", "tongue1SlurPairs"] as const;
 export type ArticulationPresetId = typeof articulationPresetIds[number];
 
 export function articulationPresetSelection(id: ArticulationPresetId): ArticulationSelection {
@@ -59,6 +72,9 @@ export function articulationPresetSelection(id: ArticulationPresetId): Articulat
     case "tongue1Slur2Tongue1": return { kind: "groups", groups: [{ size: 1, mode: "tongue" }, { size: 2, mode: "slur" }, { size: 1, mode: "tongue" }] };
     case "tongue1Slur3": return { kind: "groups", groups: [{ size: 1, mode: "tongue" }, { size: 3, mode: "slur" }] };
     case "slur3Tongue1": return { kind: "groups", groups: [{ size: 3, mode: "slur" }, { size: 1, mode: "tongue" }] };
+    // From Taffanel & Gaubert No. 4 (Dec 2).
+    case "slur4": return { kind: "groups", groups: [{ size: 4, mode: "slur" }] };
+    case "tongue1SlurPairs": return { kind: "groups", groups: [{ size: 1, mode: "tongue" }, { size: 2, mode: "slur" }], lead: 1 };
   }
 }
 
@@ -67,6 +83,7 @@ export function selectionsEqual(a: ArticulationSelection, b: ArticulationSelecti
   if (a.kind !== b.kind) return false;
   if (a.kind === "whole") return a.mode === (b as { mode: ArticulationMode }).mode;
   const groups = (b as { groups: ArticulationGroup[] }).groups;
+  if ((a.lead ?? 0) !== ((b as { lead?: number }).lead ?? 0)) return false;
   return a.groups.length === groups.length && a.groups.every((g, i) => g.size === groups[i].size && g.mode === groups[i].mode);
 }
 

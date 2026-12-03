@@ -1,5 +1,7 @@
 "use client";
-import {useEffect,useState,type CSSProperties} from 'react';
+import {useEffect,useState,useSyncExternalStore,type CSSProperties} from 'react';
+import {DynamicLetters,Hairpin} from './DynamicGlyphs';
+import {dynamicsOn,lanePartsFor,subscribeDynamicsDraw,currentDynamicsDraw} from './long-tone-score';
 import {MicBlocked} from '../../components/MicBlocked';
 import type {ScoreMarksContext} from '../../components/ScoreViewer';
 import {PracticeIcon} from '../../components/PracticeIcon';
@@ -74,9 +76,10 @@ export function ToneMarks({root,version,magnify,active,cursorAfter,live,attempts
  * lane doesn't zigzag with low notes' ledger lines. A narrow bar keeps the first dynamic and the hairpins and drops
  * the rest, as engravers do.
  */
-export function DynamicsLane({root,frame,version,parts}:{root:HTMLElement|null;frame?:HTMLElement|null;version:number;parts:readonly string[]}){
+export function DynamicsLane({root,frame,version,shape,barOffset=0}:{root:HTMLElement|null;frame?:HTMLElement|null;version:number;/** A DYNAMIC_SHAPES id. */shape:string;/** The first drawn bar's number in the whole exercise (close-up shows one group). */barOffset?:number}){
   const [bars,setBars]=useState<{x:number;y:number;w:number}[]>([]);
-  const signature=parts.join(" ");
+  const draw=useSyncExternalStore(subscribeDynamicsDraw,currentDynamicsDraw,()=>0);
+  const signature=dynamicsOn(shape)?shape:"";
   useEffect(()=>{
     if(!root||!signature)return;
     let raf=0;
@@ -105,13 +108,16 @@ export function DynamicsLane({root,frame,version,parts}:{root:HTMLElement|null;f
     return()=>{cancelAnimationFrame(raf);observer.disconnect();redrawn.disconnect()};
   },[root,frame,version,signature]);
   if(!signature)return null;
-  const marks=parts.filter(p=>p!=="<"&&p!==">").length,wedges=parts.length-marks;
+  // Engraved letters and hairpins (DynamicGlyphs, Dec 2): fixed sizes, so the close-up's bigger stage no longer
+  // stretched the hairpins into crossed lines beside tiny Times letters.
   return <div className="tone-dynamics" aria-hidden="true">{bars.map((b,i)=>{
-    const roomy=b.w>=marks*22+wedges*28;
+    const parts=lanePartsFor(shape,barOffset+i,draw);
+    const marks=parts.filter(p=>p!=="<"&&p!==">").length,wedges=parts.length-marks;
+    const roomy=b.w>=marks*24+wedges*24;
     const shown=roomy?parts:parts.filter((p,j)=>j===0||p==="<"||p===">");
     return <div key={i} className="tone-dynamics__bar" style={{left:b.x,top:b.y,width:b.w}}>{shown.map((p,j)=>p==="<"||p===">"
-      ?<svg key={j} className="tone-dynamics__wedge" viewBox="0 0 100 10" preserveAspectRatio="none"><path d={p==="<"?"M100 1 L0 5 L100 9":"M0 1 L100 5 L0 9"}/></svg>
-      :<i key={j}>{p}</i>)}</div>;
+      ?<Hairpin key={j} opening={p} className="tone-dynamics__wedge"/>
+      :<DynamicLetters key={j} text={p} size={18} className="tone-dynamics__letters"/>)}</div>;
   })}</div>;
 }
 

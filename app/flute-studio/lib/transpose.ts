@@ -186,7 +186,37 @@ export function transposeXml(xml:string,plan:TransposePlan){
       }
     }
   }
+  if(plan.semitones!==0)for(const part of Array.from(doc.getElementsByTagName("part")))restem(doc,part);
   return {xml:new XMLSerializer().serializeToString(doc),low,high,lowName,highName};
+}
+
+/**
+ * Dec 2: a written stem direction belongs to the written pitch, so a melody moved up kept up stems on notes high above
+ * the staff. Leaving <stem> out did not help: OSMD then draws every stem up. So moved notes get the engraver's rule:
+ * on or above the middle line (B4) down, below it up; a beamed group follows its note farthest from the middle line.
+ * Grace notes keep theirs (always up).
+ */
+function restem(doc:Document,part:Element){
+  const place=(note:Element)=>{const p=note.getElementsByTagName("pitch")[0];if(!p)return null;
+    const letter=LETTERS.indexOf(text(p,"step")),octave=Number(text(p,"octave"));return letter<0||!Number.isFinite(octave)?null:octave*7+letter-34};
+  const setStem=(note:Element,dir:"up"|"down")=>{
+    let stem=note.getElementsByTagName("stem")[0];
+    if(!stem){stem=doc.createElement("stem");const anchor=["notehead","staff","beam","notations","lyric","play"].map(tag=>note.getElementsByTagName(tag)[0]).find(Boolean)??null;note.insertBefore(stem,anchor)}
+    stem.textContent=dir;
+  };
+  let group:Element[]=[];
+  const flush=()=>{if(!group.length)return;const far=group.map(place).filter((d):d is number=>d!==null).reduce((a,d)=>Math.abs(d)>Math.abs(a)?d:a,0);
+    for(const note of group)setStem(note,far>=0?"down":"up");group=[]};
+  for(const note of Array.from(part.getElementsByTagName("note"))){
+    if(note.getElementsByTagName("grace")[0]||note.getElementsByTagName("rest")[0]||!note.getElementsByTagName("pitch")[0])continue;
+    // A chord tone shares its main note's stem.
+    if(note.getElementsByTagName("chord")[0]){note.getElementsByTagName("stem")[0]?.remove();continue}
+    const beam=Array.from(note.getElementsByTagName("beam")).find(b=>(b.getAttribute("number")??"1")==="1")?.textContent?.trim();
+    if(beam==="begin"||beam==="continue"){group.push(note);continue}
+    if(beam==="end"){group.push(note);flush();continue}
+    flush();group=[note];flush();
+  }
+  flush();
 }
 
 /** The flute's written range: C4 to D7, B3 with a B foot. */

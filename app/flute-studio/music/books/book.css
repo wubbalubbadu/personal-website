@@ -37,3 +37,6 @@ body .book-page__list .book-row .tag-pill[data-tone]{height:auto;padding:0;backg
    changed length. On the right, just before the clock and tools, they stay in one place. */
 .topbar .book-stepper{order:2}
 .topbar :is(.practice-clock-button,.practice-clock-running,.topbar-tools-slot,.account-menu){order:3}
+
+/* Rows with their own list button (Daily exercises, Dec 2): the compact StatusButton grows into a pill once chosen. */
+.book-row--status{grid-template-columns:minmax(0,1fr) auto}

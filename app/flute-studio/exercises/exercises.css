@@ -122,3 +122,14 @@ html body .exercise-hub .daily-tags:not(#_){margin-top:-4px}
 html body .exercise-hub .daily-tags+.book-page__list:not(#_){margin-top:0}
 /* Phone: the tags take their own line under the composer, so titles keep the row's width (Nov 25). */
 @media (max-width:600px){html body .book-row__main:has(.book-row__tags):not(#_){flex-wrap:wrap;row-gap:6px}html body .book-row__tags:not(#_){flex-basis:100%;margin-left:0;padding-left:0}}
+
+/* Dec 2: My saved sets moved under Exercise books and takes the same heading and row size, so the page is tiles, then
+   two lists that look alike. */
+html body .exercise-hub__section--saved{margin:0}
+html body .exercise-hub__section--saved .exercise-hub__subtitle{margin:30px 0 10px 0;font-size:15px;font-weight:600;color:#45464f}
+html body .exercise-hub__section--saved .exercise-hub__row--tagged{min-height:60px;padding:0}
+html body .exercise-hub__section--saved .exercise-hub__remove{margin-left:auto}
+
+/* Daily exercises: the chips wrap on the left, Sort sits at the row's right end (Dec 3). */
+html body .exercise-hub .daily-tags:not(#_){display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+html body .exercise-hub .daily-tags>.library-chips:not(#_){flex:1 1 auto;min-width:0}

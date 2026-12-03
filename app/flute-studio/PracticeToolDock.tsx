@@ -8,7 +8,7 @@ import { closeMic, openMic } from "./lib/audioSession";
 import { TEMPO_MIN, TEMPO_MAX, clampTempo, liveTempo, LIVE_TEMPO_DELAY } from "./lib/scoreTempo";
 import { MicBlocked } from "./components/MicBlocked";
 import Link from "next/link";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import BackChevron from "./components/BackChevron";
 import { usePathname } from "next/navigation";
 import {
@@ -229,12 +229,21 @@ export default function PracticeToolDock() {
         .find(el => !!el && el.getClientRects().length > 0) ?? null;
       setToolsSlot(slot);
     };
+    // A slot that is already displayed (one reader replacing another) is taken at once, so the button never misses a paint.
+    const ready=["reader-tools-slot","practice-tools-slot"].map(id=>document.getElementById(id)).find(el=>!!el&&el.getClientRects().length>0);
+    if(ready)setToolsSlot(ready);
     frame = requestAnimationFrame(() => { frame = requestAnimationFrame(pick); });
     // Frames can be held back (a background tab, a page still loading), so
     // look once more a moment later rather than leaving the button floating.
     const late = window.setTimeout(pick, 400);
     window.addEventListener("resize", pick);
-    const observer=new MutationObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(pick)});
+    // Dec 2: stepping to the next number in a book remounts the reader, and waiting a frame for the new slot left the
+    // tuning fork missing for one paint. Observer callbacks run before paint, so when the new slot is already displayed
+    // the button moves into it synchronously; otherwise fall back to the frame check.
+    const observer=new MutationObserver(()=>{
+      const ready=["reader-tools-slot","practice-tools-slot"].map(id=>document.getElementById(id)).find(el=>!!el&&el.getClientRects().length>0);
+      if(ready&&!ready.firstChild){cancelAnimationFrame(frame);flushSync(()=>setToolsSlot(ready));return}
+      cancelAnimationFrame(frame);frame=requestAnimationFrame(pick)});
     observer.observe(document.body,{childList:true,subtree:true});
     return () => { observer.disconnect();cancelAnimationFrame(frame); window.clearTimeout(late); window.removeEventListener("resize", pick); };
   }, [pathname]);

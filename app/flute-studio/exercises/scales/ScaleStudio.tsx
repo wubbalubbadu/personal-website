@@ -65,6 +65,8 @@ const articulationModes:ArticulationMode[]=["slur","tongue","staccato","tenuto"]
  */
 type RotationEntry={articulation:ArticulationSelection;syllables:SyllableScheme;custom?:boolean};
 const silentSyllables:SyllableScheme={mode:"off"};
+/** A steady pseudo-random pick for scale i under one shuffle number: the same number always gives the same page. */
+function shuffleIndex(seed:number,i:number,size:number){let h=(seed^(i+1)*2654435761)>>>0;h=Math.imul(h^(h>>>16),2246822507)>>>0;h=Math.imul(h^(h>>>13),3266489909)>>>0;return ((h^(h>>>16))>>>0)%Math.max(1,size)}
 
 function isValidArticulationSelection(value:unknown):value is ArticulationSelection{
   if(!value||typeof value!=="object")return false;
@@ -109,6 +111,8 @@ const articulationLabels:Record<ArticulationPresetId,{en:string;zh:string}>={
   tongue1Slur2Tongue1:{en:"Tongue 1, slur 2, tongue 1",zh:"吐 1 连 2 吐 1"},
   tongue1Slur3:{en:"Tongue 1, slur 3",zh:"吐 1 连 3"},
   slur3Tongue1:{en:"Slur 3, tongue 1",zh:"连 3 吐 1"},
+  slur4:{en:"Slur 4",zh:"四个一连"},
+  tongue1SlurPairs:{en:"Tongue 1, then slurred pairs across the beat",zh:"先吐一个，之后两两连，跨过拍子"},
 };
 const modeLabels:Record<ArticulationMode,{en:string;zh:string}>={slur:{en:"Slur",zh:"连音"},tongue:{en:"Tongue",zh:"吐音"},staccato:{en:"Staccato",zh:"断音"},tenuto:{en:"Tenuto",zh:"保持音"}};
 const rhythmChoices:RhythmChoice[]=["even","dottedLongShort","dottedShortLong","triplet"];
@@ -144,13 +148,16 @@ const tonguingLabels:Record<TonguingPresetId,{en:string;zh:string}>={
  * closed group instead of an oddly-truncated one.
  */
 function ArticulationIcon({selection}:{selection:ArticulationSelection}){
-  const pattern:ArticulationGroup[]=selection.kind==="whole"?[{size:4,mode:selection.mode}]:selection.groups;
+  // A lead pattern shows its lead and two of the repeating groups (5 notes: T, slur pair, slur pair).
+  const pattern:ArticulationGroup[]=selection.kind==="whole"?[{size:4,mode:selection.mode}]:selection.lead?resolveArticulationPattern(selection,5):selection.groups;
   const n=Math.min(6,Math.max(2,pattern.reduce((sum,g)=>sum+Math.max(0,g.size),0)));
   const mixed=isMixedArticulation(pattern);
-  const modes=Array.from({length:n},(_,i)=>resolveArticulation(pattern,i).mode);
-  // Shared with the Taffanel tiles (ArticulationGlyph). A one-note "run" is not a slur: a slur needs something to slur to.
-  const marks=modes.map((mode,i)=>{
-    if(mode==="slur"){const prev=modes[i-1]==="slur",next=modes[i+1]==="slur";return !prev&&next?"(":prev&&next?"-":prev?")":" "}
+  // Shared with the Taffanel tiles (ArticulationGlyph). Slurs follow the groups, as in the score, so two slurred pairs
+  // side by side draw as two slurs (Dec 2). A one-note "run" is not a slur: a slur needs something to slur to; a group
+  // cut off by the icon's edge closes on its last shown note.
+  const marks=Array.from({length:n},(_,i)=>{
+    const {mode,positionInGroup:at,groupSize}=resolveArticulation(pattern,i);
+    if(mode==="slur"){const last=Math.min(groupSize-1,at+(n-1-i));if(groupSize<2||(at===0&&last===0))return " ";return at===0?"(":at>=last?")":"-"}
     return marksStaccato(mode,mixed)?".":mode==="tenuto"?"_":" ";
   }).join("");
   return <ArticulationGlyph marks={marks} beams={2}/>;
@@ -200,11 +207,16 @@ function RhythmIcon({choice}:{choice:RhythmChoice}){
   // each rhythm finding its own width.
   // Only the gaps BETWEEN notes carry width, so the last note's own value
   // is not part of what gets normalised.
-  const spread=total-durations[durations.length-1].divisions;
+  // Dec 2: strictly proportional, a dotted pair's 16th sat 7px from the next note and the noteheads touched. A short
+  // note now gets at least 80% of a long one's room: still long-then-short to the eye, never touching.
+  const longest=Math.max(...durations.map(d=>d.divisions));
+  const room=(d:{divisions:number})=>Math.max(d.divisions,longest*.8);
+  void total;
+  const spread=durations.slice(0,-1).reduce((sum,d)=>sum+room(d),0);
   const scale=spread>0?((n-1)*NOTE_SPACING)/spread:0;
   const left=centeredStart(n);
   const notes=durations.map((d,index)=>({
-    x:left+durations.slice(0,index).reduce((sum,earlier)=>sum+earlier.divisions,0)*scale,
+    x:left+durations.slice(0,index).reduce((sum,earlier)=>sum+room(earlier),0)*scale,
     divisions:d.divisions,type:d.type,dots:d.dots,
   }));
   // Second-beam segments. A run of adjacent 16ths gets a real beam between
@@ -333,6 +345,8 @@ export default function ScaleStudio(){
   // Empty means nothing's selected, which every reader of this array falls
   // back to defaultArticulationSelection (plain tongue, no marking) for.
   const [articulationRotation,setArticulationRotation]=useState<RotationEntry[]>([]);
+  // Random instead of in turn (Dec 2): each scale gets one pattern, picked by this shuffle number; null means in turn.
+  const [articulationShuffle,setArticulationShuffle]=useState<number|null>(null);
   // The custom pattern's shape, kept separately from whether it's
   // currently toggled into the rotation — so turning it off and back on
   // (or just closing and reopening Customize) doesn't lose what was built.
@@ -429,7 +443,7 @@ export default function ScaleStudio(){
 
   /** Everything a saved set restores. Mirrors ScaleSetConfig field for field. */
   function currentConfig():ScaleSetConfig{
-    return {range,order,bySignature,types,forms,grouping,ending,newLines,keys,articulationRotation,rhythm,...(rhythms.length>1?{rhythms}:{}),scaleStart,groupSize,...(range==="custom"?{customSpan}:{})};
+    return {range,order,bySignature,types,forms,grouping,ending,newLines,keys,articulationRotation,...(articulationShuffle!==null?{articulationShuffle}:{}),rhythm,...(rhythms.length>1?{rhythms}:{}),scaleStart,groupSize,...(range==="custom"?{customSpan}:{})};
   }
   function applyConfig(config:ScaleSetConfig){
     if(ranges.some(r=>r.id===config.range))setRange(config.range);
@@ -448,6 +462,7 @@ export default function ScaleStudio(){
     const savedForms=Array.isArray(config.forms)?scaleForms.filter(f=>config.forms.includes(f.id)).map(f=>f.id):[];
     if(savedForms.length)setForms(savedForms);
     if(isValidRotation(config.articulationRotation))setArticulationRotation(config.articulationRotation);
+    setArticulationShuffle(Number.isFinite(config.articulationShuffle)?config.articulationShuffle!:null);
     if(config.rhythm==="even"||config.rhythm==="dottedLongShort"||config.rhythm==="dottedShortLong"||config.rhythm==="triplet")setRhythm(config.rhythm);
     if(isRhythmList(config.rhythms))setRhythms(config.rhythms);
     setGroupSize(scaleGroupings.find(g=>g.size===config.groupSize)?.size??1);
@@ -472,7 +487,7 @@ export default function ScaleStudio(){
       &&(now.range!=="custom"||(config.customSpan?.low===now.customSpan?.low&&config.customSpan?.high===now.customSpan?.high))
       &&config.order===now.order&&!!config.bySignature===now.bySignature&&config.grouping===now.grouping&&config.ending===now.ending&&config.newLines===now.newLines&&JSON.stringify(config.rhythms??[config.rhythm])===JSON.stringify(now.rhythms??[now.rhythm])
       &&sameList(config.types,now.types)&&sameList(config.forms,now.forms)&&sameList(config.keys,now.keys)
-      &&JSON.stringify(config.articulationRotation??[])===JSON.stringify(now.articulationRotation??[]);
+      &&JSON.stringify(config.articulationRotation??[])===JSON.stringify(now.articulationRotation??[])&&(config.articulationShuffle??null)===(now.articulationShuffle??null);
   }
   const savedMatch=sets.find(set=>configMatches(set.config))??null;
   // Home's warm-up rotation: the set on the page counts as played when Listen, Record or the metronome runs, not when
@@ -533,6 +548,7 @@ export default function ScaleStudio(){
       const savedForms=Array.isArray(pref?.forms)?scaleForms.filter(f=>pref.forms.includes(f.id)).map(f=>f.id):[];
       if(savedForms.length)setForms(savedForms);
       if(isValidRotation(pref?.articulationRotation))setArticulationRotation(pref.articulationRotation);
+      if(Number.isFinite(pref?.articulationShuffle))setArticulationShuffle(pref.articulationShuffle);
       if(pref?.rhythm==="even"||pref?.rhythm==="dottedLongShort"||pref?.rhythm==="dottedShortLong"||pref?.rhythm==="triplet")setRhythm(pref.rhythm);
       if(isRhythmList(pref?.rhythms))setRhythms(pref.rhythms);
     }catch{/* Invalid browser preferences fall back to the complete chapter. */}
@@ -588,7 +604,7 @@ export default function ScaleStudio(){
     if([...keys].sort().join()!==base.keys||[...types].sort().join()!==base.types){setPairs(null);pairsBase.current=null}
   },[keys,types,pairs]);
   // A piece's own scales are a visit, not your Scale Studio setup: they are not saved over your preferences.
-  useEffect(()=>{if(loaded&&!pairs)try{localStorage.setItem(preferenceKey,JSON.stringify({range,customSpan,scaleStart,groupSize,keys,newLines,order,bySignature,grouping,ending,types,forms,articulationRotation,rhythm,rhythms}));}catch{/* Storage may be disabled. */}},[range,customSpan,scaleStart,groupSize,keys,newLines,order,bySignature,grouping,ending,types,forms,articulationRotation,rhythm,rhythms,loaded,pairs]);
+  useEffect(()=>{if(loaded&&!pairs)try{localStorage.setItem(preferenceKey,JSON.stringify({range,customSpan,scaleStart,groupSize,keys,newLines,order,bySignature,grouping,ending,types,forms,articulationRotation,articulationShuffle,rhythm,rhythms}));}catch{/* Storage may be disabled. */}},[range,customSpan,scaleStart,groupSize,keys,newLines,order,bySignature,grouping,ending,types,forms,articulationRotation,articulationShuffle,rhythm,rhythms,loaded,pairs]);
   // Saved only when the stored tempos could be read (unreadable text is left for you, not replaced by defaults), and
   // only when something changed. Another tab (Cookie's Scale Routine, a second Scale Studio) saving a tempo is picked
   // up here, so this page never writes back an older copy over it (Nov 26).
@@ -635,6 +651,10 @@ export default function ScaleStudio(){
     return pairs?all.filter(block=>pairs.includes(`${block.key.id}:${block.type}:${block.form}`)):all;
   };
   const blocks:ScaleBlock[]=buildBlocks();
+  // One pattern per scale. In turn: the chosen patterns cycle. Random (only with two or more chosen, Dec 2): each scale
+  // draws one of them; Shuffle changes the draw. Nothing chosen means no marks at all.
+  const blockRotation:RotationEntry[]=articulationShuffle===null||articulationRotation.length<2?articulationRotation
+    :blocks.map((_,i)=>articulationRotation[shuffleIndex(articulationShuffle,i,articulationRotation.length)]);
   // Until a pill is used, the transport's tempo is the first exercise's (the score opens at its tempo, not 60).
   const tempoTarget=activeBlock||(blocks[0]?blockTempoId(blocks[0],range):"");
   // ScoreViewer reports changed BPM only; this callback need not retain its identity.
@@ -674,7 +694,7 @@ export default function ScaleStudio(){
   // isn't tongued, so it doesn't consume a T/K turn.
   const syllables=blocks.flatMap((block,keyIndex)=>{
     const count=blockNotes(block).length;
-    const entry=articulationRotation[keyIndex%articulationRotation.length]??{articulation:defaultArticulationSelection,syllables:silentSyllables};
+    const entry=blockRotation[keyIndex%blockRotation.length]??{articulation:defaultArticulationSelection,syllables:silentSyllables};
     const pattern=resolveArticulationPattern(entry.articulation,count);
     let tongueIndex=0;
     return Array.from({length:count},(_,i)=>{
@@ -688,11 +708,14 @@ export default function ScaleStudio(){
   const typeWord=typeWordFor(chosenTypes,zh);
   // A broken pattern is part of what the book is, so it goes in the title.
   const patternWord=groupSize!==1&&forms.some(groupsApply)?scaleGroupings.find(g=>g.size===groupSize)!:null;
-  const bookTitle=(zh?`${typeWord}${formWord}`:titleCase(`${typeWord} ${formWord}`))+(patternWord?(zh?`（${patternWord.zhTitle}）`:` ${patternWord.title}`):"");
+  // Opened from "Scales in this piece" (Dec 2): named after the piece, not "Mixed forms". Changing the keys or types
+  // yourself leaves the piece's list (pairs becomes null), and the usual name comes back.
+  const fromPiece=pairs&&backTo&&backTo.href.startsWith("/flute-studio/music/")?backTo.label:null;
+  const bookTitle=fromPiece?(zh?`《${fromPiece}》里的音阶`:`Scales from ${fromPiece}`):(zh?`${typeWord}${formWord}`:titleCase(`${typeWord} ${formWord}`))+(patternWord?(zh?`（${patternWord.zhTitle}）`:` ${patternWord.title}`):"");
   // The same title built in English, for the PDF.
   const englishFormWord=soleForm?(soleForm.id==="scale"?"scales":soleForm.label.toLowerCase().replace(/([^s])$/,"$1s")):"mixed forms";
   const englishTypeWord=typeWordFor(chosenTypes,false);
-  const englishTitle=titleCase(`${englishTypeWord} ${englishFormWord}`)+(patternWord?` ${patternWord.title}`:"");
+  const englishTitle=fromPiece?`Scales from ${fromPiece}`:titleCase(`${englishTypeWord} ${englishFormWord}`)+(patternWord?` ${patternWord.title}`:"");
   // What the name field offers when you have not typed one: the same
   // phrase the book is titled with, plus how many keys it covers, so an
   // unnamed save still reads as something ("Major scales · 12 keys")
@@ -766,7 +789,7 @@ export default function ScaleStudio(){
         return `scale-set:${saved.id}`;
       }}
       headerEnd={reader=><button type="button" className="icon-btn has-tip" disabled={reader.exporting} data-tip={reader.exporting?(zh?"正在生成 PDF…":"Making the PDF\u2026"):(zh?"下载 PDF":"Download PDF")} aria-label={reader.exporting?(zh?"正在生成 PDF…":"Making the PDF\u2026"):(zh?"下载 PDF":"Download PDF")} onClick={()=>reader.download()}>{reader.exporting?"\u22ef":<DownloadIcon/>}</button>}
-      scoreMarks={tempoMarks?context=><ScaleTempoMarks root={context.root} version={context.version} zh={zh} marks={blocks.map(block=>{const id=blockTempoId(block,range);return {id,label:block.label,tempo:tempoForBlock(block,range,tempos),rep:{key:id,title:block.label,kind:"scale" as const}}})} onChange={(id,next)=>{setActiveBlock(id);setTempos(prev=>({...prev,[id]:next}));context.controls.setTempo(next)}} soundingId={context.controls.metronome?activeBlock||null:null} onSound={(id,tempo)=>{const running=context.controls.metronome&&activeBlock===id;setActiveBlock(id);context.controls.setTempo(tempo);if(running||!context.controls.metronome)context.controls.toggleMetronome()}}/>:undefined} printConfig={zh?{title:englishTitle,asset:scaleBookMusicXML(buildBlocks(true),range,newLines,articulationRotation.map(e=>e.articulation),rhythms,ending,scaleStart,customSpan,groupSize)}:undefined} lineBreak={{value:newLines,onChange:setNewLines}} config={{listId:savedMatch?`scale-set:${savedMatch.id}`:"scale-set:unsaved",title:bookTitle,composer:"",smartDroneCountInBeats:4,smartDrone:blocks.map((block,index)=>{const tonic=keyForType(block.key,typeById(block.type));const written=blockNotes(block).find(note=>note.midi%12===tonic.pc);return {measure:1,event:blockEventStarts[index],pitch:tonic.label[0].toUpperCase()+tonic.label.slice(1)+String(written?.octave??4),...(written?{displayPitch:`${written.step}${accidentalGlyph(written.alter)}${written.octave}`}:{})}}),asset:scaleBookMusicXML(blocks,range,newLines,articulationRotation.map(e=>e.articulation),rhythms,ending,scaleStart,customSpan,groupSize),displayPitches,noteKeySignatures,syllables,id:`scale-book-${rangeKey}-${grouping}-${ending}-${scaleStart}-${groupSize!==1?`in${groupSize}-`:""}${types.join("+")}-${forms.join("+")}-${selected.map(k=>k.id).join("-")}`,backHref:backTo?.href??"/flute-studio/exercises",...(backTo?{backLabel:backTo.label}:{}),defaultTempo:activeBlock&&tempos[activeBlock]?tempos[activeBlock]:blocks[0]?tempoForBlock(blocks[0],range,tempos):60,rememberTempo:false}}
+      scoreMarks={tempoMarks?context=><ScaleTempoMarks root={context.root} version={context.version} zh={zh} marks={blocks.map(block=>{const id=blockTempoId(block,range);return {id,label:block.label,tempo:tempoForBlock(block,range,tempos),rep:{key:id,title:block.label,kind:"scale" as const}}})} onChange={(id,next)=>{setActiveBlock(id);setTempos(prev=>({...prev,[id]:next}));context.controls.setTempo(next)}} soundingId={context.controls.metronome?activeBlock||null:null} onSound={(id,tempo)=>{const running=context.controls.metronome&&activeBlock===id;setActiveBlock(id);context.controls.setTempo(tempo);if(running||!context.controls.metronome)context.controls.toggleMetronome()}}/>:undefined} printConfig={zh?{title:englishTitle,asset:scaleBookMusicXML(buildBlocks(true),range,newLines,blockRotation.map(e=>e.articulation),rhythms,ending,scaleStart,customSpan,groupSize)}:undefined} lineBreak={{value:newLines,onChange:setNewLines}} config={{listId:savedMatch?`scale-set:${savedMatch.id}`:"scale-set:unsaved",title:bookTitle,composer:"",smartDroneCountInBeats:4,smartDrone:blocks.map((block,index)=>{const tonic=keyForType(block.key,typeById(block.type));const written=blockNotes(block).find(note=>note.midi%12===tonic.pc);return {measure:1,event:blockEventStarts[index],pitch:tonic.label[0].toUpperCase()+tonic.label.slice(1)+String(written?.octave??4),...(written?{displayPitch:`${written.step}${accidentalGlyph(written.alter)}${written.octave}`}:{})}}),asset:scaleBookMusicXML(blocks,range,newLines,blockRotation.map(e=>e.articulation),rhythms,ending,scaleStart,customSpan,groupSize),displayPitches,noteKeySignatures,syllables,id:`scale-book-${rangeKey}-${grouping}-${ending}-${scaleStart}-${groupSize!==1?`in${groupSize}-`:""}${types.join("+")}-${forms.join("+")}-${selected.map(k=>k.id).join("-")}`,backHref:backTo?.href??"/flute-studio/exercises",...(backTo?{backLabel:backTo.label}:{}),defaultTempo:activeBlock&&tempos[activeBlock]?tempos[activeBlock]:blocks[0]?tempoForBlock(blocks[0],range,tempos):60,rememberTempo:false}}
       toolbar={<div className="scale-book__chapter-inline"><button type="button" className="scale-book__crumb has-tip" data-tip={zh?"换成小调、半音阶、全音阶或各种调式":"Change to minor, chromatic, whole tone or a mode"} onClick={()=>openCustomize("type")}>{typeWord}</button><button type="button" className="scale-book__crumb has-tip" data-tip={zh?"音阶，或改成琶音、三度、八度等练法":"Play the scale, or switch to arpeggios, thirds, octaves and more"} onClick={()=>openCustomize("form")}>{formWord}</button><span aria-hidden="true">·</span><button type="button" className="scale-book__crumb has-tip" data-tip={zh?"改成一个八度，或自己设定从哪个音到哪个音":"Change to one octave, or set your own lowest and highest note"} onClick={()=>openCustomize("range")}>{zh?chosenRange.zh:chosenRange.label}</button><span aria-hidden="true">·</span><button type="button" className="scale-book__crumb has-tip" data-tip={zh?"选择要练哪些调":"Choose which keys to practice"} onClick={()=>openCustomize("keys")}>{selected.length} {zh?"个调性":selected.length===1?"key":"keys"}</button></div>}
       settings={reader=><>
 
@@ -841,7 +864,6 @@ export default function ScaleStudio(){
             <div className="scale-book__preset-grid scale-book__preset-grid--four">{rhythmChoices.map(value=><button key={value} type="button" className={rhythms.includes(value)?"scale-book__preset selected":"scale-book__preset"} aria-pressed={rhythms.includes(value)} aria-label={zh?rhythmLabels[value].zh:rhythmLabels[value].en} onClick={()=>toggleRhythm(value)}><RhythmIcon choice={value}/></button>)}</div>
           </OptionGroup>
           <OptionGroup label={zh?"演奏法":"Articulation"}>
-          {articulationRotation.length>1&&<p className="scale-book__rotation-hint">{zh?"按顺序轮流分配给每个调性":"Cycles across keys in the order selected"}</p>}
           <div className="scale-book__preset-grid">
             {articulationPresetIds.map(id=>{
               const entry:RotationEntry={articulation:articulationPresetSelection(id),syllables:silentSyllables};
@@ -853,6 +875,12 @@ export default function ScaleStudio(){
             })}
             <button type="button" className={customActive?"scale-book__preset selected":"scale-book__preset"} aria-label={zh?"我的奏法":"My articulation"} onClick={toggleCustom}><i className="scale-book__preset-custom-badge">✎</i><ArticulationIcon selection={{kind:"groups",groups:customDraft}}/></button>
           </div>
+          {/* In turn or Random (Dec 2), under the patterns and only once two or more are picked: with none or one there is
+              nothing to assign. No hint line; the switch says it. Shuffle draws again. */}
+          {articulationRotation.length>1&&<div className="scale-book__assign-row">
+            <OptionSwitch label={zh?"分配方式":"Assign"} value={articulationShuffle===null?"turn":"random"} onChange={value=>setArticulationShuffle(value==="random"?Math.floor(Math.random()*1e9):null)} options={[["turn",zh?"轮流":"In turn"],["random",zh?"随机":"Random"]] as const}/>
+            {articulationShuffle!==null&&<button type="button" className="text-action scale-book__shuffle" onClick={()=>setArticulationShuffle(Math.floor(Math.random()*1e9))}>{zh?"重新洗牌":"Shuffle"}</button>}
+          </div>}
           {customActive&&<div className="scale-book__custom-editor">
             {customDraft.map((g,i)=><div className="scale-book__group-row" key={i}>
               <input type="number" min={1} max={32} value={g.size} aria-label={zh?"音符数":"Group size"} onChange={e=>{const size=Math.max(1,Math.round(+e.target.value)||1);editCustomGroups(groups=>groups.map((row,idx)=>idx===i?{...row,size}:row))}}/>
@@ -877,7 +905,7 @@ export default function ScaleStudio(){
           </OptionGroup>
         </AccordionSection>
       </div>
-      <button className="reader-settings-reset" onClick={()=>{setActiveSet(null);setSetName("");setJustSaved("");setScaleStart("tonic");setCustomSpan(DEFAULT_SCALE_SPAN);setKeys(allKeys);setRange("two");setOrder("chromatic");setBySignature(false);setGrouping("type");setEnding("hold");setTypes(["major"]);setForms(["scale"]);setNewLines(false);setArticulationRotation([]);setCustomDraft([{size:4,mode:"tongue"}]);setRhythm("even");setGroupSize(1)}}>{zh?"恢复默认":"Restore defaults"}</button>
+      <button className="reader-settings-reset" onClick={()=>{setActiveSet(null);setSetName("");setJustSaved("");setScaleStart("tonic");setCustomSpan(DEFAULT_SCALE_SPAN);setKeys(allKeys);setRange("two");setOrder("chromatic");setBySignature(false);setGrouping("type");setEnding("hold");setTypes(["major"]);setForms(["scale"]);setNewLines(false);setArticulationRotation([]);setArticulationShuffle(null);setCustomDraft([{size:4,mode:"tongue"}]);setRhythm("even");setGroupSize(1)}}>{zh?"恢复默认":"Restore defaults"}</button>
     </ReaderPopover>
     {/* Tempos is its own button rather than the last section of Customize
         scales. A tempo is something you reach for mid-practice, between

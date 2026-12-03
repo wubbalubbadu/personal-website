@@ -4,3 +4,8 @@
 a.piece-chip:hover{box-shadow:0 0 0 1px #c9cbd1}
 .piece-chip .status-dot{width:13px;height:13px}
 .piece-chip .status-dot--none{background:transparent;box-shadow:inset 0 0 0 1.5px #c9cbd1}
+/* Dec 2: no ring, ever (her rule: no borders, state shows as fill). The 1px ring at rest and its darker hover ring are
+   gone; chips rest on the slate tint and step darker on hover. Home's cards keep their own fills. */
+.piece-chip,a.piece-chip:hover{box-shadow:none}
+.piece-chip{background:#edf1f5}
+@media(hover:hover){a.piece-chip:hover{background:#e2e8ef}}

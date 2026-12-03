@@ -95,47 +95,78 @@ function relatedArpeggio(pitches:string[],pcs:number[]){
  * (a rest or a long note ends it). A mostly stepwise run is a scale, judged on its own notes by relatedScale (so a G minor run
  * with F♯ and E♭ is harmonic, one with F♯ and E natural melodic; both are kept). A leaping run is an arpeggio: a
  * diminished seventh (every note a minor third apart) becomes the diminished arpeggio, a triad its key's arpeggio.
- * A piece without enough runs falls back to its key-signature sections, each read whole (shorter windows of a slow
- * tune picked up stray keys, like E minor from a phrase that ends on E).
+ * Slow music adds the keys its phrases come to rest in (see the section pass below), so a slow tune around a fast
+ * middle still gets its own key.
  */
 export type PieceScale={key:string;type:ScaleTypeId;form:'scale'|'arpeggio'};
 export function pieceScales(events:PassageEvent[],measureStarts:number[],signatures:number[],unitsPerBeat:number){
   // Each reading is counted; a long unbroken run (the Scherzo is pages of sixteenths) is judged a bar or two at a
   // time so its key changes are not blurred together, and a scale needs two readings to count, so one ambiguous
   // fragment cannot add a stray key.
-  const counts=new Map<string,{scale:PieceScale;n:number;first:number}>();let order=0;
-  const add=(scale:PieceScale,weight=1)=>{const id=`${scale.key}:${scale.type}:${scale.form}`;const seen=counts.get(id);if(seen)seen.n+=weight;else counts.set(id,{scale,n:weight,first:order++})};
-  const judge=(run:PassageEvent[])=>{
+  // `first` is the event index where a reading was first made, so scales come out in the order the piece uses them.
+  const counts=new Map<string,{scale:PieceScale;n:number;first:number}>();
+  const add=(scale:PieceScale,at:number,weight=1)=>{const id=`${scale.key}:${scale.type}:${scale.form}`;const seen=counts.get(id);if(seen)seen.n+=weight;else counts.set(id,{scale,n:weight,first:at})};
+  const judge=(run:PassageEvent[],at:number)=>{
     const pcs=run.flatMap(e=>e.p&&!e.tied?[pitchClass(e.p)]:[]).filter((x):x is number=>x!==null);
     if(pcs.length<4)return;
     const moves=pcs.slice(1).map((p,i)=>Math.min((p-pcs[i]+12)%12,(pcs[i]-p+12)%12)),steps=moves.filter(m=>m>=1&&m<=2).length/Math.max(1,moves.length);
     const distinct=[...new Set(pcs)];
     // A diminished seventh: three or four notes, all a minor third (or tritone) apart, moving by leaps.
     if(steps<.4&&distinct.length>=3&&distinct.every(p=>(p-distinct[0]+12)%3===0)){
-      const root=majorKeys.find(k=>k.pc===pcs[0]);if(root)add({key:root.id,type:'diminished',form:'arpeggio'});return;
+      const root=majorKeys.find(k=>k.pc===pcs[0]);if(root)add({key:root.id,type:'diminished',form:'arpeggio'},at);return;
     }
     const scale=relatedScale(run);
-    if(scale)add({key:scale.key,type:scale.type,form:'form' in scale&&scale.form==='arpeggio'?'arpeggio':'scale'});
+    if(scale)add({key:scale.key,type:scale.type,form:'form' in scale&&scale.form==='arpeggio'?'arpeggio':'scale'},at);
   };
-  let run:PassageEvent[]=[];
-  const fast=unitsPerBeat/2+1e-9;
-  const judgeRun=(notes:PassageEvent[])=>{if(notes.length<6)return;if(notes.length<=12){judge(notes);return}for(let i=0;i+4<=notes.length;i+=8)judge(notes.slice(i,Math.min(notes.length,i+8)))};
-  for(const event of events){
-    if(event.p&&!event.tied&&event.d<=fast){run.push(event);continue}
-    judgeRun(run);
-    run=[];
-  }
+  let run:number[]=[];
+  const fast=unitsPerBeat/2+1e-9,inRun=new Set<number>();
+  const judgeRun=(indices:number[])=>{
+    if(indices.length<6)return;
+    indices.forEach(i=>inRun.add(i));
+    const notes=indices.map(i=>events[i]);
+    if(notes.length<=12){judge(notes,indices[0]);return}
+    for(let i=0;i+4<=notes.length;i+=8)judge(notes.slice(i,Math.min(notes.length,i+8)),indices[i]);
+  };
+  events.forEach((event,i)=>{
+    if(event.p&&!event.tied&&event.d<=fast){run.push(i);return}
+    judgeRun(run);run=[];
+  });
   judgeRun(run);
-  const found=[...counts.values()].filter(entry=>entry.n>=2).sort((a,b)=>a.first-b.first).map(entry=>entry.scale);
-  if(found.length)return found;
-  counts.clear();
-  // No fast runs: read the piece by key-signature sections instead.
+  const found=[...counts.values()].filter(entry=>entry.n>=2);
+  // Then each key-signature section's slower music. Dec 4: this used to run only when a piece had no fast runs at
+  // all, so Dance of the Blessed Spirits, whose fast runs are all in the D minor middle, never got the F major
+  // around it. A signature stands for a major key and its relative minor, which share every note, so with runs
+  // elsewhere the slow music is not ranked by its notes: each of the two is added when at least two phrases come to
+  // rest on its tonic (a half note or longer, or a note before a rest), and no scale on that tonic was found already
+  // (the Badinerie's slow notes must not add a second B minor beside the one its runs give).
+  // A piece with no runs at all still reads each section whole (shorter windows of a slow tune picked up stray keys,
+  // like E minor from a phrase that ends on E).
+  const sections:{scale:PieceScale;first:number}[]=[];
+  const tonicOf=(s:PieceScale)=>majorKeys.find(k=>k.id===s.key)?.pc;
+  const taken=(pc:number)=>[...found.map(f=>f.scale),...sections.map(x=>x.scale)].some(s=>tonicOf(s)===pc);
   for(let start=1;start<=measureStarts.length;){
     let end=start;
     while(end<measureStarts.length&&signatures[end]===signatures[start-1])end++;
-    const scale=relatedScale(events.slice(measureStarts[start-1]??0,measureStarts[end]??events.length));
-    if(scale)add({key:scale.key,type:scale.type,form:'scale'});
+    const from=measureStarts[start-1]??0,to=measureStarts[end]??events.length;
+    if(!found.length){
+      const scale=relatedScale(events.slice(from,to));
+      if(scale&&!taken(majorKeys.find(k=>k.id===scale.key)!.pc))sections.push({scale:{key:scale.key,type:scale.type,form:'scale'},first:from});
+    }else{
+      const majorPc=(((signatures[start-1]??0)*7)%12+12)%12,minorPc=(majorPc+9)%12;
+      const rests=new Map<number,{n:number;at:number}>();
+      for(let i=from;i<to;i++){
+        const e=events[i];if(!e.p||e.tied||inRun.has(i))continue;
+        const next=events[i+1];
+        if(e.d<unitsPerBeat*2-1e-9&&next&&next.p)continue;
+        const pc=pitchClass(e.p);if(pc===null)continue;
+        const seen=rests.get(pc);if(seen)seen.n++;else rests.set(pc,{n:1,at:i});
+      }
+      for(const [pc,type] of [[majorPc,'major'],[minorPc,'harmonic']] as const){
+        const r=rests.get(pc),key=majorKeys.find(k=>k.pc===pc);
+        if(r&&r.n>=2&&key&&!taken(pc))sections.push({scale:{key:key.id,type,form:'scale'},first:r.at});
+      }
+    }
     start=end+1;
   }
-  return [...counts.values()].sort((a,b)=>a.first-b.first).map(entry=>entry.scale);
+  return [...found,...sections].sort((a,b)=>a.first-b.first).map(entry=>entry.scale);
 }

@@ -11,6 +11,7 @@ import {GearIcon} from "./components/HeaderIcons";
 import {backupStatus,requestPersistentStorage} from "./lib/transfer";
 import {useDroneMode} from "./lib/droneMode";
 import {returnFocus} from "./lib/focusTrap";
+import {RequestDialog} from "./RequestNote";
 import "./account-menu.css";
 
 /**
@@ -33,6 +34,7 @@ export default function AccountMenu(){
   const pencil=usePencilOnly(),touchScreen=useTouchScreen(),zh=lang==="zh";
   const [droneMode,setDroneMode]=useDroneMode();
   const [open,setOpen]=useState(false);
+  const [requestOpen,setRequestOpen]=useState(false);
   // Read after hydration (localStorage), and again each time the menu opens.
   const [backup,setBackup]=useState<{days:number|null;due:boolean}>({days:null,due:false});
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -108,6 +110,15 @@ export default function AccountMenu(){
           :(zh?`上次备份：${backup.days} 天前`:`Last backup: ${backup.days} ${backup.days===1?"day":"days"} ago`)}</p>
       </section>
 
+      {/* Make a request moved here from the end of Home (Dec 2). The dialog lives outside the panel so closing the menu
+          doesn't close the note. */}
+      <section className="account-menu__section">
+        <button type="button" role="menuitem" className="account-menu__item" onClick={()=>{setOpen(false);setRequestOpen(true)}}>
+          <span>{zh?"许个愿":"Make a request"}</span><PracticeIcon name="next"/>
+        </button>
+        <p className="account-menu__footnote">{zh?"想看到什么曲子或练习？给 Cookie 留张字条。":"A piece or exercise you'd love to see? Leave Cookie a note."}</p>
+      </section>
+
       <section className="account-menu__section">
         <p className="account-menu__group">{zh?"私人曲库":"Private music"}</p>
         {privateMusic.unlocked?<div className="account-menu__choices"><Link role="menuitem" className="account-menu__item" href="/flute-studio/music" onClick={()=>setOpen(false)}>{zh?`已解锁 ${privateMusic.items.length} 首`:`${privateMusic.items.length} ${privateMusic.items.length===1?"piece":"pieces"} unlocked`}</Link><button role="menuitem" className="account-menu__item" onClick={lockPrivateMusic}>{zh?"锁定私人曲库":"Lock private music"}</button></div>:<form className="account-menu__private" onSubmit={event=>{event.preventDefault();void unlockPrivateMusic(code).then(ok=>{if(ok)setCode("")})}}>
@@ -144,6 +155,8 @@ export default function AccountMenu(){
         only in the menu's footnote now. */}<GearIcon/>
     </button>
 
+    {/* Portalled into the page (studio styles apply there): the nav bar's blur would make the dialog measure from the bar. */}
+    {requestOpen&&createPortal(<RequestDialog onClose={()=>setRequestOpen(false)}/>,document.querySelector(".studio-route")??document.body)}
     {open&&(sheet?createPortal(<div className="account-menu account-menu--sheet" ref={sheetRef}>{panel}</div>,document.body):panel)}
   </div>;
 }

@@ -141,3 +141,19 @@ body .library-list .tag-pill.tag-pill.tag-pill[data-tone="butter"]::before,body 
 body .library-content .category-tabs.library-chips button.active[data-tone="butter"]:not(#_):not(#_){background:#f9f3e1!important;color:#7a5d17!important}
 body .library-list .tag-pill.tag-pill.tag-pill[data-tone="periwinkle"]::before,body .library-content .category-tabs.library-chips button[data-tone="periwinkle"]:not(#_):not(#_)::before{background:#7b83dc}
 body .library-content .category-tabs.library-chips button.active[data-tone="periwinkle"]:not(#_):not(#_){background:#eff0fb!important;color:#4c5294!important}
+
+/* Dec 2: the list chips rest with no fill, like the tags: only the coloured icon says which list it is, so the tint
+   now means "chosen" (her: "it makes more sense when you select them"). Chosen wears the list's soft tint. */
+body .library-content .category-tabs.library-chips button.is-mine:not(.active):has(.status-dot[data-tone]) { background: transparent !important; color: #4f5158 !important; }
+body .library-content .category-tabs.library-chips button.is-mine:not(.active) .status-dot[data-tone="blue"] { color: #3d5878; }
+body .library-content .category-tabs.library-chips button.is-mine:not(.active) .status-dot[data-tone="sand"] { color: #b58a3c; }
+body .library-content .category-tabs.library-chips button.is-mine:not(.active) .status-dot[data-tone="sage"] { color: #5c7a57; }
+@media (hover: hover) and (pointer: fine) { body .library-content .category-tabs.library-chips button.is-mine:not(.active):has(.status-dot[data-tone]):hover { background: #edf1f5 !important; } }
+body .library-content .category-tabs.library-chips button.is-mine.active:has(.status-dot[data-tone="blue"]) { background: #e3eaf3 !important; }
+body .library-content .category-tabs.library-chips button.is-mine.active:has(.status-dot[data-tone="sand"]) { background: #f4e9d3 !important; }
+body .library-content .category-tabs.library-chips button.is-mine.active:has(.status-dot[data-tone="sage"]) { background: #e2ecdd !important; }
+
+/* Dec 2: the search runs all the way to the List / Shelf / Timeline switch (it stopped at 320px), and the first row's
+   line sits closer under the chips (20px of room was 10px too many). */
+html body .library-content .library-toolbar .library-find{flex:1 1 auto;min-width:0;max-width:none}
+html body .library-content .category-tabs.library-chips{padding-bottom:10px!important}

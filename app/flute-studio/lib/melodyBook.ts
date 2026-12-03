@@ -10,7 +10,7 @@
 import {keyName,planFor,readKey,transposeXml,transposedKey} from "./transpose";
 import {keyOrder,type MelodyKey} from "./melodyKeys";
 
-export type MelodyEntry={id:string;title:string;composer:string;source?:string;year?:number;/** What it works on (Melodies, Soft playing, later Tonguing, Intervals...): the Daily exercises page filters by these. */tags?:string[];scorePath:string;/** A longer solo whose exercise is only its last phrase: the bar that phrase starts on. The written key shows the whole solo, every other key only the phrase (Dvořák, Nov 30). */phraseFrom?:number;keys:MelodyKey[];defaultTempo?:number};
+export type MelodyEntry={id:string;title:string;composer:string;source?:string;year?:number;/** What it works on (Melodies, Soft playing, later Tonguing, Intervals...): the Daily exercises page filters by these. */tags?:string[];scorePath:string;/** A longer solo whose exercise is only its last phrase: the bar that phrase starts on. The written key shows the whole solo, every other key only the phrase (Dvořák, Nov 30). */phraseFrom?:number;keys:MelodyKey[];defaultTempo?:number;/** Written from the Range instead of moved through keys: "wedge" is Moyse's wedge (lib/wedgeExercise.ts). The score file then only lends its header. */generator?:"wedge"};
 /** `group`: Up or Down, so a key that comes twice (an octave apart) is told apart in the Keys picker. */
 export type MelodySection={id:string;label:string;short?:string;group?:string};
 

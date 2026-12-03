@@ -5,7 +5,8 @@ import {PracticeIcon,SpectrumDef} from "../../components/PracticeIcon";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {useLanguage} from "../../i18n/LanguageContext";
 import {savedSpan} from "../../lib/noteSpan";
-import {type RangePresetId,type ToneSpan,HIGHEST_MIDI,LOWEST_MIDI,OCTAVES,PITCH_CLASSES,RANGE_PRESETS,midiFor,octaveOf,pitchClassOf,heldNotesMusicXML,longToneMusicXML,noteName,patternById,octavePattern,harmonicPattern,bendPattern,toneIntervals,withPrintedDynamics,DYNAMIC_SHAPES,dynamicShape,type DynamicShapeId} from "./long-tone-score";
+import {type RangePresetId,type ToneSpan,HIGHEST_MIDI,LOWEST_MIDI,OCTAVES,PITCH_CLASSES,RANGE_PRESETS,midiFor,octaveOf,pitchClassOf,heldNotesMusicXML,longToneMusicXML,noteName,patternById,octavePattern,harmonicPattern,bendPattern,toneIntervals,withPrintedDynamics,DYNAMIC_SHAPES,dynamicsOn,reshuffleDynamics,dynamicShape,type DynamicShapeId} from "./long-tone-score";
+import {DynamicShapeGlyph} from './DynamicGlyphs';
 import {heldNoteSections,toneBlocks} from "./long-tone-score";
 import "../scales/scale-book.css";
 
@@ -121,7 +122,7 @@ export default function LongToneStudio(){
       groups={held?heldNoteSections(span).flatMap(section=>section.notes.map(note=>({label:noteName(note.midi,false),notes:[note]}))):[...toneBlocks(pattern,"down",span).flat(),...toneBlocks(pattern,"up",span).flat()]}
       // Headings are Chinese on screen; the PDF's font can't print Chinese, so it prints the English copy. A dynamics
       // shape is only drawn on screen, so the PDF copy also carries it in words.
-      printConfig={zh||shape.parts.length?{title:englishTitle,asset:withPrintedDynamics(held?heldNotesMusicXML(span,newLines):longToneMusicXML(pattern,span,newLines),dynamics,held)}:undefined}
+      printConfig={zh||dynamicsOn(dynamics)?{title:englishTitle,asset:withPrintedDynamics(held?heldNotesMusicXML(span,newLines):longToneMusicXML(pattern,span,newLines),dynamics,held)}:undefined}
       empty={<><b>{zh?"这个音域放不下这个练习":"Nothing fits this range"}</b><p>{harmonics?(zh?"泛音从 C4 到 F♯4 之间的低音开始，往上两个八度。在「长音」里选一个从那里开始、至少跨两个八度的音域。":"Harmonics start on a low note from C4 to F\u266f4 and climb two octaves. Under Tones, pick a range that starts there and reaches at least two octaves up."):octaves?(zh?"八度连音至少需要一个八度的音域，在「长音」里调宽一点。":"Octave slurs need at least an octave. Widen the range under Tones."):(zh?`${title}需要更宽的音域，在「长音」里调宽一点。`:`${title} needs a wider range. Widen it under Tones.`)}</p></>}
       pattern={pattern} zh={zh} unmetered lineBreak={{value:newLines,onChange:setNewLines}}
       config={{
@@ -142,7 +143,7 @@ export default function LongToneStudio(){
         {held||octaves||harmonics||bends
           ?<button type="button" className="scale-book__crumb" onClick={()=>openPanel("range")}>{noteName(span.low,false)}{zh?" 至 ":" to "}{noteName(span.high,false)}</button>
           :<button type="button" className="scale-book__crumb" onClick={()=>openPanel("interval")}>{zh?pattern.zhLabel:pattern.label}</button>}
-        {shape.short&&<><span aria-hidden="true">·</span><button type="button" className="scale-book__crumb" onClick={()=>openPanel("dynamics")}>{shape.short}</button></>}
+        {shape.short&&<><span aria-hidden="true">·</span><button type="button" className="scale-book__crumb" onClick={()=>openPanel("dynamics")}>{dynamics==="random"?(zh?"随机力度":"random dynamics"):shape.short}</button></>}
       </div>}
       settings={()=><>
       <ReaderPopover open={panelOpen} onOpenChange={setPanelOpen} label={zh?"自定义长音练习":"Customize your long tone exercise"} trigger={<><SpectrumDef id="tone-spectrum"/><PracticeIcon name="settings" gradient="tone-spectrum"/><span className="scale-book__scales-label">{zh?"长音":"Tones"}</span></>} className="tool has-tip scale-book__scales-trigger">
@@ -169,8 +170,10 @@ export default function LongToneStudio(){
             <button type="button" className="scale-book__section-summary" aria-expanded={expanded.includes("dynamics")} onClick={()=>toggleSection("dynamics")}><span className="scale-book__disclosure" aria-hidden="true">▸</span>{zh?"力度":"Dynamics"}</button>
           <div className="scale-book__section-body" hidden={!expanded.includes("dynamics")}>
             <div className="scale-book__ranges" role="group" aria-label={zh?"力度":"Dynamics"}>
-              {DYNAMIC_SHAPES.map(option=><button type="button" key={option.id} className={option.id===dynamics?"scale-book__chip selected":"scale-book__chip"} aria-pressed={option.id===dynamics} onClick={()=>setDynamics(option.id)}>{zh?option.zh:option.label}{option.short&&<small>{option.short}</small>}</button>)}
+              {/* Dec 2: the shapes show as notation only (pp < ff), no words; As written and Random keep theirs. */}
+              {DYNAMIC_SHAPES.map(option=><button type="button" key={option.id} className={`${option.id===dynamics?"scale-book__chip selected":"scale-book__chip"}${option.parts.length?" tone-dynamic-chip":""}`} aria-pressed={option.id===dynamics} aria-label={zh?option.zh:option.label} onClick={()=>setDynamics(option.id)}>{option.parts.length?<DynamicShapeGlyph parts={option.parts}/>:(zh?option.zh:option.label)}</button>)}
             </div>
+            {dynamics==="random"&&<button type="button" className="text-action tone-dynamics-shuffle" onClick={reshuffleDynamics}>{zh?"重新洗牌":"Shuffle"}</button>}
           </div></div>
           <div data-tone-group="range" className="scale-book__section">
           <button type="button" className="scale-book__section-summary" aria-expanded={expanded.includes("range")} onClick={()=>toggleSection("range")}><span className="scale-book__disclosure" aria-hidden="true">▸</span>{zh?"音域":"Range"}</button>

@@ -30,9 +30,10 @@ test('rows: planned from every bar, never across a key, and cleared before the n
   setRowBalance(false);
 });
 
-test('Dvořák: the whole solo is kept, and only bars 5 to 11 move through the keys', ()=>{
+test('Dvořák: every key plays the whole solo (Dec 2); phraseXml can still cut a phrase from bar 5', ()=>{
   const entry=JSON.parse(fs.readFileSync('content/melodies.json','utf8')).find(m=>m.id==='dvorak-cello-concerto');
-  const written=fs.readFileSync(`public${entry.scorePath}`,'utf8'),phrase=phraseXml(written,entry.phraseFrom);
+  const written=fs.readFileSync(`public${entry.scorePath}`,'utf8'),phrase=phraseXml(written,5);
+  assert.equal(entry.phraseFrom,undefined,'no phrase start: each key gets the whole melody');
   assert.equal(written.match(/<measure\b/g).length,11);
   assert.deepEqual([...phrase.matchAll(/<measure\b[^>]*number="(\d+)"/g)].map(m=>Number(m[1])),[5,6,7,8,9,10,11]);
   assert.match(phrase,/<measure[^>]*number="5"[^>]*><attributes>[\s\S]*?<fifths>5<\/fifths>[\s\S]*?<mode>minor<\/mode>/);

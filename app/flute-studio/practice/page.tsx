@@ -31,6 +31,7 @@ import {PracticeIcon} from "../components/PracticeIcon";
 import {removeKeepingFocus} from "../lib/focusTrap";
 import {deleteSession,restoreSession,setSessionNote} from "../lib/practiceClock";
 import {storedReadable} from "../lib/storeGuard";
+import melodyList from "../../../content/melodies.json";
 import "./practice-page.css";
 
 const dayMs=86400000;
@@ -152,7 +153,9 @@ export default function PracticePage(){
   const exerciseItems:StudioListItem[]=exerciseCatalog.map(item=>({id:item.id,title:zh?item.zhTitle:item.title,composer:zh?"练习":"Exercise",viewerPath:item.href}));
   // Scale Studio setups go on lists as saved sets (scale-set:<id>), each its own entry like a study in a book.
   const setItems:StudioListItem[]=scaleSets.map(set=>({id:`scale-set:${set.id}`,title:set.name,composer:zh?"音阶工作室":"Scale Studio",viewerPath:`/flute-studio/exercises/scales?set=${encodeURIComponent(set.id)}`}));
-  const byId=new Map<string,StudioListItem>([...musicLibrary,...libraryShelf.filter(item=>item.bookCount)].map(item=>[item.id,{...item,title:fullTitle(item,zh)}] as [string,StudioListItem]).concat(exerciseItems.map(item=>[item.id,item])).concat(setItems.map(item=>[item.id,item])));
+  // Daily exercises go on lists one by one (melody:<id>, Dec 2), like the studies in a book.
+  const melodyItems:StudioListItem[]=melodyList.map(m=>({id:`melody:${m.id}`,title:m.title,composer:m.composer,viewerPath:`/flute-studio/exercises/daily?melody=${m.id}`}));
+  const byId=new Map<string,StudioListItem>([...musicLibrary,...libraryShelf.filter(item=>item.bookCount)].map(item=>[item.id,{...item,title:fullTitle(item,zh)}] as [string,StudioListItem]).concat(exerciseItems.map(item=>[item.id,item])).concat(setItems.map(item=>[item.id,item])).concat(melodyItems.map(item=>[item.id,item] as [string,StudioListItem])));
   const recentItems=recentIds.map(id=>byId.get(id)).filter((item):item is StudioListItem=>!!item);
   // Your lists in the order you would pick up from: working on, want to learn, learned.
   const listItems=(["working","want","learned"] as const)

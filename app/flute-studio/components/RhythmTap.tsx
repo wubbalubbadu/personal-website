@@ -128,18 +128,25 @@ export function useRhythmTap({xml,rhythm,quarterBpm,zh}:{xml:string;rhythm:Passa
   const now=()=>{const current=run.current;if(!current)return null;const context=audio.getAudio(),latency=(context as AudioContext&{outputLatency?:number}).outputLatency||context.baseLatency||0;return (context.currentTime-latency-current.start)/secondsPerQuarter};
   const nowRef=useRef(now);useEffect(()=>{nowRef.current=now});
   const marks=({root,version}:{root:HTMLDivElement;version:number})=><RhythmMarks root={root} version={version} notes={written.notes} bars={written.bars} clicks={rhythm.clicks} result={result} onsetIds={onsetNotes.map(note=>note.id)} running={running} now={nowRef}/>;
+  // Dec 2 redesign: the clicks are the studio's three-way switch, and Start and the long tap strip became one round
+  // pad. Tap it to start; after the count-in, tap it (or any key) on each new note; when it ends it says how it went
+  // and tapping it again is Try again. Stop is a text action under it while a run plays.
+  const padLabel=running?(phase==="count"?(zh?"数拍":"Count"):(zh?"敲":"Tap")):phase==="done"?(zh?"再来一次":"Try again"):(zh?"开始":"Start");
   const panel:ReactNode=<div className="rhythm-tap">
     <div className="rhythm-tap__controls">
-      <div className="passage-guide__chips" role="group" aria-label={zh?"节拍器":"Clicks"}>{clickChoices.map(([value,label])=><button type="button" key={value} aria-pressed={clicks===value} disabled={running} onClick={()=>setClicks(value)}>{label}</button>)}</div>
-      <button type="button" className="rhythm-tap__start" onClick={running?()=>{stop();setPhase("idle")}:start}>{running?(zh?"停止":"Stop"):phase==="done"?(zh?"再来一次":"Try again"):(zh?"开始":"Start")}</button>
+      <div className="view-switch panel-switch rhythm-tap__clicks" role="group" aria-label={zh?"节拍器":"Clicks"}>{clickChoices.map(([value,label])=><button type="button" key={value} aria-pressed={clicks===value} disabled={running} onClick={()=>setClicks(value)}>{label}</button>)}</div>
+    </div>
+    <div className="rhythm-tap__stage">
       {/* The reader's count-in dots, one per click: in x/8 every eighth, with each group's first a little larger. */}
-      {phase==="count"&&<div className="score-count-in rhythm-tap__count"><CountInPulse beat={countAt??-1} total={rhythm.countIn.length} groups={rhythm.countIn.map(c=>!!(c.group||c.accent))} zh={zh}/></div>}
-      {/* The pad shares the row: a slim strip, not a block of its own. After a run it says how it went, so the
-          result, the marks above and Try again all fit on screen together. */}
-      <div className={pressed?"rhythm-tap__pad is-pressed":"rhythm-tap__pad"} role="button" tabIndex={-1} aria-label={zh?"敲击区":"Tap pad"} onPointerDown={event=>{event.preventDefault();tap()}}>
-        {phase==="done"&&summary?<span className={result!.perfect?"rhythm-tap__result is-perfect":"rhythm-tap__result"} role="status">{summary}</span>
-          :<span>{phase==="tap"?(zh?"每个新音开始时敲一下":"Tap when each new note starts"):(zh?"先数一小节，然后每个新音敲一下（这里或任意键）。连音和休止符不用敲。":"One bar counts you in, then tap each new note here or on any key. Ties and rests take no tap.")}</span>}
+      <div className="rhythm-tap__count-slot">{phase==="count"&&<div className="score-count-in rhythm-tap__count"><CountInPulse beat={countAt??-1} total={rhythm.countIn.length} groups={rhythm.countIn.map(c=>!!(c.group||c.accent))} zh={zh}/></div>}</div>
+      <div className={`rhythm-tap__pad${pressed?" is-pressed":""}${running?" is-running":""}`} role="button" tabIndex={0} aria-label={running?(zh?"敲击区":"Tap pad"):padLabel}
+        onPointerDown={event=>{event.preventDefault();if(running)tap();else start()}}
+        onKeyDown={event=>{if(!running&&(event.key==="Enter"||event.key===" ")){event.preventDefault();start()}}}>
+        <span>{padLabel}</span>
       </div>
+      {phase==="done"&&summary?<p className={result!.perfect?"rhythm-tap__result is-perfect":"rhythm-tap__result"} role="status">{summary}</p>
+        :<p className="rhythm-tap__hint">{running?(zh?"每个新音开始时敲一下，这里或任意键":"Tap each new note here, or on any key"):(zh?"先数一小节，然后每个新音敲一下。连音和休止符不用敲。":"One bar counts you in, then tap each new note. Ties and rests take no tap.")}</p>}
+      {running&&<button type="button" className="text-action rhythm-tap__stop" onClick={()=>{stop();setPhase("idle")}}>{zh?"停止":"Stop"}</button>}
     </div>
   </div>;
   return {marks,panel};

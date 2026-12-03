@@ -3,7 +3,7 @@
 import DetailHeader from "../../../components/DetailHeader";
 import {StatusButton} from "../../../components/StatusButton";
 import {useParams} from "next/navigation";
-import {bookPieces,composerName,musicBooks,pieceAbout,pieceTitle} from "../../../../../content/music-library";
+import {bookPieces,composerName,musicBooks,pieceTitle} from "../../../../../content/music-library";
 import {ExerciseBook,useBookDoneText} from "../../../components/ExerciseBook";
 import {useLanguage} from "../../../i18n/LanguageContext";
 import "../../../exercises/exercises.css";
@@ -26,7 +26,7 @@ export default function BookPage(){
       <DetailHeader backHref="/flute-studio/music" backLabel={t.library.title} title={pieceTitle(book,zh)}
         status={<StatusButton id={book.id} zh={zh}/>}
         meta={<>{composerName(book.composer,zh)}{book.year?` · ${book.year}`:""} · {doneText}</>}>
-        {book.about&&<p className="detail-header__about">{pieceAbout(book,zh)}</p>}
+        {/* No about paragraph (Dec 2): she wants these descriptions gone everywhere. The text stays in music-books.json. */}
       </DetailHeader>
 
       <ExerciseBook bookId={bookId} label={book.title} zh={zh} items={pieces.map(piece=>{

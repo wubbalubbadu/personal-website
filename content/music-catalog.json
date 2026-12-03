@@ -21,6 +21,24 @@
     "accompanimentKind": "piano"
   },
   {
+    "id": "camille-saint-saens-aquarium",
+    "title": "Aquarium",
+    "composer": "Camille Saint-Saëns",
+    "status": "published",
+    "scorePath": "/music/camille-saint-saens-aquarium/score.musicxml",
+    "fullScorePath": "/music/camille-saint-saens-aquarium/full-score.musicxml",
+    "readingPartId": "P1",
+    "partCount": 1,
+    "viewerPath": "/flute-studio/music/camille-saint-saens-aquarium",
+    "tags": [
+      "Classical"
+    ],
+    "defaultTempo": 64,
+    "year": 1886,
+    "about": "The seventh movement of The Carnival of the Animals, written in 1886 as a private joke for friends. Saint-Saëns let only The Swan be published in his lifetime. The flute floats over rippling pianos, with a glass harmonica (today usually a celesta) for the light on the water.",
+    "zhAbout": "《动物狂欢节》的第七乐章，写于 1886 年，原本是写给朋友们的私下玩笑。圣-桑生前只允许出版其中的《天鹅》。长笛漂浮在起伏的钢琴之上，玻璃琴（今天多用钢片琴）像水面上的光。"
+  },
+  {
     "id": "johann-sebastian-bach-badinerie",
     "title": "Badinerie",
     "composer": "Johann Sebastian Bach",
@@ -1139,6 +1157,131 @@
     ]
   },
   {
+    "id": "taffanel-gaubert-17-no-04",
+    "title": "No. 4",
+    "about": "Scales in eighth notes through all 24 major and minor keys, each major key followed by its relative minor, ending on a C major scale. The book prints the notes plain and asks you to play the whole exercise in one articulation at a time; pick one of its eight patterns in Customize.",
+    "zhAbout": "八分音符音阶，走遍全部 24 个大小调，每个大调后面跟着它的关系小调，最后以 C 大调音阶结束。书里音符不带连线，要你每次用一种运音把整首练完；在“自定义”里从书上的八种运音中选一种。",
+    "composer": "Paul Taffanel",
+    "year": 1923,
+    "tags": [
+      "Exercise"
+    ],
+    "status": "published",
+    "scorePath": "/music/taffanel-gaubert/no-04.musicxml",
+    "viewerPath": "/flute-studio/music/taffanel-gaubert-17-no-04",
+    "book": {
+      "id": "taffanel-gaubert-17",
+      "number": 4,
+      "opening": "All keys",
+      "time": "4/2"
+    },
+    "keySections": [
+      {
+        "id": "0-major",
+        "label": "C major"
+      },
+      {
+        "id": "0-minor",
+        "label": "a minor"
+      },
+      {
+        "id": "-1-major",
+        "label": "F major"
+      },
+      {
+        "id": "-1-minor",
+        "label": "d minor"
+      },
+      {
+        "id": "-2-major",
+        "label": "B♭ major"
+      },
+      {
+        "id": "-2-minor",
+        "label": "g minor"
+      },
+      {
+        "id": "-3-major",
+        "label": "E♭ major"
+      },
+      {
+        "id": "-3-minor",
+        "label": "c minor"
+      },
+      {
+        "id": "-4-major",
+        "label": "A♭ major"
+      },
+      {
+        "id": "-4-minor",
+        "label": "f minor"
+      },
+      {
+        "id": "-5-major",
+        "label": "D♭ major"
+      },
+      {
+        "id": "-5-minor",
+        "label": "b♭ minor"
+      },
+      {
+        "id": "-6-major",
+        "label": "G♭ major"
+      },
+      {
+        "id": "-6-minor",
+        "label": "e♭ minor"
+      },
+      {
+        "id": "5-major",
+        "label": "B major"
+      },
+      {
+        "id": "5-minor",
+        "label": "g♯ minor"
+      },
+      {
+        "id": "4-major",
+        "label": "E major"
+      },
+      {
+        "id": "4-minor",
+        "label": "c♯ minor"
+      },
+      {
+        "id": "3-major",
+        "label": "A major"
+      },
+      {
+        "id": "3-minor",
+        "label": "f♯ minor"
+      },
+      {
+        "id": "2-major",
+        "label": "D major"
+      },
+      {
+        "id": "2-minor",
+        "label": "b minor"
+      },
+      {
+        "id": "1-major",
+        "label": "G major"
+      },
+      {
+        "id": "1-minor",
+        "label": "e minor"
+      },
+      {
+        "id": "end",
+        "label": "Ending",
+        "short": "C"
+      }
+    ],
+    "singleTempo": true,
+    "articulations": true
+  },
+  {
     "id": "ernesto-kohler-op-33-book-1-no-05",
     "title": "No. 5",
     "about": "G major, 4/4, marked marziale, like a march. Accents and crisp staccato eighths; keep the beat steady all the way through.",
@@ -1556,131 +1699,6 @@
     ]
   },
   {
-    "id": "taffanel-gaubert-17-no-04",
-    "title": "No. 4",
-    "about": "Scales in eighth notes through all 24 major and minor keys, each major key followed by its relative minor, ending on a C major scale. The book prints the notes plain and asks you to play the whole exercise in one articulation at a time; pick one of its eight patterns in Customize.",
-    "zhAbout": "八分音符音阶，走遍全部 24 个大小调，每个大调后面跟着它的关系小调，最后以 C 大调音阶结束。书里音符不带连线，要你每次用一种运音把整首练完；在“自定义”里从书上的八种运音中选一种。",
-    "composer": "Paul Taffanel",
-    "year": 1923,
-    "tags": [
-      "Exercise"
-    ],
-    "status": "published",
-    "scorePath": "/music/taffanel-gaubert/no-04.musicxml",
-    "viewerPath": "/flute-studio/music/taffanel-gaubert-17-no-04",
-    "book": {
-      "id": "taffanel-gaubert-17",
-      "number": 4,
-      "opening": "All keys",
-      "time": "4/2"
-    },
-    "keySections": [
-      {
-        "id": "0-major",
-        "label": "C major"
-      },
-      {
-        "id": "0-minor",
-        "label": "a minor"
-      },
-      {
-        "id": "-1-major",
-        "label": "F major"
-      },
-      {
-        "id": "-1-minor",
-        "label": "d minor"
-      },
-      {
-        "id": "-2-major",
-        "label": "B♭ major"
-      },
-      {
-        "id": "-2-minor",
-        "label": "g minor"
-      },
-      {
-        "id": "-3-major",
-        "label": "E♭ major"
-      },
-      {
-        "id": "-3-minor",
-        "label": "c minor"
-      },
-      {
-        "id": "-4-major",
-        "label": "A♭ major"
-      },
-      {
-        "id": "-4-minor",
-        "label": "f minor"
-      },
-      {
-        "id": "-5-major",
-        "label": "D♭ major"
-      },
-      {
-        "id": "-5-minor",
-        "label": "b♭ minor"
-      },
-      {
-        "id": "-6-major",
-        "label": "G♭ major"
-      },
-      {
-        "id": "-6-minor",
-        "label": "e♭ minor"
-      },
-      {
-        "id": "5-major",
-        "label": "B major"
-      },
-      {
-        "id": "5-minor",
-        "label": "g♯ minor"
-      },
-      {
-        "id": "4-major",
-        "label": "E major"
-      },
-      {
-        "id": "4-minor",
-        "label": "c♯ minor"
-      },
-      {
-        "id": "3-major",
-        "label": "A major"
-      },
-      {
-        "id": "3-minor",
-        "label": "f♯ minor"
-      },
-      {
-        "id": "2-major",
-        "label": "D major"
-      },
-      {
-        "id": "2-minor",
-        "label": "b minor"
-      },
-      {
-        "id": "1-major",
-        "label": "G major"
-      },
-      {
-        "id": "1-minor",
-        "label": "e minor"
-      },
-      {
-        "id": "end",
-        "label": "Ending",
-        "short": "C"
-      }
-    ],
-    "singleTempo": true,
-    "articulations": true
-  },
-  {
     "id": "ernesto-kohler-op-33-book-1-no-08",
     "title": "No. 8",
     "about": "B♭ major, 3/4, grazioso (gracefully). Sixteenths with ties across the beat, so counting matters as much as fingers.",
@@ -1847,6 +1865,24 @@
     ],
     "defaultTempo": 50,
     "zhTitle": "排箫"
+  },
+  {
+    "id": "claude-debussy-the-girl-with-the-flaxen-hair",
+    "title": "The Girl with the Flaxen Hair",
+    "composer": "Claude Debussy",
+    "status": "published",
+    "scorePath": "/music/claude-debussy-the-girl-with-the-flaxen-hair/score.musicxml",
+    "fullScorePath": "/music/claude-debussy-the-girl-with-the-flaxen-hair/full-score.musicxml",
+    "readingPartId": "P1",
+    "partCount": 1,
+    "viewerPath": "/flute-studio/music/claude-debussy-the-girl-with-the-flaxen-hair",
+    "tags": [
+      "Classical"
+    ],
+    "defaultTempo": 66,
+    "year": 1910,
+    "about": "One of Debussy's Préludes for piano, Book 1, published in 1910. The title comes from a poem by Leconte de Lisle about a girl singing in a summer field. Flutists borrow it for its simple, singing line.",
+    "zhAbout": "德彪西钢琴《前奏曲》第一册中的一首，1910 年出版。标题来自勒孔特·德·李勒的一首诗，写一位在夏日田野里唱歌的女孩。长笛手借用它，是因为它简单又会唱的旋律。"
   },
   {
     "id": "mj-apanay-ft-aren-park-time-machine",

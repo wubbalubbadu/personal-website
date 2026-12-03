@@ -270,3 +270,40 @@ html body .reader-settings-panel [data-tone-group="dynamics"] .scale-book__chip 
   html body .pitch-row-surface .hold-meter:not(#_){order:98;flex-basis:100%;margin:2px 0 0;padding-left:4px}
 }
 
+
+/* Dec 2: Close-up and Graph read the same. On is lilac with purple words, and stays lilac under the pointer: the
+   hover fill was beating it, so a just-tapped Close-up looked off (slate) beside Graph (lilac). Off is plain words. */
+html:root body .reader-workspace .pitch-row button[aria-pressed="true"]:not(.pitch-start):not(.markup-close):not(#_):not(#_),
+html:root body .reader-workspace .pitch-row button[aria-pressed="true"]:not(.pitch-start):not(.markup-close):not(#_):not(#_):hover{background:#f1e5f5!important;color:#6d4585!important}
+
+/* Engraved dynamics (Dec 2, DynamicGlyphs): VexFlow's own p and f, hairpins a staff space open, both a fixed size
+   whatever the stage's zoom. The bar is tall enough that pp's descenders and f's hook are never clipped. */
+.tone-dynamics__bar{height:22px;gap:4px;overflow:visible}
+html body .tone-dynamics .tone-dynamics__wedge{flex:1 1 0;min-width:18px;width:auto;height:9px!important;max-height:9px}
+.tone-dynamics__letters{color:#1c1c22}
+/* Customize: a shape is one line of notation in its chip. */
+.dynamic-shape-glyph{display:inline-flex;align-items:center;gap:3px;padding:0 2px;color:#292a33;overflow:visible}
+.dynamic-shape-glyph__wedge{flex:none;width:26px}
+.tone-dynamic-chip{overflow:visible}
+html body .tone-dynamics-shuffle{margin-top:6px;border:0;background:none;padding:2px 0;font:inherit;font-size:13px;font-weight:500;color:#6b6d76;cursor:default}
+@media(hover:hover){html body .tone-dynamics-shuffle:hover{color:#292a33}}
+
+/* Follow lane in the close-up (ToneFollow.tsx, Dec 3): each group one breath, a ribbon as thick as its dynamics,
+   scrolling toward the rider. Lilac like Breathing Lab's stage; flat fills, no borders. */
+.tone-follow{margin:6px 0 4px;padding:12px 16px 8px;border-radius:3px;background:#f2eef8}
+.tone-follow__head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tone-follow__word{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:#292a33;font-variant-numeric:tabular-nums}
+.tone-follow__word span{margin-left:10px;font-size:14px;font-weight:400;letter-spacing:0;color:#6b6d76}
+.tone-follow__play{flex:none}
+.tone-follow__lane{position:relative;height:146px;overflow:hidden}
+.tone-follow__lane svg{position:absolute;inset:0;display:block}
+.tone-follow__axis{stroke:#d8cde6;stroke-width:1;stroke-dasharray:3 5}
+.tone-follow__done{fill:#b9a3d1}
+.tone-follow__ahead{fill:#e2d8ee}
+.tone-follow .is-current .tone-follow__ahead{fill:#d6c8e6}
+.tone-follow__breath{fill:none;stroke:#87b4c8;stroke-width:3;stroke-linecap:round;stroke-dasharray:1 6}
+.tone-follow__tick{stroke:#fbf9fd;stroke-width:2}
+.tone-follow__label{font-size:13px;font-weight:500;fill:#6b6d76}
+.tone-follow__yours{fill:none;stroke:#79588e;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.tone-follow__now{stroke:#79588e;stroke-width:1;opacity:.18}
+.tone-follow__dyn{position:absolute;top:112px;color:#45464f;pointer-events:none}

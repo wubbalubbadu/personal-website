@@ -127,8 +127,9 @@ type ReaderTuplet={notes:{beam?:unknown;getStemDirection:()=>number;getStemExten
 const patchedTuplets=new WeakSet<object>();
 function patchTupletPlacement(osmd:OSMDType){
   let changed=false;
-  for(const row of osmd.GraphicSheet?.MeasureList??[])for(const measure of row){
-    const values=(measure as unknown as {vftuplets?:ReaderTuplet[]}).vftuplets??[];
+  // Bars folded into a multi-bar rest have no graphical measure: their slots are empty.
+  for(const row of osmd.GraphicSheet?.MeasureList??[])for(const measure of row??[]){
+    const values=(measure as unknown as {vftuplets?:ReaderTuplet[]}|undefined)?.vftuplets??[];
     for(const tuplet of Object.values(values).flat()){
       const prototype=Object.getPrototypeOf(tuplet) as ReaderTuplet;
       if(patchedTuplets.has(prototype))continue;
@@ -351,7 +352,8 @@ function applyExerciseRules(osmd:OSMDType){
   return ()=>{
     // Independent exercises keep only the opening clef and do not cancel
     // the preceding exercise's key signature with naturals.
-    osmd.GraphicSheet.MeasureList.forEach((staffMeasures,index)=>staffMeasures.forEach(measure=>{
+    osmd.GraphicSheet.MeasureList.forEach((staffMeasures,index)=>staffMeasures?.forEach(measure=>{
+      if(!measure)return;
       if(index>0)measure.addClefAtBegin=()=>{};
       const addKey=measure.addKeyAtBegin.bind(measure);
       measure.addKeyAtBegin=(current,_previous,clef)=>addKey(current,current,clef);
@@ -478,6 +480,31 @@ export function tagReminderAccidentals(drawn:SVGGElement[],reminders:Set<number>
   found.forEach(path=>path.classList.add("reminder-accidental"));
 }
 let overlaySink:ParentNode|null=null,overlayMeasure=0;
+/**
+ * A multi-bar rest (VexFlowMultiRestMeasure) draws no .vf-stavenote, but its bars still hold events (one whole rest
+ * each), and the reader numbers notes by drawing order. So each folded event gets an empty stand-in note inside the
+ * rest's own group, sitting on the rest sign: drawing order and event order agree again, and the cursor, bar choice
+ * and playback rest on the sign for those bars. Run again after every render; a group already filled is skipped.
+ */
+function fillMultiRests(root:HTMLElement,osmd:unknown,measureStarts:number[],total:number){
+  const sheet=(osmd as {GraphicSheet?:{MeasureList?:({isMultiRestMeasure?:()=>boolean;multiRestElementSVG?:SVGGElement;parentSourceMeasure?:{multipleRestMeasures?:number}}|undefined)[][]};Sheet?:{SourceMeasures?:unknown[]}}|null);
+  const list=sheet?.GraphicSheet?.MeasureList,sources=sheet?.Sheet?.SourceMeasures;if(!list||!sources)return;
+  for(const row of list){
+    const measure=row?.[0];
+    if(!measure?.isMultiRestMeasure?.())continue;
+    const group=measure.multiRestElementSVG,source=measure.parentSourceMeasure;
+    if(!group||!source||!root.contains(group)||group.querySelector(".vf-stavenote"))continue;
+    const index=sources.indexOf(source),span=source.multipleRestMeasures??1;if(index<0)continue;
+    const count=(measureStarts[index+span]??total)-(measureStarts[index]??total);
+    const box=group.getBBox(),ns="http://www.w3.org/2000/svg";
+    for(let n=0;n<count;n++){
+      const note=document.createElementNS(ns,"g");note.setAttribute("class","vf-stavenote multirest-standin");
+      const mark=document.createElementNS(ns,"rect");
+      mark.setAttribute("x",String(box.x+box.width/2-1));mark.setAttribute("y",String(box.y));mark.setAttribute("width","2");mark.setAttribute("height",String(Math.max(box.height,1)));mark.setAttribute("fill","none");
+      note.appendChild(mark);group.appendChild(note);
+    }
+  }
+}
 function overlay(root:HTMLDivElement,className:string,text:string,x:number,y:number){const item=document.createElement("span");item.className=`practice-overlay ${className}`;item.textContent=text;item.style.left=`${x}px`;item.style.top=`${y}px`;item.dataset.measure=String(overlayMeasure);(overlaySink??root).appendChild(item);return item}
 
 /**
@@ -965,7 +992,13 @@ function StoryCard({composer,title,story,style,zh,onClose}:{composer:string;titl
 }
 
 
+// Dec 2: when one reader replaces another (Next in a book remounts it), its bars must not fade in again: that read as the
+// header glitching on every Next. React renders the new reader before the old one unmounts, so a reader still mounted
+// while this one first renders means this is a step, not an arrival.
+let readersMounted=0;
 export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceActions,practiceRow,stage,dock,onPracticeNote,practiceEvent,defaultNoteSpacing,onTempoChange,unmetered=false,lineBreak,practiceTempo,scoreMarks,headerActions,headerEnd,listEnsureId,save,clockTarget,storageId,extraSystemSpacing=0,paperTop}:{config:ScoreViewerConfig;toolbar?:React.ReactNode;settings?:(controls:ReaderControls)=>React.ReactNode;/** Pinned below the music inside the scroll area — for a live readout that has to stay visible while the page scrolls. */aside?:React.ReactNode;/** Title and music to print instead of what is on screen. The PDF is written with jsPDF's built-in Latin-1 fonts, which cannot encode Chinese at all, so a Chinese book prints from an English copy of itself. */printConfig?:{title:string;asset:string};practiceActions?:React.ReactNode;/** A tool row of the host's own, stacked above mark-up's row so both modes can be open at once. */practiceRow?:React.ReactNode;/** Replaces the music area in place (e.g. a close-up view) while the toolbar stays. The engraving stays mounted underneath so its layout survives the switch. */stage?:React.ReactNode|((view:{fingering:boolean})=>React.ReactNode);/** A panel under the music, on the same canvas, that shrinks the score instead of covering it. */dock?:React.ReactNode;onPracticeNote?:(event:number)=>void;practiceEvent?:number;/** Starting note spacing, for books whose notes are faster than the exercise default assumes. Overridden by a saved preference. */defaultNoteSpacing?:number;onTempoChange?:(tempo:number)=>void;unmetered?:boolean;lineBreak?:{value:boolean;onChange:(value:boolean)=>void};practiceTempo?:{value:boolean;onChange:(value:boolean)=>void};scoreMarks?:(context:ScoreMarksContext)=>React.ReactNode;headerActions?:(controls:ReaderControls)=>React.ReactNode;/** For a list entry that is saved on first use (Scale Studio's setup): see StatusButton's ensureId. */listEnsureId?:()=>string|null;/** Icons on the right of the top bar, before the practice clock (Scale Studio's Download PDF). */headerEnd?:(controls:ReaderControls)=>React.ReactNode;save?:{saved:boolean;onToggle:()=>void;label:string;savedLabel:string};clockTarget?:import("../lib/practiceClock").ClockTarget;/** What this score's own memory (pins, drone mode, pencil marks, reading aids) is kept under. Defaults to `config.id`; Scale Studio passes its saved set, since its `config.id` changes with every setting. */storageId?:string;extraSystemSpacing?:number;/** Pinned to the page's top-left corner, beside the centred title (an excerpt's tempo and tally). */paperTop?:React.ReactNode}) {
+  const [stepped]=useState(()=>typeof window!=="undefined"&&readersMounted>0);
+  useEffect(()=>{readersMounted++;return()=>{readersMounted--}},[]);
   const {t,lang}=useLanguage();
   const zh=lang==="zh";
   // Transposition (lib/transpose.ts), remembered per piece. The written key and range come from the loaded XML.
@@ -1093,7 +1126,24 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   // layout pass also runs from a ResizeObserver and from the load effect,
   // neither of which re-closes over current state.
   const overlayVisibilityRef=useRef<OverlayVisibility>({names:false,solfege:false,accidentals:false,tonguing:false,sticks:false});
+  /* A still copy of the last engraving, shown while a re-render draws (Dec 2). Changing an articulation, note names or
+     accidentals used to hide the whole score for a moment, so the title and music blinked. The copy sits where the
+     score starts (absolute, no offsets: its static position), and the empty score keeps its old height so the page
+     doesn't jump. Removed in the same frame the new engraving is shown. */
+  const ghostRef=useRef<HTMLElement|null>(null);
+  const holdOldEngraving=()=>{
+    const host=scoreRef.current;
+    if(!host||!host.childElementCount||ghostRef.current)return;
+    const ghost=host.cloneNode(true) as HTMLElement;
+    ghost.removeAttribute("id");ghost.classList.add("osmd-score--ghost");ghost.setAttribute("aria-hidden","true");
+    ghost.style.position="absolute";ghost.style.width=`${host.offsetWidth}px`;ghost.style.pointerEvents="none";
+    host.style.minHeight=`${host.offsetHeight}px`;
+    host.before(ghost);ghostRef.current=ghost;
+  };
   const [loading,setLoading]=useState(true); const [error,setError]=useState(""); const [selectedMeasure,setSelectedMeasureRaw]=useState<number|null>(null);  const [playing,setPlaying]=useState(false); const [playingFrom,setPlayingFrom]=useState<number|null>(null); const [playingEvent,setPlayingEvent]=useState<number|null>(null); const [annotating,setAnnotating]=useState(false);
+  // Two frames after the new engraving is shown, so there is never a frame with neither (the copy paints on top, and is identical where they overlap).
+  useLayoutEffect(()=>{if(loading||!ghostRef.current)return;const ghost=ghostRef.current;let frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{ghost.remove();if(ghostRef.current===ghost){ghostRef.current=null;if(scoreRef.current)scoreRef.current.style.minHeight=""}})});return()=>cancelAnimationFrame(frame)},[loading]);
+  useEffect(()=>()=>{ghostRef.current?.remove();ghostRef.current=null},[]);
   const playingRef=useRef(playing);playingRef.current=playing;
   // One selection for everything: a bar (where Listen starts) or a range of bars (Play, Loop, Close-up, Tricky bits). selectedMeasure is its first bar; rangeEnd is the last bar of a range, or null for a single bar. Bar numbers here are positions (1, 2, 3...), not printed numbers.
   const [rangeEnd,setRangeEnd]=useState<number|null>(null),[closeup,setCloseup]=useState<{from:number;to:number;numbers:{from:string;to:string}}|null>(null),[rangeMode,setRangeMode]=useState<null|"once"|"loop"|"click">(null),[rangeBarAt,setRangeBarAt]=useState<{x:number;y:number}|null>(null),[rangeBarNudge,setRangeBarNudge]=useState({x:0,y:0});
@@ -1416,7 +1466,9 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   function syncNotesAndOverlays(fromEvent=0){
     const root=scoreRef.current;
     if(!root)return;
-    const seq=sequenceRef.current,drawn=[...root.querySelectorAll<SVGGElement>(".vf-stavenote")];
+    const seq=sequenceRef.current;
+    fillMultiRests(root,osmdRef.current,seq.measureStarts,seq.events.length);
+    const drawn=[...root.querySelectorAll<SVGGElement>(".vf-stavenote")];
     labelledEvents.current=drawn.length;
     drawn.forEach((node,index)=>{if(index<fromEvent)return;node.dataset.event=String(index);node.dataset.quarterBeats=String((seq.events[index]?.d??0)/seq.unitsPerBeat);node.dataset.measure=String(measureForEvent(index,seq.measureStarts));const pitch=seq.pitches[index];if(pitch)node.dataset.pitch=pitch;const beat=beatInfo().labels.get(index);if(beat)node.dataset.beat=beat;const written=config.displayPitches?.[index];if(written){node.dataset.noteName=written.replace(/\d/,"");node.dataset.solfege=solfege(written);const octave=written.match(/\d/)?.[0];if(octave)node.dataset.noteOctave=octave}});
     tagReminderAccidentals(drawn,remindersOn.current?reminderEvents.current:new Set(),fromEvent);
@@ -1674,6 +1726,22 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       return {preference:Math.max(.6,Math.min(2,Math.floor(low/perUnit*20+1e-6)/20)),capped:low/perUnit>2};
     }finally{scroller.style.overflowY=keepOverflow}
   }
+  /** Two-page layout: the largest notation size at which the score takes at most the two pages in view. Same search as
+      fitPreference, counting engraved pages instead of measuring height. Leaves a trial engrave: callers lay out again. */
+  function fitSpreadPreference():{preference:number;capped:boolean}|null{
+    const osmd=osmdRef.current,scroller=scoreScrollRef.current,root=scoreRef.current;
+    if(!osmd||!scroller||!root)return null;
+    const style=getComputedStyle(scroller),width=scroller.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+    const keepWidth=root.style.width;root.style.width=`${(width-24)/2}px`;
+    const fits=(zoom:number)=>{osmd.zoom=zoom;renderScore(osmd);return (osmd.GraphicSheet?.MusicPages?.length??Infinity)<=2};
+    try{
+      const perUnit=notationScale(Math.min(900,scroller.clientWidth),scroller.clientHeight,1),smallest=.5;
+      if(!fits(smallest))return null;
+      let low=smallest,high=3;
+      for(let step=0;step<7;step++){const middle=(low+high)/2;if(fits(middle))low=middle;else high=middle}
+      return {preference:Math.max(.6,Math.min(2,Math.floor(low/perUnit*20+1e-6)/20)),capped:low/perUnit>2};
+    }finally{root.style.width=keepWidth}
+  }
   /** Phone: a short piece opens as large as it can while the whole of it is still on screen. Only ever enlarges, and is not saved. */
   function autoFitPhone(){
     const osmd=osmdRef.current;
@@ -1690,9 +1758,11 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     const osmd=osmdRef.current,scroller=scoreScrollRef.current,root=scoreRef.current,paper=root?.parentElement;
     if(!osmd||!scroller||!root||!paper)return;
     const say=(note:string)=>{setFitNote(note);window.setTimeout(()=>setFitNote(""),4000)};
-    if(pageWidthRef.current==="spread"&&scroller.clientWidth>=1000)return say(zh?"双页布局下无法适合一页":"Not available in the two-page layout");
-    if(osmd.Sheet.SourceMeasures.length>120)return say(zh?"太长，无法放进一页":"Too long to fit on one page");
-    const result=fitPreference();
+    // Two pages (Dec 2): fit the whole piece on the two pages in view, instead of refusing.
+    const spread=pageWidthRef.current==="spread"&&scroller.clientWidth>=1000;
+    if(osmd.Sheet.SourceMeasures.length>(spread?240:120))return say(spread?(zh?"太长，无法放进两页":"Too long to fit on two pages"):(zh?"太长，无法放进一页":"Too long to fit on one page"));
+    const result=spread?fitSpreadPreference():fitPreference();
+    if(result===null&&spread){layoutScore();return say(zh?"太长，无法放进两页":"Too long to fit on two pages")}
     if(result===null){layoutScore();return say(zh?"太长，无法放进一页":"Too long to fit on one page")}
     const {preference,capped}=result;
     userSizeRef.current=preference;
@@ -1887,7 +1957,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
 
   useEffect(()=>{let mounted=true;let backgroundTimer=0;const openedAt=performance.now();const reminders=accidentals;
   // Same piece, different setting: keep the reading position, which means drawing it in one go (an incremental draw would not have reached the place yet).
-  const resume=osmdRef.current&&lastLoadedAsset.current===asset;lastLoadedAsset.current=asset;if(resume)rememberPosition(); async function load(){ try { if(unmetered&&!asset.includes("<note>")){scoreRef.current?.replaceChildren();osmdRef.current=null;setLoading(false);return;} setLoading(true); const {OpenSheetMusicDisplay,VexFlowConverter,AccidentalCalculator,MusicSheetCalculator,MusicSystemBuilder}=await import("opensheetmusicdisplay");installGhostNoteFix(VexFlowConverter);installCourtesyKeyFix(MusicSystemBuilder);setCourtesyKeys(!config.noCourtesyKeys);installRowBalance(MusicSystemBuilder);setRowBalance(!!config.balanceRows);installReminderAccidentalFix(AccidentalCalculator,MusicSheetCalculator);setReminderAccidentals(reminders);remindersOn.current=reminders; if(!mounted||!scoreRef.current)return; scoreRef.current.replaceChildren(); const osmd=new OpenSheetMusicDisplay(scoreRef.current,{backend:"svg",autoResize:false,drawTitle:!config.subtitle,drawComposer:!config.subtitle,drawingParameters:"compacttight"}); osmd.setOptions({pageFormat:"Endless",drawMeasureNumbers:true,drawPartNames:false,drawMetronomeMarks:true,newSystemFromXML:(lineBreak?.value??false)||unmetered}); applySlurRules(osmd); osmd.EngravingRules.RenderRehearsalMarks=!config.hideRehearsalMarks; /* Chord symbols stay in the MusicXML (for a future accompaniment) but are never drawn. OSMD builds them inside load(), so this has to be set first. */ osmd.EngravingRules.RenderChordSymbols=false; if(unmetered)osmd.EngravingRules.MeasureRightMargin=2; /* Each rest bar drawn on its own, never folded into a multi-bar rest: notes are matched to the event list by drawing order, so three rests drawn as one "3" shifted every later note (and bar selection, and playback start) by three. */ osmd.EngravingRules.StretchLastSystemLine=!!config.stretchLastLine; osmd.EngravingRules.RenderMultipleRestMeasures=false; osmd.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures=false; osmd.OnXMLRead = original=>{const xml=transposeForReader(original,transposition);guideXml.current=xml;scoreFactsRef.current=readScoreFacts(xml,{openingTempo:config.pulsePerMeasure?undefined:config.defaultTempo});
+  const resume=osmdRef.current&&lastLoadedAsset.current===asset;lastLoadedAsset.current=asset;if(resume)rememberPosition(); async function load(){ try { if(unmetered&&!asset.includes("<note>")){scoreRef.current?.replaceChildren();osmdRef.current=null;setLoading(false);return;} holdOldEngraving(); setLoading(true); const {OpenSheetMusicDisplay,VexFlowConverter,AccidentalCalculator,MusicSheetCalculator,MusicSystemBuilder}=await import("opensheetmusicdisplay");installGhostNoteFix(VexFlowConverter);installCourtesyKeyFix(MusicSystemBuilder);setCourtesyKeys(!config.noCourtesyKeys);installRowBalance(MusicSystemBuilder);setRowBalance(!!config.balanceRows);installReminderAccidentalFix(AccidentalCalculator,MusicSheetCalculator);setReminderAccidentals(reminders);remindersOn.current=reminders; if(!mounted||!scoreRef.current)return; scoreRef.current.replaceChildren(); const osmd=new OpenSheetMusicDisplay(scoreRef.current,{backend:"svg",autoResize:false,drawTitle:!config.subtitle,drawComposer:!config.subtitle,drawingParameters:"compacttight"}); osmd.setOptions({pageFormat:"Endless",drawMeasureNumbers:true,drawPartNames:false,drawMetronomeMarks:true,newSystemFromXML:(lineBreak?.value??false)||unmetered}); applySlurRules(osmd); osmd.EngravingRules.RenderRehearsalMarks=!config.hideRehearsalMarks; /* Chord symbols stay in the MusicXML (for a future accompaniment) but are never drawn. OSMD builds them inside load(), so this has to be set first. */ osmd.EngravingRules.RenderChordSymbols=false; if(unmetered)osmd.EngravingRules.MeasureRightMargin=2; /* A multi-bar rest is drawn only where the MusicXML asks for one (<multiple-rest>, Dec 2: Aquarium bars 9 to 12), never made up from plain rest bars. Notes are matched to the event list by drawing order and the folded bars draw no notes, so fillMultiRests puts one invisible stand-in per folded event inside the rest's drawing (without it, every later note shifted, Nov). */ osmd.EngravingRules.StretchLastSystemLine=!!config.stretchLastLine; osmd.EngravingRules.RenderMultipleRestMeasures=true; osmd.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures=false; osmd.OnXMLRead = original=>{const xml=transposeForReader(original,transposition);guideXml.current=xml;scoreFactsRef.current=readScoreFacts(xml,{openingTempo:config.pulsePerMeasure?undefined:config.defaultTempo});
         // The page's own opening mark wins over the catalog's suggestion (69,
         // not the uploader's rounded 70), counted in the mark's beat.
         // Only on the piece's first draw: redrawing the same piece (accidentals, layout) must not reset the tempo you set.
@@ -3242,7 +3312,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       const osmd=new OpenSheetMusicDisplay(stage,{backend:"svg",autoResize:false,drawTitle:false,drawComposer:false,drawingParameters:"compacttight"});applySlurRules(osmd);
       osmd.setOptions({pageFormat:"A4 P",drawMeasureNumbers:true,drawPartNames:false,drawMetronomeMarks:true,newSystemFromXML:lineBreak?.value??false});
       osmd.EngravingRules.RenderChordSymbols=false; if(unmetered)osmd.EngravingRules.MeasureRightMargin=2;
-      osmd.EngravingRules.RenderMultipleRestMeasures=false;osmd.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures=false;
+      osmd.EngravingRules.RenderMultipleRestMeasures=true;osmd.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures=false;
       const printTitle=plainAccidentals(printConfig?.title??title);
       let printFacts:ScoreFacts|null=null;
       osmd.OnXMLRead=original=>{const xml=transposeForReader(original,transposition,false);printFacts=readScoreFacts(xml);return prepareScore(xml,printTitle)};
@@ -3431,7 +3501,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
                 another page). Scales: Scale Studio set to this piece's own scales. */}{config.practiceGuide&&<div className="reader-setting-row reader-setting-row--stack"><span>{zh?"练习工具":"Practice tools"}</span><div className="reader-display-options"><button type="button" data-tip={zh?"在音阶练习里打开这首曲子用到的音阶":"Open the scales this piece uses in Scale Studio"} className="tool has-tip" onClick={openPieceScales}><span><PracticeIcon name="scale"/></span>{zh?"音阶":"Scales"}</button></div></div>}<button className="reader-settings-reset" onClick={()=>{/* A clean page: every "Show on the page" overlay off, not just the layout sliders, and the piece back in its own key and octave. */if(transposition.semitones||transposition.octave)setTransposition({semitones:0,octave:0});setNoteDisplay("off");setRhythmMode("off");setAccidentals(false);setFingering(false);setTheoryEnabled(false);setShowTricky(false);userSizeRef.current=.8;setSizePreference(.8);setSystemSpacing(12);setNoteSpacing(defaultNoteSpacing??(unmetered?0.82:1));/* Pinch or Ctrl-scroll zoom is part of the view too. */magnifyRef.current=1;setMagnify(1);scoreScrollRef.current?.closest<HTMLElement>(".restored-reader")?.style.setProperty("--viewer-magnify","1");setPageWidth(initialReaderLayout(tabletReader(navigator.maxTouchPoints,Math.min(screen.width,screen.height))));try{localStorage.removeItem(`${viewPrefsKey}:tablet-layout`)}catch{/* Defaults still apply for this visit. */}}}>{zh?"恢复默认":"Restore defaults"}</button>
           </ReaderPopover>
         </div>;
-  return <main className="app-shell reader-workspace restored-reader" data-layout={pageWidth==="spread"&&!spreadShown?"900":pageWidth} data-annotating={annotating} data-dock={dock||closeupOpen?"true":undefined} style={{"--reader-page-width":pageWidth==="900"?"900px":"100%","--viewer-magnify":magnify} as React.CSSProperties}>
+  return <main className="app-shell reader-workspace restored-reader" data-stepped={stepped||undefined} data-layout={pageWidth==="spread"&&!spreadShown?"900":pageWidth} data-annotating={annotating} data-dock={dock||closeupOpen?"true":undefined} style={{"--reader-page-width":pageWidth==="900"?"900px":"100%","--viewer-magnify":magnify} as React.CSSProperties}>
     <section className="workspace">
       <header className="topbar"><div><Link className="back has-tip" href={backHref} aria-label={backLabel?`${t.scoreViewer.back}: ${backLabel}`:t.scoreViewer.back} data-tip={backLabel||t.scoreViewer.back}><BackChevron/></Link>{(config.backName??(toolbar?undefined:title))&&<span className="back__name">{config.backName??title}</span>}{!toolbar&&<strong>{title}</strong>}</div><div><span className="topbar-toolbar-slot">{toolbar}</span>{/* No star: a score goes on one of your lists (want to learn, working on, learned). Scale Studio instead saves the panel as a set: a + that turns into a tick. */}{save?<button type="button" className="icon-btn has-tip reader-set-save" aria-pressed={save.saved} data-tip={save.saved?save.savedLabel:save.label} aria-label={save.saved?save.savedLabel:save.label} onClick={save.onToggle}>{save.saved?<CheckIcon/>:<PlusIcon/>}</button>:config.hideListStatus?null:<StatusButton id={config.listId??config.id} zh={lang==="zh"} ensureId={listEnsureId}/>}{headerActions?.(readerControls)}{/* The reader hides the studio nav, so the two controls that live there on every other page — practice tools and the account menu — come here instead, on the same row as the back link. Downloading the PDF joins them on the right (Nov 14): it is about the file, not the piece, so it sits with the other page-level icons. */}<span className="topbar-spacer"/>{headerEnd?.(readerControls)}{pdfPath&&<a className="icon-btn has-tip" href={pdfPath} download data-tip={t.scoreViewer.downloadPdf} aria-label={t.scoreViewer.downloadPdf}><DownloadIcon/></a>}<PracticeClockButton target={clockTarget}/><div id="reader-tools-slot" className="topbar-tools-slot"/><AccountMenu/></div></header>
 

@@ -30,6 +30,8 @@ export function PassageGuide({xml,events,from,to,quarterBpm,numbers,onClose,semp
   const labels:Record<string,string>={"Original":"原谱","Dotted rhythm":"附点节奏","Long-short":"长短","Short-long":"短长","Pairs":"成对练习","Pairs ×2":"成对重复两次","Shifted pairs":"错位成对","Triplets":"三连音","Quintuplets":"五连音","Random groups":"随机分组","Groupings":"分组","Fermatas":"延长音","Hold a few":"延长部分音符","Groups of 3":"三音一组","Groups of 4":"四音一组"};
   const label=(text:string)=>zh?(labels[text]??text.replace(/^(\d+) as /,"$1 分为 ")):text;
   const [active,setActive]=useState<string|null>(null),[display,setDisplay]=useState(initialDisplay),repeat=false;
+  // Full window (Dec 2): the close-up covers the score, for scrolling through many exercises. Not remembered.
+  const [full,setFull]=useState(false);
   // Technique is the default; the last choice is remembered so reopening costs no click.
   const [wrapAll,setWrapAll]=useState(()=>{try{return localStorage.getItem(WRAP_KEY)==='1'}catch{return false}});
   const toggleWrap=()=>{const next=!wrapAll;setActive(null);setWrapAll(next);try{localStorage.setItem(WRAP_KEY,next?'1':'0')}catch{/* this visit only */}};
@@ -69,14 +71,15 @@ export function PassageGuide({xml,events,from,to,quarterBpm,numbers,onClose,semp
   const cycleNames=()=>flip({...display,names:display.names==='off'?'names':display.names==='names'?'solfege':'off'});
   const namesLabel=display.names==='off'?s.noteDisplay:display.names==='names'?s.noteNames:s.solfege;
   // The View panel's own three toggles (same glyphs and wording), icon only here.
-  const toggles:{glyph:'noteNames'|'beatSticks'|'sharp'|'wrapLines';label:string;on:boolean;onClick:()=>void}[]=[
+  const toggles:{glyph:'noteNames'|'beatSticks'|'sharp'|'wrapLines'|'fullscreen'|'exitFullscreen';label:string;on:boolean;onClick:()=>void}[]=[
     {glyph:'noteNames',label:namesLabel,on:display.names!=='off',onClick:cycleNames},
     {glyph:'beatSticks',label:s.rhythm,on:display.rhythm,onClick:()=>flip({...display,rhythm:!display.rhythm})},
     {glyph:'sharp',label:s.accidentals,on:display.accidentals,onClick:()=>flip({...display,accidentals:!display.accidentals})},
-    {glyph:'wrapLines',label:zh?'显示所有行':'Show every line',on:wrapAll,onClick:toggleWrap}];
+    {glyph:'wrapLines',label:zh?'显示所有行':'Show every line',on:wrapAll,onClick:toggleWrap},
+    {glyph:full?'exitFullscreen':'fullscreen',label:full?(zh?'退出全窗口':'Exit full window'):(zh?'全窗口':'Full window'),on:false,onClick:()=>setFull(v=>!v)}];
   // Your bars, centred in their grey card with no "Original" label: every mode shows them first, so the card says it.
   const original=(marks?:Parameters<typeof PracticeNotation>[0]['marks'],onNote?:(event:number)=>void)=><div className="passage-guide__row passage-guide__row--original">{player('original',source.xml,'original',sempreStaccato,false,display,marks?{marks,onNote:onNote!}:undefined)}</div>;
-  return <section className="passage-guide" aria-label={zh?"乐谱近看":"Music close-up"}>
+  return <section className="passage-guide" data-full={full?"":undefined} aria-label={zh?"乐谱近看":"Music close-up"}>
     <header className="passage-guide__heading"><h2>{(()=>{const a=numbers?.from??low,b=numbers?.to??high;return a===b?`${zh?"第":"Bar "}${a}${zh?" 小节":""}`:(zh?`第 ${a} 至 ${b} 小节`:`Bars ${a} to ${b}`)})()}</h2>
       <div className="passage-guide__modes view-switch" role="group" aria-label={zh?"练习":"Practice"}>{(['technique','pitch',...(rhythm?['rhythm']:[])] as Mode[]).map(m=><button type="button" key={m} aria-pressed={mode===m} onClick={()=>choose(m)}>{m==='technique'?(zh?'技巧':'Technique'):m==='pitch'?(zh?'音准':'Pitch'):(zh?'节奏':'Rhythm')}</button>)}</div>
       <div className="passage-guide__options">{toggles.map(x=><button type="button" key={x.glyph} className="passage-guide__icon has-tip" data-tip={x.label} aria-label={x.label} aria-pressed={x.on} onClick={x.onClick}><PracticeIcon name={x.glyph}/></button>)}</div>

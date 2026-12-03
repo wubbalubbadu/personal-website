@@ -13,6 +13,8 @@ const TONES:TagTone[]=["lilac","pink","sage","blue","peach","teal","butter","per
 const KNOWN:Record<string,TagTone>={
   classical:"lilac",exercise:"blue",etude:"teal",folk:"sage",pop:"pink","k-pop":"pink","j-pop":"pink",
   film:"periwinkle",excerpt:"peach",accompaniment:"periwinkle",
+  // Daily exercises: Intervals hashed to the same butter as Melodies beside it (Dec 3).
+  intervals:"teal",
 };
 /** Good first piece: its own warm butter, so it never matches a genre beside it. */
 export const BEGINNER_TONE:TagTone="butter";

@@ -102,8 +102,14 @@ export default function ExercisesHub(){
       <div className="exercise-hub__body" data-ready={ready}>
       {/* No saved sets yet: Cookie suggests a first routine in their place. */}
 
-      {/* Your own saved sets first: what you built on purpose is more likely
-          to be what you came back for than the general tools below. */}
+      <ExerciseTiles label={t.exercises.title}/>
+
+      {/* The printed exercise books (Taffanel, Reichert, Cookie's routine) under the labs, as Library rows (Nov 23). */}
+      {books.length>0&&<section className="exercise-hub__section exercise-hub__books" aria-labelledby="exercise-hub-books">
+        <h2 className="exercise-hub__subtitle" id="exercise-hub-books">{zh?"练习曲集":"Exercise books"}</h2>
+        <div className="library-list">{books.map(item=><MusicRow key={item.id} item={item} tagLabel={tag=>tagName(tag,zh)}/>)}</div>
+      </section>}
+      {/* Your saved sets (Dec 2): under the exercise books, in the same row type, so the page reads tiles, then lists. */}
       {sets.length>0&&<section className="exercise-hub__section exercise-hub__section--saved" aria-labelledby="exercise-hub-sets">
         <h2 className="exercise-hub__subtitle" id="exercise-hub-sets">{t.exercises.savedSets}</h2>
         <div className="exercise-hub__list">
@@ -120,13 +126,6 @@ export default function ExercisesHub(){
         </div>
       </section>}
 
-      <ExerciseTiles label={t.exercises.title}/>
-
-      {/* The printed exercise books (Taffanel, Reichert, Cookie's routine) under the labs, as Library rows (Nov 23). */}
-      {books.length>0&&<section className="exercise-hub__section exercise-hub__books" aria-labelledby="exercise-hub-books">
-        <h2 className="exercise-hub__subtitle" id="exercise-hub-books">{zh?"练习曲集":"Exercise books"}</h2>
-        <div className="library-list">{books.map(item=><MusicRow key={item.id} item={item} tagLabel={tag=>tagName(tag,zh)}/>)}</div>
-      </section>}
       </div>
 
     </div>
