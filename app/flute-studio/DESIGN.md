@@ -27,7 +27,7 @@ green button, uppercase dark filter tabs, 78px rows) was removed; it is in git h
 | Pink tint | `#faf0f6` | Tiles |
 | Lilac tint | `#f2eef8` | Tiles, a live tap pad |
 | Sand tint | `#f7f1e6`, ink `#765621` | Tiles, Working on |
-| Selected purple | `#eee7f2` / `#79588e`; on a control `#f1e5f5` / `#6d4585` | Chosen or happening now: a selected option, the playing note, an "on" chip |
+| Selected purple | `#eee7f2` / `#79588e`; on a control `#f5f1f8` / `#5a3d6e` (Dec 4, quieter: pale fill, the text carries it, weight 500 in menus) | Chosen or happening now: a selected option, the playing note, an "on" chip |
 | Done green | `#46633d` | The tick on a finished row, a correct answer. Not a button or link colour |
 | Dark fill | `#292a33` on white text | A selected tab chip only. Prefer the View switch |
 | Armed red | `#a5372f` | The second tap of a delete ("Tap again to delete") only |

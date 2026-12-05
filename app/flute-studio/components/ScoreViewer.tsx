@@ -1157,6 +1157,10 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   const rangePlay=useRef<{start:number;end:number;loop:boolean}|null>(null);
   const gesture=useRef<{id:number;type:string;x:number;y:number;bar:number;mode:"idle"|"drag"|"press";timer:number}|null>(null);
   const swallowClick=useRef(false),touchSelecting=useRef(false);
+  // The last plain tap on a bar, so a second tap on the same bar soon after reads as a double tap (Dec 4: a single
+  // tap used to select the bar, which got in the way of every other tap on the score). Tracked by hand because a
+  // finger's double tap doesn't reliably report click.detail === 2.
+  const lastBarTap=useRef<{measure:number;at:number}|null>(null);
   const guideXml=useRef("");
   const [annotationToolbar,setAnnotationToolbar]=useState<HTMLDivElement|null>(null);
   const annotatingRef=useRef(false);
@@ -1325,6 +1329,12 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     }catch{/* Storage may be disabled. */}
   },[viewPrefsKey,sizePreference,systemSpacing,noteSpacing,pageWidth]);
   const [spreadPageCount,setSpreadPageCount]=useState(0);
+  // Dec 4: while a score engraves, the page count is measured several times (3, then 5, then 4...), and the label
+  // blinked through them. The label waits until the count has held for 0.6 s after loading, then follows your pages
+  // live; a later change to the total (a resize, a new size) waits 0.3 s, so only the settled number is shown.
+  const rawPageTotal=spreadPageCount||pageCount;
+  const [shownPageTotal,setShownPageTotal]=useState<number|null>(null);
+  useEffect(()=>{const id=window.setTimeout(()=>setShownPageTotal(rawPageTotal),shownPageTotal===null?600:300);return()=>window.clearTimeout(id)},[rawPageTotal,shownPageTotal]);
   const originalPageMargins=useRef<{left:number;right:number;top:number;narrow:number;bottom:number}|null>(null);
   const pageWidthRef=useRef(pageWidth);
   // True only while the score is being re-engraved for paper. A ref as well
@@ -2424,6 +2434,9 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     root.querySelectorAll(".now-playing-bar").forEach(node=>node.remove());
     if(nowPlayingBar!==null&&!loading)tintBars(root,nowPlayingBar,nowPlayingBar,"now-playing-bar");
   },[nowPlayingBar,loading,layoutVersion]);
+  // The playhead is a ref (playback reads and writes it all the time), so a tap that only moves it bumps this to
+  // redraw the parked line (Dec 4: single taps stopped selecting, and the line used to stay where it was).
+  const [playheadMoved,setPlayheadMoved]=useState(0);
   // Stopped with no bar selected: the playhead as a parked line, so you can see where Play will start.
   useEffect(()=>{
     const root=scoreRef.current,paper=root?.closest<HTMLElement>(".score-paper"),at=playheadRef.current;
@@ -2435,7 +2448,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     line.style.transform=`translate(${stop.x}px,${stop.top}px)`;line.style.height=`${stop.bottom-stop.top}px`;
     paper.appendChild(line);
     return()=>line.remove();
-  },[playing,smartRunning,loading,selectedMeasure,layoutVersion,magnify]);
+  },[playing,smartRunning,loading,selectedMeasure,layoutVersion,magnify,playheadMoved]);
   /** Set when playback itself moves the number, so the [bpm] effect does not reschedule twice. */
   const skipTempoReschedule=useRef(false);
   /** The note a section change resumes from (the new section's first), for the [bpm] effect. */
@@ -3243,10 +3256,19 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       setPlaying(true);setPlayingFrom(first);scheduleNotes(first,true,true);
       setFingerTip(null);return;
     }
-    // A tap right on a note only tells you about it (fingering, name): checking a fingering kept boxing the bar
-    // and popping up the bar tools. Tapping the bar away from the notes still selects it.
-    if(onNote&&node){showNoteInfo(node,e.clientX,e.clientY);return}
-    // A tap inside a shaded tricky bit selects the whole bit, so its tools (and Steady click's beats per bar) are for
+    // Selecting a bar takes a double tap (Dec 4). A single tap only moves the playhead there and lets any selection
+    // go, and a tap on a note tells you about it (fingering, name); the second tap on the same bar within 350ms,
+    // on a note or not, selects the bar.
+    const now=performance.now(),previous=lastBarTap.current;
+    const doubleTap=measure!==null&&(e.detail>=2||(!!previous&&previous.measure===measure&&now-previous.at<350));
+    lastBarTap.current=doubleTap||measure===null?null:{measure,at:now};
+    if(!doubleTap){
+      if(measure!==null){playheadRef.current=sequenceRef.current.measureStarts[measure-1]??playheadRef.current;setPlayheadMoved(n=>n+1)}
+      setSelectedMeasure(null);
+      if(node)showNoteInfo(node,e.clientX,e.clientY);else setFingerTip(null);
+      return;
+    }
+    // A double tap inside a shaded tricky bit selects the whole bit, so its tools (and Steady click's beats per bar) are for
     // those bars, not a single bar of them. Shift-click still picks any range.
     if(showTricky&&measure!==null&&!(selection&&measure>=selection.from&&measure<=selection.to)){
       const bit=pieceBits.find(b=>measure>=b.from&&measure<=b.to);
@@ -3256,11 +3278,9 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       const run=hiddenBarGroups.find((g:{from:number;to:number})=>measure>=g.from&&measure<=g.to);
       if(run){playheadRef.current=sequenceRef.current.measureStarts[run.from-1]??playheadRef.current;setRange(run.from,run.to);setFingerTip(null);return}
     }
-    // A bar inside the selection clears it, and so does a tap off the bars; any other bar becomes the new single bar.
-    // A tap on a bar moves the playhead there even when it lets the selection go, so Play still starts at that bar.
-    if(measure!==null)playheadRef.current=sequenceRef.current.measureStarts[measure-1]??playheadRef.current;
-    setSelectedMeasure(measure===null||(selection&&measure>=selection.from&&measure<=selection.to)?null:measure);
-    if(node)showNoteInfo(node,e.clientX,e.clientY);else setFingerTip(null);
+    // The double-tapped bar becomes the single selected bar, and Play starts there.
+    playheadRef.current=sequenceRef.current.measureStarts[measure!-1]??playheadRef.current;
+    setSelectedMeasure(measure);setFingerTip(null);
   }
   /**
    * Re-engrave for paper, hand over to the browser's own print-to-PDF, then
@@ -3522,7 +3542,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
         <div className="reader-pages" data-mode="pages">{/* Back to the first page. A long exercise book is a lot of
             arrow presses to get home, and in scroll mode there are no
             arrows at all — this is the only way back to the top. */}
-          <button className="reader-pages__top" aria-label={zh?"回到开头":"Back to top"} data-tip={zh?"回到开头":"Back to top"} disabled={pageIndex<=0&&(scoreScrollRef.current?.scrollTop??0)<8} onClick={backToTop}><PracticeIcon name="top"/></button><button aria-label={t.scoreViewer.previousPage} disabled={pageIndex<=0} onClick={()=>goToPage(pageIndex-1)}><PracticeIcon name="previous"/></button><button aria-label={t.scoreViewer.nextPage} disabled={pageIndex>=pageCount-1} onClick={()=>goToPage(pageIndex+1)}><PracticeIcon name="next"/></button><span aria-live="polite">{spreadPageCount?`${pageIndex*2+1}${pageIndex*2+2<=spreadPageCount?`-${pageIndex*2+2}`:""} / ${spreadPageCount}`:`${pageIndex+1} / ${pageCount}`}</span><button className="tool has-tip" data-tip={focusMode?t.scoreViewer.exitFocusMode:t.scoreViewer.focusModeTip} aria-label={focusMode?t.scoreViewer.exitFocusMode:t.scoreViewer.enterFocusMode} onClick={toggleFocusMode}><PracticeIcon name={focusMode?"exitFullscreen":"fullscreen"}/></button></div>
+          <button className="reader-pages__top" aria-label={zh?"回到开头":"Back to top"} data-tip={zh?"回到开头":"Back to top"} disabled={pageIndex<=0&&(scoreScrollRef.current?.scrollTop??0)<8} onClick={backToTop}><PracticeIcon name="top"/></button><button aria-label={t.scoreViewer.previousPage} disabled={pageIndex<=0} onClick={()=>goToPage(pageIndex-1)}><PracticeIcon name="previous"/></button><button aria-label={t.scoreViewer.nextPage} disabled={pageIndex>=pageCount-1} onClick={()=>goToPage(pageIndex+1)}><PracticeIcon name="next"/></button><span aria-live="polite" style={shownPageTotal===null?{visibility:"hidden"}:undefined}>{(()=>{const total=shownPageTotal??rawPageTotal;return spreadPageCount?`${Math.min(pageIndex*2+1,total)}${pageIndex*2+2<=total?`-${pageIndex*2+2}`:""} / ${total}`:`${Math.min(pageIndex+1,total)} / ${total}`})()}</span><button className="tool has-tip" data-tip={focusMode?t.scoreViewer.exitFocusMode:t.scoreViewer.focusModeTip} aria-label={focusMode?t.scoreViewer.exitFocusMode:t.scoreViewer.enterFocusMode} onClick={toggleFocusMode}><PracticeIcon name={focusMode?"exitFullscreen":"fullscreen"}/></button></div>
 </div>
 </div>
       <div className="reader-rows">{practiceRow}<div className="markup-row" ref={setAnnotationToolbar}/></div>

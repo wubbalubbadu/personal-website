@@ -1,7 +1,7 @@
 'use client';
 import {useLayoutEffect,useRef,useState} from 'react';
 import './rider.css';
-import {fullnessAt,levels,roundBeats,segmentStarts,shapeAt,type Piece,type ShapeSettings} from './shape';
+import {changes,fullnessAt,levels,roundBeats,segmentStarts,shapeAt,type Piece,type ShapeSettings} from './shape';
 
 /**
  * Breathing Lab's followable stage (Dec 3). The breath is a landscape that scrolls toward a still rider: what you
@@ -51,8 +51,9 @@ export function BreathLandscape({settings,beats,playing,reduced,zh}:{settings:Sh
     pxPerBeat=(width-48)/round;const sample=shapeAt(beats,settings),start=sample.startedAt-sample.segments.slice(0,sample.index).reduce((a,b)=>a+b.beats,0);
     from=start-24/pxPerBeat;nowX=(beats-from)*pxPerBeat;
   }else{
-    // About one round and a bit ahead of the rider, a third of the width behind it.
-    nowX=Math.round(width*.32);pxPerBeat=(width-nowX)/(round*1.15);from=beats-nowX/pxPerBeat;
+    // About one round and a bit ahead of the rider, a third of the width behind it. Changing patterns show about three
+    // rounds ahead (Dec 4, three since Dec 3), so the next, shorter or longer, breath is in view before it comes.
+    nowX=Math.round(width*.32);pxPerBeat=(width-nowX)/(round*(changes(settings.pattern)?3.2:1.15));from=beats-nowX/pxPerBeat;
   }
   const to=from+width/pxPerBeat,step=Math.max(.04,3/pxPerBeat);
   const x=(b:number)=>(b-from)*pxPerBeat;
@@ -71,6 +72,8 @@ export function BreathLandscape({settings,beats,playing,reduced,zh}:{settings:Sh
   }
   const area=`${path(points)}L${x(points.at(-1)!.b).toFixed(1)} ${height}L${x(points[0].b).toFixed(1)} ${height}Z`;
   const riderF=fullnessAt(beats,settings),riderY=y(riderF);
+  // Changing patterns say each breath's count on the line ("in 7", "out 9"): the round-to-round change is the point.
+  const counted=changes(settings.pattern);
   // One label per piece of the breath, three sips counted as one "3 sips", set over the middle of it.
   const groups:{at:number;end:number;piece:Piece;count:number;key:string}[]=[];
   for(const s of starts){
@@ -79,11 +82,14 @@ export function BreathLandscape({settings,beats,playing,reduced,zh}:{settings:Sh
     else groups.push({at:s.at,end,piece:s.segment.piece,count:1,key:`${s.round}-${s.index}`});
   }
   // Rising pieces label to the left of the line, falling ones to the right, flat ones above, so a word never sits on it.
+  type Placed={at:number;end:number;piece:Piece;count:number;key:string;side:'end'|'start'|'middle';lx:number;ly:number;text:string};
   const labels=groups.filter(g=>(g.end-g.at)*pxPerBeat>=28).map(g=>{
     const mid=(g.at+g.end)/2,d=Math.min(.3,(g.end-g.at)/4),slope=fullnessAt(mid+d,settings)-fullnessAt(mid-d,settings);
     const side:'end'|'start'|'middle'=slope>.02?'end':slope<-.02?'start':'middle';
     return {...g,side,lx:x(mid)+(side==='end'?-10:side==='start'?10:0),ly:y(fullnessAt(mid,settings))-(side==='middle'?14:0)};
-  }).filter(g=>g.lx>16&&g.lx<width-16&&Math.hypot(g.lx-nowX,g.ly-riderY)>30);
+  }).filter(g=>g.lx>16&&g.lx<width-16&&Math.hypot(g.lx-nowX,g.ly-riderY)>30)
+    // Words never sit on each other (Dec 3: "in 12" ran into "out 11"): a word that would overlap the one before is left out.
+    .reduce<{list:Placed[];right:number}>((acc,g)=>{const text=groupWord(g.piece,g.count,zh)+(counted&&(g.piece==='in'||g.piece==='out')?` ${+(g.end-g.at).toFixed(1)}`:'');const w=text.length*7.2;const left=g.side==='end'?g.lx-w:g.side==='start'?g.lx:g.lx-w/2;if(left<acc.right+8)return acc;acc.list.push({...g,text});acc.right=left+w;return acc},{list:[],right:-Infinity}).list;
   return <div className="bl-land" ref={ref}>
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       {/* A few flat clouds drift at a quarter of the line's speed, so the scene feels like travelling, not a chart. */}
@@ -100,7 +106,7 @@ export function BreathLandscape({settings,beats,playing,reduced,zh}:{settings:Sh
       {runs.map((run,i)=>run.piece===null
         ?<path key={i} d={path(run.list)} className="bl-land__rest"/>
         :<path key={i} d={path(run.list)} fill="none" stroke={colour(run.piece)} strokeWidth={run.lit?4.5:3} strokeLinecap="round" strokeLinejoin="round" opacity={run.lit?1:.42}/>)}
-      {labels.map(g=><text key={g.key} x={g.lx} y={Math.max(16,g.ly)} textAnchor={g.side} dominantBaseline={g.side==="middle"?"auto":"middle"} className={`bl-land__label${g.end<=beats?' is-past':''}`}>{groupWord(g.piece,g.count,zh)}</text>)}
+      {labels.map(g=><text key={g.key} x={g.lx} y={Math.max(16,g.ly)} textAnchor={g.side} dominantBaseline={g.side==="middle"?"auto":"middle"} className={`bl-land__label${g.end<=beats?' is-past':''}`}>{g.text}</text>)}
       <line x1={nowX} x2={nowX} y1={top-14} y2={height} className="bl-land__now"/>
       <Rider x={nowX} y={riderY} playing={playing}/>
     </svg>

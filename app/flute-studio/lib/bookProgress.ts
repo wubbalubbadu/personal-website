@@ -47,6 +47,8 @@ function update(bookId:string,change:(current:BookProgress)=>BookProgress){
 export function recordOpened(bookId:string,number:number){
   update(bookId,current=>({...current,last:number,opened:current.opened.includes(number)?current.opened:[...current.opened,number]}));
 }
+/** Forget one book's ticks and last opened (a freshly made warm-up starts clean). */
+export function resetBook(bookId:string){const all=readAll();if(!(bookId in all))return;delete all[bookId];writeAll(all)}
 export function toggleDone(bookId:string,number:number){
   update(bookId,current=>({...current,done:current.done.includes(number)?current.done.filter(n=>n!==number):[...current.done,number]}));
 }

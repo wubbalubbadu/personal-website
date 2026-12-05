@@ -11,7 +11,7 @@ html:root body .key-grid.key-grid.key-grid>button{
   text-align:center;white-space:nowrap;transition:background-color .14s ease,color .14s ease}
 @media(hover:hover){html:root body .key-grid.key-grid.key-grid>button:not(:disabled):not([aria-pressed="true"]):hover{background:#e2e8ef!important;color:#292a33!important}}
 /* Picked: lilac fill, normal dark ink (purple text on lilac "looked weird", Nov 18). No hover change on a picked key. */
-html:root body .key-grid.key-grid.key-grid.key-grid>button[aria-pressed="true"],html:root body .key-grid.key-grid.key-grid.key-grid>button[aria-pressed="true"]:hover{background:#f1e5f5!important;color:#292a33!important;font-weight:500!important}
+html:root body .key-grid.key-grid.key-grid.key-grid>button[aria-pressed="true"],html:root body .key-grid.key-grid.key-grid.key-grid>button[aria-pressed="true"]:hover{background:#f5f1f8!important;color:#292a33!important;font-weight:500!important}
 html:root body .key-grid.key-grid.key-grid>button:disabled{opacity:.3}
 html:root body .key-grid.key-grid.key-grid>button:focus-visible{outline:3px solid rgba(121,88,142,.3)!important;outline-offset:1px}
 html:root body .key-grid.key-grid.key-grid>button sub{position:static;font-size:10px;line-height:1;align-self:flex-end;margin-bottom:9px;color:inherit;opacity:.7}

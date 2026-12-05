@@ -258,7 +258,10 @@ test('hold trend: one median per session, held notes only, oldest first, last tw
 test('harmonics: one fingering per group, its series up (or down from the top), fingerings low C to F sharp that fit',async()=>{
   const {toneBlocks,harmonicPattern,longToneMusicXML}=await import(moduleUrl('../app/flute-studio/exercises/long-tones/long-tone-score.ts'));
   const [up]=toneBlocks(harmonicPattern,'up',{low:60,high:96});
-  assert.deepEqual(up[0].notes.map(n=>n.midi),[60,72,79,84]);
+  assert.deepEqual(up[0].notes.map(n=>n.midi),[60,72,79,84,88,91]); // going up: two partials past the double octave
+  assert.deepEqual(up[0].notes.map(n=>!!n.harmonic),[false,true,true,true,true,true]); // the fingered note has no circle
+  assert.deepEqual(up.at(-1).notes.map(n=>n.midi-up.at(-1).notes[0].midi),[0,12,19,24,28]); // F sharp: G7 is past the range
+  assert.match(longToneMusicXML(harmonicPattern,{low:60,high:96}),/<technical><harmonic><natural\/><\/harmonic><\/technical>/);
   assert.equal(up.length,7);                                   // C up to F sharp
   assert.ok(up.at(-1).notes.at(-1).fermata);
   const [down]=toneBlocks(harmonicPattern,'down',{low:60,high:96});
@@ -267,23 +270,11 @@ test('harmonics: one fingering per group, its series up (or down from the top), 
   assert.match(longToneMusicXML(harmonicPattern,{low:60,high:96}),/Ascending, finger the first note throughout/);
 });
 
-test('pitch bends: note, half step below, note; walks the range a half step at a time and says to keep the fingering',async()=>{
-  const {toneBlocks,bendPattern,longToneMusicXML}=await import(moduleUrl('../app/flute-studio/exercises/long-tones/long-tone-score.ts'));
-  const [down]=toneBlocks(bendPattern,'down',{low:60,high:96});
-  assert.deepEqual(down[0].notes.map(n=>n.midi),[down[0].notes[0].midi,down[0].notes[0].midi-1,down[0].notes[0].midi]);
-  assert.deepEqual(down[0].notes.map(n=>n.value),['half','half','whole']);
-  assert.equal(down.at(-1).notes[1].midi,60); // the lowest bend lands on low C, never below the range
-  assert.ok(down.at(-1).notes[2].fermata);
-  const [up]=toneBlocks(bendPattern,'up',{low:60,high:96});
-  assert.ok(up.every((b,i)=>i===0||b.notes[0].midi===up[i-1].notes[0].midi+1));
-  assert.match(longToneMusicXML(bendPattern,{low:60,high:96}),/bend down with the lips, fingers stay on the first note/);
-});
-
 test('long-tone headings in Chinese on request; English stays the default (the PDF prints that copy)',async()=>{
-  const {longToneMusicXML,heldNotesMusicXML,bendPattern,patternById}=await import(moduleUrl('../app/flute-studio/exercises/long-tones/long-tone-score.ts'));
+  const {longToneMusicXML,heldNotesMusicXML,harmonicPattern,patternById}=await import(moduleUrl('../app/flute-studio/exercises/long-tones/long-tone-score.ts'));
   const span={low:60,high:96};
   assert.match(longToneMusicXML(patternById('moyse-1'),span,false,true),/下行，2 个音/);
-  assert.match(longToneMusicXML(bendPattern,span,false,true),/上行，用嘴唇把音压低/);
+  assert.match(longToneMusicXML(harmonicPattern,span,false,true),/上行，全程按第一个音的指法/);
   assert.match(heldNotesMusicXML(span,false,true),/第一八度/);
   assert.doesNotMatch(longToneMusicXML(patternById('moyse-1'),span),/[一-鿿]/);
   assert.doesNotMatch(heldNotesMusicXML(span),/[一-鿿]/);

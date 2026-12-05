@@ -133,3 +133,20 @@ html body .exercise-hub__section--saved .exercise-hub__remove{margin-left:auto}
 /* Daily exercises: the chips wrap on the left, Sort sits at the row's right end (Dec 3). */
 html body .exercise-hub .daily-tags:not(#_){display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 html body .exercise-hub .daily-tags>.library-chips:not(#_){flex:1 1 auto;min-width:0}
+/* Dec 4: the 20px gap to the list belonged to the chips alone, so the taller Sort pill sat on the first row's line.
+   The gap now belongs to the whole header row, and Sort is centred on the chips' first line. */
+html body .exercise-hub .daily-tags:not(#_){align-items:flex-start;padding-bottom:16px}
+html body .exercise-hub .daily-tags>.library-chips:not(#_):not(#_){padding-bottom:0!important;min-height:34px;justify-content:center}
+/* Build my own warm-up (Dec 3): a plain grey action button at the end of the page; its bubble asks one question. */
+.warm-up-maker{margin-top:32px}
+.warm-up-maker__panel .warm-up-maker__question{margin:0 0 10px;font-size:15px;font-weight:600;color:#292a33}
+.warm-up-maker__choices{display:flex;flex-direction:column;gap:6px}
+.warm-up-maker__choices button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:0;border-radius:10px;background:#edf1f5;color:#292a33;font:inherit;text-align:left;cursor:default}
+.warm-up-maker__choices button:hover{background:#e2e8ef}
+.warm-up-maker__choices strong{font-size:14px;font-weight:600}
+.warm-up-maker__choices small{font-size:12.5px;color:#6b6d76}
+.warm-up-actions{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+/* The bubble is a ReaderPopover; the reader's panel styles aren't loaded on this page, so its frame is restated here
+   (no border, the reader panel's shadow). The question replaces the panel's own heading. */
+.reader-settings-panel.warm-up-maker__panel{position:fixed;z-index:240;margin:0;border:0;border-radius:14px;padding:14px;background:#fff;color:#292a33;box-shadow:0 12px 30px #26352e2b;font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;box-sizing:border-box}
+.warm-up-maker__panel .reader-panel-heading,.warm-up-maker__panel .reader-sheet-grip{display:none}

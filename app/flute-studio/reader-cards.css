@@ -99,10 +99,10 @@ html:root body .reader-settings-panel .reader-display-options.reader-display-opt
   text-align:left!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html:root body .reader-settings-panel .reader-display-options.reader-display-options .tool>span{display:grid;place-items:center;flex:0 0 18px;font-size:16px!important;line-height:1!important}
 html:root body .reader-settings-panel .reader-display-options.reader-display-options .tool>span svg{width:18px!important;height:18px!important}
-html:root body .reader-settings-panel .reader-display-options.reader-display-options .tool.on{background:#f1e5f5!important;color:#292a33!important;font-weight:500!important}
+html:root body .reader-settings-panel .reader-display-options.reader-display-options .tool.on{background:#f5f1f8!important;color:#292a33!important;font-weight:500!important}
 @media(hover:hover){
   html:root body .reader-settings-panel .reader-display-options.reader-display-options .tool:not(.on):hover{background:#e2e8ef!important;color:#292a33!important}
-  html:root body .reader-settings-panel .reader-display-options.reader-display-options .tool.on:hover{background:#f1e5f5!important;color:#292a33!important}
+  html:root body .reader-settings-panel .reader-display-options.reader-display-options .tool.on:hover{background:#f5f1f8!important;color:#292a33!important}
 }
 html:root body .reader-settings-panel .reader-display-options.reader-display-options .has-tip:nth-child(odd)::after{left:0!important;right:auto!important;transform:none!important}
 html:root body .reader-settings-panel .reader-display-options.reader-display-options .has-tip:nth-child(even)::after{left:auto!important;right:0!important;transform:none!important}

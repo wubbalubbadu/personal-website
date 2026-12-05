@@ -36,7 +36,7 @@
 /* Dragging (wide screens): the cover being moved fades, the shelf under it takes the purple "selected" tint. */
 .music-shelf__card[draggable="true"]{cursor:grab}
 .music-shelf__card.is-dragging{opacity:.4}
-.music-shelf__column.is-over .music-shelf__cards{background:#f1e5f5}
+.music-shelf__column.is-over .music-shelf__cards{background:#f5f1f8}
 
 /* Arriving on a list: the card settles in. Arriving on Learned: a sage wash and ring, and a tick that pops. */
 .music-shelf__card.is-arrived{animation:shelf-in .32s cubic-bezier(.2,.8,.3,1)}
@@ -96,3 +96,9 @@
 .music-shelf__main small{color:#4d4e56}
 .music-shelf__main small::before{content:"";display:block;width:22px;height:1px;margin:0 auto 9px;background:currentColor;opacity:.45}
 .music-shelf__bar{background:rgba(28,28,34,.14)}
+
+/* Dec 4: no list button on the covers on phones and laptops (her ask: "we can drag them already, it looks ugly").
+   iPad keeps it. A cover still opens its piece, whose header has the list button, so nothing is unreachable. */
+@media(max-width:760px),(hover:hover) and (pointer:fine){
+  html body .music-shelf__card .status-button{display:none}
+}

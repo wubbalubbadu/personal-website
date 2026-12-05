@@ -18,10 +18,13 @@
 .bl-exercises button{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;text-align:left;padding:9px 12px;border:0;border-radius:3px;background:#f4f6f9;color:#45464f;cursor:default}
 .bl-exercises button:hover{background:#edf1f5}
 .bl-exercises strong{display:block;font-size:14px;font-weight:600;line-height:1.25;color:#292a33}
-.bl-exercises button[aria-pressed=true]{background:#eee7f2}
+.bl-exercises button[aria-pressed=true]{background:#f5f1f8}
 .bl-pattern__shape{width:44px;height:18px;overflow:visible}
 .bl-pattern__shape path{fill:none;stroke:#8d8f99;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .bl-exercises button[aria-pressed=true] .bl-pattern__shape path{stroke:#79588e}
+/* Changing patterns: eight rounds as columns, breath in blue over breath out pink (the Breath line colours). */
+.bl-pattern__shape--rounds .is-in{fill:#6f9fb5;opacity:.55}.bl-pattern__shape--rounds .is-out{fill:#bf7f84;opacity:.5}
+.bl-exercises button[aria-pressed=true] .bl-pattern__shape--rounds rect{opacity:1}
 
 /* Stage: the lilac tint (Home's Breathing tile), flat. The readout on top, the scene under it. */
 .bl-stage-column{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;min-height:0}
@@ -101,7 +104,7 @@
 .bl-sequence li b{font-size:13px;font-weight:500;line-height:1.4;font-variant-numeric:tabular-nums;color:#45464f}
 .bl-sequence li b+b{color:#6b6d76}
 .bl-sequence li i{align-self:end;width:100%;height:3px;background:#c9cad0;transform-origin:left;transform:scaleX(0)}
-.bl-sequence li[aria-current=step]{background:#eee7f2}
+.bl-sequence li[aria-current=step]{background:#f5f1f8}
 .bl-sequence li[aria-current=step] b{color:#79588e}
 .bl-sequence li[aria-current=step] i{background:#79588e}
 

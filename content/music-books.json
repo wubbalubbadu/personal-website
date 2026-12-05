@@ -30,5 +30,16 @@
     ],
     "about": "Taffanel's daily finger exercises, finished and published by his student Philippe Gaubert in 1923 as part of their Méthode complète. Flutists call it 'the Big T&G' and use a few numbers every day to keep the fingers even in every key.",
     "zhAbout": "塔法内尔的每日手指练习，由他的学生戈贝尔整理完成，1923 年作为两人合写的《长笛完整教程》的一部分出版。长笛手叫它“大 T&G”，每天挑几首来练，让手指在每个调里都一样均匀。"
+  },
+  {
+    "id": "marcel-moyse-de-la-sonorite",
+    "title": "De la sonorité",
+    "composer": "Marcel Moyse",
+    "year": 1934,
+    "tags": [
+      "Exercise"
+    ],
+    "about": "Moyse's book on tone, which flutists still open almost every day. Slow notes moving a half step at a time, so you can match each one's colour to the last.",
+    "zhAbout": "莫伊斯讲音色的书，长笛手几乎每天都会翻开。慢慢地一次走半音，让每个音的音色都和上一个一样。"
   }
 ]

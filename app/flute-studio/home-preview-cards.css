@@ -584,7 +584,7 @@
 /* Dec 2: Breathing Lab's curve ran to 3px from the tile's edges; same fit as Long tones, so both sit 12px in. */
 .practice-tiles .preview-card--breathing { --demo-fit: 0.895; }
 
-/* Dec 2: Home's Music row. Browse music keeps its tile; Tune and Composer of the day (HomeToday.tsx) fill the other
+/* Dec 2: Home's Music row. Browse music keeps its tile; Warm-up and Tune of the day (HomeToday.tsx) fill the other
    three columns as two plain lines, no box, a hairline between them, like a short list. */
 .home-music-row .home-today{grid-column:span 3;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:0 4px 0 14px}
 .home-today:not([data-ready]){visibility:hidden}
@@ -605,3 +605,90 @@ html body .home-today__music .tricky-preview svg{max-width:min(100%,390px)!impor
   .home-today__music{display:none}
   .home-today__row--tune{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Dec 4: the two Today lines beside Browse music are taller than a tile, so the row stretches the tile (about 218px
+   against 172), but its stage stayed 140px and the spare height sat under the music, so the passage looked too high.
+   The stage now fills the tile, and the music centres in the room under the title. */
+.practice-tiles.home-music-row .preview-card--music .preview-card__stage:not(#_) { flex: 1 1 auto; height: auto !important; min-height: 140px; }
+
+/* Dec 4, iPad: on narrow tiles (about 173px, iPad portrait) the drawing already fills the width, 9px from each side,
+   but the 140px stage left 30 to 50px of air above and below it, so the tile looked padded out. Narrow tiles get a
+   shorter stage so the space round the drawing matches its sides, as on desktop. Phones keep their own 104px. */
+@container (min-width: 150px) and (max-width: 220px) {
+  html body :is(.practice-tiles, .exercise-hub .practice-tiles) .preview-card__stage:not(#_):not(#_) { height: 112px !important; }
+}
+/* Dec 4, second pass on Browse music: stretching the tile still left it top-heavy beside two centred lines. The
+   lines now fit a tile's height instead (the tune's note keeps one line, rows a little closer), so Browse music is
+   the same size as every other tile and the three sit level. */
+@media (min-width: 761px) {
+  html body .home-today .home-today__text em:not(#_) { -webkit-line-clamp: 1; }
+  html body .home-today .home-today__row:not(#_) { padding: 9px 0; }
+}
+@media (min-width: 761px) {
+  html body .home-today__music .tricky-preview svg:not(#_) { max-height: 66px; width: auto !important; }
+  html body .home-today__music .tricky-preview:not(#_) { min-height: 0; }
+}
+
+/* Dec 4: on wider tiles (230px and up: desktop and iPad landscape) Long tones and Breathing Lab sat in about 60px of air each side. Long tones
+   stretches sideways only (its drawing has no fixed aspect), so its height is unchanged; Breathing Lab has a dot and
+   words that must not stretch, so its box is made wider and the curve grows in proportion (its width is what holds it). */
+@container (min-width: 230px) {
+  html body .practice-tiles .preview-card--tones .practice-tile__fit:not(#_) { width: 450px; }
+  html body .practice-tiles .preview-card--breathing .practice-tile__fit:not(#_) { width: 420px; }
+}
+/* iPad landscape tiles (about 237px) would run those widths edge to edge; a smaller step keeps about 30px each side. */
+@container (min-width: 230px) and (max-width: 259px) {
+  html body .practice-tiles .preview-card--tones .practice-tile__fit:not(#_):not(#_) { width: 380px; }
+  html body .practice-tiles .preview-card--breathing .practice-tile__fit:not(#_):not(#_) { width: 360px; }
+}
+
+/* Dec 4, phone: Browse music sat alone in the left half with an empty right half. Warm-up of the day becomes the tile
+   beside it (same flat square, sand tint, its opening bars shown), and Tune of the day runs full width underneath.
+   .home-today steps out of the way (display:contents) so its two links join the tile grid. */
+@media(max-width:760px){
+  html body .home-music-row .home-today:not(#_){display:contents}
+  html body .home-music-row .home-today__row--tune:not(#_){grid-column:auto;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0;padding:10px 12px 12px;border:0;border-radius:3px;background:var(--tint-sand,#f7f1e6)}
+  html body .home-music-row .home-today__row--tune .home-today__text b:not(#_){white-space:normal;font-size:15px;line-height:1.25}
+  html body .home-music-row .home-today__row--tune .home-today__text b span:not(#_){display:block;font-size:13px;margin-top:2px}
+  html body .home-music-row .home-today__row--tune .home-today__dot:not(#_){display:none}
+  html body .home-music-row .home-today__row--tune .home-today__music:not(#_){display:block}
+  html body .home-music-row .home-today__row--tune .home-today__music .tricky-preview svg:not(#_){max-width:100%!important;width:100%!important;height:auto;margin:0}
+  /* Her pick: Tune of the day is left off phones; the warm-up tile carries the row. */
+  html body .home-music-row .home-today__row:not(.home-today__row--tune):not(#_){display:none}
+}
+.home-today__dot{font-style:normal}
+@media(max-width:760px){
+  /* The warm-up's bars at Browse music's size, cropped at the tile's right edge like it, instead of squeezed to fit. */
+  html body .home-music-row .home-today__row--tune .home-today__music:not(#_){overflow:hidden;margin-right:-12px}
+  html body .home-music-row .home-today__row--tune .home-today__music .tricky-preview svg:not(#_){width:auto!important;max-width:none!important;height:74px!important;max-height:none!important}
+}
+@media(max-width:760px){
+  html body .home-music-row .home-today__row--tune:not(#_){overflow:hidden}
+  html body .home-music-row .home-today__row--tune .home-today__music .tricky-preview:not(#_){display:flex;justify-content:flex-start}
+  html body .home-music-row .home-today__row--tune .home-today__music .tricky-preview svg:not(#_){margin:0!important;flex:none}
+}
+@media(max-width:760px){html body .home-music-row .home-today__row--tune .home-today__music:not(#_){align-self:stretch;width:calc(100% + 12px);min-width:0}html body .home-music-row .home-today__row--tune .home-today__music .tricky-preview:not(#_){width:100%;overflow:hidden}}
+@media(max-width:760px){
+  /* Too much text for a small tile: "Warm-up of the day" is the tile's title, like Browse music beside it, and the
+     work and composer shrink to one small grey line. */
+  html body .home-music-row .home-today__row--tune .home-today__text small:not(#_){font-size:15px;font-weight:600;color:#292a33}
+  html body .home-music-row .home-today__row--tune .home-today__text b:not(#_){font-size:12px;font-weight:400;line-height:1.3;color:#6b6d76;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body .home-music-row .home-today__row--tune .home-today__text b span:not(#_){display:inline;font-size:12px;margin:0}
+  html body .home-music-row .home-today__row--tune .home-today__dot:not(#_){display:inline}
+}
+@media(max-width:760px){html body .home-music-row .home-today__row--tune .home-today__text:not(#_){align-self:stretch;width:100%;min-width:0}html body .home-music-row .home-today__row--tune .home-today__text b:not(#_){display:block;max-width:100%}}
+/* Dec 4: the composer one step smaller than the title (14px against 16px), and the note is one whole sentence with no
+   clamp, so it never ends in "…". */
+@media(min-width:761px){
+  html body .home-today .home-today__text b span:not(#_){font-size:14px}
+  html body .home-today .home-today__text em:not(#_){display:block;-webkit-line-clamp:unset;overflow:visible}
+}
+/* Dec 4, desktop: Home ended in 172px of nothing (the shell's 130px bottom padding, kept for pages with a floating
+   dock, plus the last row's 42px margin), so a screen that fits every tile still scrolled. Home keeps a plain 40px. */
+@media(min-width:761px){
+  html body .studio-main:has(>.home-content):not(#_){padding-bottom:40px!important}
+  html body .home-content>.home-preview:last-child:not(#_){margin-bottom:0}
+}
+/* Dec 4: the Tools drawings (tuner, metronome, drone, pitch test) read too big for their short tiles. The drawings
+   shrink to about 78%; the tiles keep their height. zoom, not transform, so the row's layout shrinks with them. */
+.tool-tiles .tool-demo > * { zoom: .78; }

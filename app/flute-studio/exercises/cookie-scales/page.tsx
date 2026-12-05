@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
-import {useEffect,useMemo,useState} from 'react';
+import {useEffect,useMemo,useState,useSyncExternalStore} from 'react';
+import {usePrivateMusic,hasSavedCode} from '../../lib/privateMusic';
 import {useSearchParams} from 'next/navigation';
 import {ScaleTemposPanel} from '../../components/ScaleTemposPanel';
 import {SCALE_TEMPO_KEY,scaleTrackingId,scaleTrackedTempo} from '../scales/scale-tracking';
@@ -97,7 +98,17 @@ function storeTempo(id:string,tempo:number){
   try{localStorage.setItem(SCALE_TEMPO_KEY,JSON.stringify({...saved,[id]:tempo}))}catch{/* Storage can be unavailable. */}
 }
 
+const noSubscribe=()=>()=>{};
+/** Private (Dec 3): the routine opens only once the access code has unlocked private music, like an uploaded piece. */
 export default function CookieScaleRoutine(){
+  const privateMusic=usePrivateMusic(),{lang}=useLanguage(),zh=lang==='zh';
+  // True on the server too, so a remembered code gets to unlock before anything shows.
+  const unlocking=useSyncExternalStore(noSubscribe,hasSavedCode,()=>true);
+  if(privateMusic.unlocked)return <RoutineBook/>;
+  if(privateMusic.loading||unlocking&&!privateMusic.error)return <main/>;
+  return <main style={{padding:'120px 24px',textAlign:'center'}}><h1>{zh?'乐谱不可用':'Score unavailable'}</h1><p>{zh?'私人乐谱需在设置中输入访问码。':'For private music, enter your access code in Settings.'}</p></main>;
+}
+function RoutineBook(){
   const params=useSearchParams(),{lang}=useLanguage(),zh=lang==='zh';
   const exercise=routine.find(e=>e.id===params.get('exercise'));
   const doneText=useBookDoneText(bookId,routine.length,zh);

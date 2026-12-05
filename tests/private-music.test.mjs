@@ -17,7 +17,8 @@ test('unlock survives a fresh module and lock forgets it',async()=>{
  const second=await load();second.usePrivateMusic();
  for(let n=0;n<100&&second.usePrivateMusic().loading;n++)await new Promise(resolve=>setTimeout(resolve,10));
  assert.equal(second.usePrivateMusic().unlocked,true);
- assert.equal(second.usePrivateMusic().items[0].id,'test-private');
+ // Cookie's own scale routine joins the private items once unlocked (Dec 3).
+ assert.deepEqual(second.usePrivateMusic().items.map(item=>item.id),['cookie-scales','test-private']);
  second.lockPrivateMusic();assert.equal(localStorage.getItem('cookie:private-music-code'),null);
  assert.equal(second.usePrivateMusic().unlocked,false);
  assert.equal(await second.unlockPrivateMusic('wrong'),false);

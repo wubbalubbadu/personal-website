@@ -5,7 +5,7 @@ import {PracticeIcon,SpectrumDef} from "../../components/PracticeIcon";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {useLanguage} from "../../i18n/LanguageContext";
 import {savedSpan} from "../../lib/noteSpan";
-import {type RangePresetId,type ToneSpan,HIGHEST_MIDI,LOWEST_MIDI,OCTAVES,PITCH_CLASSES,RANGE_PRESETS,midiFor,octaveOf,pitchClassOf,heldNotesMusicXML,longToneMusicXML,noteName,patternById,octavePattern,harmonicPattern,bendPattern,toneIntervals,withPrintedDynamics,DYNAMIC_SHAPES,dynamicsOn,reshuffleDynamics,dynamicShape,type DynamicShapeId} from "./long-tone-score";
+import {type RangePresetId,type ToneSpan,HIGHEST_MIDI,LOWEST_MIDI,OCTAVES,PITCH_CLASSES,RANGE_PRESETS,midiFor,octaveOf,pitchClassOf,heldNotesMusicXML,longToneMusicXML,noteName,patternById,octavePattern,harmonicPattern,toneIntervals,withPrintedDynamics,DYNAMIC_SHAPES,dynamicsOn,reshuffleDynamics,dynamicShape,type DynamicShapeId} from "./long-tone-score";
 import {DynamicShapeGlyph} from './DynamicGlyphs';
 import {heldNoteSections,toneBlocks} from "./long-tone-score";
 import "../scales/scale-book.css";
@@ -23,7 +23,8 @@ import "../scales/scale-book.css";
  * by everything on the page.
  */
 const preferenceKey="cookie:long-tones:preferences:v1";
-const EXERCISES=["held","sonorite","octaves","harmonics","bends"] as const;
+// Dec 4: Pitch bends removed at her ask (not an exercise she knows or uses).
+const EXERCISES=["held","sonorite","octaves","harmonics"] as const;
 type Exercise=(typeof EXERCISES)[number];
 
 export default function LongToneStudio(){
@@ -88,17 +89,17 @@ export default function LongToneStudio(){
     try{localStorage.setItem(preferenceKey,JSON.stringify({exercise:kept.exercise,patternId,rangeId,custom,newLines,dynamics:kept.dynamics}))}catch{/* Storage may be disabled. */}
   },[exercise,patternId,rangeId,custom,newLines,dynamics,loaded]);
 
-  const held=exercise==="held",octaves=exercise==="octaves",harmonics=exercise==="harmonics",bends=exercise==="bends";
+  const held=exercise==="held",octaves=exercise==="octaves",harmonics=exercise==="harmonics";
   const preset=RANGE_PRESETS.find(r=>r.id===rangeId);
   // Whichever way the two custom pickers were dragged, low is the low one.
   const span:ToneSpan=preset?{low:preset.low,high:preset.high}
     :{low:Math.min(custom.low,custom.high),high:Math.max(custom.low,custom.high)};
   // Memoised: the close-up re-engraves whenever its pattern object changes.
-  const pattern=useMemo(()=>({...(octaves?octavePattern:harmonics?harmonicPattern:bends?bendPattern:patternById(patternId)),dynamics}),[octaves,harmonics,bends,patternId,dynamics]);
+  const pattern=useMemo(()=>({...(octaves?octavePattern:harmonics?harmonicPattern:patternById(patternId)),dynamics}),[octaves,harmonics,patternId,dynamics]);
   const shape=dynamicShape(dynamics);
   
-  const englishTitle=held?"Held notes":octaves?"Octave slurs":harmonics?"Harmonics":bends?"Pitch bends":"De la sonorit\u00e9";
-  const title=held?(zh?"长音":"Held notes"):octaves?(zh?"八度连音":"Octave slurs"):harmonics?(zh?"泛音":"Harmonics"):bends?(zh?"弯音":"Pitch bends"):(zh?"音色练习":"De la sonorit\u00e9");
+  const englishTitle=held?"Held notes":octaves?"Octave slurs":harmonics?"Harmonics":"De la sonorit\u00e9";
+  const title=held?(zh?"长音":"Held notes"):octaves?(zh?"八度连音":"Octave slurs"):harmonics?(zh?"泛音":"Harmonics"):(zh?"音色练习":"De la sonorit\u00e9");
 
   // Scrolling has to wait for the panel to be placed (see ReaderPopover's
   // layout effect), so this runs a frame later rather than on click.
@@ -140,7 +141,7 @@ export default function LongToneStudio(){
             music was a settings panel that had escaped its panel. */}
         <button type="button" className="scale-book__crumb" onClick={()=>openPanel("exercise")}>{title}</button>
         <span aria-hidden="true">·</span>
-        {held||octaves||harmonics||bends
+        {held||octaves||harmonics
           ?<button type="button" className="scale-book__crumb" onClick={()=>openPanel("range")}>{noteName(span.low,false)}{zh?" 至 ":" to "}{noteName(span.high,false)}</button>
           :<button type="button" className="scale-book__crumb" onClick={()=>openPanel("interval")}>{zh?pattern.zhLabel:pattern.label}</button>}
         {shape.short&&<><span aria-hidden="true">·</span><button type="button" className="scale-book__crumb" onClick={()=>openPanel("dynamics")}>{dynamics==="random"?(zh?"随机力度":"random dynamics"):shape.short}</button></>}
@@ -156,10 +157,9 @@ export default function LongToneStudio(){
             <button type="button" className={exercise==="sonorite"?"scale-book__chip selected":"scale-book__chip"} aria-pressed={exercise==="sonorite"} onClick={()=>setExercise("sonorite")}>{zh?"音色练习":"De la sonorit\u00e9"}</button>
             <button type="button" className={octaves?"scale-book__chip selected":"scale-book__chip"} aria-pressed={octaves} onClick={()=>setExercise("octaves")}>{zh?"八度连音":"Octave slurs"}</button>
             <button type="button" className={harmonics?"scale-book__chip selected":"scale-book__chip"} aria-pressed={harmonics} onClick={()=>setExercise("harmonics")}>{zh?"泛音":"Harmonics"}</button>
-            <button type="button" className={bends?"scale-book__chip selected":"scale-book__chip"} aria-pressed={bends} onClick={()=>setExercise("bends")}>{zh?"弯音":"Pitch bends"}</button>
           </div>
           </div></div>
-          {!held&&!octaves&&!harmonics&&!bends&&<div data-tone-group="interval" className="scale-book__section">
+          {!held&&!octaves&&!harmonics&&<div data-tone-group="interval" className="scale-book__section">
             <button type="button" className="scale-book__section-summary" aria-expanded={expanded.includes("interval")} onClick={()=>toggleSection("interval")}><span className="scale-book__disclosure" aria-hidden="true">▸</span>{zh?"音程":"Interval"}</button>
           <div className="scale-book__section-body" hidden={!expanded.includes("interval")}>
             <div className="scale-book__ranges" role="group" aria-label={zh?"音程":"Interval"}>
@@ -171,9 +171,8 @@ export default function LongToneStudio(){
           <div className="scale-book__section-body" hidden={!expanded.includes("dynamics")}>
             <div className="scale-book__ranges" role="group" aria-label={zh?"力度":"Dynamics"}>
               {/* Dec 2: the shapes show as notation only (pp < ff), no words; As written and Random keep theirs. */}
-              {DYNAMIC_SHAPES.map(option=><button type="button" key={option.id} className={`${option.id===dynamics?"scale-book__chip selected":"scale-book__chip"}${option.parts.length?" tone-dynamic-chip":""}`} aria-pressed={option.id===dynamics} aria-label={zh?option.zh:option.label} onClick={()=>setDynamics(option.id)}>{option.parts.length?<DynamicShapeGlyph parts={option.parts}/>:(zh?option.zh:option.label)}</button>)}
+              {DYNAMIC_SHAPES.map(option=><button type="button" key={option.id} className={`${option.id===dynamics?"scale-book__chip selected":"scale-book__chip"}${option.parts.length?" tone-dynamic-chip":""}`} aria-pressed={option.id===dynamics} aria-label={zh?option.zh:option.label} title={option.id==="random"&&dynamics==="random"?(zh?"再点一次重新洗牌":"Tap again to shuffle"):undefined} onClick={()=>{/* Dec 4: Random chosen, a second tap shuffles (no separate Shuffle line). */if(option.id==="random"&&dynamics==="random")reshuffleDynamics();else setDynamics(option.id)}}>{option.parts.length?<DynamicShapeGlyph parts={option.parts}/>:(zh?option.zh:option.label)}</button>)}
             </div>
-            {dynamics==="random"&&<button type="button" className="text-action tone-dynamics-shuffle" onClick={reshuffleDynamics}>{zh?"重新洗牌":"Shuffle"}</button>}
           </div></div>
           <div data-tone-group="range" className="scale-book__section">
           <button type="button" className="scale-book__section-summary" aria-expanded={expanded.includes("range")} onClick={()=>toggleSection("range")}><span className="scale-book__disclosure" aria-hidden="true">▸</span>{zh?"音域":"Range"}</button>

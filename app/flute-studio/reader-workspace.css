@@ -790,7 +790,7 @@ html body .restored-reader .reader-rows[data-smart-drone]{display:block!importan
 /* Every transport tool uses the same neutral hover and selected surface. */
 html body .restored-reader .practice-bar .tool{border-radius:12px!important}
 html body .restored-reader .practice-bar .tool.on,
-html body .restored-reader .practice-bar .tool[aria-pressed="true"]{background-color:#eee7f2!important;color:#79588e!important}
+html body .restored-reader .practice-bar .tool[aria-pressed="true"]{background-color:#f5f1f8!important;color:#5a3d6e!important}
 html body .restored-reader .practice-bar .tool:hover:not(:disabled){background-color:#f4f6f9!important}
 html body .restored-reader .practice-bar .tool:focus-visible{outline:2px solid #8c6aa1!important;outline-offset:2px}
 .custom-score-heading h1,.osmd-score svg text[data-score-title]{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
@@ -843,7 +843,7 @@ html body .restored-reader .scale-book__crumb,html body .restored-reader .scale-
 html body .restored-reader .scale-book__crumb:hover,html body .restored-reader .scale-book__crumb:focus-visible{color:#000!important;text-decoration-color:#292a33!important}
 
 /* Save / Update: the same soft tint as a selected chip, not a black block. */
-html body .reader-settings-panel .scale-book__save-button,html body .reader-settings-panel .scale-book__save-button:hover{background:#f1e5f5!important;color:#6d4585!important;box-shadow:none!important;font-weight:600}
+html body .reader-settings-panel .scale-book__save-button,html body .reader-settings-panel .scale-book__save-button:hover{background:#f5f1f8!important;color:#5a3d6e!important;box-shadow:none!important;font-weight:600}
 html body .reader-settings-panel .scale-book__save-button:hover{font-weight:700}
 /* Chips in one row share a height, so "Continue from previous" wrapping to two lines doesn't make its neighbour look different. */
 html body .reader-settings-panel .scale-book__ranges{grid-auto-rows:1fr}
@@ -1048,7 +1048,7 @@ html body .reader-settings-panel.reader-settings-panel{z-index:415}
    Their colourful icon and word stay, so they still stand out. */
 html:root body .restored-reader .practice-bar :is(.scale-book__scales-trigger,.pitch-mode-trigger).tool.tool:not(#_):not(#_):not(#_):not(#_){border:0!important;background-image:none!important;background-color:transparent!important;animation:none!important;box-shadow:none!important}
 @media(hover:hover){html:root body .restored-reader .practice-bar :is(.scale-book__scales-trigger,.pitch-mode-trigger).tool.tool:not(#_):not(#_):not(#_):not(#_):hover{background-color:#f0f3f6!important}}
-html:root body .restored-reader .practice-bar :is(.scale-book__scales-trigger,.pitch-mode-trigger).tool.tool:not(#_):not(#_):not(#_):not(#_):is(.on,[aria-pressed="true"],[aria-expanded="true"]){background-color:#f1e5f5!important}
+html:root body .restored-reader .practice-bar :is(.scale-book__scales-trigger,.pitch-mode-trigger).tool.tool:not(#_):not(#_):not(#_):not(#_):is(.on,[aria-pressed="true"],[aria-expanded="true"]){background-color:#f5f1f8!important}
 
 /* Customize keeps its colourful label and icon like everywhere else, but its open state is the slate View shows, never
    lilac (Nov 23, "lets not make it purple it looked ugly"). Every Customize: Scale Studio, key books, melodies. */

@@ -4,7 +4,7 @@
 .passage-guide h2{font-size:22px}
 .passage-guide button{font:inherit;cursor:default;border:0;background:transparent;color:inherit;min-height:40px;padding:6px 12px;box-shadow:none}
 /* Pressed = selected, so the studio's selected purple (not the old green); the View switch keeps its white chosen tab. */
-html body .passage-guide button[aria-pressed=true]:not(.reader-choice button):not(.passage-guide__chips button):not(.pitch-row button){background:#f1e5f5!important;color:#6d4585!important}
+html body .passage-guide button[aria-pressed=true]:not(.reader-choice button):not(.passage-guide__chips button):not(.pitch-row button){background:#f5f1f8!important;color:#5a3d6e!important}
 .passage-guide__options{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
 .passage-guide p{font-size:14px;line-height:1.6;color:#6e707a;max-width:65ch;margin:10px 0 14px}.passage-guide a{font-size:14px;color:#6d4585;text-decoration:none}
 .practice-notation{min-width:0}.practice-notation__music{min-width:0;overflow-x:auto;touch-action:pan-x pan-y pinch-zoom;padding:10px 0}.practice-notation__music svg{display:block}.practice-position{stroke:#a38ab6;stroke-width:3;opacity:.55;pointer-events:none}
@@ -191,7 +191,7 @@ html body .passage-guide .passage-guide__row--rhythm{margin-bottom:14px}
 /* The bar tools (COMPONENTS.md "Soft pill", selection version): a capsule in the selected bars' own light purple,
    a little taller than the tempo pill; buttons are round inside it, so their hover circles stay within the pill.
    Drag it anywhere on the pill. */
-html:root body .range-bar.range-bar{gap:2px;padding:3px!important;border-radius:999px!important;border:0!important;background:#f1e5f5!important;box-shadow:0 2px 10px rgba(109,69,133,.14)!important;touch-action:none;cursor:default}
+html:root body .range-bar.range-bar{gap:2px;padding:3px!important;border-radius:999px!important;border:0!important;background:#f5f1f8!important;box-shadow:0 2px 10px rgba(109,69,133,.14)!important;touch-action:none;cursor:default}
 html:root body .range-bar.range-bar button{width:36px!important;height:36px!important;border-radius:999px!important;color:#6d4585!important;background:transparent!important}
 html:root body .range-bar.range-bar button:hover:not(:disabled){background:#e6d5ee!important}
 html:root body .range-bar.range-bar button.on{background:#e6d5ee!important}
@@ -269,7 +269,7 @@ html body .passage-guide .pitch-practice .tone-graph{border-top:0;margin-top:0}
    solid purple dots with no white ring; an invisible 36px circle around each keeps them easy to grab. */
 html:root body .range-bar.range-bar.range-bar{padding:2px!important;gap:0;background:#fff!important;box-shadow:0 1px 2px rgba(41,42,51,.08),0 6px 18px rgba(41,42,51,.12)!important}
 html:root body .range-bar.range-bar.range-bar button{width:32px!important;height:32px!important;color:#6d4585!important}
-html:root body .range-bar.range-bar.range-bar button:hover:not(:disabled),html:root body .range-bar.range-bar.range-bar button.on{background:#f1e5f5!important}
+html:root body .range-bar.range-bar.range-bar button:hover:not(:disabled),html:root body .range-bar.range-bar.range-bar button.on{background:#f5f1f8!important}
 html:root body .range-handle.range-handle,html:root body .range-handle.range-handle[data-side="end"]{width:12px;height:12px;margin:2px 0 0 -6px;border:0;background:#6d4585;box-shadow:0 1px 3px rgba(41,42,51,.25)}
 html:root body .range-handle.range-handle::after{content:"";position:absolute;inset:-12px;border-radius:50%}
 /* Nov 19: the close-up follows the studio's two "on" looks. Pick one (Technique / Pitch / Rhythm) is the View switch:
@@ -281,7 +281,7 @@ html body .passage-guide .view-switch.view-switch>button:not(#_):hover{color:#29
 html body .passage-guide .view-switch.view-switch>button[aria-pressed="true"]:not(#_){background:#fff!important;color:#292a33!important;box-shadow:0 0 0 1px #e1e1e5,0 1px 3px rgba(41,42,51,.06)!important}
 html body .passage-guide .passage-guide__chips.passage-guide__chips.passage-guide__chips button[aria-pressed="true"]:not(#_),
 html body .passage-guide button.passage-guide__icon.passage-guide__icon[aria-pressed=true]:not(#_),
-html body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed=true]:not(.pitch-start):not(#_){background:#f1e5f5!important;color:#292a33!important;font-weight:500!important}
+html body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed=true]:not(.pitch-start):not(#_){background:#f5f1f8!important;color:#292a33!important;font-weight:500!important}
 /* Nov 19 phone pass. Line 1: Bar n, the display toggles, ×. Line 2: Technique / Pitch / Rhythm across the full width.
    Nothing runs off the right edge any more (the third toggle and × used to be cut off). */
 @media(max-width:760px){
@@ -342,5 +342,5 @@ html:root body .restored-reader[data-dock]:has(.passage-guide[data-full]) .score
 /* Close-up pitch row, Dec 2 ("weird, ugly shape"): Graph is the studio's Round toggle, a 32px capsule (slate at rest,
    lilac with ink words while on), not a 10px rounded square. Clear and Pitch history are plain grey words. */
 html:root body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed]:not(.pitch-start):not(#_):not(#_){height:32px;min-height:32px;padding:0 14px!important;border-radius:999px!important;background:#f0f3f6!important;color:#45464f!important;font-size:13px;font-weight:500!important}
-html:root body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed=true]:not(.pitch-start):not(#_):not(#_){background:#f1e5f5!important;color:#6d4585!important}
+html:root body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed=true]:not(.pitch-start):not(#_):not(#_){background:#f5f1f8!important;color:#5a3d6e!important}
 html:root body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button:not([aria-pressed]):not(.pitch-start),html:root body .passage-guide .pitch-practice .pitch-row .pitch-history{height:32px;padding:0 8px!important;font-size:13px;font-weight:500!important;color:#6b6d76!important}

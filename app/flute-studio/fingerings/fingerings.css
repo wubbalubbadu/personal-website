@@ -46,7 +46,7 @@
 :is(.chart-choices,.note-picker__notes) button{height:34px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#45464f;white-space:nowrap;transition:background-color .16s ease,color .16s ease}
 .chart-choices button{height:30px;font-size:13px;box-shadow:inset 0 0 0 1px #e2e8ef}
 @media(hover:hover){:is(.chart-choices,.note-picker__notes) button:hover{background:#edf1f5}}
-:is(.chart-choices,.note-picker__notes) button[aria-pressed="true"]{background:#f1e5f5;color:#6d4585;box-shadow:none}
+:is(.chart-choices,.note-picker__notes) button[aria-pressed="true"]{background:#f5f1f8;color:#5a3d6e;box-shadow:none}
 .note-picker__notes button[aria-pressed="true"] sub{color:#9a7aae}
 :is(.chart-choices,.note-picker__notes) button:focus-visible,.chart-step:focus-visible{outline:3px solid rgba(121,88,142,.3);outline-offset:2px}
 

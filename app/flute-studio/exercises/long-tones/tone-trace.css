@@ -39,7 +39,8 @@
 .pitch-readout.is-live{font-style:normal;font-size:15px;font-variant-numeric:tabular-nums;color:#41464b}
 .pitch-readout.is-live b{font-weight:500;color:#111}
 .pitch-readout .grade-green{color:var(--tone-green)}.pitch-readout .grade-amber{color:var(--tone-amber)}.pitch-readout .grade-red{color:var(--tone-red)}
-.reader-workspace .pitch-row .pitch-clear.is-confirming{color:var(--tone-red)}
+/* Dec 4: the second tap's "Tap again to clear" is plain ink like the other row actions; red read as an alarm. */
+.reader-workspace .pitch-row .pitch-clear.is-confirming{color:#292a33;font-weight:500}
 @media(prefers-reduced-motion:reduce){.reader-workspace .pitch-row .pitch-start.is-on svg{animation:none}}
 /* Scrolls sideways only when it has to; a scrolling row would clip tooltips. */
 @media(max-width:760px){.reader-workspace .pitch-row-surface{overflow-x:auto;scrollbar-width:none}.pitch-readout{width:12em;padding:0 8px;gap:8px}}
@@ -239,7 +240,7 @@ html body .reader-workspace .tone-compare .view-switch>button{border-radius:999p
    the passage close-up share it. */
 html body .pitch-row .pitch-row-surface>.pitch-start:not(#_):not(#_){flex-direction:column;justify-content:center;gap:2px;width:auto;min-width:46px;height:50px!important;min-height:50px;padding:5px 8px!important;border-radius:12px!important;font-size:10.5px!important;font-weight:500;line-height:1.1;color:#5f6169!important;background:transparent!important}
 html body .pitch-row .pitch-row-surface>.pitch-start:not(#_):not(#_) svg{width:22px;height:22px}
-html body .pitch-row .pitch-row-surface>.pitch-start.is-on:not(#_):not(#_),html body .pitch-row .pitch-row-surface>.pitch-start.is-on:not(#_):not(#_):hover{background:#f1e5f5!important;color:#6d4585!important}
+html body .pitch-row .pitch-row-surface>.pitch-start.is-on:not(#_):not(#_),html body .pitch-row .pitch-row-surface>.pitch-start.is-on:not(#_):not(#_):hover{background:#f5f1f8!important;color:#5a3d6e!important}
 html body .pitch-row .pitch-row-surface>.pitch-start.is-on:not(#_):not(#_)::after{display:none}
 @media(hover:hover){html body .pitch-row .pitch-row-surface>.pitch-start:not(.is-on):not(:disabled):not(#_):not(#_):hover{background:#f0f3f6!important}}
 @media(max-width:760px){html body .pitch-row .pitch-row-surface>.pitch-start:not(#_):not(#_){height:44px!important;min-height:44px}}
@@ -274,12 +275,12 @@ html body .reader-settings-panel [data-tone-group="dynamics"] .scale-book__chip 
 /* Dec 2: Close-up and Graph read the same. On is lilac with purple words, and stays lilac under the pointer: the
    hover fill was beating it, so a just-tapped Close-up looked off (slate) beside Graph (lilac). Off is plain words. */
 html:root body .reader-workspace .pitch-row button[aria-pressed="true"]:not(.pitch-start):not(.markup-close):not(#_):not(#_),
-html:root body .reader-workspace .pitch-row button[aria-pressed="true"]:not(.pitch-start):not(.markup-close):not(#_):not(#_):hover{background:#f1e5f5!important;color:#6d4585!important}
+html:root body .reader-workspace .pitch-row button[aria-pressed="true"]:not(.pitch-start):not(.markup-close):not(#_):not(#_):hover{background:#f5f1f8!important;color:#5a3d6e!important}
 
 /* Engraved dynamics (Dec 2, DynamicGlyphs): VexFlow's own p and f, hairpins a staff space open, both a fixed size
    whatever the stage's zoom. The bar is tall enough that pp's descenders and f's hook are never clipped. */
-.tone-dynamics__bar{height:22px;gap:4px;overflow:visible}
-html body .tone-dynamics .tone-dynamics__wedge{flex:1 1 0;min-width:18px;width:auto;height:9px!important;max-height:9px}
+.tone-dynamics__bar{height:22px;gap:3px;overflow:visible}
+html body .tone-dynamics .tone-dynamics__wedge{flex:1 1 0;min-width:10px;width:auto;height:9px!important;max-height:9px}
 .tone-dynamics__letters{color:#1c1c22}
 /* Customize: a shape is one line of notation in its chip. */
 .dynamic-shape-glyph{display:inline-flex;align-items:center;gap:3px;padding:0 2px;color:#292a33;overflow:visible}

@@ -76,4 +76,13 @@ html body .status-button__menu .status-button__remove::before{content:"";positio
 
 /* Nov 18: the chosen list shows as a lilac row, like every picked key and row in the studio. No tick (the studio
    never uses checkmarks for a choice). It stays lilac on hover. */
-html body .status-button__menu button.is-on,html body .status-button__menu button.is-on:hover{background-color:#f1e5f5!important;color:#292a33!important;font-weight:400!important}
+html body .status-button__menu button.is-on,html body .status-button__menu button.is-on:hover{background-color:#f5f1f8!important;color:#292a33!important;font-weight:400!important}
+
+/* Dec 4: her pick D, quiet lilac and tighter. The chosen row is a pale lilac (#f5f1f8) with the text tinted
+   (#5a3d6e, weight 500) instead of a strong purple bubble; 5px around the menu, 32px rows, 7px corners, no gap.
+   Used by the list menu and Sort (sort-menu.css reuses this menu). */
+html body .status-button__menu{padding:5px;gap:0}
+html body .status-button__menu button{min-height:32px;padding:6px 9px;border-radius:7px}
+html body .status-button__menu button.is-on,html body .status-button__menu button.is-on:hover{color:#5a3d6e!important;font-weight:500!important}
+html body .status-button__menu .status-button__remove{margin-top:7px;padding:6px 9px;border-radius:7px}
+html body .sort-menu__menu small{padding:5px 9px 3px}

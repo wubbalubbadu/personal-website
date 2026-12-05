@@ -88,7 +88,8 @@ export default function DotsTiesLesson(){
       <path className="dt-span-seam" d={`M${b-5} ${y} v-8 M${b+5} ${y} v-8`}/>
       <path className="dt-span-bridge" d={`M${b-5} ${y} H${b+5}`}/>
       <text visibility={joined?"hidden":"visible"} x={(a+b)/2} y={y+24}>{tr(`${middle-start} ${middle-start===1?'beat':'beats'}`,`${middle-start} 拍`)}</text>
-      <text visibility={joined?"hidden":"visible"} x={(b+c)/2} y={y+24}>{tr(`${end-middle} ${end-middle===1?'beat':'beats'}`,`${end-middle} 拍`)}</text>
+      {/* Dec 4: a short second span (half a beat) put its label against the first ("1 beat0.5 beats"); it drops a line. */}
+      <text visibility={joined?"hidden":"visible"} x={(b+c)/2} y={y+(Math.min(b-a,c-b)<120?44:24)}>{tr(`${end-middle} ${end-middle===1?'beat':'beats'}`,`${end-middle} 拍`)}</text>
       {joined&&<text className="dt-span-sum" x={(a+c)/2} y={y+24}>{middle-start} + {end-middle} = {tr(`${end-start} beats`,`${end-start} 拍`)}</text>}
     </g>;
   }

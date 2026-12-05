@@ -19,9 +19,36 @@ export const TAFFANEL_ARTICULATIONS=[
   {id:"8",pattern:".()()()(",offset:true,en:"Tongue 1, then slurred pairs across the beat",zh:"先吐一个，之后两两连，跨过拍子"},
 ];
 
-/** Draw one pattern over every pitched note, in order, after keys are filtered. */
-export function applyArticulation(xml,id){
-  const choice=TAFFANEL_ARTICULATIONS.find(a=>a.id===id);
+/** Draw one pattern over every pitched note, in order, after keys are filtered.
+ * id "random" (Dec 4): each key gets its own pattern from 1 to 8, drawn from `seed`; a new seed shuffles again.
+ * A key is a run of measures with the same id attribute (keySections.js keeps them). */
+export function applyArticulation(xml,id,seed=0){
+  if(id!=="random")return markNotes(xml,TAFFANEL_ARTICULATIONS.find(a=>a.id===id));
+  const numbered=TAFFANEL_ARTICULATIONS.filter(a=>a.pattern);
+  let previous=null;
+  const runs=[];
+  for(const m of xml.matchAll(/<measure\b[^>]*>[\s\S]*?<\/measure>/g)){
+    const mid=m[0].match(/\bid="([^"]+)"/)?.[1]??"";
+    if(mid!==previous||!runs.length){runs.push({start:m.index,end:m.index+m[0].length});previous=mid}
+    else runs[runs.length-1].end=m.index+m[0].length;
+  }
+  if(!runs.length)return xml;
+  // Small seeded generator, so the same seed draws the same patterns (the score re-renders without reshuffling).
+  let state=(seed*2654435761)>>>0||1;
+  const next=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return(state>>>0)/4294967296};
+  let out="",at=0,last=-1;
+  for(const run of runs){
+    // Never the same pattern twice in a row, so neighbouring keys always change.
+    let pick=Math.floor(next()*numbered.length);
+    if(pick===last)pick=(pick+1+Math.floor(next()*(numbered.length-1)))%numbered.length;
+    last=pick;
+    out+=xml.slice(at,run.start)+markNotes(xml.slice(run.start,run.end),numbered[pick]);
+    at=run.end;
+  }
+  return out+xml.slice(at);
+}
+
+function markNotes(xml,choice){
   if(!choice?.pattern)return xml;
   const notes=[...xml.matchAll(/<note\b[^>]*>[\s\S]*?<\/note>/g)].filter(m=>!m[0].includes("<rest"));
   const marks=notes.map((_,i)=>{

@@ -6,6 +6,28 @@ Source triaged October 19, 2026. Open work, local implementations awaiting accep
 
 This audit does not establish deployment status. Project policy is local edits and local testing only; the user handles Cloudflare Pages deployment. Source presence and passing automated tests do not complete iPhone, iPad, Pencil or real-flute checks.
 
+## Next up, Dec 4
+
+1. **My Studio renovation** (now): Home's look, Practice insights first, then Working on, Want to learn, Tricky bits;
+   not everything a tile. Three mockups shown (A Home tiles for insights + list rows, B one big week card, C almost no
+   tiles); waiting for your pick.
+2. **Smooth, polished feel** (after My Studio): scrolling should feel like a soft whoosh. Ideas to try: momentum and
+   overscroll that feel native on iPad, sections easing in as they scroll into view, view transitions between pages,
+   no layout jumps while things load. Check on a real iPad, the pane can't judge feel.
+3. **G major or E minor in "Scales in this piece"**: runs with only F♯ are a coin flip (8-note windows end anywhere).
+   Waiting for you: where do you hear the home note in a fast run (the note it lands on, beat 1, or the note it keeps
+   returning to)?
+
+## Idea, Dec 3: routine builder (proposal, not started)
+
+You say what you want today and it hands you a small book of challenges: "10 minutes of long tones, 10 of scales,
+my comfortable range is low C to high G, focus on breath capacity, tone and articulation." No AI needed: it picks
+from exercises the studio already has (Long tones, Scale Studio sets, Melody lab, Breathing Lab, Taffanel, Moyse,
+rhythm drills), fits them to the minutes, keeps them inside your range, and puts them in order as numbered pages,
+like the exercise books. The more exercises get added, the better it gets. Open questions for later: does the book
+stay the same for a week or change daily; do challenges step up (longer holds, faster tempo) as you tick them off;
+does it feed the existing My Studio routine and practice timer, or replace them.
+
 ## Dec 7 demo for friends (written Dec 2, local, uncommitted)
 
 **What to show, in order (iPad, about 10 minutes)**

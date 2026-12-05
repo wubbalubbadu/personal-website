@@ -31,8 +31,8 @@ export default function HomePreviewCards(){
   // charts can sit on a row of their own at the same size.
   return <div className="home-preview">
 
-    {/* Dec 2: no "Your studio" on Home (My Studio has it). Music is the Browse music tile plus two short lines, Tune and
-        Composer of the day (HomeToday), so not everything is a tile; Exercises is the four exercise tiles. */}
+    {/* Dec 2: no "Your studio" on Home (My Studio has it). Music is the Browse music tile plus two short lines, Warm-up and
+        Tune of the day (HomeToday), so not everything is a tile; Exercises is the four exercise tiles. */}
     <h2 className="home-preview__group">{lang==="zh"?"音乐":"Music"}</h2>
     <section className="home-preview-grid practice-tiles home-music-row" aria-label={lang==="zh"?"音乐":"Music"}>
     <Link className="preview-card preview-card--music" href="/flute-studio/music">
@@ -59,7 +59,7 @@ export default function HomePreviewCards(){
     {/* Daily exercises: the first melody's opening, as on the Exercises page. */}
     <Link className="preview-card preview-card--melodies" href="/flute-studio/exercises/daily" onPointerEnter={warmScoreReader} onFocus={warmScoreReader}>
       <div className="preview-card__stage" aria-hidden="true"><TrickyPreview {...DAILY_SAMPLE}/></div>
-      <div className="preview-card__copy"><b>{lang==="zh"?"每日练习":"Daily exercises"}</b></div>
+      <div className="preview-card__copy"><b>{lang==="zh"?"旋律练习":"Melody lab"}</b></div>
     </Link>
     <Link className="preview-card preview-card--breathing" href="/flute-studio/breathing">
       <div className="preview-card__stage"><div className="practice-tile__fit"><BreathingPreview zh={lang==="zh"}/></div></div>

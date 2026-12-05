@@ -945,7 +945,7 @@ const LONG_OCTAVES = longTones("exercise=octaves", "octave slurs", "八度连音
 const LONG_HARMONICS = longTones("exercise=harmonics", "harmonics", "泛音");
 const LONG_MOYSE = longTones("exercise=sonorite", "Moyse", "莫伊斯");
 const SCALES: RecipeTool = { label: "Scale Studio", zh: "音阶工作室", href: "/flute-studio/exercises/scales" };
-const DAILY: RecipeTool = { label: "Daily exercises", zh: "每日练习", href: "/flute-studio/exercises/daily" };
+const DAILY: RecipeTool = { label: "Melody lab", zh: "旋律练习", href: "/flute-studio/exercises/daily" };
 const BREATH: RecipeTool = { label: "Breathing Lab", zh: "呼吸实验室", href: "/flute-studio/breathing" };
 const BODY: RecipeTool = { label: "Body & embouchure", zh: "身体与嘴型", href: "/flute-studio/embouchure" };
 const FINGERS: RecipeTool = { label: "Fingering chart", zh: "指法表", href: "/flute-studio/fingerings" };

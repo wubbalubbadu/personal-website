@@ -157,3 +157,38 @@ body .library-content .category-tabs.library-chips button.is-mine.active:has(.st
    line sits closer under the chips (20px of room was 10px too many). */
 html body .library-content .library-toolbar .library-find{flex:1 1 auto;min-width:0;max-width:none}
 html body .library-content .category-tabs.library-chips{padding-bottom:10px!important}
+
+/* Dec 4: one size and one padding for every filter chip. Your three lists were wider than the tags (11/9px padding and a
+   15px icon against 9/8px and an 8px dot); now all chips take 7/6px padding, the list icon is 12px, and the chips sit
+   closer (2px apart along a line, 6px between lines). */
+html body .library-content .category-tabs.library-chips button:not(#_):not(#_){padding:0 7px 0 6px!important;gap:5px}
+html body .library-content .category-tabs.library-chips button.is-mine .status-dot:not(#_){width:12px;height:12px}
+@media (min-width: 761px) { html body .library-content .category-tabs.library-chips .library-chips__row:not(#_) { gap: 0 2px !important; } }
+/* Dec 4, lined up by eye: the list icons are drawn inside their 12px box with about 2px of air each side (a 20-unit
+   drawing), so Want to learn started right of Classical's dot and its word 4px further in. Pulling the icon 2px in on
+   both sides puts its ink where the tag dots start (6px) and every chip's word at the same 19px. */
+html body .library-content .category-tabs.library-chips button.is-mine .status-dot:not(#_){margin:0 -2px}
+/* Dec 4, second look: same 13px/500 type, but the list words were a darker neutral (#4f5158) than the tags' tinted
+   words and their icon was bigger than a dot, so Want to learn read a size up. Each list now speaks in its own tone's
+   dark colour, like a tag, with an 11px icon; the word still starts at 19px. */
+html body .library-content .category-tabs.library-chips button.is-mine:not(.active) .status-dot:not(#_){width:11px;height:11px;margin:0 -1.5px}
+html body .library-content .category-tabs.library-chips button.is-mine:not(.active):has(.status-dot[data-tone="blue"]):not(#_){color:#3d5878!important}
+html body .library-content .category-tabs.library-chips button.is-mine:not(.active):has(.status-dot[data-tone="sand"]):not(#_){color:#765621!important}
+html body .library-content .category-tabs.library-chips button.is-mine:not(.active):has(.status-dot[data-tone="sage"]):not(#_){color:#40553d!important}
+
+/* Dec 4, her phone pass on the Library. */
+@media(max-width:760px){
+  /* Tag chips: more room between them, and a taller tap area, in the sideways-scrolling row. */
+  html body .library-content .category-tabs.library-chips .library-chips__row:not(#_){gap:6px 4px!important}
+  html body .library-content .category-tabs.library-chips button:not(#_):not(#_):not(#_){height:32px!important;min-height:32px;padding:0 6px 0 4px!important}
+  /* Rows a touch tighter: 7px above and below instead of 9px. */
+  html body .library-list .music-row__main{padding-top:7px!important;padding-bottom:7px!important;min-height:52px!important}
+}
+/* Dec 4, iPad and up (her ask: "the same style as Melody lab, showing the text"): a listed piece's button says its
+   list again (Want to learn, Working on, Learned), exactly like Melody lab's rows. Pieces on no list keep the round +.
+   The column grows to fit the words; phones (600px and down) keep the dot so the tags still fit on one line. */
+@media (min-width: 601px) {
+  body .library-list .music-row:has(.status-button__trigger[data-status]) { grid-template-columns: minmax(0, 1fr) auto; }
+  body .library-list .status-button__trigger[data-status] { width: auto; padding: 0 11px 0 9px; border-radius: 999px; }
+  body .library-list .status-button__trigger[data-status] > span { display: inline; }
+}

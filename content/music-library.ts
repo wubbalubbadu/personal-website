@@ -66,8 +66,10 @@ export const bookPieces=(bookId:string)=>orderedBookPieces(musicLibrary,bookId) 
  */
 // Nov 18: the studio's own exercise tools (Scale Studio, Long tones) are credited as "Labs": they draw on Moyse and
 // others, so they aren't Cookie's compositions. Nothing without a page to open is listed (no "Coming soon" rows).
+// Dec 3: Cookie's own scale routine is private. It joins the shelf only once the access code unlocks private music
+// (lib/privateMusic adds it to the unlocked items), so it stays out of the Library, Home and search for everyone else.
+export const cookieScaleRoutine:MusicItem={id:"cookie-scales",title:"Cookie’s Scale Routine",zhTitle:"Cookie 的音阶练习",composer:"Cookie",tags:["Exercise"],status:"published",scorePath:null,viewerPath:"/flute-studio/music/cookie-scales"};
 export const libraryShelf:MusicItem[]=([
-  {id:"cookie-scales",title:"Cookie’s Scale Routine",zhTitle:"Cookie 的音阶练习",composer:"Cookie",tags:["Exercise"],status:"published",scorePath:null,viewerPath:"/flute-studio/music/cookie-scales"},
   ...musicLibrary.filter(item=>!item.book),
   ...musicBooks.map((book):MusicItem=>({
     id:book.id,title:book.title,zhTitle:book.zhTitle,composer:book.composer,tags:book.tags,year:book.year,about:book.about,zhAbout:book.zhAbout,

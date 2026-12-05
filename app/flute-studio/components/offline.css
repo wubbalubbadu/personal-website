@@ -10,7 +10,7 @@
 /* The word version (a book's page): the studio's plain grey action button, purple tint once kept. */
 .offline-label{--action-height:36px;--action-padding:0 14px 0 11px;--action-radius:10px;--action-cursor:default;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .offline-label svg{width:18px;height:18px;flex:0 0 auto}
-.offline-label[aria-pressed="true"]{background:#f1e5f5;color:#6d4585}
+.offline-label[aria-pressed="true"]{background:#f5f1f8;color:#5a3d6e}
 .offline-label:disabled{opacity:.55}
 .offline-label[aria-pressed="true"]:disabled{opacity:1}
 @media(hover:hover){.offline-label[aria-pressed="true"]:hover:not(:disabled){background:#ead8f0}}

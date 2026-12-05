@@ -15,7 +15,7 @@ export default function BodyView({fullness,inhale,time,mode,running,hold}:{mode:
   // WebGL availability is discovered only when mounting the canvas.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   try{renderer=new THREE.WebGLRenderer({antialias:true})}catch{setFailed(true);return}
-  renderer.setClearColor('#f1f5f6');renderer.setPixelRatio(Math.min(devicePixelRatio,2));element.appendChild(renderer.domElement);
+  renderer.setClearColor('#f2eef8');renderer.setPixelRatio(Math.min(devicePixelRatio,2));element.appendChild(renderer.domElement);
   const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#ffffff','#8d7477',2.5));const light=new THREE.DirectionalLight('#fff8ec',3);light.position.set(-3,5,7);scene.add(light);
   const camera=new THREE.PerspectiveCamera(35,1,.1,50);camera.position.set(mode==='embouchure'?-.5:2,mode==='embouchure'?0:1,mode==='embouchure'?8.8:10);
   const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(mode==='embouchure'?-.55:0,mode==='embouchure'?-.1:.08,0);controls.enableZoom=false;controls.enablePan=false;controls.minAzimuthAngle=-Math.PI/2;controls.maxAzimuthAngle=Math.PI/2;controls.minPolarAngle=1.05;controls.maxPolarAngle=1.75;

@@ -107,3 +107,12 @@
   html body .library-content .category-tabs.library-chips button:not(#_):not(#_){height:24px!important;min-height:0!important;padding:0 7px 0 6px!important}
 }
 
+
+/* Dec 4, iPad (761 to 1180px): the tags fill the first line(s) and Want to learn, Working on and Learned start a line
+   of their own, so the three lists never split across the wrap. Desktop and phones keep one run. */
+.library-chips__break{display:none}
+@media(min-width:761px) and (max-width:1180px){.library-chips .library-chips__break{display:block;flex-basis:100%;height:0}}
+/* Dec 4: the List / Shelf / Timeline switch matches the 34px search and Sort beside it (was 36). */
+@media(min-width:761px){html body .library-toolbar .view-switch button:not(#_){height:28px}}
+/* Dec 3, desktop: the Library has no floating dock, so it ends in a plain 40px like Home instead of the shell's 130px. */
+@media(min-width:761px){html body .library-main:not(#_){padding-bottom:40px!important}}

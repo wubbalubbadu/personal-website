@@ -54,13 +54,14 @@ export default function Staff({clef,caption=false,showPlacement=false,onCommit,t
           }
         }
       }:{};
-      if(p===null)return <g key={index} {...keyboardProps} className={`theory-empty ${selected===index?'is-selected':''}`}><rect x={x-40} y="70" width="80" height="170" fill="transparent"/><line x1={x} x2={x} y1="90" y2="215"/><text x={x} y="260">{targets?pitchAt(targets[index]).name+' · '+SOLFEGE[pitchAt(targets[index]).name]:index+1}</text></g>;
+      if(p===null)return <g key={index} {...keyboardProps} className={`theory-empty ${selected===index?'is-selected':''}`}><rect x={x-40} y="70" width="80" height="170" fill="transparent"/><line x1={x} x2={x} y1="90" y2="215"/><text x={x} y="256">{targets?<>{pitchAt(targets[index]).name}<tspan x={x} dy="19" className="theory-solfege-label">{SOLFEGE[pitchAt(targets[index]).name]}</tspan></>:index+1}</text></g>;
       const pitch=pitchAt(p),active=step===5?playing===index:playing>=0;
       return <g key={index} {...keyboardProps} data-note-slot={index} className={`theory-note ${active?'is-playing':''} ${step===5&&selected===index?'is-selected':''}`} style={{transform:`translate(${x}px, ${noteY(p)}px)`}}>
         {ledgerLines(p).map(line=><line key={line} x1="-23" x2="23" y1={noteY(line)-noteY(p)} y2={noteY(line)-noteY(p)} className="theory-ledger"/>)}
         <circle r="25" className="theory-note-halo"/>
         <QuarterNote down={p>=4}/>
-        {targets&&<text y={274-noteY(p)} textAnchor="middle" className="theory-pitch-label">{pitchAt(targets[index]).name} · {SOLFEGE[pitchAt(targets[index]).name]}</text>}
+        {/* Letter over syllable (Dec 4): side by side, the eight Twinkle labels ran into each other on a phone. */}
+        {targets&&<text y={270-noteY(p)} textAnchor="middle" className="theory-pitch-label">{pitchAt(targets[index]).name}<tspan x="0" dy="19" className="theory-solfege-label">{SOLFEGE[pitchAt(targets[index]).name]}</tspan></text>}
         {caption&&<text y={250-noteY(p)} textAnchor="middle" className="theory-caption">{p%2===0?(zh?'在线上':'on a line'):(zh?'在间里':'in a space')}</text>}
         {labels&&!targets&&<text y={274-noteY(p)} textAnchor="middle" className="theory-pitch-label">{pitch.name}{solfege&&<tspan dy="0" dx="6" className="theory-solfege-label">{SOLFEGE[pitch.name]}</tspan>}</text>}
       </g>;

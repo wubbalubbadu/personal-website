@@ -115,6 +115,8 @@ export default function MusicLibrary(){
               {chip("beginner",zh?"入门":"Beginner")}
               {rest.map(tag=>chip(tag,tagLabel(tag)))}
               {/* Your three lists sit on the same line as the tags, at the same size (Nov 14): one filter row, not two. */}
+              {/* Dec 4, iPad only: the three lists start their own line, so they don't split across the wrap. */}
+              <i className="library-chips__break" aria-hidden="true"/>
               {STATUSES.map(value=>chip(`status:${value}`,STATUS_LABELS[value][zh?"zh":"en"],<i className="status-dot" data-tone={STATUS_TONES[value]} aria-hidden="true"/>))}
               </span>
             </>;

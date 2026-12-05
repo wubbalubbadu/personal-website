@@ -31,7 +31,9 @@ export default function BookPage(){
 
       <ExerciseBook bookId={bookId} label={book.title} zh={zh} items={pieces.map(piece=>{
         const n=piece.book!.number;
-        return {number:n,href:piece.viewerPath!,title:zh?`第 ${n} 首`:`No. ${n}`,
+        // A piece with a name of its own (Moyse's Wedge, Dec 4) shows it; numbered studies read No. 4.
+        const named=!/^No\.?\s*\d+$/i.test(piece.title.trim());
+        return {number:n,href:piece.viewerPath!,title:named?pieceTitle(piece,zh):zh?`第 ${n} 首`:`No. ${n}`,
           detail:[zh&&piece.book!.opening==="All keys"?"所有调":piece.book!.opening,piece.book!.time,piece.book!.bars?(zh?`${piece.book!.bars} 小节`:`${piece.book!.bars} ${piece.book!.bars===1?"bar":"bars"}`):""].filter(Boolean).join(" · ")};
       })}/>
     </div>

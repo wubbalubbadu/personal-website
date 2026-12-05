@@ -1848,6 +1848,26 @@
     "zhTitle": "谐谑曲"
   },
   {
+    "id": "gabriel-faure-sicilienne-op-78",
+    "title": "Sicilienne, Op.78",
+    "composer": "Gabriel Fauré",
+    "status": "published",
+    "scorePath": "/music/gabriel-faure-sicilienne-op-78/score.musicxml",
+    "fullScorePath": "/music/gabriel-faure-sicilienne-op-78/full-score.musicxml",
+    "readingPartId": "P1",
+    "partCount": 2,
+    "viewerPath": "/flute-studio/music/gabriel-faure-sicilienne-op-78",
+    "tags": [
+      "Classical",
+      "Accompaniment"
+    ],
+    "accompanimentKind": "piano",
+    "defaultTempo": 54,
+    "year": 1898,
+    "about": "Published for cello and piano, then used the same year in Fauré's music for Pelléas et Mélisande. In that orchestral version the flute sings this lilting melody over the harp.",
+    "zhAbout": "先以大提琴与钢琴版出版，同年又用在福雷为《佩利亚斯与梅丽桑德》写的配乐里。在那个管弦乐版本中，长笛在竖琴上方唱出这段轻摇的旋律。"
+  },
+  {
     "id": "claude-debussy-syrinx",
     "title": "Syrinx",
     "composer": "Claude Debussy",
@@ -1972,5 +1992,60 @@
       "Pop"
     ],
     "defaultTempo": 96
+  },
+  {
+    "id": "marcel-moyse-de-la-sonorite-long-tones",
+    "title": "Long tones",
+    "about": "Moyse's four tone exercises, two to nine notes a breath, drawn for your own range in Long tones.",
+    "zhAbout": "莫伊斯的四个音色练习，一口气两到九个音，在「长音」里按你的音域生成。",
+    "composer": "Marcel Moyse",
+    "year": 1934,
+    "tags": [
+      "Exercise"
+    ],
+    "status": "published",
+    "scorePath": null,
+    "viewerPath": "/flute-studio/exercises/long-tones?exercise=sonorite",
+    "book": {
+      "id": "marcel-moyse-de-la-sonorite",
+      "number": 1,
+      "opening": "Your range"
+    }
+  },
+  {
+    "id": "marcel-moyse-de-la-sonorite-wedge",
+    "title": "Wedge",
+    "about": "Notes spreading out from one middle note, wider each time, so the tone stays the same as the leaps grow.",
+    "zhAbout": "从中间一个音向两边展开，每次跨得更远，音程变大时音色保持不变。",
+    "composer": "Marcel Moyse",
+    "year": 1934,
+    "tags": [
+      "Exercise"
+    ],
+    "status": "published",
+    "scorePath": "/melodies/moyse-wedge.musicxml",
+    "viewerPath": "/flute-studio/exercises/daily?melody=moyse-wedge",
+    "book": {
+      "id": "marcel-moyse-de-la-sonorite",
+      "number": 2
+    }
+  },
+  {
+    "id": "marcel-moyse-de-la-sonorite-fullness-of-tone",
+    "title": "Fullness of tone",
+    "about": "A short slow phrase taken up a half step at a time, aiming for a full, round sound on every note.",
+    "zhAbout": "一句短而慢的乐句，每次升高半音，让每个音都饱满圆润。",
+    "composer": "Marcel Moyse",
+    "year": 1934,
+    "tags": [
+      "Exercise"
+    ],
+    "status": "published",
+    "scorePath": "/melodies/moyse-fullness-of-tone.musicxml",
+    "viewerPath": "/flute-studio/exercises/daily?melody=moyse-fullness-of-tone",
+    "book": {
+      "id": "marcel-moyse-de-la-sonorite",
+      "number": 3
+    }
   }
 ]

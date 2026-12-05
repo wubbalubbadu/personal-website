@@ -4,7 +4,7 @@ import {Stepper} from "../components/Stepper";
 import {lazy,Suspense,useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import Sequence from './Sequence';
 import {cueBank,cueBankZh,type Settings} from './timing';
-import {pieceWord,changes,lengthInBeats,patternInfo,roundSegments,segmentStarts,shapeAt,ROUNDS,type Piece,type ShapePattern,type ShapeSettings} from './shape';
+import {pieceWord,changes,lengthInBeats,patternInfo,shapePatterns,roundSegments,segmentStarts,shapeAt,ROUNDS,type Piece,type ShapePattern,type ShapeSettings} from './shape';
 import {BreathLandscape,BreathLungs} from './BreathStage';
 import './breathing-lab.css';
 import {useLanguage} from '../i18n/LanguageContext';
@@ -33,9 +33,23 @@ const motionQuery='(prefers-reduced-motion: reduce)';
 const subscribeMotion=(change:()=>void)=>{const m=matchMedia(motionQuery);m.addEventListener('change',change);return()=>m.removeEventListener('change',change)};
 function useReducedMotion(){return useSyncExternalStore(subscribeMotion,()=>matchMedia(motionQuery).matches,()=>false)}
 
-/** One round of a pattern as a small drawing for its card. */
+/**
+ * A pattern as a small drawing for its card. Steady patterns draw one round. Changing patterns draw their eight rounds
+ * as eight small columns, breath in (blue) stacked on breath out (pink), so the change itself is the picture
+ * (Dec 3: the bells for rounds 1, 4 and 8 still looked alike): Shorter inhale's blue shrinks, Longer exhale's pink
+ * grows, Changing ratio trades one for the other at the same height, Expand both grows taller.
+ */
 function PatternShape({settings}:{settings:ShapeSettings}){
- const segments=roundSegments(settings,0),total=segments.reduce((a,b)=>a+b.beats,0),w=64,h=22;
+ const w=64,h=22;
+ if(changes(settings.pattern)){
+  const rounds=Array.from({length:ROUNDS},(_,round)=>{const segs=roundSegments(settings,round);const of=(test:(p:Piece)=>boolean)=>segs.filter(x=>test(x.piece)).reduce((a,b)=>a+b.beats,0);return {in:of(p=>p==='in'||p==='sip'),out:of(p=>p==='out'||p==='puff')}});
+  const tallest=Math.max(...rounds.map(r=>r.in+r.out)),col=w/ROUNDS,bar=col*.62;
+  return <svg className="bl-pattern__shape bl-pattern__shape--rounds" viewBox={`-2 -2 ${w+4} ${h+4}`} aria-hidden="true">
+   {rounds.map((r,i)=>{const x=i*col+(col-bar)/2,outH=r.out/tallest*h,inH=r.in/tallest*h;
+    return <g key={i}><rect className="is-out" x={x} y={h-outH} width={bar} height={outH} rx=".8"/><rect className="is-in" x={x} y={h-outH-inH} width={bar} height={Math.max(0,inH-.8)} rx=".8"/></g>})}
+  </svg>;
+ }
+ const segments=roundSegments(settings,0),total=segments.reduce((a,b)=>a+b.beats,0);
  let at=0,d=`M0 ${h}`;
  for(const seg of segments){
   const steps=8;
@@ -57,6 +71,9 @@ export default function BreathingLab(){
  const [bpm,setBpm]=useState(60),[playing,setPlaying]=useState(false),[beats,setBeats]=useState(0),[sound,setSound]=useState(true),[visual,setVisual]=useState<Visual>('line'),[cueSeed,setCueSeed]=useState(0),[audioError,setAudioError]=useState(false),[done,setDone]=useState(false);
  const audio=useRef<AudioContext|null>(null),nodes=useRef<OscillatorNode[]>([]),soundRef=useRef(sound);
  const reduced=useReducedMotion();
+ // ?pattern=box (Dec 3, from a made warm-up): open on that pattern. Read once after mount, so the server render matches.
+ // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the link once, after hydration.
+ useEffect(()=>{const asked=new URLSearchParams(location.search).get('pattern');const info=asked&&shapePatterns.find(p=>p.id===asked);if(info)setSettings({pattern:info.id,...info.start})},[]);
  useEffect(()=>{soundRef.current=sound},[sound]);
  useEffect(()=>{
   if(!playing)return;

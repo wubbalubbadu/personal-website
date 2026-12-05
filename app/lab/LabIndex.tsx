@@ -10,6 +10,7 @@ const DIRECTIONS = [
 ];
 
 const TOYS = [
+  { href: "/lab/scroll-feel", name: "Scroll feel", line: "One My Studio page, three ways it can move: still, rising into view, or gliding with a folding title. Try it on the iPad." },
   { href: "/lab/ny-trip", name: "NY trip, Nov 28 to 29", line: "Boston to Manhattan for two days: a little 3D map, the plan for each day, and a list of places to eat in SoHo." },
 ];
 

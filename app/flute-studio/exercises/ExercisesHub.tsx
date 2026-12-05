@@ -10,6 +10,7 @@ import {canOpen,describeSaved,savedHref} from "./saved-kinds";
 import {useLanguage} from "../i18n/LanguageContext";
 import {musicLibrary,libraryShelf,hasTag,tagName} from "../../../content/music-library";
 import MusicRow from "../MusicRow";
+import WarmUpMaker from "./WarmUpMaker";
 import TrickyPreview from "../tricky-bits/TrickyPreview";
 import {DAILY_SAMPLE} from "../lib/dailySample";
 import ScaleStudioPreview from "../ScaleStudioPreview";
@@ -107,7 +108,7 @@ export default function ExercisesHub(){
       {/* The printed exercise books (Taffanel, Reichert, Cookie's routine) under the labs, as Library rows (Nov 23). */}
       {books.length>0&&<section className="exercise-hub__section exercise-hub__books" aria-labelledby="exercise-hub-books">
         <h2 className="exercise-hub__subtitle" id="exercise-hub-books">{zh?"练习曲集":"Exercise books"}</h2>
-        <div className="library-list">{books.map(item=><MusicRow key={item.id} item={item} tagLabel={tag=>tagName(tag,zh)}/>)}</div>
+        <div className="library-list">{/* No Exercise tag here (Dec 3): every row on this page is one. */}{books.map(item=><MusicRow key={item.id} item={{...item,tags:item.tags.filter(tag=>tag.toLowerCase()!=="exercise")}} tagLabel={tag=>tagName(tag,zh)}/>)}</div>
       </section>}
       {/* Your saved sets (Dec 2): under the exercise books, in the same row type, so the page reads tiles, then lists. */}
       {sets.length>0&&<section className="exercise-hub__section exercise-hub__section--saved" aria-labelledby="exercise-hub-sets">
@@ -126,6 +127,8 @@ export default function ExercisesHub(){
         </div>
       </section>}
 
+      {/* Build my own warm-up (Dec 3): one button at the end of the page, a bubble with one question. */}
+      <WarmUpMaker zh={zh}/>
       </div>
 
     </div>

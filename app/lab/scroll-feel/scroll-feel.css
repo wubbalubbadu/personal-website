@@ -1,0 +1,84 @@
+/* Scroll feel study. Colours and shapes from app/flute-studio/DESIGN.md: square tiles, soft round buttons, slate
+   controls, no borders or rings, lilac for the chosen option. */
+.sf{
+  --sf-ink:#292a33;--sf-meta:#6b6d76;--sf-slate:#edf1f5;--sf-hair:#ececef;
+  --sf-lilac:#f2eef8;--sf-sand:#f7f1e6;--sf-green:#eef4ec;--sf-on-bg:#f5f1f8;--sf-on-ink:#5a3d6e;
+  --sf-ease:cubic-bezier(.2,.7,.2,1);
+  /* Its own scroll box: the site keeps html and body at overflow:hidden. */
+  position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;color:var(--sf-ink);cursor:default;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;
+}
+.sf *{box-sizing:border-box}
+.sf button{cursor:default;font:inherit}
+.sf-page{max-width:880px;margin:0 auto;padding:40px 24px 160px;display:flex;flex-direction:column;gap:40px}
+.sf-title{margin:0;font-size:32px;font-weight:650;letter-spacing:-.01em}
+.sf h2{margin:0 0 10px;font-size:16px;font-weight:600}
+.sf ul{list-style:none;margin:0;padding:0}
+
+.sf-today{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-radius:22px;background:var(--sf-slate)}
+.sf-today small{display:block;color:var(--sf-meta);font-size:13px}
+.sf-today b{display:block;font-size:20px;font-weight:600;margin:2px 0 10px}
+.sf-meter{display:block;width:220px;height:6px;border-radius:3px;background:#fff;overflow:hidden}
+.sf-meter i{display:block;height:100%;background:#79588e;border-radius:3px}
+.sf-today button{border:0;border-radius:999px;background:#fff;color:var(--sf-ink);padding:10px 18px;font-weight:500}
+
+.sf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sf-stats b{display:block;font-size:22px;font-weight:600}
+.sf-stats small{color:var(--sf-meta);font-size:13px}
+
+.sf-lists{display:grid;grid-template-columns:1fr 1fr;gap:24px 32px}
+.sf-row{display:flex;align-items:center;gap:12px;padding:8px 0;min-height:56px}
+.sf-cover{width:40px;height:40px;border-radius:3px;background:var(--sf-slate);flex:none}
+.sf-row__text{flex:1;min-width:0;display:flex;flex-direction:column}
+.sf-row__text b{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-row__text small{color:var(--sf-meta);font-size:13px}
+.sf-tag{font-size:12px;color:var(--sf-meta);background:var(--sf-slate);border-radius:999px;padding:3px 9px;white-space:nowrap}
+
+.sf-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sf-tile{border-radius:3px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:2px}
+.sf-tile b{font-size:15px;font-weight:600}
+.sf-tile small{color:var(--sf-meta);font-size:13px}
+.sf-tile svg{margin-top:10px;width:100%;height:auto}
+.sf-tile line{stroke:#292a3340;stroke-width:.6}
+.sf-tile ellipse{fill:var(--sf-ink)}
+
+.sf-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.sf-cal span{height:44px;border-radius:3px;display:grid;place-items:center;font-size:14px;color:var(--sf-meta);background:#f7f8fa}
+.sf-cal [data-level="1"]{background:var(--sf-green)}
+.sf-cal [data-level="2"]{background:#dce9d7}
+.sf-cal [data-level="3"]{background:#c4dbbb;color:#40553d}
+.sf-heat{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.sf-heat span{height:36px;border-radius:3px;background:#79588e}
+
+/* The style switch: a light, fully round pill floating at the bottom, with a line saying what you are feeling. */
+.sf-switch{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 24px)}
+.sf-switch [role=group]{display:flex;gap:2px;padding:4px;border-radius:999px;background:#fff;box-shadow:0 4px 18px #292a331f}
+.sf-switch button{border:0;background:transparent;color:var(--sf-ink);border-radius:999px;padding:8px 18px;font-size:14px}
+.sf-switch button[aria-pressed=true]{background:var(--sf-on-bg);color:var(--sf-on-ink);font-weight:500}
+.sf-switch p{margin:0;font-size:12px;color:var(--sf-meta);background:#ffffffe6;border-radius:999px;padding:3px 10px;text-align:center}
+
+/* B Rise: hidden until the observer marks it in; rows follow each other by 45ms. Nothing is hidden in other modes. */
+.sf--rise [data-reveal]{opacity:0;transform:translateY(14px);transition:opacity .55s var(--sf-ease),transform .65s var(--sf-ease);transition-delay:calc(var(--i,0) * 45ms)}
+.sf--rise [data-reveal].is-in{opacity:1;transform:none}
+/* A group that holds revealing children doesn't fade itself, or the children would double up. */
+.sf--rise .sf-stats[data-reveal]{opacity:1;transform:none}
+
+/* C Glide: the big title fades and shrinks as the small bar fades in (iOS large title); the top tile drifts. */
+.sf-bar{position:fixed;inset:0 0 auto;z-index:15;height:48px;display:grid;place-items:center;background:#ffffffeb;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:15px;font-weight:600;opacity:0;pointer-events:none}
+.sf--glide .sf-bar{opacity:clamp(0,calc((var(--sf-fold,0) - .6) * 2.5),1)}
+.sf--glide .sf-title{transform-origin:left bottom;transform:scale(calc(1 - var(--sf-fold,0) * .18));opacity:calc(1 - var(--sf-fold,0) * .9)}
+.sf--glide .sf-today{transform:translateY(var(--sf-drift,0))}
+
+@media (max-width:760px){
+  .sf-page{padding:24px 16px 150px;gap:28px}
+  .sf-title{font-size:28px}
+  .sf-lists{grid-template-columns:1fr}
+  .sf-stats{gap:8px}.sf-stats b{font-size:18px}
+  .sf-tiles{grid-template-columns:1fr 1fr}
+  .sf-meter{width:140px}
+  .sf-cal span{height:36px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sf--rise [data-reveal]{opacity:1;transform:none;transition:none}
+  .sf--glide .sf-today{transform:none}
+}

@@ -7,7 +7,7 @@
 /* Same plain grey as the Stepper; the chosen step takes the selected purple (DESIGN.md). */
 .tempo-ladder-setup .tempo-ladder-setup__steps button{min-width:44px;height:28px;padding:0 8px;border:0;border-radius:10px;background:#edf1f5;color:#45464f;font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 @media(hover:hover){.tempo-ladder-setup .tempo-ladder-setup__steps button:hover{background:#e2e8ef}}
-.tempo-ladder-setup .tempo-ladder-setup__steps button[aria-pressed="true"]{background:#f1e5f5;color:#6d4585}
+.tempo-ladder-setup .tempo-ladder-setup__steps button[aria-pressed="true"]{background:#f5f1f8;color:#5a3d6e}
 .tempo-ladder-setup__actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:4px}
 .tempo-ladder-setup__note{font-size:13px;color:#6b6d76}
 /* The plain grey action button (DESIGN.md "Buttons"), dark text as the panel's one main action. */

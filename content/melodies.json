@@ -742,7 +742,8 @@
         "octave": 0
       }
     ],
-    "generator": "wedge"
+    "generator": "wedge",
+    "bookId": "marcel-moyse-de-la-sonorite"
   },
   {
     "id": "moyse-fullness-of-tone",
@@ -772,6 +773,7 @@
         "semitones": 3,
         "octave": 0
       }
-    ]
+    ],
+    "bookId": "marcel-moyse-de-la-sonorite"
   }
 ]

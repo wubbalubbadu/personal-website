@@ -10,6 +10,7 @@ import {melodyBookXml,phraseXml,type MelodyEntry} from "../../lib/melodyBook";
 import {melodyKeys,type MelodySpan} from "../../lib/melodyKeys";
 import {wedgeBook} from "../../lib/wedgeExercise";
 import {SortMenu} from "../../components/SortMenu";
+import {bookPath,musicBooks,musicLibrary} from "../../../../content/music-library";
 import {sortMusic,useSortBy} from "../../lib/sortMusic";
 import {planFor,readKey,transposeXml} from "../../lib/transpose";
 import {NoteSpanPicker} from "../../components/NoteSpanPicker";
@@ -28,7 +29,10 @@ import "../../music-row.css";
  * Library's tag chips. The list is an Exercise book with no done ticks and each row's tags. (Shuffle was tried and taken out for now, Nov 23; `shuffleMelody` in lib/melodyBook.ts is kept for it.)
  * Entries are added with the local uploader (tools/melody-uploader.mjs), which writes content/melodies.json.
  */
-const melodies=melodyList as MelodyEntry[];
+// Dec 4: renamed Melody lab. Exercises that belong to a book (Moyse's Wedge and Fullness of tone) left the list for
+// their Library book; they still open here by id, from the book.
+const everyMelody=melodyList as MelodyEntry[];
+const melodies=everyMelody.filter(m=>!m.bookId);
 const home="/flute-studio/exercises/daily";
 const bookId="melodies";
 const href=(id:string)=>`${home}?melody=${id}`;
@@ -60,8 +64,9 @@ function readRange():SavedRange{
 }
 
 function MelodyReader({melody,zh}:{melody:MelodyEntry;zh:boolean}){
-  const index=melodies.indexOf(melody);
-  useEffect(()=>{recordOpened(bookId,index+1)},[index]);
+  // A book's exercise counts as opened in its Library book (its number there), not in Melody lab's list.
+  const opened=melody.bookId?{book:melody.bookId,number:musicLibrary.find(item=>item.viewerPath?.endsWith(`melody=${melody.id}`))?.book?.number??0}:{book:bookId,number:melodies.indexOf(melody)+1};
+  useEffect(()=>{if(opened.number>0)recordOpened(opened.book,opened.number)},[opened.book,opened.number]);
   const [range,setRangeState]=useState<SavedRange>(DEFAULT_RANGE);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(()=>{setRangeState(readRange())},[]);
@@ -103,7 +108,7 @@ function MelodyReader({melody,zh}:{melody:MelodyEntry;zh:boolean}){
   </div>;
   return <KeyExerciseViewer key={melody.id} unmetered={melody.generator==="wedge"} singleTempo pinnedTempo={false} startOnNewLine stepper={stepper} sections={book.sections} xml={book.xml} customizeExtra={rangePicker}
     config={{id:`melody:${melody.id}`,title:melody.title,composer:melody.composer,asset:book.xml,defaultTempo:melody.defaultTempo??66,
-      backHref:home,backLabel:zh?"每日练习":"Daily exercises",noCourtesyKeys:true,balanceRows:true,stretchLastLine:true,backName:melody.composer.split(" ").pop()}}/>;
+      backHref:melody.bookId?bookPath(melody.bookId):home,backLabel:melody.bookId?(musicBooks.find(b=>b.id===melody.bookId)?.title??""):zh?"旋律练习":"Melody lab",noCourtesyKeys:true,balanceRows:true,stretchLastLine:true,backName:melody.composer.split(" ").pop()}}/>;
 }
 
 export default function DailyExercises(){
@@ -116,12 +121,12 @@ export default function DailyExercises(){
   const [sortBy,setSortBy]=useSortBy("cookie:daily-exercises:sort");
   // The engraver loads while you choose, so opening an exercise doesn't wait for it (iPad has no hover to warm it on).
   useEffect(()=>{void import("opensheetmusicdisplay")},[]);
-  const melody=melodies.find(m=>m.id===params.get("melody"));
+  const melody=everyMelody.find(m=>m.id===params.get("melody"));
   if(melody)return <MelodyReader key={melody.id} melody={melody} zh={zh}/>;
   const shown=!filter?melodies:filter.startsWith("status:")?melodies.filter(m=>statuses[melodyListId(m.id)]===filter.slice(7)):melodies.filter(m=>m.tags?.includes(filter.slice(4)));
   const chip=(value:string,label:string,status?:MusicStatus)=>{const on=filter===value;return <button type="button" key={value} className={`${on?"active":""}${status?" is-mine":""}`} aria-pressed={on} data-tone={status?undefined:tagTone(value.slice(4))} onClick={()=>setFilter(on?null:value)}>{status&&<i className="status-dot" data-tone={STATUS_TONES[status]} aria-hidden="true"/>}{label}</button>};
   return <main className="exercise-hub"><div className="exercise-hub__content">
-    <DetailHeader backHref="/flute-studio/exercises" backLabel={zh?"练习":"Exercises"} title={zh?"每日练习":"Daily exercises"}/>
+    <DetailHeader backHref="/flute-studio/exercises" backLabel={zh?"练习":"Exercises"} title={zh?"旋律练习":"Melody lab"}/>
     {/* No list button for the whole book (Dec 2): each exercise has its own, on its row. */}
     {allTags.length>0&&<div className="library-content daily-tags"><div className="category-tabs library-chips" aria-label={zh?"按标签筛选":"Filter by tag"}><span className="library-chips__row">
       {allTags.map(value=>chip(`tag:${value}`,zh?TAG_ZH[value]??value:value))}

@@ -89,7 +89,10 @@ export function DynamicsLane({root,frame,version,shape,barOffset=0}:{root:HTMLEl
         const head=m.querySelector('.vf-stavenote .vf-notehead');if(!head)return [];
         // The bar's box leaves out notes hanging below the staff (and the slur under them), so clear the lowest notehead too.
         const rect=m.getBoundingClientRect(),low=Math.max(rect.bottom,...[...m.querySelectorAll('.vf-stavenote .vf-notehead')].map(n=>n.getBoundingClientRect().bottom+12));
-        return [{rect:{top:rect.top,bottom:low,right:rect.right},start:head.getBoundingClientRect().left,page:m.ownerSVGElement}];
+        // Dec 4: the marks start a little before the note (a whole note sits in the middle of its bar, and marks hung
+        // from its notehead read as late), but never over the barline and its repeat dots.
+        const noteLeft=head.getBoundingClientRect().left;
+        return [{rect:{top:rect.top,bottom:low,right:rect.right},start:Math.max(rect.left+14,noteLeft-12),page:m.ownerSVGElement}];
       });
       // Bars on one line: same page, tops within a staff's height of each other. The page matters: side by side, a
       // line on page 1 and another on page 2 can sit 39px apart, and one took the other's baseline (Nov 25).
@@ -112,12 +115,16 @@ export function DynamicsLane({root,frame,version,shape,barOffset=0}:{root:HTMLEl
   // stretched the hairpins into crossed lines beside tiny Times letters.
   return <div className="tone-dynamics" aria-hidden="true">{bars.map((b,i)=>{
     const parts=lanePartsFor(shape,barOffset+i,draw);
-    const marks=parts.filter(p=>p!=="<"&&p!==">").length,wedges=parts.length-marks;
-    const roomy=b.w>=marks*24+wedges*24;
-    const shown=roomy?parts:parts.filter((p,j)=>j===0||p==="<"||p===">");
-    return <div key={i} className="tone-dynamics__bar" style={{left:b.x,top:b.y,width:b.w}}>{shown.map((p,j)=>p==="<"||p===">"
+    // Dec 4, later (her rule, as in printed music): a hairpin always has a dynamic at both ends, so the whole shape is
+    // always drawn (pp < ff > pp), never "< ff >" or a bare hairpin. A narrow bar shrinks the letters (18 down to 12)
+    // and the hairpins (down to 10px) instead; if it still doesn't fit, the marks run a little past the bar.
+    const isPin=(p:string)=>p==="<"||p===">";
+    const chars=parts.filter(p=>!isPin(p)).reduce((n,p)=>n+p.length,0),pins=parts.filter(isPin).length,gaps=3*Math.max(0,parts.length-1);
+    const size=chars?Math.max(12,Math.min(18,Math.floor((b.w-pins*10-gaps)*18/(chars*13)))):18;
+    const width=Math.max(b.w,chars*13*size/18+pins*10+gaps);
+    return <div key={i} className="tone-dynamics__bar" style={{left:b.x,top:b.y,width}}>{parts.map((p,j)=>isPin(p)
       ?<Hairpin key={j} opening={p} className="tone-dynamics__wedge"/>
-      :<DynamicLetters key={j} text={p} size={18} className="tone-dynamics__letters"/>)}</div>;
+      :<DynamicLetters key={j} text={p} size={size} className="tone-dynamics__letters"/>)}</div>;
   })}</div>;
 }
 

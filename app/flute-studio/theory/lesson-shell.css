@@ -204,3 +204,64 @@
   /* The rhythm practice has the most controls under its staff, so its staff may get a little smaller than the others. */
   html body .lesson-shell .lesson-scene :is(.dt-scene-content>.dt-practice,.dt-practice)>svg.engraved-row{min-height:60px}
 }
+
+/* Dec 4, her phone pass: "yellow is ugly", "the cookie icon is too big", "fix the spacing between the timeline and the
+   header". Cream and beige become the studio's slate everywhere in lessons; Cookie herself keeps her colours.
+   The bubble is light slate with ink text, so the buttons inside it turn white to stay visible. Right and wrong keep
+   their green and orange. */
+html body .lesson-shell .lesson-bubble:not(.is-correct):not(.is-wrong){background:#f1f4f7;color:#292a33}
+html body .studio-route .lesson-shell .lesson-bubble:not(.is-correct):not(.is-wrong) :is(.lesson-next,.measures-choices button,.lesson-choices button,.lesson-secondary,.measures-primary,.measures-secondary):not(:disabled):not(.is-picked):not(.is-correct):not(.is-wrong):not([aria-pressed=true]){background:#fff!important}
+@media(hover:hover) and (pointer:fine){html body .studio-route .lesson-shell .lesson-bubble:not(.is-correct):not(.is-wrong) :is(.lesson-next,.measures-choices button,.lesson-choices button):not(:disabled):hover{background:#f7f9fb!important}}
+html body .theory-timeline button:before{background:#e3e8ee}
+html body .theory-timeline button:after{background:#cfd7e0}
+html body .theory-memory-methods button{border-top-color:#e3e8ee}
+html body .theory-memory-methods button:is([aria-pressed=true],:hover){border-color:#5d6a7a}
+.progress-dots i{border-color:#c3ccd6}
+
+@media(max-width:760px){
+  /* Header: the lesson name, the step line and the narration sit close together as one block. */
+  .studio-route .theory-shell.lesson-shell{padding-top:8px}
+  html body .lesson-shell .lesson-top{min-height:20px}
+  html body .lesson-shell .lesson-top h1{font-size:13px;line-height:20px}
+  html body .lesson-shell .theory-timeline{min-height:38px;margin-top:4px;padding-bottom:0}
+  html body .studio-route .theory-shell.lesson-shell .theory-timeline button{min-height:38px;padding:21px 0 0;font-size:10px}
+  html body .lesson-shell .theory-timeline button:before{top:9px}
+  html body .lesson-shell .theory-timeline button:after{top:6px;left:calc(50% - 4px);width:8px;height:8px}
+  html body .lesson-shell .theory-timeline button[aria-current]:after{top:1px;left:calc(50% - 9px);width:18px;height:18px}
+  html body .lesson-shell .lesson-narration{padding-top:12px}
+  /* Cookie: 76px was as big as the bubble's text block. zoom, not transform, because buttons here can't be
+     transformed (viewer-fixes.css); the chips and face are placed in px inside, so they shrink with her. */
+  html body .lesson-talk .lesson-cookie.cookie-button.cookie-button{zoom:.6}
+  html body .lesson-talk #lesson-companion{flex:0 0 52px;min-height:0}
+  html body .lesson-talk .lesson-cookie-placeholder{width:46px;height:46px}
+  html body .lesson-shell .lesson-talk{gap:8px;align-items:center}
+}
+
+/* Picked is the studio's quiet lilac, like every other choice (it was the same green as right, so a picked clef read
+   as a right answer). Right stays green, wrong orange. */
+html body .lesson-shell :is(.lesson-choices button.is-picked,.measures-choices button.is-picked,.measures-choices button[aria-pressed=true],.lesson-tools button[aria-pressed=true]):not(.is-correct):not(.is-wrong){background:#f5f1f8!important;color:#5a3d6e!important}
+
+@media(max-width:760px){
+  /* Dec 4, second phone pass: room under the top bar, then the lesson name, a gap, the step line, a gap, the idea. */
+  html body .studio-route .theory-shell.lesson-shell{padding-top:20px}
+  html body .lesson-shell .theory-timeline{margin-top:12px}
+  html body .lesson-shell .lesson-narration{padding-top:16px}
+  /* The scene was stretched to fill everything above the bubble, so a short staff sat in a tall empty band with the
+     bubble far below. Now it has one fixed height on every step (the bubble never jumps) sized for the tallest scenes,
+     the bubble follows 12px under it, and what is left over goes below the bubble. */
+  html body .studio-route .lesson-shell.lesson-shell .lesson-scene{flex:none;height:clamp(250px,42dvh,360px)}
+  html body .studio-route .lesson-shell.lesson-shell .lesson-talk{margin-top:12px}
+}
+@media(max-width:760px){
+  /* Three clef choices at 120px each were wider than a phone and the first one touched the screen's edge. */
+  html body .lesson-shell .clef-compare .lesson-choices{display:flex;gap:8px;width:100%}
+  html body .lesson-shell .clef-compare .lesson-choices button{flex:1 1 0;min-width:0;font-size:15px;padding:6px 4px}
+}
+@media(max-width:760px){
+  /* The count-in dots kept their 114px of room even while hidden, which pushed Count me in, the clap and Listen past
+     the right edge. They float above the row instead. */
+  html body .lesson-shell .rhythm-controls:has(>.count-in-pulse){position:relative}
+  html body .lesson-shell .rhythm-controls>.count-in-pulse{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin:0 0 6px}
+}
+/* The clap pad's cream was the last yellow in the lessons: slate, like the other controls. */
+html body .lesson-shell .rhythm-controls>.rhythm-clap:not(#_){background:#edf1f5;border:0}

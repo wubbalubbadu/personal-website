@@ -178,7 +178,8 @@ export default function RhythmLesson() {
           onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setShape(i);void audio.play([value],[67],i)}}}>
           <rect x="-30" y="-96" width="70" height="125" fill="transparent"/>
         </g>
-        <text x="0" y="60" textAnchor="middle">{labels[i]}</text>
+        {/* Dec 4: "quarter" over "note", so five names fit side by side on a phone (one line ran them together). */}
+        <text x="0" y="60" textAnchor="middle">{zh?labels[i]:<>{labels[i].replace(/ note$/,"")}<tspan x="0" dy="1.15em">note</tspan></>}</text>
       </g>)}
     </svg>
     // Every staff step is drawn by EngravedRow, like the other lessons. Lesson 2 comes before measures, so no bar lines.

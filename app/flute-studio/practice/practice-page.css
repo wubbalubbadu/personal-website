@@ -856,3 +856,152 @@ html body .practice-page .studio-day__total{font-variant-numeric:tabular-nums}
 /* Nov 25: no dividers, and text actions are grey 500 (studio rules). */
 html body .pitch-card__clear:not(#_){border-top:0;padding-top:0}
 html body .pitch-card__clear button:not(#_){font-weight:500}
+
+/* ---- Dec 4, layout C (her pick of three mockups): insights first as big numbers on the page, the month, then your
+   music as plain rows in two columns, Tricky bits, then the deeper numbers. Only the timer, the calendar and the day
+   keep a panel; nothing else is a tile. */
+.practice-page .studio-glance{margin:0 0 18px}
+.practice-page .studio-glance__numbers{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 40px}
+.practice-page .studio-glance__numbers li{display:grid;gap:2px}
+.practice-page .studio-glance__numbers b{font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1.1;color:#292a33;font-variant-numeric:tabular-nums}
+.practice-page .studio-glance__numbers b span{margin-left:4px;font-size:15px;font-weight:500;letter-spacing:0;color:#666975}
+.practice-page .studio-glance__numbers small{font-size:13px;color:#666975}
+.practice-page .studio-glance__time{margin-top:16px}
+.practice-page .studio-glance__time .time-split__bar{height:10px;border-radius:3px}
+.practice-page .studio-glance__time .time-split__legend{margin-top:10px}
+.practice-page .time-split__more{color:#6f7078}
+.practice-page .studio-glance [data-tone="blue"]{background:#9db4c8}.practice-page .studio-glance [data-tone="sage"]{background:#a9c49b}.practice-page .studio-glance [data-tone="lavender"]{background:#b8abd0}.practice-page .studio-glance [data-tone="sand"]{background:#d6bf92}.practice-page .studio-glance [data-tone="grey"]{background:#c9cad0}
+.practice-page .studio-month{margin-bottom:28px}
+
+.practice-page .studio-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px;margin:0 0 24px}
+.practice-page .studio-list{min-width:0}
+.practice-page .studio-list .section-head{align-items:baseline;margin:0 0 4px}
+.practice-page .studio-list__title{display:flex;align-items:baseline;gap:8px;margin:0;font-size:16px;font-weight:600;color:#292a33}
+.practice-page .studio-list__title a{color:inherit;text-decoration:none;cursor:default}
+.practice-page .studio-list__title small{font-size:13px;font-weight:500;color:#9a9ba2}
+.practice-page .studio-list ul{list-style:none;margin:6px 0 16px;padding:0;border-bottom:1px solid #ececef}
+.practice-page .studio-row{display:flex;align-items:center;gap:10px;min-height:56px;border-top:1px solid #ececef}
+.practice-page .studio-row__main{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0;padding:8px 0;color:#292a33;text-decoration:none;cursor:default}
+.practice-page .studio-row__main b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .12s ease}
+.practice-page .studio-row__main small{font-size:13px;color:#6b6d76;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(hover:hover) and (pointer:fine){.practice-page a.studio-row__main:hover b{color:#000}}
+.practice-page .studio-row__end{display:flex;align-items:center;gap:6px;flex:none}
+.practice-page .studio-row__end .tag-pill{height:20px;padding:0 7px;font-size:11.5px;margin:0}
+.practice-page .studio-more__title{margin-top:8px}
+@media(max-width:760px){
+  .practice-page .studio-lists{grid-template-columns:1fr}
+  .practice-page .studio-glance__numbers{gap:10px 28px}
+  .practice-page .studio-glance__numbers b{font-size:28px}
+  .practice-page .studio-row__end .tag-pill{display:none}
+}
+
+/* Dec 4, layout C finished: "tiles only look good square and identical, like Home". The last panels (timer, routine,
+   calendar, the day, Tricky bits, Most practised, Pitch tendencies) lose their fills and sit on the page; groups are
+   made by headings, space and hairlines. The only coloured squares left are the identical calendar and pitch cells. */
+html body .practice-page :is(.practice-today__clock,.practice-today__steps,.calendar-card,.studio-day,.most-practised,.pitch-card,.getting-faster):not(#_):not(#_){background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
+html body .practice-page :is(.practice-today__clock,.practice-today__steps):not(#_):not(#_){padding-top:0!important;padding-bottom:0!important}
+html body .practice-page .practice-today__clock:not(#_):not(#_){padding-right:24px!important;border-right:1px solid #ececef!important}
+html body .practice-page .practice-today__steps:not(#_):not(#_){padding-left:24px!important}
+html body .practice-page .practice-today:not(#_):not(#_){padding:0!important;margin-bottom:28px}
+html body .practice-page .studio-month:not(#_):not(#_){gap:32px}
+html body .practice-page .studio-day:not(#_):not(#_){padding-top:10px!important}
+html body .practice-page .studio-day__list:not(#_)>li{border-top:1px solid #ececef}
+/* Tricky bits: rows like the music lists, not tinted tiles. */
+html body .practice-page .passages__grid:not(#_):not(#_){display:block;border-bottom:1px solid #ececef;margin-top:6px}
+html body .practice-page .passages__grid>.passages__tile:not(#_):not(#_){background:transparent!important;border-radius:0;border-top:1px solid #ececef;box-shadow:none;min-height:56px}
+html body .practice-page .passages__grid>.passages__tile:not(#_):not(#_) .item-card__body{padding:9px 0!important}
+html body .practice-page .passages__grid>.passages__tile:not(#_):not(#_) .item-card__body b{font-size:15px}
+@media(max-width:760px){
+  html body .practice-page .practice-today__clock:not(#_):not(#_){padding-right:0!important;border-right:0!important;padding-bottom:14px!important;border-bottom:1px solid #ececef!important}
+  html body .practice-page .practice-today__steps:not(#_):not(#_){padding-left:0!important;padding-top:14px!important}
+}
+/* With the panel gone, the timer's buttons were white on white: they take the slate control fill, like Search and Sort. */
+html body .practice-page .practice-today__clock:not(#_) button:not(.is-icon){background:#edf1f5!important}
+@media(hover:hover) and (pointer:fine){html body .practice-page .practice-today__clock:not(#_) button:not(.is-icon):hover{background:#e2e8ef!important}}
+/* The empty pitch-map squares were a near-white made for the grey panel; on the page they vanished. Light slate now. */
+html body .practice-page .pitch-map__cell:is(.is-empty,.is-outside):not(#_){background:#eef1f5}
+html body .practice-page .practice-today :is(.practice-today__actions button,.routine-adder__button,.session-review .recorder-save):not(.is-icon):not(#_):not(#_):not(#_){background:#edf1f5!important}
+@media(hover:hover) and (pointer:fine){html body .practice-page .practice-today :is(.practice-today__actions button,.routine-adder__button,.session-review .recorder-save):not(.is-icon):not(#_):not(#_):not(#_):hover{background:#e2e8ef!important}}
+
+/* Dec 4, later: "make practice timer routine into one tile" and "check the spacing between groups".
+   Timer and routine share one slate tile like Home's (22px corners, no border, no shadow); its two halves are split by
+   space, not a hairline, and its buttons turn white so they show on the tint. */
+html body .practice-page .practice-today:not(#_):not(#_):not(#_){background:var(--tint-slate,#edf1f5)!important;border-radius:var(--studio-card-radius,22px)!important;padding:20px 24px!important;column-gap:40px}
+html body .practice-page .practice-today__clock:not(#_):not(#_):not(#_){border:0!important;padding-right:0!important}
+html body .practice-page .practice-today__steps:not(#_):not(#_):not(#_){padding-left:0!important}
+html body .practice-page .practice-today :is(.practice-today__actions button,.routine-adder__button,.session-review .recorder-save,.routine-add button):not(.is-icon):not(#_):not(#_):not(#_):not(#_){background:#fff!important}
+@media(hover:hover) and (pointer:fine){html body .practice-page .practice-today :is(.practice-today__actions button,.routine-adder__button,.session-review .recorder-save,.routine-add button):not(.is-icon):not(#_):not(#_):not(#_):not(#_):hover{background:#f7f9fb!important}}
+@media(max-width:760px){
+  html body .practice-page .practice-today:not(#_):not(#_):not(#_){padding:16px 18px!important}
+  html body .practice-page .practice-today__clock:not(#_):not(#_):not(#_){padding-bottom:16px!important;border-bottom:0!important}
+  html body .practice-page .practice-today__steps:not(#_):not(#_):not(#_){padding-top:0!important}
+}
+/* ---- Dec 4, one system (her note: "one left edge, one spacing rhythm", asked many times; the scroll-feel mockup
+   showed it). This block replaces the separate gap patches that were here. Two rules own the whole page:
+   1. Rhythm: the content is a column with ONE gap between groups (40px, phone 28px); groups carry no margins of their
+      own. Inside a group: heading row 32px, then 6px, then the content.
+   2. Edges: one two-column grid (32px gutter). Whatever is second in a row starts where Want to learn starts: the
+      routine in the tile, the third number, the day beside the calendar. Phone: one column. */
+html body .practice-page .practice-page__content:not(#_):not(#_){--studio-gap:40px;--studio-gutter:32px;display:flex;flex-direction:column;gap:var(--studio-gap)}
+html body .practice-page .practice-page__content>*:not(#_):not(#_):not(#_){margin-top:0!important;margin-bottom:0!important}
+html body .practice-page .practice-page__header:not(#_):not(#_){padding-bottom:0!important}
+html body .practice-page .practice-page__header h1:not(#_){margin-bottom:0}
+
+/* The tile: its two halves on the page's columns (the 24px padding is shared, so the routine lands on the gutter). */
+html body .practice-page .practice-today:not(#_):not(#_):not(#_){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--studio-gutter)}
+/* The numbers: four columns on the same gutter, so the third starts on the second column. */
+html body .practice-page .studio-glance__numbers:not(#_){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--studio-gutter)}
+/* The month: calendar in the first column, filling it; the day in the second. */
+html body .practice-page .studio-month:not(#_):not(#_):not(#_){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--studio-gutter);align-items:start}
+html body .studio-route .practice-page .studio-month .calendar-card .calendar-grid:not(#_):not(#_){grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+html body .studio-route .practice-page .studio-month .calendar-card .calendar-grid__cell:not(#_):not(#_){height:40px;font-size:14px}
+html body .practice-page :is(.calendar-card,.studio-day):not(#_):not(#_):not(#_){padding:0!important}
+/* The lists: the same two columns. */
+.practice-page .studio-lists:not(#_){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--studio-gutter);align-items:start}
+.practice-page .studio-lists__column{display:flex;flex-direction:column;gap:24px;min-width:0}
+.practice-page .studio-lists__column:empty{display:none}
+html body .practice-page .studio-list>ul:not(#_){margin-bottom:0!important}
+
+/* Every heading on the page: 16px, one 32px row, 6px to what it heads. */
+html body .studio-route .practice-page :is(.section-head,.practice-card__heading) h2:not(#_):not(#_),
+html body .studio-route .practice-page .pitch-card h2:not(#_):not(#_){font-size:16px;font-weight:600;margin:0!important;line-height:32px}
+html body .practice-page :is(.studio-list,.shelf.passages)>.section-head:not(#_):not(#_),
+html body .practice-page :is(.calendar-card,.studio-day,.pitch-card) .practice-card__heading:not(#_):not(#_){height:32px;min-height:32px;align-items:center;margin:0 0 6px!important}
+html body .practice-page :is(.studio-list,.shelf.passages)>.section-head:not(#_):not(#_) .section-head__actions{align-items:center}
+html body .practice-page .studio-list>ul:not(#_):not(#_),html body .practice-page .shelf.passages>ol:not(#_):not(#_){margin-top:0!important}
+html body .practice-page .calendar-card .calendar-grid:not(#_){margin-top:0}
+html body .practice-page .calendar-card .calendar-card__legend:not(#_){margin-top:10px}
+html body .practice-page .studio-day .practice-card__empty:not(#_){margin-top:0}
+
+@media(max-width:760px){
+  html body .practice-page .practice-page__content:not(#_):not(#_){--studio-gap:28px}
+  html body .practice-page :is(.practice-today,.studio-month,.studio-lists):not(#_):not(#_):not(#_){grid-template-columns:1fr}
+  html body .practice-page .practice-today:not(#_):not(#_):not(#_){padding:16px 18px!important;row-gap:4px}
+  html body .practice-page .practice-today__clock:not(#_):not(#_):not(#_){padding-bottom:12px!important;border-bottom:0!important}
+  html body .practice-page .practice-today__steps:not(#_):not(#_):not(#_){padding-top:0!important}
+  html body .practice-page .studio-month:not(#_):not(#_):not(#_){row-gap:24px}
+  .practice-page .studio-lists:not(#_){row-gap:24px}
+  /* Phone numbers: four equal columns, no gutter (they only just fit). */
+  html body .practice-page .studio-glance__numbers:not(#_){gap:0}
+  html body .practice-page .studio-glance__numbers b:not(#_){font-size:28px}
+  html body .practice-page .studio-glance__numbers b span:not(#_){font-size:14px;margin-left:3px}
+  html body .practice-page .studio-glance__time .time-split__legend:not(#_){margin-top:10px;gap:4px 14px;font-size:13px;color:#666975}
+  html body .practice-page .studio-glance__time .time-split__legend :is(b,strong):not(#_){font-weight:500;color:#292a33}
+  html body .practice-page .studio-glance .time-split__more:not(#_){margin-top:4px;font-size:13px;color:#666975}
+  html body .practice-page .studio-glance .time-split__legend>.time-split__more:not(#_){flex-basis:100%;margin:2px 0 0;padding:0}
+  html body .practice-page .studio-glance .time-split__legend>.time-split__more::before{display:none}
+  html body .studio-route .practice-page .studio-month .calendar-card .calendar-grid:not(#_):not(#_){gap:2px}
+  html body .studio-route .practice-page .studio-month .calendar-card .calendar-grid__cell:not(#_):not(#_){height:34px}
+  html body .studio-route .practice-page .studio-month .calendar-card .calendar-grid__weekday:not(#_){font-size:12px;height:20px}
+  html body .practice-page .calendar-card .calendar-card__legend:not(#_){font-size:12px}
+  html body .practice-page .studio-day .practice-card__empty:not(#_){font-size:14px}
+}
+/* Title to first card matches the other tabs (Exercises: 28px from the h1 to the first tile), not the 40px rhythm
+   between sections (Dec 3). */
+html body .practice-page .practice-page__content:not(#_):not(#_)>.practice-page__header+*:not(#_):not(#_){margin-top:calc(var(--studio-head-gap,28px) - var(--studio-gap))!important}
+/* Phone hides the title, so the first card sits 22px under the nav, like the Exercises tiles. */
+@media(max-width:760px){html body .practice-page .practice-page__content:not(#_):not(#_){--studio-head-gap:36px}}
+/* Insights (Dec 3): closer to the timer card it reads from, and inset halfway to the card text (12px, 9px on phone; the full inset looked odd), so the numbers
+   sit a little off the page edge. */
+html body .practice-page .practice-page__content>.studio-glance:not(#_):not(#_):not(#_):not(#_){margin-top:-16px!important;padding:0 12px}
+@media(max-width:760px){html body .practice-page .practice-page__content>.studio-glance:not(#_):not(#_):not(#_):not(#_){margin-top:-12px!important;padding:0 9px}}

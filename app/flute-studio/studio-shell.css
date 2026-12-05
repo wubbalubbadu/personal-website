@@ -149,7 +149,7 @@ html body .restored-reader .practice-bar .reader-popover-anchor>button[aria-expa
 html body :is(.reader-settings-panel,.restored-reader) :is(.scale-book__chip.selected,.scale-book__preset.selected,.reader-choice button[aria-pressed="true"],.reader-terms.on,.pitch-grid button.selected,.reader-display-options .tool.on){box-shadow:none!important;
 }
 /* The set on screen (until you change something): the panel's selected-chip purple. */
-html body .reader-settings-panel .scale-book__set.is-active{background:#f1e5f5!important}
+html body .reader-settings-panel .scale-book__set.is-active{background:#f5f1f8!important}
 html body .reader-settings-panel .scale-book__set.is-active .scale-book__set-open :is(b,small){color:#6d4585!important}
 
 /* The Scales sheet on a phone: saving and restoring live in the Sets tab,
@@ -343,7 +343,7 @@ html body .reader-settings-panel .scale-book__set.is-active .scale-book__set-ope
 /* "On" in the reader, one look: a soft pink-purple from the Scales
    rainbow (not green or blue), same 12px corners as the toolbar buttons.
    Mark up, the metronome, Drone, the chosen markup tool and More. */
-:root{--studio-on-bg:#f1e5f5;--studio-on-ink:#6d4585}
+:root{--studio-on-bg:#f5f1f8;--studio-on-ink:#5a3d6e}
 html body .restored-reader .practice-bar .tool:is(.on,[aria-pressed="true"]):not(.record-button),
 html body .restored-reader .practice-bar .transport-menu>.tool[aria-pressed="true"],
 html body .markup-row-surface .markup-icon:is(.chosen,[aria-expanded="true"]){
@@ -976,7 +976,7 @@ html body .reader-settings-panel .scale-book__set .scale-book__set-delete.scale-
   html:root body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__ranges.scale-book__ranges{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:0!important;padding:0!important;overflow:visible!important}
   html:root body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__ranges.scale-book__ranges:has(>button:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}
   html:root body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__ranges.scale-book__ranges>button{width:auto!important;min-width:0!important;height:auto!important;min-height:30px!important;padding:6px 4px!important;border:0!important;border-radius:9px!important;background:rgba(41,42,51,.06)!important;color:#5a5c63!important;font-size:12.5px!important;font-weight:500!important;line-height:1.2;white-space:normal!important;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-  html:root body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__ranges.scale-book__ranges>button:is(.selected,[aria-pressed="true"]){background:#f1e5f5!important;color:#6d4585!important}
+  html:root body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__ranges.scale-book__ranges>button:is(.selected,[aria-pressed="true"]){background:#f5f1f8!important;color:#5a3d6e!important}
   html:root body .reader-settings-panel:has(.scale-book__phone-tabs) .scale-book__ranges.scale-book__ranges>button small{font-size:11px;font-weight:400;opacity:.75}
 }
 @media(max-width:760px){

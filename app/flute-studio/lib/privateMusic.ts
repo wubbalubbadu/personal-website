@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useSyncExternalStore} from 'react';
-import type {MusicItem} from '../../../content/music-library';
+import {cookieScaleRoutine,type MusicItem} from '../../../content/music-library';
 const KEY='cookie:private-music-code';
 type Snapshot={items:MusicItem[];unlocked:boolean;loading:boolean;error:string};
 const empty:Snapshot={items:[],unlocked:false,loading:false,error:''};
@@ -28,7 +28,7 @@ export async function unlockPrivateMusic(code:string){
    return {...item,scorePath:item.scorePath?paths[item.scorePath]??null:null,fullScorePath:item.fullScorePath?paths[item.fullScorePath]:undefined,pdfPath:item.pdfPath?paths[item.pdfPath]:undefined};
   });
   try{localStorage.setItem(KEY,code.trim());sessionStorage.removeItem(KEY)}catch{/* Unlock still works for this visit. */}
-  publish({items,unlocked:true,loading:false,error:''});return true;
+  publish({items:[cookieScaleRoutine,...items],unlocked:true,loading:false,error:''});return true;
  }catch{
   if(token===generation)publish({...state,loading:false,error:'unlock'});return false;
  }

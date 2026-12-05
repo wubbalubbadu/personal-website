@@ -49,5 +49,5 @@
 .tendency__tuned .is-on{color:#46633d}
 .chromatic-staff.is-draggable{cursor:ns-resize;touch-action:none;user-select:none}
 /* Nov 23: Hear A is on while the reference sounds (lilac, like other "on" buttons); Quick / Thorough sits above Start. */
-.tendency__secondary[aria-pressed="true"]{background:#f1e5f5;color:#6d4585}
+.tendency__secondary[aria-pressed="true"]{background:#f5f1f8;color:#5a3d6e}
 .tendency__stage>.tendency__switch.view-switch--two-line{align-self:center}

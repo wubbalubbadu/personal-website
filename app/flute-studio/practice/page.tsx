@@ -1,10 +1,8 @@
 "use client";
-import {ItemCard} from "../components/ItemCard";
 import {usePrivateMusic} from "../lib/privateMusic";
 
 import Link from "next/link";
 import {useEffect,useRef,useState} from "react";
-import {flushSync} from "react-dom";
 import {useLanguage} from "../i18n/LanguageContext";
 import {activeBits,useTrickyBits} from "../lib/trickyBits";
 import {PassagesList} from "./PassagesList";
@@ -17,10 +15,9 @@ import {mockPool} from "../lib/mockAuditions";
 import {composerName,fullTitle,hasTag,tagName} from "../../../content/music-library";
 import {tagTone} from "../lib/tagTone";
 import {DeadlineDialog} from "./DeadlineDialog";
-import {repDay,repTotals,repsOnDay,useRepLog} from "../lib/repLog";
+import {repDay,repsOnDay,useRepLog} from "../lib/repLog";
 import {gettingFaster,useTempoHistory} from "../lib/tempoHistory";
 import {TempoTrend,shortDay} from "../components/TempoTrend";
-import {StatusButton} from "../components/StatusButton";
 import {musicLibrary as publicMusic,libraryShelf as publicShelf} from "../../../content/music-library";
 import {exerciseCatalog} from "../../../content/exercise-catalog";
 import {PracticeCalendar} from "../PracticeCalendar";
@@ -184,39 +181,19 @@ export default function PracticePage(){
     if(!item)return privateMusic.unlocked||privateMusic.loading?bit.pieceId:(zh?"私人乐谱（未解锁）":"Private piece (locked)");
     return fullTitle(item,zh);
   };
-  /** A tally keeps the words it was counted in; a passage ("tricky:" or "passage:<piece>:<from>-<to>") is named again in the current language. */
-  const tallyTitle=(row:{key:string;title:string})=>{
-    const match=/^(?:tricky|passage):(.+):(\d+)-(\d+)$/.exec(row.key);
-    if(!match||!musicLibrary.some(entry=>entry.id===match[1]))return row.title;
-    const label=match[2]===match[3]?match[2]:zh?`${match[2]} 至 ${match[3]}`:`${match[2]} to ${match[3]}`,title=passageTitle({pieceId:match[1]});
-    return zh?`《${title}》第 ${label} 小节`:`${title}, bars ${label}`;
-  };
   const activeTricky=activeBits(trickyBits);
   /** The fold button that is a shelf's heading: its name, its count, a chevron. */
   /** A section's heading: its name and how many are in it. */
   const shelfHeading=(label:string,count:number,id?:string)=><h2 className="home-preview__group shelf__title" id={id}>{label}<small>{count}</small></h2>;
   /** A section's way out to its full page, beside the heading (the heading itself folds, so it can't be the link). */
-  const sectionLink=(href:string,label:string)=><Link className="section-head__action" href={href}>{label}</Link>;
   // The three reference lists as stacks; one opens at a time. The browser animates the change (view transitions) where
   // it can: the top card glides into the grid and the rest fan out; elsewhere it simply switches.
-  const stackLists=[
+  const musicLists=[
+    {key:"working",label:statusLabel("working"),href:"/flute-studio/music?list=working",items:workingRows.map(row=>row.item)},
     {key:"want",label:statusLabel("want"),href:"/flute-studio/music?list=want",items:listItems.filter(row=>row.entry.status==="want").map(row=>row.item)},
     {key:"learned",label:statusLabel("learned"),href:"/flute-studio/music?list=learned",items:listItems.filter(row=>row.entry.status==="learned").map(row=>row.item)},
     {key:"recent",label:zh?"最近打开":"Recently opened",href:null as string|null,items:recentItems.slice(0,10)},
   ];
-  const [openStack,setOpenStack]=useState<string|null>(null);
-  const openStackList=stackLists.find(list=>list.key===openStack&&list.items.length)??null;
-  const cardName=(list:string,id:string)=>`stack-${list}-${id}`.replace(/[^a-zA-Z0-9-]/g,"-");
-  const toggleStack=(key:string)=>{
-    const change=()=>flushSync(()=>setOpenStack(current=>current===key?null:key));
-    type Transition={ready?:Promise<unknown>;finished?:Promise<unknown>};
-    const start=(document as Document&{startViewTransition?:(update:()=>void)=>Transition}).startViewTransition;
-    if(start&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-      // Tapping again mid-animation skips the first one, which rejects its promises: expected, not an error (Nov 26).
-      const transition=start.call(document,change);
-      transition?.ready?.catch(()=>{});transition?.finished?.catch(()=>{});
-    }else change();
-  };
   // Deadlines still ahead (today counts), soonest first; the rest fold away under Past.
   const upcoming=now?deadlines.filter(item=>daysUntil(item.date,now)>=0):[];
   const past=now?deadlines.filter(item=>daysUntil(item.date,now)<0).reverse():[];
@@ -264,20 +241,23 @@ export default function PracticePage(){
   };
   /** The tint a piece's tiles wear anywhere on this page (Working on, the list stacks, Tricky bits). */
   const toneFor=(id:string)=>{const tag=tagOf(id);return tag?tagTone(tag):undefined};
-  const workingCard=(item:StudioListItem)=>{
-    const forDeadline=upcoming.find(deadline=>deadline.pieces.includes(item.id)),kind=tagOf(item.id);
-    const meta=lastPractised(item.id)??"";
-    const body=<><b>{item.title}</b><small>{composerName(item.composer,zh)}</small>{meta&&<small className="working-card__meta">{meta}</small>}
-      {(kind||forDeadline)&&<span className="working-card__pills">
-        {kind&&<span className="tag-pill" data-tone={tagTone(kind)}>{tagName(kind[0].toUpperCase()+kind.slice(1),zh)}</span>}
-        {forDeadline&&<span className="tag-pill" data-tone="lilac">{forDeadline.name}</span>}
-      </span>}</>;
-    return <ItemCard as="li" key={item.id} className="working-card" data-tone={toneFor(item.id)}>
-      {item.viewerPath?<Link className="item-card__body" href={item.viewerPath}>{body}</Link>:<span className="item-card__body is-disabled">{body}</span>}
-      {/* The Library's list button, not a trash can: taking a piece off a list deletes nothing, and the same menu
-          can move it to Learned. */}
-      <span className="working-card__list"><StatusButton id={item.id} zh={zh} compact/></span>
-    </ItemCard>;
+  /** A row in one of the music lists: title, then composer (and for Working on when you last played it), like the Library. */
+  const plainRow=(item:StudioListItem,meta?:string|null,end?:React.ReactNode)=>{
+    const body=<><b>{item.title}</b><small>{composerName(item.composer,zh)}{meta?` · ${meta}`:""}</small></>;
+    return <li className="studio-row" key={item.id}>
+      {item.viewerPath?<Link className="studio-row__main" href={item.viewerPath}>{body}</Link>:<span className="studio-row__main is-disabled">{body}</span>}
+      {end}
+    </li>;
+  };
+  /** Every list row ends the same way (Dec 4): the piece's tag, like the Library, and in Working on its deadline.
+   * No list button: the heading already says which list it is ("Working on" pills under Working on said it twice).
+   * Moving a piece between lists happens in the Library or the piece's own header. */
+  const taggedRow=(item:StudioListItem,working=false)=>{
+    const forDeadline=working?upcoming.find(deadline=>deadline.pieces.includes(item.id)):undefined,kind=tagOf(item.id);
+    return plainRow(item,working?lastPractised(item.id):null,(kind||forDeadline)?<span className="studio-row__end">
+      {kind&&<span className="tag-pill" data-tone={tagTone(kind)}>{tagName(kind[0].toUpperCase()+kind.slice(1),zh)}</span>}
+      {forDeadline&&<span className="tag-pill" data-tone="lilac">{forDeadline.name}</span>}
+    </span>:null);
   };
   // The day picked on the calendar (today until you pick another) and what was practised then.
   const shownDay=day??(now?today:null);
@@ -288,7 +268,6 @@ export default function PracticePage(){
   // Tempos that have gone up over a week or more (lib/tempoHistory.ts), biggest gain first.
   const allFaster=gettingFaster(useTempoHistory()),faster=showAll.faster?allFaster:allFaster.slice(0,ROW);
   const dayReps=shownDay?repsOnDay(repLog,repDay(new Date(shownDay).getTime())):[];
-  const allTallies=repTotals(repLog),mostPractised=showAll.tallies?allTallies:allTallies.slice(0,ROW);
   // Where your time goes, from every logged session: by kind of practice. Free practice on the clock, and anything
   // not tied to a piece or exercise, is "Other".
   const TIME_KINDS=[
@@ -317,58 +296,21 @@ export default function PracticePage(){
       <PracticeCard routine={routine} zh={zh} findable={findable} onRoutine={saveRoutine}
         lookup={id=>{const item=byId.get(id);return item?{viewerPath:item.viewerPath,isExercise:exerciseItems.some(entry=>entry.id===id)}:undefined}}
         labels={{title:zh?"练习计时":"Practice timer",start:t.pomodoro.start,pause:t.pomodoro.pause,resume:t.pomodoro.resume,markDone:t.practicePage.markStepDone,remove:t.practicePage.removeStep,addAria:t.practicePage.routineAddAria}}/>
-      {/* Coming up: only there when a deadline is. Each piece is a pill straight into its score. */}
-      {upcoming.length>0&&<section id="coming-up" className="deadlines" aria-label={zh?"即将到来":"Coming up"}>
-        <div className="section-head">{shelfHeading(zh?"即将到来":"Coming up",upcoming.length)}{addDeadline}</div>
-        {upcoming.map(deadlineCard)}
-      </section>}
-      {past.length>0&&<details className="deadlines deadlines--past">
-        <summary>{zh?`已过去 (${past.length})`:`Past (${past.length})`}</summary>
-        {past.map(deadlineCard)}
-      </details>}
-      {editing&&<DeadlineDialog deadline={editing==="new"?null:editing} pieces={deadlinePieces} zh={zh}
-        statuses={Object.fromEntries(listEntries.map(entry=>[entry.id,entry.status]))} onClose={()=>setEditing(null)}/>}
-      {/* Working on: what is on your plate, as cards. Only there when something is; Edit takes things off. */}
-      {workingRows.length>0&&<section id="working-on" className="working" aria-labelledby="working-title">
-        <div className="section-head">{shelfHeading(statusLabel("working"),workingRows.length,"working-title")}<span className="section-head__actions">{!upcoming.length&&addDeadline}{sectionLink("/flute-studio/music?list=working",zh?"在曲库中查看":"See in Library")}</span></div>
-        <ul className="working__grid">{workingRows.map(({item})=>workingCard(item))}</ul>
-      </section>}
-      {/* The lists you look things up in, as three stacks in one row (like Dock stacks): the top card shows, the
-          title opens the full list, and tapping the stack fans its cards out below. */}
-      {stackLists.some(list=>list.items.length)&&<>
-        <div className="list-stacks">{stackLists.filter(list=>list.items.length).map(list=>{
-          const open=openStack===list.key,top=list.items[0];
-          return <section className={open?"list-stack is-open":"list-stack"} key={list.key} aria-label={list.label}>
-            <h2 className="list-stack__title">{list.href?<Link href={list.href}>{list.label}</Link>:list.label}<small>{list.items.length}</small></h2>
-            <button type="button" className={list.items.length>1?"list-stack__pile has-more":"list-stack__pile"} aria-expanded={open} aria-controls={open?"list-stack-open":undefined}
-              aria-label={open?(zh?`收起${list.label}`:`Close ${list.label}`):(zh?`展开${list.label}`:`Open ${list.label}`)} onClick={()=>toggleStack(list.key)}>
-              <span className="list-stack__card" data-tone={toneFor(top.id)} style={open?undefined:{viewTransitionName:cardName(list.key,top.id)}}><b>{top.title}</b><small>{composerName(top.composer,zh)}</small></span>
-            </button>
-          </section>;
-        })}</div>
-        {openStackList&&<ul className="working__grid list-stack__open" id="list-stack-open">{openStackList.items.map(item=><ItemCard as="li" key={item.id} className="working-card" data-tone={toneFor(item.id)} style={{viewTransitionName:cardName(openStackList.key,item.id)}}>
-          {item.viewerPath?<Link className="item-card__body" href={item.viewerPath}><b>{item.title}</b><small>{composerName(item.composer,zh)}</small></Link>:<span className="item-card__body is-disabled"><b>{item.title}</b><small>{composerName(item.composer,zh)}</small></span>}
-        </ItemCard>)}</ul>}
-      </>}
-      {restoring&&<p className="practice-card__empty">{zh?"正在恢复曲目…":"Restoring your music…"}</p>}
-      {/* Tricky bits stay open (they are practice); the lists fold, each only there when it has something in it. */}
-      {/* Tricky bits: the hard passages you are working on, one list across your pieces, done ones folded away. */}
-      <PassagesList bits={trickyBits} toneOf={bit=>toneFor(bit.pieceId)} titleOf={passageTitle} zh={zh} labels={{bars:t.trickyBits.bars}}
-        heading={shelfHeading(t.trickyBits.title,activeTricky.length)} firstRow={rows=>firstRow("tricky",rows)}
-        actions={<>{moreToggle("tricky",activeTricky.length)}{activeTricky.length>0&&sectionLink("/flute-studio/tricky-bits",zh?"一段段练":"Practise them in turn")}</>}/>
-
-      <h2 className="home-preview__group" id="insights">{zh?"练习数据":"Practice insights"}</h2>
+      {/* Dec 4 (layout C, her pick): the week at a glance as big numbers on the page, no tile, then where the time
+          went as one thin bar, then the month. */}
+      <section className="studio-glance" id="insights" aria-label={zh?"练习概况":"Practice at a glance"}>
+        <ul className="studio-glance__numbers">{stats.map(stat=><li key={stat.label}><b>{stat.value}<span>{stat.unit}</span></b><small>{stat.label}</small></li>)}</ul>
+        {timeByKind.length>0&&<div className="studio-glance__time">
+          <div className="time-split__bar" role="img" aria-label={timeByKind.map(kind=>`${zh?kind.zh:kind.en} ${Math.round(kind.seconds/totalSeconds*100)}%`).join(", ")}>
+            {timeByKind.map(kind=><i key={kind.key} data-tone={kind.tone} style={{flexGrow:kind.seconds}}/>)}
+          </div>
+          <ul className="time-split__legend">{timeByKind.map(kind=><li key={kind.key}><i data-tone={kind.tone} aria-hidden="true"/>{zh?kind.zh:kind.en}<b>{Math.round(kind.seconds/totalSeconds*100)}%</b></li>)}
+            <li className="time-split__more">{[zh?`平均每次 ${averageMinutes} 分钟`:`Average ${averageMinutes} min`,zh?`最长 ${longestMinutes} 分钟`:`Longest ${longestMinutes} min`,zh?`共 ${hoursText}`:`${hoursText} in all`].join(" · ")}</li></ul>
+        </div>}
+      </section>
       {/* The month, coloured by minutes practised; pick a day to see what you played. This replaces the long history list. */}
       <section className="studio-month" aria-label={zh?"练习日历":"Practice calendar"}>
-        <PracticeCalendar sessions={sessions} selected={shownDay} onSelect={setDay} legend>
-          {/* The running totals belong with the month they summarise. */}
-          <ul className="stats-row">
-            {stats.map(stat=><li key={stat.label}>
-              <b>{stat.value}<span>{stat.unit}</span></b>
-              <small>{stat.label}</small>
-            </li>)}
-          </ul>
-        </PracticeCalendar>
+        <PracticeCalendar sessions={sessions} selected={shownDay} onSelect={setDay} legend/>
         <section className="practice-card studio-day" aria-labelledby="day-title">
           <div className="practice-card__heading">
             <h2 id="day-title">{shownDay?new Date(shownDay).toLocaleDateString(zh?"zh-CN":"en-US",{weekday:"long",month:"long",day:"numeric"}):""}</h2>
@@ -417,20 +359,37 @@ export default function PracticePage(){
           </div>}
         </section>
       </section>
-      {/* Like a year-in-music list: what you have repeated most, all days added up. Only once there is something to show. */}
-      {(timeByKind.length>0||allTallies.length>0||allFaster.length>0)&&<div className="insight-cards">
-      {timeByKind.length>0&&<section className="practice-card time-split" aria-labelledby="time-split-title">
-        <h2 id="time-split-title">{zh?"时间都花在哪":"Where your time goes"}</h2>
-        <div className="time-split__bar" role="img" aria-label={timeByKind.map(kind=>`${zh?kind.zh:kind.en} ${Math.round(kind.seconds/totalSeconds*100)}%`).join(", ")}>
-          {timeByKind.map(kind=><i key={kind.key} data-tone={kind.tone} style={{flexGrow:kind.seconds}}/>)}
-        </div>
-        <ul className="time-split__legend">{timeByKind.map(kind=><li key={kind.key}><i data-tone={kind.tone} aria-hidden="true"/>{zh?kind.zh:kind.en}<b>{Math.round(kind.seconds/totalSeconds*100)}%</b></li>)}</ul>
-        <p className="time-split__stats">{[zh?`平均每次 ${averageMinutes} 分钟`:`Average session ${averageMinutes} min`,zh?`最长 ${longestMinutes} 分钟`:`Longest ${longestMinutes} min`,zh?`共 ${hoursText}`:`${hoursText} in all`].join(" · ")}</p>
+      {/* Coming up: only there when a deadline is. Each piece is a pill straight into its score. */}
+      {upcoming.length>0&&<section id="coming-up" className="deadlines" aria-label={zh?"即将到来":"Coming up"}>
+        <div className="section-head">{shelfHeading(zh?"即将到来":"Coming up",upcoming.length)}{addDeadline}</div>
+        {upcoming.map(deadlineCard)}
       </section>}
-      {mostPractised.length>0&&<section className="practice-card most-practised" aria-labelledby="most-practised-title">
-        <div className="section-head"><h2 id="most-practised-title">{zh?"练得最多":"Most practised"}</h2>{moreToggle("tallies",allTallies.length)}</div>
-        <ol>{mostPractised.map((row,i)=><li key={row.key}><span className="most-practised__rank">{i+1}</span><span className="most-practised__title">{tallyTitle(row)}</span><b>{row.total}<small>{zh?" 次":row.total===1?" time":" times"}</small></b></li>)}</ol>
-      </section>}
+      {past.length>0&&<details className="deadlines deadlines--past">
+        <summary>{zh?`已过去 (${past.length})`:`Past (${past.length})`}</summary>
+        {past.map(deadlineCard)}
+      </details>}
+      {editing&&<DeadlineDialog deadline={editing==="new"?null:editing} pieces={deadlinePieces} zh={zh}
+        statuses={Object.fromEntries(listEntries.map(entry=>[entry.id,entry.status]))} onClose={()=>setEditing(null)}/>}
+      {/* Your music as plain rows in two columns (Dec 4, layout C), each list only there when it has something in it.
+          Columns, not a grid: in a grid Recently opened waited under the long Working on list, which left a hole under
+          Want to learn and pushed Tricky bits far down. The first list (usually Working on, the longest) goes left, the rest stack on the right. */}
+      {musicLists.some(list=>list.items.length)&&<div className="studio-lists">
+        {[0,1].map(side=><div className="studio-lists__column" key={side}>{musicLists.filter(list=>list.items.length).filter((_,i)=>(i>0?1:0)===side).map(list=><section className="studio-list" key={list.key} id={list.key==="working"?"working-on":undefined} aria-labelledby={`list-${list.key}`}>
+          <div className="section-head"><h2 className="studio-list__title" id={`list-${list.key}`}>{list.href?<Link href={list.href}>{list.label}</Link>:list.label}<small>{list.items.length}</small></h2>
+            <span className="section-head__actions">{list.key==="working"&&!upcoming.length&&addDeadline}{moreToggle(list.key,list.items.length)}</span></div>
+          <ul>{firstRow(list.key,list.items).map(item=>taggedRow(item,list.key==="working"))}</ul>
+        </section>)}</div>)}
+      </div>}
+      {restoring&&<p className="practice-card__empty">{zh?"正在恢复曲目…":"Restoring your music…"}</p>}
+      {/* Tricky bits stay open (they are practice); the lists fold, each only there when it has something in it. */}
+      {/* Tricky bits: the hard passages you are working on, one list across your pieces, done ones folded away.
+          Dec 4: no "Practise them in turn" link; a tap on a bit opens it. */}
+      <PassagesList bits={trickyBits} toneOf={bit=>toneFor(bit.pieceId)} titleOf={passageTitle} zh={zh} labels={{bars:t.trickyBits.bars}}
+        heading={shelfHeading(t.trickyBits.title,activeTricky.length)} firstRow={rows=>firstRow("tricky",rows)}
+        actions={moreToggle("tricky",activeTricky.length)}/>
+
+      {/* Dec 4: Most practised was removed at her ask; Getting faster stays when there is something to show. */}
+      {allFaster.length>0&&<div className="insight-cards">
       {/* Tempos recorded by themselves (reps counted, or playing along) that have climbed over at least a week. */}
       {faster.length>0&&<section className="practice-card getting-faster" aria-labelledby="getting-faster-title">
         <div className="section-head"><h2 id="getting-faster-title">{zh?"越练越快":"Getting faster"}</h2>{moreToggle("faster",allFaster.length)}</div>

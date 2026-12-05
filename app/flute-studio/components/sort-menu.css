@@ -1,8 +1,13 @@
 /* Sort (SortMenu.tsx, Dec 3): the search box's slate pill and height, an arrows icon and the current order. */
 .sort-menu{position:relative;display:inline-flex;flex:none}
-.sort-menu__trigger{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 11px;border:0;border-radius:999px;background:#edf1f5;color:#45464f;font:inherit;font-size:14px;font-weight:500;white-space:nowrap;cursor:default}
-html body .sort-menu .sort-menu__trigger:hover,html body .sort-menu .sort-menu__trigger[aria-expanded="true"]{background-color:#e2e8ef!important}
-.sort-menu__trigger svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sort-menu__trigger{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 11px;border:0;border-radius:999px;background:#edf1f5;color:#45464f;font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:default}
+/* Dec 4: 13px like the List / Shelf / Timeline switch beside it (14px read as bigger); the icon follows at 15px. */
+/* Dec 4: the darker fill only for a real mouse; on iPad a tap left it on, so it looked a different colour from the search. */
+html body .sort-menu .sort-menu__trigger[aria-expanded="true"]{background-color:#e2e8ef!important}
+@media(hover:hover) and (pointer:fine){html body .sort-menu .sort-menu__trigger:hover{background-color:#e2e8ef!important}}
+/* Wider screens: the search box is 34px there (music-row.css), so Sort is too. */
+@media(min-width:761px){html body .sort-menu .sort-menu__trigger{height:34px}}
+.sort-menu__trigger svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* The menu is the list button's (status-button.css); a grey caption on top and a tick for the current order. */
 .sort-menu__menu small{padding:4px 10px 4px;color:#6b6d76;font-size:12px}
 .sort-menu__menu button svg{width:16px;height:16px;fill:none;stroke:#45464f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
