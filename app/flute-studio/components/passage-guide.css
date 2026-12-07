@@ -344,3 +344,13 @@ html:root body .restored-reader[data-dock]:has(.passage-guide[data-full]) .score
 html:root body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed]:not(.pitch-start):not(#_):not(#_){height:32px;min-height:32px;padding:0 14px!important;border-radius:999px!important;background:#f0f3f6!important;color:#45464f!important;font-size:13px;font-weight:500!important}
 html:root body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button[aria-pressed=true]:not(.pitch-start):not(#_):not(#_){background:#f5f1f8!important;color:#5a3d6e!important}
 html:root body .passage-guide .pitch-practice .pitch-row .pitch-row-surface>button:not([aria-pressed]):not(.pitch-start),html:root body .passage-guide .pitch-practice .pitch-row .pitch-history{height:32px;padding:0 8px!important;font-size:13px;font-weight:500!important;color:#6b6d76!important}
+
+/* Dec 7 (her phone note on the close-up's Rhythm: "that spacing doesn't work on phone at all"). The 132px round pad,
+   its hint and the clicks switch took most of a phone screen under the music. On phones: a 96px pad (still far bigger
+   than a fingertip), the switch, pad and hint closer together, and the hint one short grey line. */
+@media(max-width:760px){
+  html:root body .passage-guide .rhythm-tap:not(#_){gap:6px;margin-top:0}
+  html:root body .passage-guide .rhythm-tap__stage:not(#_){gap:4px;padding:2px 0 4px}
+  html:root body .passage-guide .rhythm-tap__pad:not(#_){width:96px!important;height:96px!important;min-height:0!important}
+  html:root body .passage-guide .rhythm-tap__hint:not(#_){margin:4px 0 6px!important;font-size:13px;line-height:1.35}
+}

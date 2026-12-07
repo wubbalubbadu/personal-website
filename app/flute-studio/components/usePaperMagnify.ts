@@ -7,7 +7,7 @@ export function usePaperMagnify(scrollerRef:RefObject<HTMLDivElement|null>,paper
   useEffect(()=>{drawing.current=annotating},[annotating]);
   const apply=useCallback((value:number,x:number,y:number,dx=0,dy=0)=>{
     const el=scrollerRef.current,surface=paperRef.current;if(!el||!surface)return;
-    const next=Math.max(.5,Math.min(4,value)),box=surface.getBoundingClientRect(),ratio=next/current.current;
+    const next=Math.max(1,Math.min(4,value))/* Dec 7: pinch only enlarges, as in ScoreViewer */,box=surface.getBoundingClientRect(),ratio=next/current.current;
     const left=el.scrollLeft+(x-dx-box.left)*(ratio-1)-dx,top=el.scrollTop+(y-dy-box.top)*(ratio-1)-dy;
     current.current=next;surface.style.setProperty('--viewer-magnify',String(next));
     el.scrollLeft=left;el.scrollTop=top;

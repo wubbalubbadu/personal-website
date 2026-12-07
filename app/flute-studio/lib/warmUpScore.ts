@@ -4,7 +4,8 @@
  * Line breaks inside a section are kept (each scale starts its own line); page breaks are dropped.
  * Long tones and scales are generated; melodies and book exercises are their own files, cut to their opening bars.
  */
-import {makeWarmUp,type WarmUpFocus,type WarmUpStep} from "./warmUp";
+import {makeWarmUp,type WarmUpFocus,type WarmUpPlan,type WarmUpRegister,type WarmUpStep} from "./warmUp";
+import {articulationPresetSelection} from "../components/notePatterns";
 import {heldNotesMusicXML,longToneMusicXML,octavePattern,harmonicPattern,patternById,RANGE_PRESETS} from "../exercises/long-tones/long-tone-score";
 import {majorKeys,scaleBookMusicXML,type ScaleTypeId} from "../exercises/scales/scale-score";
 
@@ -39,16 +40,23 @@ export function mergeSections(sections:WarmUpSection[]):string{
 }
 
 const STANDARD=RANGE_PRESETS[0];
-function longToneXml(id:string,zh:boolean){
-  const span={low:STANDARD.low,high:STANDARD.high};
+/** Dec 7: the survey's "which part of the flute". Low is low C up to the G above the staff; high is the D in the
+ *  staff to high C. Scales follow: one octave from a low tonic, or a custom span up top. */
+const LONG_SPANS:Record<WarmUpRegister,{low:number;high:number}>={whole:{low:STANDARD.low,high:STANDARD.high},low:{low:60,high:79},high:{low:74,high:96}};
+const SCALE_SPANS={low:{low:60,high:79},high:{low:72,high:96}};
+function longToneXml(id:string,zh:boolean,register:WarmUpRegister="whole"){
+  const span=LONG_SPANS[register];
   if(id==="held")return heldNotesMusicXML(span,false,zh);
   const pattern=id==="octaves"?octavePattern:id==="harmonics"?harmonicPattern:patternById("");
   return longToneMusicXML(pattern,span,false,zh);
 }
 
 /** Every section of one warm-up, fetching the melody and book files it needs. Breathing has no music: it is left out. */
-export async function warmUpSections(focus:WarmUpFocus,seed:number,zh:boolean,load:(path:string)=>Promise<string>=path=>fetch(path).then(r=>{if(!r.ok)throw new Error(path);return r.text()})):Promise<{steps:WarmUpStep[];sections:WarmUpSection[]}>{
+export async function warmUpSections(focus:WarmUpPlan|WarmUpFocus,seed:number,zh:boolean,load:(path:string)=>Promise<string>=path=>fetch(path).then(r=>{if(!r.ok)throw new Error(path);return r.text()})):Promise<{steps:WarmUpStep[];sections:WarmUpSection[]}>{
   const steps=makeWarmUp(focus,seed);
+  const register:WarmUpRegister=typeof focus==="string"?"whole":focus.register;
+  // An articulation focus tongues and slurs the scales in a different pattern each, as Scale Studio's Customize can.
+  const articulations=typeof focus!=="string"&&focus.areas.includes("articulation")?(["slur2Tongue2","tongue2Slur2","slur2Tongue1","tongue1Slur3","slur3Tongue1"] as const).map(articulationPresetSelection):undefined;
   const sections:WarmUpSection[]=[];
   const title=(step:WarmUpStep)=>zh?step.zhTitle:step.title;
   // Scales and arpeggios sit together as one section, each with its own name over its first bar.
@@ -56,11 +64,12 @@ export async function warmUpSections(focus:WarmUpFocus,seed:number,zh:boolean,lo
   for(const step of steps){
     const source=step.source;if(!source)continue;
     // The generated heading ("First octave") is dropped: the section title says what it is.
-    if("long" in source)sections.push({label:title(step),xml:longToneXml(source.long,zh).replace(/<direction placement="above"><direction-type><words[^>]*>[^<]*<\/words><\/direction-type><\/direction>/g,""),bars:4});
+    if("long" in source)sections.push({label:title(step),xml:longToneXml(source.long,zh,register).replace(/<direction placement="above"><direction-type><words[^>]*>[^<]*<\/words><\/direction-type><\/direction>/g,""),bars:4});
     else if("key" in source){
       if(step!==keyed[0])continue;
       const blocks=keyed.map(s=>{const src=s.source as {key:string;type:string;form:"scale"|"arpeggio"};return {key:majorKeys.find(k=>k.id===src.key)!,type:src.type as ScaleTypeId,form:src.form,label:escape(title(s))}});
-      sections.push({label:"",xml:scaleBookMusicXML(blocks,"two",true)});
+      const xml=register==="whole"?scaleBookMusicXML(blocks,"two",true,articulations):register==="low"?scaleBookMusicXML(blocks,"one",true,articulations):scaleBookMusicXML(blocks,"custom",true,articulations,"even","none","tonic",SCALE_SPANS.high);
+      sections.push({label:"",xml});
     }
     else sections.push({label:title(step),xml:await load(source.score),bars:8});
   }

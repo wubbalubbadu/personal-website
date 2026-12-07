@@ -86,7 +86,7 @@ export default function MusicLibrary(){
     return sortMusic(libraryShelf.filter(item=>(shelf==="all"||(shelf==="beginner"?item.beginner:shelf.startsWith("status:")?statuses[item.id]===shelf.slice(7):hasTag(item,shelf)))&&matchesQuery(item)),sortBy)},[query,shelf,statuses,libraryShelf,sortBy]);
 
   // Lab tiles only under the Exercise chip or a search that finds one; the unfiltered Library opens on the music.
-  const labs=tagKey(shelf)==="exercise"||query.trim()?items.filter(item=>item.exercise):[],rows=items.filter(item=>!item.exercise);
+  const rows=items.filter(item=>!item.exercise);
   const lead=LEAD_TAGS.map(key=>tags.find(tag=>tagKey(tag)===key)).filter((tag):tag is string=>!!tag);
   const viewLabels:Record<View,string>={list:zh?"列表":"List",shelf:zh?"书架":"Shelf",timeline:zh?"时间线":"Timeline"};
 
@@ -129,10 +129,10 @@ export default function MusicLibrary(){
                 tiles above the list, and the rows are the music and exercise books (Nov 23). */}
             {/* Dec 2: under the Exercise chip the tiles are the Exercises tab's own (Breathing Lab and Tricky bits too); a search
                 still shows only the tiles it found. */}
-            {tagKey(shelf)==="exercise"&&!query.trim()?<div className="library-labs"><ExerciseTiles label={zh?"练习工具":"Labs"}/></div>
-              :labs.length>0&&<div className="library-labs"><ExerciseTiles label={zh?"练习工具":"Labs"} only={labs.map(item=>item.id)} tricky={false}/></div>}
+            {/* Dec 7 (her note: typing "p" brought up the Scale Studio and Long tones tiles): a search shows rows only. */}
+            {tagKey(shelf)==="exercise"&&!query.trim()&&<div className="library-labs"><ExerciseTiles label={zh?"练习工具":"Labs"}/></div>}
             <section className="library-list">{rows.map(item=><MusicRow key={item.id} item={item} tagLabel={tagLabel}/>)}</section>
-            {!items.length&&<div className="no-results"><span>♫</span><b>{t.library.noMatchingMusic}</b><p>{t.library.changeFilters}</p></div>}
+            {!rows.length&&<div className="no-results"><span>♫</span><b>{t.library.noMatchingMusic}</b><p>{t.library.changeFilters}</p></div>}
           </>}
       </div>
     </section>

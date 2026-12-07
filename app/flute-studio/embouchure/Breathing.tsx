@@ -27,10 +27,13 @@ export default function Breathing(){
   renderer.domElement.setAttribute('role','img');
   const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#ffffff','#8d7477',1.85));
   const light=new THREE.DirectionalLight('#fff8ec',2.35);light.position.set(-3,5,7);scene.add(light);
-  const camera=new THREE.PerspectiveCamera(35,1,.1,50);camera.position.set(3.0,1.8,11.4);
-  const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.08,0);controls.enablePan=false;controls.enableDamping=true;controls.minDistance=7;controls.maxDistance=14;controls.minAzimuthAngle=-Math.PI/2;controls.maxAzimuthAngle=Math.PI/2;controls.minPolarAngle=1.05;controls.maxPolarAngle=1.75;controls.enabled=false;renderer.domElement.style.touchAction='pan-y';
+  const camera=new THREE.PerspectiveCamera(35,1,.1,50);
+  // Dec 7 (her phone note: "that model is way too small"). On a phone the camera starts closer, so the body fills the
+  // stage instead of floating small in the middle of it; Reset view returns to the same place.
+  const home=()=>{const k=container.clientWidth<520?.88:1;camera.position.set(3.0*k,1.8*k,11.4*k)};home();
+  const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.08,0);controls.enablePan=false;controls.enableDamping=true;controls.minDistance=6;controls.maxDistance=14;controls.minAzimuthAngle=-Math.PI/2;controls.maxAzimuthAngle=Math.PI/2;controls.minPolarAngle=1.05;controls.maxPolarAngle=1.75;controls.enabled=false;renderer.domElement.style.touchAction='pan-y';
   controls.listenToKeyEvents(container);
-  reset.current=()=>{camera.position.set(3.0,1.8,11.4);controls.target.set(0,.08,0);controls.update();};
+  reset.current=()=>{home();controls.target.set(0,.08,0);controls.update();};
   // Touch keeps vertical swipes for the page (pan-y), so swiping over the model scrolls and a sideways drag turns it.
   let touching=false;
   const activate=(on:boolean)=>{controls.enabled=on;renderer.domElement.style.touchAction=on&&!touching?'none':'pan-y';container.dataset.active=String(on);};

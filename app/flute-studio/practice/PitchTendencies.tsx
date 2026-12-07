@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useState} from "react";
+import {readTests,TESTS_UPDATED,type TestResult} from "../lib/tendencyTest";
 import {readPitchHistory,clearPitchHistory,noteTendencies,focusNotes,correctedNotes,habits,holdStats,holdTrend,PITCH_UPDATED,OFF_CENTS,HOLD_GOAL_MS,type PitchRecord,type NoteTendency} from "../lib/pitchHistory";
 
 const PITCH_CLASSES=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
@@ -16,17 +17,22 @@ export function PitchTendencies({zh}:{zh:boolean}){
   const [confirmClear,setConfirmClear]=useState(false);
   const [clearError,setClearError]=useState(false);
   const [records,setRecords]=useState<PitchRecord[]|null>(null);
+  // Dec 7 (her note: after the pitch tendency test, My Studio's map stayed grey). The map only read notes played in
+  // pitch practice. Now your latest test fills every note that practice hasn't measured yet, relative to your own
+  // tuning (the test's default view); notes you have practised keep their practice reading.
+  const [test,setTest]=useState<TestResult|null>(null);
   useEffect(()=>{
-    const load=()=>setRecords(readPitchHistory());
+    const load=()=>{setRecords(readPitchHistory());setTest(readTests()[0]??null)};
     load();
-    window.addEventListener(PITCH_UPDATED,load);window.addEventListener("storage",load);
-    return()=>{window.removeEventListener(PITCH_UPDATED,load);window.removeEventListener("storage",load)};
+    window.addEventListener(PITCH_UPDATED,load);window.addEventListener(TESTS_UPDATED,load);window.addEventListener("storage",load);
+    return()=>{window.removeEventListener(PITCH_UPDATED,load);window.removeEventListener(TESTS_UPDATED,load);window.removeEventListener("storage",load)};
   },[]);
   if(records===null)return null;
   const tendencies=noteTendencies(records),focus=focusNotes(tendencies).slice(0,4),fixed=correctedNotes(tendencies).slice(0,4),habit=habits(records),holds=holdStats(records),trend=holdTrend(records);
   // Held notes (the last of each group) are what the long-tone hold meter counts; older records without the mark fall back to every note.
   const holdMs=holds.usualMs??habit.medianHoldMs,trendMax=Math.max(HOLD_GOAL_MS,...trend.map(t=>t.ms));
-  const midis=[...tendencies.keys()];
+  const tested=new Map(Object.entries(test?.raw??{}).map(([midi,cents])=>[Number(midi),Math.round(cents-(test?.offset??0))]));
+  const midis=[...tendencies.keys(),...tested.keys()];
   const low=Math.min(LOW,...midis),high=Math.max(HIGH,...midis);
   const octaves=Array.from({length:Math.floor(high/12)-Math.floor(low/12)+1},(_,i)=>Math.floor(low/12)+i);
   const lean=(flat:number,sharp:number,cents:number,count:number)=>{
@@ -43,6 +49,7 @@ export function PitchTendencies({zh}:{zh:boolean}){
   return <section id="pitch" className="practice-card pitch-card" aria-labelledby="pitch-title">
     <div className="practice-card__heading">
       <h2 id="pitch-title">{zh?"音准倾向":"Pitch tendencies"}</h2>
+      {!records.length&&test&&<span className="pitch-card__meta">{zh?`来自 ${new Date(test.date).toLocaleDateString("zh-CN",{month:"long",day:"numeric"})} 的音准测试`:`From your pitch test, ${new Date(test.date).toLocaleDateString("en-US",{month:"short",day:"numeric"})}`}</span>}
       {records.length>0&&<span className="pitch-card__meta">{zh?`${records.length} 个音 · ${habit.sessions} 次练习`:`${records.length} ${records.length===1?"note":"notes"} · ${habit.sessions} ${habit.sessions===1?"session":"sessions"}`}</span>}
       <Link className="pitch-card__test" href="/flute-studio/tools/tendency">{zh?"做音准测试":"Take the pitch test"}</Link>
     </div>
@@ -55,6 +62,12 @@ export function PitchTendencies({zh}:{zh:boolean}){
         {PITCH_CLASSES.map((name,i)=>{
           const midi=octave*12+i,t=tendencies.get(midi);
           if(midi<low||midi>high)return <span key={name} role="cell" className="pitch-map__cell is-outside"/>;
+          const fromTest=tested.get(midi);
+          if(!t&&fromTest!==undefined){
+            const testSide=Math.abs(fromTest)<=OFF_CENTS?"tune":fromTest<0?"flat":"sharp";
+            const label=`${name}${octave-1} · ${zh?"音准测试":"pitch test"} · ${Math.abs(fromTest)<=OFF_CENTS?(zh?"准":"in tune"):`${Math.abs(fromTest)}¢ ${fromTest<0?(zh?"偏低":"flat"):(zh?"偏高":"sharp")}`}`;
+            return <span key={name} role="cell" className={`pitch-map__cell is-${testSide} is-tested`} style={{"--lean":Math.min(1,Math.abs(fromTest)/25)} as React.CSSProperties} title={label} aria-label={label}><b>{fromTest>0?"+":fromTest<0?"−":""}{Math.abs(fromTest)}</b></span>;
+          }
           if(!t)return <span key={name} role="cell" className="pitch-map__cell is-empty" title={`${name}${octave-1}`}/>;
           // Coloured by your first try (your instinct); a ✓ means you usually end in tune anyway.
           const side=Math.abs(t.instinct)<=OFF_CENTS?"tune":t.instinct<0?"flat":"sharp";

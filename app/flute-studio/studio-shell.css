@@ -1269,3 +1269,30 @@ html:root body .restored-reader .topbar .topbar-toolbar-slot+.status-button{marg
 html:root body .reader-settings-panel .scale-book__section-body.scale-book__section-body:not(#_){row-gap:12px}
 html:root body .reader-settings-panel .scale-book__others-toggle.scale-book__others-toggle:not(#_){padding-bottom:0!important}
 html:root body .reader-settings-panel .reader-settings-reset.reader-settings-reset:not(#_){margin-bottom:10px!important}
+
+/* Dec 7 (her phone note on the Köhler reader: "make that header one line"). A book number used to keep two rows
+   (back, "Köhler", ‹ 1 / 15 ›, list button; then the practice row). Now it is the same one row as any piece: the back
+   arrow and a slimmer ‹ 1 / 15 › on the left, the practice row after them. The book's name is in the page title, the
+   list button is already a row in the dots (PhoneMore), so both leave the bar. The other topbar buttons stay in the
+   page, invisible, as in the plain one-row rule above, so the dots can still press them. Under 390px the drone
+   speaker steps aside to make room (the drone is still in the tuning-fork panel). */
+@media(max-width:760px){
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper){grid-template-areas:"header" "markup" "score"!important;grid-template-rows:auto auto minmax(0,1fr)!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.topbar:not(#_):not(#_){grid-area:header!important;justify-self:start;align-self:center;width:auto!important;height:44px!important;padding:0 0 0 6px!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:5;gap:0!important;transform:translateY(5px)}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.topbar:not(#_):not(#_) .back__name{display:none!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.topbar:not(#_):not(#_)>div:last-child{display:flex!important;align-items:center;width:auto!important;min-width:0!important;padding:0!important;margin:0!important;gap:0!important;background:none!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.topbar:not(#_):not(#_)>div:last-child>:not(.book-stepper){position:fixed!important;top:4px;right:10px;width:36px!important;height:40px!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.topbar:not(#_):not(#_) .book-stepper{order:0!important;height:38px!important;margin:0 0 0 2px!important;padding:0 1px!important;font-size:14px}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.topbar:not(#_):not(#_) .book-stepper__arrow{width:22px!important;height:30px!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.topbar:not(#_):not(#_) .book-stepper__arrow svg{width:18px!important;height:18px!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.topbar:not(#_):not(#_) .book-stepper__label{padding:0 2px!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.practice-bar.practice-bar:not(#_):not(#_):not(#_){grid-area:header!important;padding:4px 8px 4px 144px!important}
+}
+@media(max-width:389px){
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.practice-bar.practice-bar:not(#_):not(#_):not(#_) .drone-group{display:none!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.practice-bar.practice-bar:not(#_):not(#_):not(#_){padding:4px 4px 4px 134px!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.topbar:not(#_):not(#_) .book-stepper__arrow{width:20px!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_) .transport-pill>.tool{width:32px!important;min-width:32px!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_) .transport-pill{margin-right:2px!important}
+  html:root body .restored-reader .workspace:has(.topbar .book-stepper)>.practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_) :is(.tool,.phone-more__trigger):not(.transport-pill *){width:32px!important;min-width:32px!important;flex:0 0 32px!important;max-width:32px!important}
+}

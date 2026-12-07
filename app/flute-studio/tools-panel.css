@@ -224,3 +224,13 @@ html body .tools-panel .tp-mic-note>.text-action{display:inline;margin-left:6px;
 /* Dec 2: bigger, ink glyphs, same as the reader's menu. */
 .tp-more__body .tp-glyphs button{height:38px;color:#45464f}
 .tp-glyphs .subdivision-icon{width:42px;height:31px}
+
+/* Dec 7: a Tools card opens the panel with its own tool first (data-lead from PracticeToolDock) and that tool's
+   options open; the fork keeps the usual tuner, drone, metronome order. */
+.tools-panel__body[data-lead="drone"]>.tp-drones,.tools-panel__body[data-lead="metronome"]>.tp-metro{order:-1}
+/* Phone sheet: the whole grip row is the handle, tall enough for a thumb (the sheet follows the finger, see dragSheet). */
+@media(max-width:760px){
+  html body .tools-panel .tools-panel__grip{height:30px}
+  html body .tools-panel .tools-panel__handle{height:30px}
+  .practice-dock.tools-panel{will-change:transform}
+}

@@ -1005,3 +1005,14 @@ html body .practice-page .practice-page__content:not(#_):not(#_)>.practice-page_
    sit a little off the page edge. */
 html body .practice-page .practice-page__content>.studio-glance:not(#_):not(#_):not(#_):not(#_){margin-top:-16px!important;padding:0 12px}
 @media(max-width:760px){html body .practice-page .practice-page__content>.studio-glance:not(#_):not(#_):not(#_):not(#_){margin-top:-12px!important;padding:0 9px}}
+
+/* Dec 7 (her phone note: Pitch tendencies' spacing "is weird"). It sat 10px lower than every other My Studio section
+   and had no line under its heading, so it read as a different kind of thing. Now it is built like Tricky bits above
+   it: heading, 6px, one hairline, then the grid 10px under the line. */
+html body .practice-card.pitch-card{padding-top:0}
+html body .practice-page .practice-card.pitch-card>.practice-card__heading:not(#_):not(#_):not(#_){margin:0 0 6px!important}
+html body .practice-card.pitch-card>.pitch-card__body{margin-top:0;padding-top:10px;border-top:1px solid #ececef}
+/* The grey line under the heading ("From your pitch test", "12 notes · 3 sessions") takes its own line under the
+   title instead of spilling over the hairline. */
+html body .practice-page .practice-card.pitch-card>.practice-card__heading:not(#_):not(#_):not(#_){height:auto;min-height:32px;row-gap:0}
+html body .practice-card.pitch-card>.practice-card__heading>.pitch-card__meta{order:3;flex-basis:100%;margin:0 0 4px;font-size:13px;color:#6b6d76}

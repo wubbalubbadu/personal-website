@@ -186,3 +186,9 @@ html body .studio-page:has(.emb) { padding-bottom: 24px; } /* studio-page.css gi
 .emb-parts__answer { display: grid; }
 .emb-parts__answer > span { grid-area: 1 / 1; visibility: hidden; }
 .emb-parts__answer > span[data-current] { visibility: visible; }
+
+/* Dec 7: the breathing model on phones gets a taller stage (it sat in a 220px strip), with the camera closer
+   (Breathing.tsx), so the ribs, lungs and belly read without zooming. The page now scrolls a little under it. */
+@media (max-width: 760px) {
+  .emb .workbench__viewport .emb-canvas.breath-canvas { min-height: clamp(300px, calc(100dvh - 420px), 380px); }
+}

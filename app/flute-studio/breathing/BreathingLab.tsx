@@ -123,7 +123,7 @@ export default function BreathingLab(){
  const partLine=playing&&sample.parts?(zh?`第 ${sample.part} / ${sample.parts} 次`:`${sample.part} of ${sample.parts}`):'';
  const flowerProgress=sample.progress;
 
- return <main className="breathing-lab">
+ return <main className="breathing-lab" data-playing={playing||undefined}>
   <header className="bl-header"><h1>{zh?"呼吸实验室":"Breathing Lab"}</h1></header>
   <div className="bl-workspace">
    <nav className="bl-exercises" aria-label={zh?"呼吸练习":"Breathing exercises"}>

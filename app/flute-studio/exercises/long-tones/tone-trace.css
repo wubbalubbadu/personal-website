@@ -312,3 +312,25 @@ html body .tone-dynamics-shuffle{margin-top:6px;border:0;background:none;padding
    and scrolled inside itself, so on a short dock the note cards were cut by its rounded corner. It now grows to hold
    its cards and the dock scrolls the whole panel, rounded bottom included. */
 html body .reader-dock .tone-dock:not(#_){height:auto;min-height:100%;overflow:visible}
+
+/* Dec 7, phone pitch rows (her notes: Long tones' "Mic Close-up Graph Clear ×" overlapped and sat off centre, with a
+   big gap under the header; the close-up's "Mic Graph Clear Pitch history" were not even on one line). One recipe
+   for both places, phones only:
+   - every item is 34px tall on one centre line; word buttons size to their words (a toolbar rule had squeezed them
+     to 38px icon boxes, so "Close-up" ran into "Graph");
+   - Mic is the icon and its word side by side, a slate button, lilac while listening;
+   - Long tones: the row is slimmer, and the mic message or live reading is a white notice pill floating just under
+     the row, over the top of the page, instead of a wrapped grey paragraph that pushed the music down. */
+@media(max-width:760px){
+  html:root body .pitch-row .pitch-row-surface:not(#_):not(#_){align-items:center!important;gap:4px 6px!important}
+  html:root body .pitch-row .pitch-row-surface>button:not(.markup-close):not(.pitch-start):not(#_):not(#_):not(#_){flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;height:34px!important;min-height:34px!important;padding:0 12px!important;white-space:nowrap}
+  html:root body .pitch-row .pitch-row-surface>.pitch-start:not(#_):not(#_):not(#_){flex-direction:row!important;gap:5px!important;width:auto!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 12px 0 10px!important;border-radius:10px!important;background:#edf1f5!important;font-size:13px!important;line-height:1!important}
+  html:root body .pitch-row .pitch-row-surface>.pitch-start:not(#_):not(#_):not(#_) svg{width:18px;height:18px}
+  html:root body .pitch-row .pitch-row-surface>.pitch-start.is-on:not(#_):not(#_):not(#_){background:#f5f1f8!important;color:#5a3d6e!important}
+  html:root body .pitch-row .pitch-row-surface>.pitch-history:not(#_):not(#_){display:inline-flex;align-items:center;height:34px!important;line-height:1;margin-left:auto}
+  html:root body .pitch-row .pitch-row-surface>.markup-close:not(#_):not(#_){flex:0 0 34px!important;width:34px!important;height:34px!important}
+
+  html:root body .restored-reader .reader-rows .pitch-row:not(.passage-guide .pitch-row):not(#_){position:relative;padding:2px 10px!important;overflow:visible}
+  html:root body .restored-reader .reader-rows .pitch-row:not(.passage-guide .pitch-row) .pitch-row-surface:not(#_):not(#_){min-height:0!important;padding:4px 0!important;overflow:visible!important}
+  html:root body .restored-reader .reader-rows .pitch-row:not(.passage-guide .pitch-row) .pitch-row-surface>.pitch-readout:not(:empty):not(#_):not(#_){position:absolute!important;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:6;flex:none!important;width:max-content!important;max-width:calc(100vw - 40px)!important;height:auto!important;padding:7px 14px!important;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(41,42,51,.08),0 4px 14px rgba(41,42,51,.1);font-size:13px!important;line-height:1.35;color:#55575f!important;text-align:center;white-space:normal!important;pointer-events:none}
+}

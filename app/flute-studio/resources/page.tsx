@@ -61,7 +61,7 @@ export default function ResourcesHub() {
         </section>
 
         {/* Tools live under Learn (Nov 12): too few to fill a tab of their own. /flute-studio/tools still works. */}
-        <h2 className="home-preview__group">{zh ? "工具" : "Tools"}</h2>
+        <h2 className="home-preview__group learn-tools-title">{zh ? "工具" : "Tools"}</h2>
         <ToolCards/>
 
       </div>

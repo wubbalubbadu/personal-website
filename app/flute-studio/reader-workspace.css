@@ -1086,3 +1086,12 @@ html:root body .reader-settings-panel .panel-switch--glyphs .subdivision-icon{wi
 }
 /* Swapping from the still copy is a cut, not a fade (ScoreViewer, Dec 5): a fade under the copy doubled any text that changed. */
 html body .restored-reader .score-paper .osmd-score.osmd-score--swap{transition:none!important}
+
+/* Dec 7 (her phone note: Restore defaults sat one line under the sheet's edge, so the sheet needed a tiny awkward
+   scroll). The three sliders are one group: 28px rows 4px apart instead of 32px rows 10px apart, and Restore defaults
+   sits right under the last section. Saves about 34px; a sheet that still scrolls now scrolls for real content. */
+@media(max-width:760px){
+  html:root body .reader-settings-panel label.reader-setting-row:has(>input[type="range"]){min-height:28px!important}
+  html:root body .reader-settings-panel label.reader-setting-row:has(>input[type="range"])+label.reader-setting-row:has(>input[type="range"]){margin-top:-6px}
+  html:root body .reader-settings-panel>.reader-settings-reset.reader-settings-reset:not(#_):not(#_){margin:0 2px 0 auto!important}
+}

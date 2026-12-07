@@ -1377,8 +1377,14 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   const selectedMeasureRef=useRef<number|null>(null);selectedMeasureRef.current=selectedMeasure;
   // A bar pulse and an eighth-note pulse use different tempo units. Do not
   // apply a saved ratio from the old eighth-note interpretation to this bar.
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- once per piece: the config fields belong to the piece id, and initializeScore is recreated every render.
-  useEffect(()=>{tempoSectionRef.current=1;initializeScore(config.pulsePerMeasure?`${id}:bar-pulse`:id,config.defaultTempo??60,config.rememberTempo!==false)},[id]);
+  // Dec 6 (her note: on refresh the tempo showed 60, then jumped to 112). The shared tempo starts at 60 and is only set
+  // for this piece in the effect below, after the first paint; a piece with no catalog tempo learns its printed one
+  // only when the score is read. So the number stays blank until the real tempo is in.
+  const [tempoKnown,setTempoKnown]=useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- follows the score finishing its load, which happens outside React
+  useEffect(()=>{if(!loading)setTempoKnown(true)},[loading]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect -- once per piece: the config fields belong to the piece id, and initializeScore is recreated every render. The tempo it sets lands in the same render as tempoKnown.
+  useEffect(()=>{tempoSectionRef.current=1;initializeScore(config.pulsePerMeasure?`${id}:bar-pulse`:id,config.defaultTempo??60,config.rememberTempo!==false);setTempoKnown(config.defaultTempo!==undefined||!!config.pitches)},[id]);
   // An unmetered book has no bar lines, so there is no downbeat for the
   // metronome to lean on — a stressed beat every four clicks implies a 4/4
   // that is not there.
@@ -1492,7 +1498,9 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
       const crowded=labelCrowding(root);
       if(crowded>1.05){
         labelSpacing.current=Math.min(3,labelSpacing.current*Math.min(1.8,crowded*1.05));
-        window.requestAnimationFrame(()=>{if(osmdRef.current){rememberPosition();layoutScore()}});
+        // Its own task, not an animation frame: redrawing inside a frame re-sized what the reader's resize watchers
+        // follow in that same frame, and the browser reported a ResizeObserver loop.
+        window.setTimeout(()=>{if(osmdRef.current){rememberPosition();layoutScore()}},0);
       }
     }
   }
@@ -1949,7 +1957,9 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   const magnifyRef=useRef(magnify);
   function applyMagnify(value:number,x:number,y:number,dx=0,dy=0){
     const el=scoreScrollRef.current,paper=scoreRef.current?.parentElement;if(!el||!paper)return;
-    const next=Math.max(.5,Math.min(3,value)),old=magnifyRef.current;
+    // Dec 7 (her phone note: pinching the page smaller left it as a half-width strip on grey, with the title smeared
+    // across the gap). Pinch only enlarges: 1 is the page fitted to the window, the smallest it gets.
+    const next=Math.max(1,Math.min(3,value)),old=magnifyRef.current;
     follow.browse();
     const box=paper.getBoundingClientRect();
     // Anchor to the paper, including its inset in the scroller. Moving the
@@ -3574,7 +3584,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
             <div className="reader-setting-row"><div className="reader-row-head"><span>{zh?"节拍器":"Metronome"}</span></div>
               <div className="view-switch panel-switch" role="group" aria-label={zh?"节拍器":"Metronome"}><button aria-pressed={steadyClick} onClick={()=>setSteady(true)}>{zh?"稳定节拍":"Steady click"}</button><button aria-pressed={!steadyClick} onClick={()=>setSteady(false)}>{zh?"跟随乐谱":"Follows the music"}</button></div></div>
             {config.rememberTempo!==false&&!unmetered&&<TempoTrendSection historyKey={config.tempoHistoryKey??`piece:${id}`} zh={zh}/>}
-          </ReaderPopover>{/* A div, not a label: buttons nested in a label get the label's hover applied to them as a set — hovering + lit up − too — and a tap on one activates the label, which focuses the number field and would raise the keyboard on a tablet. Only the field is labelled. */}<ToolbarTempo value={bpm} onStep={direction=>setBpm(bpm+direction)} slower={zh?"减慢":"Slower"} faster={zh?"加快":"Faster"} tip={tempoWord?t.scoreViewer.suggestedTempo(tempoWord):""} input={{'aria-label':tempoWord?`${t.scoreViewer.tempoAria}, ${tempoWord}`:t.scoreViewer.tempoAria,value:tempoDraft??(playing?liveTempo??bpm:bpm),onFocus:()=>setTempoDraft(String(bpm)),onChange:e=>setTempoDraft(e.target.value),onBlur:commitTempo,onKeyDown:e=>{if(e.key==="Enter")e.currentTarget.blur()}}}/></div><button className="tool has-tip reader-tap" data-tip={t.scoreViewer.tapTempo} aria-label={t.scoreViewer.tapTempo} onClick={tapTempo}><PracticeIcon name="tap"/>{zh?"打拍":"Tap"}</button></div>{accompanimentControl}
+          </ReaderPopover>{/* A div, not a label: buttons nested in a label get the label's hover applied to them as a set — hovering + lit up − too — and a tap on one activates the label, which focuses the number field and would raise the keyboard on a tablet. Only the field is labelled. */}<ToolbarTempo value={bpm} onStep={direction=>setBpm(bpm+direction)} slower={zh?"减慢":"Slower"} faster={zh?"加快":"Faster"} tip={tempoWord?t.scoreViewer.suggestedTempo(tempoWord):""} input={{'aria-label':tempoWord?`${t.scoreViewer.tempoAria}, ${tempoWord}`:t.scoreViewer.tempoAria,value:tempoDraft??(tempoKnown?(playing?liveTempo??bpm:bpm):""),onFocus:()=>setTempoDraft(String(bpm)),onChange:e=>setTempoDraft(e.target.value),onBlur:commitTempo,onKeyDown:e=>{if(e.key==="Enter")e.currentTarget.blur()}}}/></div><button className="tool has-tip reader-tap" data-tip={t.scoreViewer.tapTempo} aria-label={t.scoreViewer.tapTempo} onClick={tapTempo}><PracticeIcon name="tap"/>{zh?"打拍":"Tap"}</button></div>{accompanimentControl}
           {droneControls}
         </div>      <div className="reader-header restored-view-controls">
         {viewControls}

@@ -67,9 +67,13 @@
 .bl-lungs__num{font-size:12px;font-weight:500;fill:#a3a0ad}
 .bl-lungs__num.is-reached{fill:#79588e}
 /* A wide stage: the lungs beside the line instead of under it. */
+/* Dec 7: computers only. On iPad the lungs beside the line cut off the breath coming in from the left ("just not
+   good"), so iPad keeps the line on top and the lungs under it, like the phone. */
+@media(min-width:1181px){
 @container (min-width:600px){
   .bl-follow{grid-template-columns:minmax(0,1fr) minmax(170px,28%);grid-template-rows:minmax(0,1fr)}
   .bl-lungs{max-width:240px;max-height:calc(100% - 20px);padding:0 14px 0 0}
+}
 }
 @container (max-width:520px){
   .bl-readout{padding:14px 14px 0}
@@ -149,6 +153,20 @@
   .bl-count-step:nth-child(n+4) .bl-stepper{width:140px}
   .bl-stepper{width:100%}
   .bl-lungs{max-width:150px}
+}
+
+/* Dec 7 (her phone notes: the lungs were cut off, the screen felt crowded). The lungs are sized by the height of
+   their row, so the whole drawing always shows. While a breath is running on a phone, the settings and the view
+   switch step aside and the stage takes the screen; only Stop stays under it. iPad: the lungs row is a little taller
+   now that it sits under the line. */
+.bl-lungs{height:100%;width:auto}
+@media(max-width:1180px) and (min-width:761px){.bl-follow{grid-template-rows:minmax(0,1fr) minmax(0,40%)}.bl-lungs{max-width:220px}}
+@media(max-width:760px){
+  .bl-follow{grid-template-rows:minmax(0,1fr) minmax(0,38%)}
+  .bl-readout{padding:12px 14px 0}
+  .breathing-lab[data-playing] :is(.bl-counts,.bl-visuals,.bl-sequence){display:none}
+  .breathing-lab[data-playing] .bl-controls{padding:0;border:0;background:none}
+  .breathing-lab[data-playing] .bl-stage{min-height:0}
 }
 
 @media(prefers-reduced-motion:reduce){.bl-word,.bl-cue{animation:none}.bl-lungs__air{transition:none}}

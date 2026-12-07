@@ -248,3 +248,22 @@ html body .studio-navigation__tab::after { left: 0; right: 0; bottom: -1px; heig
   html body .studio-navigation__actions :is(.practice-clock-button,.dock-launcher,.account-menu__trigger){width:30px!important;min-width:30px!important}
   html body .studio-navigation__inner{padding-left:8px}
 }
+
+/* Dec 6 (her note: the header icons glitch on refresh). The tuning fork is placed into its slot just after the page
+   first paints, so the clock and gear drew first and the gear jumped right when the fork arrived. The empty slot now
+   keeps the fork's room (36px in the laptop nav, 40px on phones and in the reader's top bar). */
+.studio-navigation__tools-slot:empty{min-width:36px;min-height:36px}
+.topbar-tools-slot:empty{min-width:40px;min-height:40px}
+@media(max-width:760px){.studio-navigation__tools-slot:empty{min-width:40px;min-height:40px}}
+
+/* Dec 7 (her phone note: the icons on the right sit bunched together and all the spare room collects after "Me").
+   On phones the spare width is shared out evenly: between the four tabs and between "Me" and the clock (the empty
+   ::after is the last gap's partner), and the three icons get a little air between them once there is room. At 375
+   there is almost no spare width, so nothing moves there; on a 430 phone each gap grows by about 12px. */
+@media(max-width:760px){
+  html body .studio-navigation__tabs{justify-content:space-between}
+  html body .studio-navigation__tabs::after{content:"";flex:0 0 0}
+}
+@media(min-width:400px) and (max-width:760px){
+  html body .studio-navigation .studio-navigation__actions{gap:6px!important}
+}

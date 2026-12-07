@@ -102,3 +102,10 @@
 @media(max-width:760px),(hover:hover) and (pointer:fine){
   html body .music-shelf__card .status-button{display:none}
 }
+
+/* Dec 7 (her phone note: "Working on is too close to the tags", and the empty shelves look like big gaps).
+   The shelves start 20px under the chip row, as the List does (COMPONENTS.md Tag chips: chips, 20, list), and an
+   empty shelf is only as tall as its one grey line, so three empty lists are not three blank boxes. */
+.music-shelf{margin-top:14px}
+.music-shelf__cards:has(>.music-shelf__empty:only-child){min-height:0;padding-top:0}
+.music-shelf__cards>.music-shelf__empty:only-child{margin:0 0 12px}

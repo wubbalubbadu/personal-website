@@ -144,16 +144,39 @@ html body .exercise-hub .daily-tags>.library-chips:not(#_):not(#_){padding-botto
   html body .exercise-hub .daily-tags>.library-chips .library-chips__row:not(#_){padding-right:16px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
   html body .exercise-hub .daily-tags>.sort-menu:not(#_){margin-top:3px}
 }
-/* Build my own warm-up (Dec 3): a plain grey action button at the end of the page; its bubble asks one question. */
-.warm-up-maker{margin-top:32px}
-.warm-up-maker__panel .warm-up-maker__question{margin:0 0 10px;font-size:15px;font-weight:600;color:#292a33}
-.warm-up-maker__choices{display:flex;flex-direction:column;gap:6px}
-.warm-up-maker__choices button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:0;border-radius:10px;background:#edf1f5;color:#292a33;font:inherit;text-align:left;cursor:default}
-.warm-up-maker__choices button:hover{background:#e2e8ef}
-.warm-up-maker__choices strong{font-size:14px;font-weight:600}
-.warm-up-maker__choices small{font-size:12.5px;color:#6b6d76}
+/* Build my own warm-up. Dec 7 (her note: "it can just be a line, you don't have to make it a button"): one list row
+   at the end of Exercises, the studio's list row measures (16 / 600 title, 13px grey line, hairlines), opening the
+   survey Dialog below. */
+.warm-up-maker{margin-top:26px}
+.warm-up-maker__row{display:flex;flex-direction:column;justify-content:center;gap:4px;width:100%;min-height:60px;padding:9px 0;border:0;border-top:1px solid #ececef;border-bottom:1px solid #ececef;background:none;color:#292a33;font:inherit;text-align:left;cursor:default}
+.warm-up-maker__row strong{font-size:16px;line-height:20px;font-weight:600}
+.warm-up-maker__row small{font-size:13px;color:#6b6d76}
+@media (hover:hover) and (pointer:fine){.warm-up-maker__row:hover small{color:#45464f}.warm-up-maker__row:hover strong{color:#000}}
+/* The survey: four questions, each a 14 / 600 line with its choice under it; one pick is a View switch, "more of"
+   is pick-several tiles (slate, lilac when chosen), the build button at the foot with what you'll get. */
+.warm-up-survey .dialog__title h2{margin:0;font-size:18px;font-weight:700}
+.warm-up-survey__body{display:flex;flex-direction:column;gap:18px}
+.warm-up-survey__body section{display:flex;flex-direction:column;gap:8px}
+.warm-up-survey__body h3{margin:0;font-size:14px;font-weight:600;color:#292a33}
+.warm-up-survey__body .view-switch{align-self:flex-start}
+.warm-up-survey__note{margin:0;font-size:13px;line-height:1.4;color:#6b6d76}
+.warm-up-survey__areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.warm-up-survey__areas button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border:0;border-radius:10px;background:#edf1f5;color:#292a33;font:inherit;text-align:left;cursor:default}
+.warm-up-survey__areas button strong{font-size:14px;font-weight:600}
+.warm-up-survey__areas button small{font-size:12.5px;color:#6b6d76}
+.warm-up-survey__areas button[aria-pressed="true"]{background:#f5f1f8;color:#5a3d6e}
+.warm-up-survey__areas button[aria-pressed="true"] small{color:#79588e}
+@media (hover:hover) and (pointer:fine){.warm-up-survey__areas button:not([aria-pressed="true"]):hover{background:#e2e8ef}}
+.warm-up-survey__row{flex-direction:row!important;align-items:center;justify-content:space-between}
+.warm-up-survey__row .view-switch{align-self:center}
+.warm-up-survey__foot{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.warm-up-survey__build{width:100%;color:#292a33}
 .warm-up-actions{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
 /* The bubble is a ReaderPopover; the reader's panel styles aren't loaded on this page, so its frame is restated here
    (no border, the reader panel's shadow). The question replaces the panel's own heading. */
 .reader-settings-panel.warm-up-maker__panel{position:fixed;z-index:240;margin:0;border:0;border-radius:14px;padding:14px;background:#fff;color:#292a33;box-shadow:0 12px 30px #26352e2b;font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;box-sizing:border-box}
 .warm-up-maker__panel .reader-panel-heading,.warm-up-maker__panel .reader-sheet-grip{display:none}
+
+/* Dec 7 (her note: on Learn, "Tools" looked like a different font from "Learn"). The Tools heading on the Learn
+   page is the same 28 / 700 as the page title above it, so the page reads as two equal halves. */
+.exercise-hub .home-preview__group.learn-tools-title{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em}

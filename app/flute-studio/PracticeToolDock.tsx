@@ -63,9 +63,10 @@ const DRONE_SOUNDS:[DroneSound,string,string][]=[["sine","Sine","纯音"],["orga
 const DRONE_ADDS:[DroneAdd,string,string][]=[["none","None","无"],["fifth","Fifth","五度"],["octave","Octave below","低八度"]];
 
 /** A "More" that remembers whether it was left open, like the metronome's. Client only: the panel never renders on the server. */
-function useMore(key:string):[boolean,()=>void]{
+function useMore(key:string):[boolean,()=>void,(open:boolean)=>void]{
   const [open,setOpen]=useState(()=>{try{return typeof window!=="undefined"&&localStorage.getItem(key)==="1"}catch{return false}});
-  return [open,()=>{const next=!open;setOpen(next);try{localStorage.setItem(key,next?"1":"0")}catch{/* fine */}}];
+  // The third item opens it for this visit only (a tool card asking for its tool), without changing what is remembered.
+  return [open,()=>{const next=!open;setOpen(next);try{localStorage.setItem(key,next?"1":"0")}catch{/* fine */}},setOpen];
 }
 
 /** The one options button each tool has (Nov 16): the sliders icon at the right of its heading, purple while its options are open. */
@@ -276,8 +277,10 @@ export default function PracticeToolDock() {
 
   const [octave, setOctave] = useState(4);
   const sounds=useToolSounds();
-  const [tunerMore,toggleTunerMore]=useMore("cookie:tuner-more");
-  const [droneMore,toggleDroneMore]=useMore("cookie:drone-more");
+  const [tunerMore,toggleTunerMore,showTunerMore]=useMore("cookie:tuner-more");
+  const [droneMore,toggleDroneMore,showDroneMore]=useMore("cookie:drone-more");
+  /** Dec 7: the tool a Tools card asked for leads the panel with its options open; the fork opens the usual order. */
+  const [lead,setLead]=useState<ToolKey|null>(null);
   /** Hear a sound choice right away: one accent and one beat, unless the metronome is already playing it. */
   const previewClick=async()=>{
     if(metro)return;
@@ -368,6 +371,10 @@ export default function PracticeToolDock() {
       window.dispatchEvent(new Event("cookie:open-tools-panel"));
       setRequestedTool(tool);
       setFocusedTool(tool);
+      setLead(tool==="fingering"?null:tool);
+      if(tool==="metronome")setMore(true);
+      if(tool==="tuner")showTunerMore(true);
+      if(tool==="drone")showDroneMore(true);
       setView(tool === "fingering" ? "fingering" : "main");
       setOpen(true);
     };
@@ -385,7 +392,8 @@ export default function PracticeToolDock() {
         ? metroSection.current
         : droneSection.current;
     const focusTimer = window.setTimeout(() => {
-      target?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      // The asked-for tool now sits first, so the body starts at the top.
+      target?.parentElement?.scrollTo({ top: 0 });
       target?.focus({ preventScroll: true });
     }, 40);
     const clearTimer = window.setTimeout(() => setRequestedTool(null), 1300);
@@ -562,7 +570,32 @@ export default function PracticeToolDock() {
   const startDrag = (event:ReactPointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return;
     drag.current = {id:event.pointerId,x:event.clientX,y:event.clientY,...anchor};
+    sheetDrag.current = {startHeight:panelRef.current?.offsetHeight??0,lastY:event.clientY,lastT:performance.now(),speed:0};
     event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  /* Dec 7: on a phone the sheet follows the finger. Pull down and it slides with you (let go past a third of its
+     height, or flick, and it closes); pull up and it grows, up to most of the screen, and stays tall. Styles are set
+     straight on the element while dragging so every frame is one style write, not a React render. */
+  const sheetDrag = useRef<{startHeight:number;lastY:number;lastT:number;speed:number}|null>(null);
+  const dragSheet = (dy:number,y:number) => {
+    const panel=panelRef.current,state=sheetDrag.current;if(!panel||!state)return;
+    const now=performance.now();state.speed=(y-state.lastY)/Math.max(1,now-state.lastT);state.lastY=y;state.lastT=now;
+    panel.style.transition="none";
+    if(dy>=0){panel.style.transform=`translateY(${dy}px)`;return}
+    panel.style.transform="";
+    const most=window.innerHeight*.9;
+    panel.style.setProperty("max-height",`${Math.min(most,state.startHeight-dy)}px`,"important");
+  };
+  const releaseSheet = (dy:number) => {
+    const panel=panelRef.current,state=sheetDrag.current;sheetDrag.current=null;if(!panel||!state)return;
+    panel.style.transition="transform .22s cubic-bezier(.2,.8,.2,1), max-height .22s cubic-bezier(.2,.8,.2,1)";
+    if(dy>0&&(dy>panel.offsetHeight/3||state.speed>.6)){
+      panel.style.transform="translateY(100%)";
+      window.setTimeout(()=>{setOpen(false);returnFocus(launcherRef.current)},200);
+      return;
+    }
+    panel.style.transform="";
+    if(dy<0)panel.style.setProperty("max-height",dy<-40||state.speed<-.6?"90dvh":"56dvh","important");
   };
 
   const rulerStyle = useMemo(() => ({
@@ -579,7 +612,7 @@ export default function PracticeToolDock() {
       aria-label={open ? t.toolDock.hideTools : t.toolDock.practiceTools}
       // The studio's own tooltip, like the clock and account buttons beside it (not the browser's slow native one); none while the panel is open.
       data-tip={open ? undefined : t.toolDock.practiceTools}
-      onClick={() => { if (!open) { window.dispatchEvent(new Event("cookie:open-tools-panel")); moved.current = false; setFocusedTool("tuner"); } setOpen((current) => !current); }}
+      onClick={() => { if (!open) { window.dispatchEvent(new Event("cookie:open-tools-panel")); moved.current = false; setFocusedTool("tuner"); setLead(null); } setOpen((current) => !current); }}
     >
       {/* A tuning fork: the tools are what you tune and keep time with. */}
       <svg className="dock-launcher__icon dock-launcher__icon--fork" viewBox="0 0 20 20" aria-hidden="true">
@@ -616,11 +649,11 @@ export default function PracticeToolDock() {
               onPointerMove={event=>{
                 const origin=drag.current;
                 if(origin?.id!==event.pointerId)return;
-                if(matchMedia("(max-width: 760px)").matches){if(event.clientY-origin.y>70){drag.current=null;setOpen(false)}return}
+                if(matchMedia("(max-width: 760px)").matches){dragSheet(event.clientY-origin.y,event.clientY);return}
                 movePanel(origin.top+event.clientY-origin.y,origin.right-event.clientX+origin.x);
               }}
-              onPointerUp={()=>{drag.current=null}}
-              onPointerCancel={()=>{drag.current=null}}
+              onPointerUp={event=>{const origin=drag.current;drag.current=null;if(origin&&matchMedia("(max-width: 760px)").matches)releaseSheet(event.clientY-origin.y)}}
+              onPointerCancel={()=>{drag.current=null;releaseSheet(0)}}
               onKeyDown={event=>{
                 const directions:Record<string,[number,number]>={ArrowUp:[-10,0],ArrowDown:[10,0],ArrowLeft:[0,10],ArrowRight:[0,-10]};
                 const delta=directions[event.key];
@@ -630,7 +663,7 @@ export default function PracticeToolDock() {
             <CloseButton className="tools-panel__close" label={t.toolDock.close} onClick={()=>{setOpen(false);returnFocus(launcherRef.current)}}/>
           </div>
 
-          {view==="main"?<div className="tools-panel__body">
+          {view==="main"?<div className="tools-panel__body" data-lead={lead??undefined}>
             {/* Tuner. Tap the note to see how to finger it. */}
             <section ref={tunerSection} className={`tp-tuner is-${tunerTone}`} tabIndex={-1} aria-live="polite">
               <div className="tp-tuner__top">

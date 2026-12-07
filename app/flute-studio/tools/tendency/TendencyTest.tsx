@@ -210,7 +210,10 @@ export default function TendencyTest(){
         <HeatMap result={result} relative={relative} zh={zh}/>
         <div className="tendency__actions">
           <button type="button" className="action-button tendency__primary" onClick={()=>{setResult(null);setStep("range")}}>{zh?"再测一次":"Test again"}</button>
-          <Link className="tendency__secondary" href="/flute-studio/tools">{zh?"完成":"Done"}</Link>
+          {/* Dec 7 (her note: Done went to the old Tools page, which lights Learn but shows only the tools). Done goes back
+              to where the test was opened (My Studio's map, or Learn); opened directly, it goes to My Studio, where the
+              new map is. */}
+          <Link className="tendency__secondary" href="/flute-studio/practice" onClick={event=>{if(history.length>1){event.preventDefault();history.back()}}}>{zh?"完成":"Done"}</Link>
         </div>
       </section>}
     </div>

@@ -95,7 +95,20 @@ function Page(){
         </div>}
       </header>
       {!ready?null:bits.length===0
-        ?(doneBits.length?null:<p className="tricky-empty">{text.empty}</p>)
+        ?(doneBits.length?null:<section className="tricky-empty-state">
+          {/* Dec 7 (her note: the empty page looked like "no CSS at all"). The Exercises tab's green Tricky bits tile
+              with its Bumble Bee bars, then the three steps that fill this page, and a way to start. */}
+          <div className="tricky-empty-state__tile" aria-hidden="true"><TrickyPreview scorePath="/music/nikolai-rimsky-korsakov-flight-of-the-bumble-bee/score.musicxml" from={3} to={4} label="Flight of the Bumble Bee, bars 3 to 4"/></div>
+          <div className="tricky-empty-state__copy">
+            <p className="tricky-empty">{text.empty}</p>
+            <ol>
+              <li>{zh?"打开一首曲子":"Open a piece"}</li>
+              <li>{zh?"按住并拖过难的几个小节":"Tap the first hard bar, then the last"}</li>
+              <li>{zh?"点书签，它就会出现在这里":"Tap the bookmark; it lands here"}</li>
+            </ol>
+            <Link className="action-button tricky-empty-state__go" href="/flute-studio/music">{zh?"去曲库":"Go to the Library"}</Link>
+          </div>
+        </section>)
         :<div className={allSettled?"tricky-body":"tricky-body is-waiting"} aria-busy={!allSettled}>{groups.map(([pieceId,list])=>{
           const first=describe(list[0]);
           return <section key={pieceId} className="tricky-group">
