@@ -159,5 +159,10 @@
   "pressez": {"meaning":"press forward, gradually quickening the tempo","zh":"向前推进，逐渐加快速度"},
   "au mouv": {"meaning":"return to the previous tempo; short for au mouvement","zh":"恢复先前的速度（au mouvement 的缩写）"},
   "retenez": {"meaning":"hold back the tempo","zh":"放慢速度"},
-  "retenu légèrement": {"meaning":"hold the tempo back slightly","zh":"稍稍放慢速度"}
+  "retenu légèrement": {"meaning":"hold the tempo back slightly","zh":"稍稍放慢速度"},
+  "l'istesso tempo": {"meaning":"keep the same beat speed, even though the meter or note values change here","zh":"速度不变：拍子或音符时值变了，但拍速保持原样"},
+  "riten": {"meaning":"ritenuto, hold back right away (a sudden slowing, not a gradual one)","zh":"立即放慢（突然变慢，不是渐慢）"},
+  "ritenuto": {"meaning":"hold back right away (a sudden slowing, not a gradual one)","zh":"立即放慢（突然变慢，不是渐慢）"},
+  "flt": {"meaning":"flutter tongue: roll an r with the tongue (or gargle in the throat) while you blow","zh":"花舌：吹奏时用舌尖打嘟噜（或在喉咙里滚动）"},
+  "et": {"meaning":"and (French)","zh":"和（法语）"}
 }

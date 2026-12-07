@@ -13,7 +13,7 @@ import {readAccompaniment,type AccompanimentNote} from "./accompaniment";
 import {loadPiano,sampledPianoNote} from "./sampledPiano";
 import {droneSamplesIfReady,droneVoice} from "./sampledDrone";
 import {droneEvents,droneCountIn,droneChangesOf,type DroneChange} from "./smartDrone";
-import {solfege,placeNoteLabels,addReminderAccidentals} from "./scoreLabels";
+import {solfege,placeNoteLabels,labelCrowding,addReminderAccidentals} from "./scoreLabels";
 import {refineDirectionWords} from "./directionWords";
 import {tightenAccidentals} from "./accidentalSpacing";
 import PracticeRecorder from "../PracticeRecorder";
@@ -756,16 +756,31 @@ function reshapeSlurs(root:Element){
     const heads=[...svg.querySelectorAll<SVGGraphicsElement>(".vf-notehead")].slice(0,40).map(head=>head.getBBox().height).filter(height=>height>0).sort((a,b)=>a-b);
     const space=heads.length?heads[Math.floor(heads.length/2)]:10;
     const notes=[...svg.querySelectorAll<SVGGraphicsElement>("g.vf-stavenote")].map(note=>note.getBBox());
+    const headCenters=[...svg.querySelectorAll<SVGGraphicsElement>(".vf-notehead")].map(head=>{const b=head.getBBox();return {x:b.x+b.width/2,y:b.y+b.height/2}});
+    /** The notehead an end of a slur belongs to, or null for the open end of a slur carried over a line break. */
+    const headAt=(x:number)=>{let best:{x:number;y:number}|null=null;for(const head of headCenters)if(Math.abs(head.x-x)<2*space&&(!best||Math.abs(head.x-x)<Math.abs(best.x-x)))best=head;return best};
     curves.forEach(path=>{
       const n=(path.getAttribute("d")?.match(/-?\d*\.?\d+(?:e-?\d+)?/g)??[]).map(Number);
       if(n.length<12)return;
-      const [x0,rawY0,c1x,c1y,c2x,c2y,x3,rawY3,,y3b]=n;
-      const dx=x3-x0;
-      if(!(Math.abs(dx)>1))return;
+      let [x0,rawY0,,,,,x3,rawY3]=n;
+      const [,,c1x,c1y,c2x,c2y,,,,y3b]=n;
+      const dx0=x3-x0;
+      if(!(Math.abs(dx0)>1))return;
       // Up or down, whichever side OSMD put it on (the control points'
       // side of the line between the ends).
-      const chordAt=(x:number)=>rawY0+(rawY3-rawY0)*(x-x0)/dx;
-      const up=((c1y-chordAt(c1x))+(c2y-chordAt(c2x)))<0,dir=up?-1:1;
+      const chordAt=(x:number)=>rawY0+(rawY3-rawY0)*(x-x0)/dx0;
+      let up=((c1y-chordAt(c1x))+(c2y-chordAt(c2x)))<0;
+      // Dec 5 (her Scale Studio photos): where the ends say otherwise, the ends win. Both ends sit above their noteheads
+      // for a slur over the notes; OSMD's control points on a short slur ending at a staccato dot could point the other
+      // way, and the arch then bent back through the notes as a V or an S.
+      const head0=headAt(x0),head3=headAt(x3);
+      if(head0&&head3){const above=(rawY0-head0.y)+(rawY3-head3.y)<0;if(above!==up&&Math.abs((rawY0-head0.y)+(rawY3-head3.y))>.5*space)up=above}
+      // A slur carried over a line break: OSMD starts the second half at the very left of the staff, so it arched over
+      // the clef and key signature as one huge curve (and ends the first half at the right edge). Engravers start it
+      // just before its note, nearly flat, so it reads as a continuation.
+      if(!head0&&head3&&x3-x0>3*space){x0=x3-2.5*space;rawY0=rawY3}
+      if(head0&&!head3&&x3-x0>3*space){x3=x0+2.5*space;rawY3=rawY0}
+      const dx=x3-x0,dir=up?-1:1;
       // A slur over a big leap does not have to run from notehead to
       // notehead: the end nearer the notes is moved out (up for a slur
       // above) until the slope is at most 45°, as engravers do. Any
@@ -777,7 +792,7 @@ function reshapeSlurs(root:Element){
         else{if(y0<y3)y0=y3-maxRise;else y3=y0-maxRise}
       }
       const dy=y3-y0,width=Math.abs(dx);
-      const ends=Math.min(Math.abs(y3b-rawY3)||.5,1);
+      const ends=Math.min(Math.abs(y3b-n[7])||.5,1);
       let height=Math.min(2.2,Math.max(.8,.45*Math.sqrt(width/space)))*space;
       // Clear any note between the two ends (the end notes themselves are
       // what the slur starts and stops at, so they are not obstacles).
@@ -1112,7 +1127,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   // Key, meter and tempo per measure, read from the MusicXML on every load so the
   // Musical terms layer can explain the marking you tapped, not the concept.
   const scoreFactsRef=useRef<ScoreFacts|null>(null);
-  const sequenceRef=useRef<{pitches:(string|null)[];events:{p:string|null;d:number;tied?:boolean;articulation?:ArticulationMode;slurContinuation?:boolean;level?:number;dynamics?:DynamicPoint[];accent?:boolean;trill?:string}[];measureStarts:number[];unitsPerBeat:number;keyAccidentals:Set<string>}>({pitches:config.pitches??[],events:config.events??[],measureStarts:config.measureStarts??[],unitsPerBeat:4,keyAccidentals:new Set()});
+  const sequenceRef=useRef<{pitches:(string|null)[];/** As printed, for names (Dec 6); a page's own displayPitches wins. */written?:(string|null)[];events:{p:string|null;d:number;tied?:boolean;articulation?:ArticulationMode;slurContinuation?:boolean;level?:number;dynamics?:DynamicPoint[];accent?:boolean;trill?:string}[];measureStarts:number[];unitsPerBeat:number;keyAccidentals:Set<string>}>({pitches:config.pitches??[],events:config.events??[],measureStarts:config.measureStarts??[],unitsPerBeat:4,keyAccidentals:new Set()});
   const scoreRef = useRef<HTMLDivElement>(null); const scoreScrollRef = useRef<HTMLDivElement>(null); const tuckHoldRef = useRef(0); const osmdRef = useRef<OSMDType | null>(null);
   // Scroll offsets (within .score-scroll's own content, not the viewport)
   // where each computed "page" starts — see computePages(). Kept in a ref
@@ -1137,12 +1152,16 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     const ghost=host.cloneNode(true) as HTMLElement;
     ghost.removeAttribute("id");ghost.classList.add("osmd-score--ghost");ghost.setAttribute("aria-hidden","true");
     ghost.style.position="absolute";ghost.style.width=`${host.offsetWidth}px`;ghost.style.pointerEvents="none";
-    host.style.minHeight=`${host.offsetHeight}px`;
+    host.style.minHeight=`${host.offsetHeight}px`;host.classList.add("osmd-score--swap");
     host.before(ghost);ghostRef.current=ghost;
   };
   const [loading,setLoading]=useState(true); const [error,setError]=useState(""); const [selectedMeasure,setSelectedMeasureRaw]=useState<number|null>(null);  const [playing,setPlaying]=useState(false); const [playingFrom,setPlayingFrom]=useState<number|null>(null); const [playingEvent,setPlayingEvent]=useState<number|null>(null); const [annotating,setAnnotating]=useState(false);
-  // Two frames after the new engraving is shown, so there is never a frame with neither (the copy paints on top, and is identical where they overlap).
-  useLayoutEffect(()=>{if(loading||!ghostRef.current)return;const ghost=ghostRef.current;let frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{ghost.remove();if(ghostRef.current===ghost){ghostRef.current=null;if(scoreRef.current)scoreRef.current.style.minHeight=""}})});return()=>cancelAnimationFrame(frame)},[loading]);
+  // A straight cut, in the commit that shows the new engraving (Dec 5). The copy used to stay two frames while the new
+  // one faded in under it, which was fine where they match but doubled whatever changed: switching scale type in
+  // Scale Studio showed the old and new titles and scale names on top of each other on iPad. The new score is fully
+  // drawn before loading ends, so removing the copy before paint leaves no empty frame; the swap class turns the
+  // fade-in off for this one change (the copy already covers the gap the fade was for).
+  useLayoutEffect(()=>{if(loading||!ghostRef.current)return;const ghost=ghostRef.current,host=scoreRef.current;ghost.remove();ghostRef.current=null;if(!host)return;host.style.minHeight="";const frame=requestAnimationFrame(()=>host.classList.remove("osmd-score--swap"));return()=>cancelAnimationFrame(frame)},[loading]);
   useEffect(()=>()=>{ghostRef.current?.remove();ghostRef.current=null},[]);
   const playingRef=useRef(playing);playingRef.current=playing;
   // One selection for everything: a bar (where Listen starts) or a range of bars (Play, Loop, Close-up, Tricky bits). selectedMeasure is its first bar; rangeEnd is the last bar of a range, or null for a single bar. Bar numbers here are positions (1, 2, 3...), not printed numbers.
@@ -1176,7 +1195,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   const [focusMode,setFocusMode]=useState(false);
   const [noteDisplay,setNoteDisplay]=useState<NoteDisplay>("off");
   // Note names: pills above the notes or small labels under the staff, on every note or only ledger-line notes.
-  const [namePlace,setNamePlace]=useState<"above"|"below">("above"),[nameScope,setNameScope]=useState<"all"|"ledger">("all");
+  const [namePlace,setNamePlace]=useState<"above"|"below">("below"),[nameScope,setNameScope]=useState<"all"|"ledger">("all");
   const nameStyleRef=useRef({place:namePlace,only:nameScope});nameStyleRef.current={place:namePlace,only:nameScope}; const [accidentals,setAccidentals]=useState(false); /* Tonguing syllables are personal (players tongue as they like), so the reader no longer shows them. */const tonguing=false; const [fingering,setFingering]=useState(false); const [rhythmMode,setRhythmMode]=useState<RhythmMode>("off");  const [magnify,setMagnify]=useState(1); const [beatTip,setBeatTip]=useState<{text:string;x:number;y:number}|null>(null);const [fingerTip,setFingerTip]=useState<{pitch:string;name:string;octave:string;solfege:string;beat:string;x:number;y:number}|null>(null); const [theoryTip,setTheoryTip]=useState<{title:string;text:string;x:number;y:number}|null>(null); const [storyCard,setStoryCard]=useState<{x:number;y:number}|null>(null);
   // Unmetered exercise books have no beat grid. Keep this effective value
   // off even if an older saved exercise preference contains a rhythm mode.
@@ -1305,7 +1324,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   useEffect(()=>{
     const aids=readAids(memoryId,aidsKind);
     /* eslint-disable react-hooks/set-state-in-effect */
-    if(aids){setNoteDisplay(aids.noteDisplay as NoteDisplay);setAccidentals(aids.accidentals);setFingering(aids.fingering);setRhythmMode(aids.rhythmMode as RhythmMode);setNamePlace(aids.namePlace==="below"?"below":"above");setNameScope(aids.nameScope==="ledger"?"ledger":"all")}
+    if(aids){setNoteDisplay(aids.noteDisplay as NoteDisplay);setAccidentals(aids.accidentals);setFingering(aids.fingering);setRhythmMode(aids.rhythmMode as RhythmMode);setNamePlace(aids.namePlace==="above"?"above":"below");setNameScope(aids.nameScope==="ledger"?"ledger":"all")}
     setAidsLoadedFor(memoryId);
     /* eslint-enable react-hooks/set-state-in-effect */
     loadedAids.current=aids?JSON.stringify(aids):"";
@@ -1464,13 +1483,24 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     const root=scoreRef.current;if(!root)return;
     const visible=overlayVisibilityRef.current,kind=visible.names?"names":visible.solfege?"solfege":null,seq=sequenceRef.current;
     if(!kind){root.querySelectorAll<HTMLElement>(".note-pill").forEach(pill=>pill.remove());return}
-    placeNoteLabels(root,{kind,events:seq.events,displayPitches:config.displayPitches,beatStarts:beatStartSet(),fromMeasure,...nameStyleRef.current});
+    placeNoteLabels(root,{kind,events:seq.events,displayPitches:config.displayPitches??seq.written,beatStarts:beatStartSet(),fromMeasure,...nameStyleRef.current});
+    // Dec 6 (her note: "spread the musical notes so it can show all the note names"). After a full labelling, if
+    // neighbouring names would overlap, the notes are re-engraved further apart by the room they lack, a few rounds
+    // at most (spacing does not grow quite in step with the setting). Names off puts the spacing back.
+    const engraver=osmdRef.current as unknown as {IncrementalRenderingActive?:boolean;IncrementalRenderingComplete?:boolean}|null;
+    if(fromMeasure<=1&&engraver&&!(engraver.IncrementalRenderingActive&&!engraver.IncrementalRenderingComplete)&&labelSpacing.current<3){
+      const crowded=labelCrowding(root);
+      if(crowded>1.05){
+        labelSpacing.current=Math.min(3,labelSpacing.current*Math.min(1.8,crowded*1.05));
+        window.requestAnimationFrame(()=>{if(osmdRef.current){rememberPosition();layoutScore()}});
+      }
+    }
   }
   /** Just the overlays (labels, accidentals, sticks), for a toggle: no theory targets, title or drone highlight to redo. */
   function placeLabels(){
     const root=scoreRef.current;if(!root)return;
     const seq=sequenceRef.current;
-    placePracticeOverlays(root,seq.events,seq.measureStarts,seq.unitsPerBeat,seq.keyAccidentals??new Set(),config.displayPitches,config.noteKeySignatures,unmetered,config.syllables,overlayVisibilityRef.current,scoreFactsRef.current?.measures);
+    placePracticeOverlays(root,seq.events,seq.measureStarts,seq.unitsPerBeat,seq.keyAccidentals??new Set(),(config.displayPitches??seq.written),config.noteKeySignatures,unmetered,config.syllables,overlayVisibilityRef.current,scoreFactsRef.current?.measures);
     placeNameLabels();
   }
   function syncNotesAndOverlays(fromEvent=0){
@@ -1480,9 +1510,9 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     fillMultiRests(root,osmdRef.current,seq.measureStarts,seq.events.length);
     const drawn=[...root.querySelectorAll<SVGGElement>(".vf-stavenote")];
     labelledEvents.current=drawn.length;
-    drawn.forEach((node,index)=>{if(index<fromEvent)return;node.dataset.event=String(index);node.dataset.quarterBeats=String((seq.events[index]?.d??0)/seq.unitsPerBeat);node.dataset.measure=String(measureForEvent(index,seq.measureStarts));const pitch=seq.pitches[index];if(pitch)node.dataset.pitch=pitch;const beat=beatInfo().labels.get(index);if(beat)node.dataset.beat=beat;const written=config.displayPitches?.[index];if(written){node.dataset.noteName=written.replace(/\d/,"");node.dataset.solfege=solfege(written);const octave=written.match(/\d/)?.[0];if(octave)node.dataset.noteOctave=octave}});
+    drawn.forEach((node,index)=>{if(index<fromEvent)return;node.dataset.event=String(index);node.dataset.quarterBeats=String((seq.events[index]?.d??0)/seq.unitsPerBeat);node.dataset.measure=String(measureForEvent(index,seq.measureStarts));const pitch=seq.pitches[index];if(pitch)node.dataset.pitch=pitch;const beat=beatInfo().labels.get(index);if(beat)node.dataset.beat=beat;const written=(config.displayPitches??seq.written)?.[index];if(written){node.dataset.noteName=written.replace(/\d/,"");node.dataset.solfege=solfege(written);const octave=written.match(/\d/)?.[0];if(octave)node.dataset.noteOctave=octave}});
     tagReminderAccidentals(drawn,remindersOn.current?reminderEvents.current:new Set(),fromEvent);
-    placePracticeOverlays(root,seq.events,seq.measureStarts,seq.unitsPerBeat,seq.keyAccidentals??new Set(),config.displayPitches,config.noteKeySignatures,unmetered,config.syllables,overlayVisibilityRef.current,scoreFactsRef.current?.measures,fromEvent>0?measureForEvent(fromEvent,seq.measureStarts):1);
+    placePracticeOverlays(root,seq.events,seq.measureStarts,seq.unitsPerBeat,seq.keyAccidentals??new Set(),(config.displayPitches??seq.written),config.noteKeySignatures,unmetered,config.syllables,overlayVisibilityRef.current,scoreFactsRef.current?.measures,fromEvent>0?measureForEvent(fromEvent,seq.measureStarts):1);
     placeNameLabels(fromEvent>0?measureForEvent(fromEvent,seq.measureStarts):1);
     seatMeasureNumbers(root);
     addTheoryTargets(root,config.noteKeySignatures,scoreFactsRef.current,seq.measureStarts,theoryZh.current);
@@ -2105,7 +2135,12 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
             try{osmd.renderNext({systems:SYSTEMS_PER_BATCH});
               // Notes, overlays and the page's own pills (Scale Studio) all re-measure the whole score, so they
               // follow the same 2 s beat; only the page count stays current every chunk.
-              if(osmd.IncrementalRenderingComplete||atEdge||performance.now()-lastFinish>2000){finishRenderedScore();lastFinish=performance.now();resync(labelledEvents.current)}
+              if(osmd.IncrementalRenderingComplete||atEdge||performance.now()-lastFinish>2000){finishRenderedScore();lastFinish=performance.now();
+                // Dec 6 (her phone note: note names skipped the first bars, two sat up by the section title). Each pass
+                // relabels only the newly drawn bars, but the finishing passes can move lines already drawn (section
+                // titles, the page's tempo pills, a refit), leaving their names where the notes used to be. The last
+                // pass relabels the whole score once.
+                resync(osmd.IncrementalRenderingComplete?0:labelledEvents.current)}
               else computePages();}
             catch(error){setError(!zh&&error instanceof Error?error.message:t.scoreViewer.engravingFailed);return}
             // A short breath between chunks, so a tap (Back, Listen) is handled at once rather than queued behind drawing.
@@ -2124,14 +2159,14 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     // upfront and hidden with CSS.
     const changed=(Object.keys(next) as (keyof OverlayVisibility)[]).some(key=>next[key]!==previous[key]);
     // Labels on every note need room between the notes; ledger-line labels alone do not.
-    const room=(next.names||next.solfege)&&nameScope==="all"?1.2:1;
+    const wants=(next.names||next.solfege)&&nameScope==="all",room=wants?Math.max(1.2,labelSpacing.current):1;
     if(room!==labelSpacing.current){labelSpacing.current=room;if(!loading&&osmdRef.current){rememberPosition();layoutScore()}}
   // eslint-disable-next-line react-hooks/exhaustive-deps -- nameScope has its own effect below ([namePlace,nameScope]); layoutScore and placeLabels are that render's.
     if(changed&&!loading&&osmdRef.current)placeLabels();},[noteDisplay,accidentals,activeRhythmMode,tonguing,loading]);
   // Placement or which notes: redo the labels, re-engraving only when the room between the notes changes.
   useEffect(()=>{
     if(loading||!osmdRef.current||noteDisplay==="off")return;
-    const room=nameScope==="all"?1.2:1;
+    const room=nameScope==="all"?Math.max(1.2,labelSpacing.current):1;
     if(room!==labelSpacing.current){labelSpacing.current=room;rememberPosition();layoutScore()}else placeNameLabels();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts to these two settings only
   },[namePlace,nameScope]);
@@ -2148,6 +2183,10 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   },[loading]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- each runs when its own setting changes, so it calls that render's layoutScore, which is current.
   useEffect(()=>{sizePreferenceRef.current=sizePreference;rememberPosition();layoutScore()},[sizePreference]);
+  // Restore defaults asks for this after its own state lands, so the phone's short-piece fit runs from the default size.
+  const [refitAsk,setRefitAsk]=useState(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when Restore asks
+  useEffect(()=>{if(refitAsk)autoFitPhone()},[refitAsk]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- each runs when its own setting changes, so it calls that render's layoutScore, which is current.
   useEffect(()=>{pageWidthRef.current=pageWidth;rememberPosition();layoutScore()},[pageWidth]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- each runs when its own setting changes, so it calls that render's layoutScore, which is current.
@@ -3518,7 +3557,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
             <label className="reader-setting-row">{zh?"行间距":"System spacing"}<input type="range" min="4" max="40" step="1" value={systemSpacing} onChange={e=>setSystemSpacing(+e.target.value)}/></label>
             <label className="reader-setting-row">{zh?"音符间距":"Note spacing"}<input type="range" min="0.3" max="2" step="0.05" value={noteSpacing} onChange={e=>setNoteSpacing(+e.target.value)}/></label>
 {/* Tools that take this piece elsewhere to practise, as tiles like "Show on the page" (never on, since each opens
-                another page). Scales: Scale Studio set to this piece's own scales. */}{config.practiceGuide&&<div className="reader-setting-row reader-setting-row--stack"><span>{zh?"练习工具":"Practice tools"}</span><div className="reader-display-options"><button type="button" data-tip={zh?"在音阶练习里打开这首曲子用到的音阶":"Open the scales this piece uses in Scale Studio"} className="tool has-tip" onClick={openPieceScales}><span><PracticeIcon name="scale"/></span>{zh?"音阶":"Scales"}</button></div></div>}<button className="reader-settings-reset" onClick={()=>{/* A clean page: every "Show on the page" overlay off, not just the layout sliders, and the piece back in its own key and octave. */if(transposition.semitones||transposition.octave)setTransposition({semitones:0,octave:0});setNoteDisplay("off");setRhythmMode("off");setAccidentals(false);setFingering(false);setTheoryEnabled(false);setShowTricky(false);userSizeRef.current=.8;setSizePreference(.8);setSystemSpacing(12);setNoteSpacing(defaultNoteSpacing??(unmetered?0.82:1));/* Pinch or Ctrl-scroll zoom is part of the view too. */magnifyRef.current=1;setMagnify(1);scoreScrollRef.current?.closest<HTMLElement>(".restored-reader")?.style.setProperty("--viewer-magnify","1");setPageWidth(initialReaderLayout(tabletReader(navigator.maxTouchPoints,Math.min(screen.width,screen.height))));try{localStorage.removeItem(`${viewPrefsKey}:tablet-layout`)}catch{/* Defaults still apply for this visit. */}}}>{zh?"恢复默认":"Restore defaults"}</button>
+                another page). Scales: Scale Studio set to this piece's own scales. */}{config.practiceGuide&&<div className="reader-setting-row reader-setting-row--stack"><span>{zh?"练习工具":"Practice tools"}</span><div className="reader-display-options"><button type="button" data-tip={zh?"在音阶练习里打开这首曲子用到的音阶":"Open the scales this piece uses in Scale Studio"} className="tool has-tip" onClick={openPieceScales}><span><PracticeIcon name="scale"/></span>{zh?"音阶":"Scales"}</button></div></div>}<button className="reader-settings-reset" onClick={()=>{/* A clean page: every "Show on the page" overlay off, not just the layout sliders, and the piece back in its own key and octave. */if(transposition.semitones||transposition.octave)setTransposition({semitones:0,octave:0});setNoteDisplay("off");setRhythmMode("off");setAccidentals(false);setFingering(false);setTheoryEnabled(false);setShowTricky(false);userSizeRef.current=.8;setSizePreference(.8);setSystemSpacing(12);setNoteSpacing(defaultNoteSpacing??(unmetered?0.82:1));/* Pinch or Ctrl-scroll zoom is part of the view too. */magnifyRef.current=1;setMagnify(1);scoreScrollRef.current?.closest<HTMLElement>(".restored-reader")?.style.setProperty("--viewer-magnify","1");setPageWidth(initialReaderLayout(tabletReader(navigator.maxTouchPoints,Math.min(screen.width,screen.height))));try{localStorage.removeItem(`${viewPrefsKey}:tablet-layout`)}catch{/* Defaults still apply for this visit. */}/* Back to the size the piece opens at: a short piece on a narrow screen opens enlarged to fit, so Restore must not leave it smaller than that. */setRefitAsk(n=>n+1)}}>{zh?"恢复默认":"Restore defaults"}</button>
           </ReaderPopover>
         </div>;
   return <main className="app-shell reader-workspace restored-reader" data-stepped={stepped||undefined} data-layout={pageWidth==="spread"&&!spreadShown?"900":pageWidth} data-annotating={annotating} data-dock={dock||closeupOpen?"true":undefined} style={{"--reader-page-width":pageWidth==="900"?"900px":"100%","--viewer-magnify":magnify} as React.CSSProperties}>

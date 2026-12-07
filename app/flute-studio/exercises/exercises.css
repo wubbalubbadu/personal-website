@@ -137,6 +137,13 @@ html body .exercise-hub .daily-tags>.library-chips:not(#_){flex:1 1 auto;min-wid
    The gap now belongs to the whole header row, and Sort is centred on the chips' first line. */
 html body .exercise-hub .daily-tags:not(#_){align-items:flex-start;padding-bottom:16px}
 html body .exercise-hub .daily-tags>.library-chips:not(#_):not(#_){padding-bottom:0!important;min-height:34px;justify-content:center}
+/* Dec 6 (her phone note: Sort sat on the tags). On phones the chip row bleeds 14px past the page edges so it scrolls
+   edge to edge; on the right that slid it under Sort. It now stops at Sort's gap, and Sort is centred on the row. */
+@media(max-width:760px){
+  html body .exercise-hub .daily-tags>.library-chips:not(#_):not(#_){margin-right:0!important}
+  html body .exercise-hub .daily-tags>.library-chips .library-chips__row:not(#_){padding-right:16px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+  html body .exercise-hub .daily-tags>.sort-menu:not(#_){margin-top:3px}
+}
 /* Build my own warm-up (Dec 3): a plain grey action button at the end of the page; its bubble asks one question. */
 .warm-up-maker{margin-top:32px}
 .warm-up-maker__panel .warm-up-maker__question{margin:0 0 10px;font-size:15px;font-weight:600;color:#292a33}

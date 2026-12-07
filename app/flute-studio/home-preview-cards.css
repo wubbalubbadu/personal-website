@@ -692,3 +692,14 @@ html body .home-today__music .tricky-preview svg{max-width:min(100%,390px)!impor
 /* Dec 4: the Tools drawings (tuner, metronome, drone, pitch test) read too big for their short tiles. The drawings
    shrink to about 78%; the tiles keep their height. zoom, not transform, so the row's layout shrinks with them. */
 .tool-tiles .tool-demo > * { zoom: .78; }
+/* Dec 5: Home's Learn row shows the Learn page's moving demos again, five across like before (not the name-only tiles). */
+.learn-tiles--home.preview-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:760px){.learn-tiles--home.preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.learn-tiles--home.preview-grid>:last-child:nth-child(odd){grid-column:1/-1}}
+/* Dec 5 (her note: the warm-up's notation was ridiculously small). The opening bars were shrunk to fit a 390px slot, so
+   a busy passage (Debussy's Faune) came out a few pixels tall. Desktop now draws them at one readable height, starting
+   at the left, and simply cuts off at the slot's right edge, even mid bar, as the phone tile already does. */
+@media(min-width:761px){
+  html body .home-today__row--tune .home-today__music:not(#_){overflow:visible;overflow-x:clip;align-self:center}
+  html body .home-today__row--tune .home-today__music .tricky-preview:not(#_){display:flex;justify-content:flex-start;overflow:visible;overflow-x:clip}
+  html body .home-today__row--tune .home-today__music .tricky-preview svg:not(#_):not(#_){height:84px!important;max-height:none!important;width:auto!important;max-width:none!important;margin:-10px 0!important;flex:none;overflow:visible}
+}

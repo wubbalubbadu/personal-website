@@ -191,6 +191,27 @@ export function placeNoteLabels(root:HTMLElement,options:NoteLabelOptions){
   root.appendChild(fragment);
 }
 
+/**
+ * How much wider the notes would need to be spaced for neighbouring name labels to stop overlapping (Dec 6, her note:
+ * "spread the musical notes"). 1 means they already fit. Measured from the labels as drawn: for each pair of labels
+ * next to each other on a line, the room they need (half of each plus a small gap) over the room they have. The tightest
+ * tenth is ignored, so one odd spot (a grace note, an accidental squeezed in) does not spread a whole piece.
+ */
+export function labelCrowding(root:HTMLElement):number{
+  const pills=[...root.querySelectorAll<HTMLElement>(".note-pill")];
+  const ratios:number[]=[];
+  for(let i=1;i<pills.length;i++){
+    const a=pills[i-1].getBoundingClientRect(),b=pills[i].getBoundingClientRect();
+    const gap=(b.left+b.right)/2-(a.left+a.right)/2;
+    // A new line starts back at the left (or a chord stacks names): not neighbours.
+    if(gap<=0||Math.abs(b.top-a.top)>60)continue;
+    ratios.push(((a.width+b.width)/2+3)/gap);
+  }
+  if(!ratios.length)return 1;
+  ratios.sort((x,y)=>x-y);
+  return ratios[Math.floor((ratios.length-1)*.9)];
+}
+
 const ACCIDENTAL_NAME:Record<number,string>={[-2]:"flat-flat",[-1]:"flat",0:"natural",1:"sharp",2:"double-sharp"};
 const SHARP_ORDER=["F","C","G","D","A","E","B"];
 /** Alteration the key signature gives each letter, from its number of sharps (positive) or flats (negative). */

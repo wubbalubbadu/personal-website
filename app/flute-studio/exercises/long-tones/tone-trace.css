@@ -308,3 +308,7 @@ html body .tone-dynamics-shuffle{margin-top:6px;border:0;background:none;padding
 .tone-follow__yours{fill:none;stroke:#79588e;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .tone-follow__now{stroke:#79588e;stroke-width:1;opacity:.18}
 .tone-follow__dyn{position:absolute;top:112px;color:#45464f;pointer-events:none}
+/* Dec 5 (her iPad photo: the B4 and A4 cards ran past the panel's bottom edge). The panel was the dock's exact height
+   and scrolled inside itself, so on a short dock the note cards were cut by its rounded corner. It now grows to hold
+   its cards and the dock scrolls the whole panel, rounded bottom included. */
+html body .reader-dock .tone-dock:not(#_){height:auto;min-height:100%;overflow:visible}

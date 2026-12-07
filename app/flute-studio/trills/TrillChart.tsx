@@ -8,8 +8,9 @@ import { fluteKeys, type FluteKeyId } from '../../../content/fingerings/keys';
 import { fluteFingerings, midiForPitch } from '../../../content/fingerings/flute';
 import { trills, trillPitches, movingKeys, trillRegisters, trillRegisterFor, sourceForTrill, type Trill } from '../../../content/fingerings/trills';
 import { useLanguage } from '../i18n/LanguageContext';
-import { NotePicker, PitchName, nearestSameName, staffStep } from '../fingerings/NotePicker';
+import { NotePicker, PitchName, StepButton, nearestSameName, staffStep } from '../fingerings/NotePicker';
 import TrillNotation from './TrillNotation';
+import { useNoteDrag } from '../components/useNoteDrag';
 import '../fingerings/fingerings.css';
 import './trills.css';
 
@@ -22,7 +23,7 @@ import './trills.css';
 const SHORT: [string, string][] = [['First', '第一'], ['Second', '第二'], ['Third', '第三'], ['Fourth', '第四']];
 const intervalName = (interval: 1 | 2, zh: boolean) => zh ? (interval === 1 ? '半音' : '全音') : (interval === 1 ? 'Half step' : 'Whole step');
 
-function TrillRow({ trill, zh, highestStep, phoneHidden }: { trill: Trill; zh: boolean; highestStep: number; phoneHidden: boolean }) {
+function TrillRow({ trill, zh, highestStep, phoneHidden, drag, step }: { trill: Trill; zh: boolean; highestStep: number; phoneHidden: boolean; drag?: React.HTMLAttributes<HTMLDivElement>; step: (by: number) => (() => void) | undefined }) {
   // Phones and iPads can't hover, so the hint only says tap there.
   const touch = useTouchScreen();
   const [variant, setVariant] = useState(0);
@@ -48,7 +49,12 @@ function TrillRow({ trill, zh, highestStep, phoneHidden }: { trill: Trill; zh: b
   const key = fluteKeys.find(k => k.id === inspected);
   const names = moving.map(id => { const key = fluteKeys.find(k => k.id === id)!; return zh ? key.zh : key.label; }).join(zh ? '、' : ', ');
   return <section className="trill-row" data-phone-hidden={phoneHidden || undefined} aria-label={zh ? `${intervalName(trill.interval, zh)}颤音` : `${intervalName(trill.interval, zh)} trill`}>
-    <TrillNotation base={trill.base} upper={trill.upper} highestStep={highestStep}/>
+    {/* The fingering chart's arrows (Dec 5). With both trills side by side only the first row shows them (trills.css). */}
+    <div className="chart-now__music trill-row__music">
+      <StepButton direction="previous" onClick={step(-1)} zh={zh}/>
+      <TrillNotation base={trill.base} upper={trill.upper} highestStep={highestStep} drag={drag}/>
+      <StepButton direction="next" onClick={step(1)} zh={zh}/>
+    </div>
     <div className="trill-row__detail">
       <p className="trill-row__interval">{intervalName(trill.interval, zh)}</p>
       <h2><PitchName value={trill.base}/><span className="trill-row__between"> ↔ </span><PitchName value={trill.upper}/></h2>
@@ -93,6 +99,15 @@ export default function TrillChart() {
   const midi = midiForPitch(pitch);
   const fingeringNote = fluteFingerings.find(n => midiForPitch(n.pitch) === midi);
   // Another octave shows the same note there, or the octave's lowest.
+  const step = (by: number) => {
+    const next = trillPitches[trillPitches.indexOf(pitch) + by];
+    return next ? () => setSelection(next) : undefined;
+  };
+  // Drag either staff up or down to move to another trill note (Dec 5).
+  const noteDrag = useNoteDrag(by => setSelection(previous => {
+    const from = Math.max(0, trillPitches.indexOf(previous ?? pitch));
+    return trillPitches[Math.max(0, Math.min(trillPitches.length - 1, from + by))];
+  }));
   const pickOctave = (id: string) => {
     const notes = trillPitches.filter(p => String(trillRegisterFor(p).id) === id);
     setSelection(nearestSameName(notes, pitch));
@@ -107,7 +122,7 @@ export default function TrillChart() {
         {shown.map(t => <button type="button" key={t.interval} aria-pressed={t.interval === phoneInterval} onClick={() => setShownInterval(t.interval)}>{intervalName(t.interval, zh)}</button>)}
       </div>}
       <div className="trill-now__rows">
-        {shown.map(t => <TrillRow key={`${pitch}-${t.interval}`} trill={t} zh={zh} highestStep={highest} phoneHidden={t.interval !== phoneInterval}/>)}
+        {shown.map(t => <TrillRow key={t.interval} trill={t} zh={zh} highestStep={highest} phoneHidden={t.interval !== phoneInterval} drag={noteDrag} step={step}/>)}
       </div>
       {fingeringNote && <Link className="chart-now__sibling" href={`/flute-studio/fingerings?note=${encodeURIComponent(fingeringNote.pitch)}`}>
         {zh ? <><PitchName value={pitch}/> 的指法</> : <>Fingering for <PitchName value={pitch}/></>}

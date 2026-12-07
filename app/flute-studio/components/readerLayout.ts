@@ -1,7 +1,7 @@
 /**
  * Scale engraving against the actual available reading area, not device
- * names. Ramps up to a true 1.0 (standard notation size) by a comfortable
- * ~1070px reading width and stays there — extra width beyond that should
+ * names. Ramps up to .9 by a tablet's ~730px reading width (the reader
+ * never passes more than 900px) and stays there; extra width beyond that should
  * fit more music per line/page (see the wide-page CSS), not inflate notes
  * past normal size by default. Only genuinely narrow (phone) widths scale
  * down, and only as far as still-readable (.55 floor). A size preference above
@@ -9,7 +9,10 @@
  * of the slider did nothing on a big screen).
  */
 export function notationScale(width:number,height:number,preference=1){
-  const widthFactor=Math.max(.55,Math.min(1,.55+(width-320)*.0006));
+  // Dec 5 (her note: music looked a bit small on iPad). The reader passes at most 900px, so a laptop always got .9;
+  // the old ramp only reached that at 900px, leaving an iPad in portrait (about 750px of reading width) near .82.
+  // Now every tablet width gets the laptop's size and only phones scale down.
+  const widthFactor=Math.max(.55,Math.min(.9,.55+(width-320)*.00085));
   const heightFactor=Math.max(.88,Math.min(1,height/650));
   return Math.max(.4,Math.min(2,widthFactor*heightFactor*preference));
 }

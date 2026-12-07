@@ -99,3 +99,7 @@
 }
 /* Nov 19: no divider line under the chart (studio rule: group with space). */
 html body .chart-now{border-bottom:0;padding-bottom:22px}
+/* Drag the note up or down to change it (Dec 5, components/useNoteDrag). The staff keeps sideways scrolling and takes
+   the vertical drag; grab cursor because it is a drag handle. */
+.chart-staff--draggable{touch-action:pan-x;cursor:grab;user-select:none;-webkit-user-select:none}
+.chart-staff--draggable:active{cursor:grabbing}

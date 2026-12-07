@@ -64,3 +64,9 @@
 }
 /* Nov 19: no divider line under the chart (studio rule: group with space). */
 html body .trill-now{border-bottom:0;padding-bottom:22px}
+/* Arrows beside the staff, as on the fingering chart (Dec 5). Side by side the two trills share one pair, framing them:
+   previous before the first staff, next after the last (both on one staff looked lopsided). A lone trill keeps both. */
+@media(min-width:761px){
+  .trill-row:not(:first-child) .trill-row__music .chart-step--previous,
+  .trill-row:not(:last-child) .trill-row__music .chart-step--next{display:none}
+}

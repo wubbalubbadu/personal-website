@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { FluteDiagram } from "../components/FluteDiagram";
 import { StaffNote } from "../components/StaffNote";
+import { useNoteDrag } from "../components/useNoteDrag";
 import { useLanguage } from "../i18n/LanguageContext";
 import { REGISTERS, fluteFingerings, midiForPitch, registerForMidi, type NoteFingerings } from "../../../content/fingerings/flute";
 import { trillPitches } from "../../../content/fingerings/trills";
@@ -64,6 +65,14 @@ export default function FingeringChart() {
     return next ? () => select(next.pitch) : undefined;
   };
   const use = zh ? fingering.zhUse : fingering.use;
+  // Drag the note up or down the staff to change it (Dec 5).
+  const noteDrag = useNoteDrag(by => {
+    setPitch(previous => {
+      const from = Math.max(0, fluteFingerings.findIndex(n => n.pitch === (previous ?? pitch)));
+      return fluteFingerings[Math.max(0, Math.min(fluteFingerings.length - 1, from + by))].pitch;
+    });
+    setVariant(0);
+  });
 
   return (
     <main className="fingering-chart">
@@ -75,8 +84,8 @@ export default function FingeringChart() {
         <section className="chart-now fingering-chart__now" aria-live="polite">
           <div className="chart-now__music">
             <StepButton direction="previous" onClick={step(-1)} zh={zh} />
-            <div className="chart-staff" style={staffBoxStyle(highest)}>
-              <StaffNote midi={midi} spelling={note.names[0]} width={400} />
+            <div className="chart-staff chart-staff--draggable" style={staffBoxStyle(highest)} {...noteDrag}>
+              <StaffNote midi={midi} spelling={note.names[0]} width={400} fixedPlace />
             </div>
             <StepButton direction="next" onClick={step(1)} zh={zh} />
           </div>

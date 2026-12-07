@@ -357,7 +357,7 @@ type Term={meaning:string;zh?:string;/** [low, high] beats per minute. */bpm?:nu
 const TERMS=musicTerms as Record<string,Term>;
 const PHRASES=Object.keys(TERMS).sort((a,b)=>b.split(" ").length-a.split(" ").length);
 /** Words that only modify another term; a line made of nothing but these is not worth a tooltip. Scores often leave the accent off ("piu", "tres"), so both spellings are here. */
-const CONNECTIVES=new Set(["con","ma","e","poco","molto","assai","più","piu","meno","sempre","un peu","très","tres","peu","sans","avec","mais"]);
+const CONNECTIVES=new Set(["con","ma","e","poco","molto","assai","più","piu","meno","sempre","un peu","très","tres","peu","sans","avec","mais","et"]);
 /** Dynamics keep their lowercase ("pp", not "Pp"): that is how they are printed. */
 const DYNAMICS=new Set(["ppp","pp","p","mp","mf","f","ff","fff","sf","sfz","fp"]);
 
@@ -369,8 +369,11 @@ const capitalize=(text:string)=>text[0].toUpperCase()+text.slice(1);
  * word gets its usual speed, nudged by assai/molto/poco the way a player
  * would read them.
  */
+/** A key name printed as a section label ("F major", "c♯ minor" in Reichert): not a performance word, and its letter must not read as a dynamic (F, forte). */
+const KEY_LABEL=/^[a-g](?:♭|♯|b|#)?\s+(?:major|minor)$/i;
 function findTerms(raw:string){
-  const words=raw.toLowerCase().replace(/[(),;:!]/g," ").split(/\s+/).filter(Boolean);
+  // Curly apostrophes ("L’istesso") are how most editions print them; the glossary keys use a plain one.
+  const words=KEY_LABEL.test(raw.trim())?[]:raw.toLowerCase().replace(/[’‘]/g,"'").replace(/[(),;:!]/g," ").split(/\s+/).filter(Boolean);
   const found:{phrase:string;term:Term}[]=[];
   for(let i=0;i<words.length;){
     // Older editions end every marking with a full stop ("Allegro.", "a tempo."),

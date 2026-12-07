@@ -1072,3 +1072,17 @@ html body .restored-reader[data-layout="spread"] .custom-score-heading h1:not(#_
    at rest (the white capsule alone says which is chosen). */
 html:root body .reader-settings-panel .panel-switch--glyphs>button{height:40px!important;color:#45464f!important}
 html:root body .reader-settings-panel .panel-switch--glyphs .subdivision-icon{width:44px;height:33px}
+/* Dec 5 (her note: on iPad the music had a little border, on the laptop it didn't). The laptop opens in Two pages,
+   whose pages are plain square sheets; the iPad opens in Fit window, where the paper sat inside a 12px grey frame with
+   rounded corners, which read as a border. When the paper fills the width anyway (Fit window, or Portrait on a screen
+   no wider than the page), it now runs edge to edge in white, square, like the laptop's pages. Phones keep theirs. */
+@media(min-width:600px){
+  html body .restored-reader[data-layout="auto"] .score-scroll:not(#_){padding:0!important;background:#fff!important}
+  html body .restored-reader[data-layout="auto"] .score-paper.engraved:not(#_){border-radius:0!important}
+}
+@media(min-width:600px) and (max-width:940px){
+  html body .restored-reader[data-layout="900"] .score-scroll:not(#_){padding:0!important;background:#fff!important}
+  html body .restored-reader[data-layout="900"] .score-paper.engraved:not(#_){border-radius:0!important;padding-left:24px!important;padding-right:24px!important}
+}
+/* Swapping from the still copy is a cut, not a fade (ScoreViewer, Dec 5): a fade under the copy doubled any text that changed. */
+html body .restored-reader .score-paper .osmd-score.osmd-score--swap{transition:none!important}

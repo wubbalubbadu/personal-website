@@ -28,11 +28,21 @@ test('reading aids: a piece you set keeps its own after the default moves on', (
 test('reading aids: the older reader key fills in until a default exists, and old values are cleaned', ()=>{
   store.clear();
   store.set('cookie:reader-view:exercise:v1',JSON.stringify({noteDisplay:'solfege',rhythmMode:'counts',junk:1}));
-  assert.deepEqual(aids.readAids('kohler-1','exercise'),{noteDisplay:'solfege',accidentals:false,fingering:false,rhythmMode:'bars',namePlace:'above',nameScope:'all'});
+  assert.deepEqual(aids.readAids('kohler-1','exercise'),{noteDisplay:'solfege',accidentals:false,fingering:false,rhythmMode:'bars',namePlace:'below',nameScope:'all'},'older saves had no placement: under the staff');
   store.set('cookie:reader-view:exercise:v1','{"color":"red"}');
   assert.equal(aids.readAids('kohler-1','exercise'),null,'nothing usable');
   store.set(aids.READING_AIDS_KEY,'[1,2]');
   assert.equal(aids.readAids('x','piece'),null,'a broken store reads as empty');
+});
+
+test('reading aids: names move under the staff once per device, and Above chosen afterwards sticks (Dec 6)', ()=>{
+  store.clear();
+  store.set(aids.READING_AIDS_KEY,JSON.stringify({defaults:{exercise:names},pieces:{syrinx:names,cygne:{...names,namePlace:'below'}}}));
+  assert.equal(aids.readAids('syrinx','piece').namePlace,'below','a saved Above was not a choice: moved once');
+  assert.equal(aids.readAids('new-book','exercise').namePlace,'below','the default moved too');
+  assert.equal(aids.readAids('cygne','piece').namePlace,'below');
+  aids.saveAids('syrinx','piece',names);
+  assert.equal(aids.readAids('syrinx','piece').namePlace,'above','chosen after the move: kept');
 });
 
 test('reading aids: beat sticks on every eighth survive a reload (Nov 20)', ()=>{

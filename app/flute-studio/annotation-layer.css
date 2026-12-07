@@ -65,6 +65,17 @@
   .reader-workspace .markup-row .annotation-toolbar:not(.is-expanded) .annotation-colors{gap:5px;margin:0;justify-content:center;grid-column:span 2}
   .reader-workspace .markup-row .annotation-toolbar:not(.is-expanded)>.divider{display:none}
 }
+/* Dec 6 (her phone note: the bar's spacing looked off). The two colours shared one double-width cell, so they huddled
+   together while every other tool sat a full cell apart. Each colour now takes its own cell, so all eight marks are
+   spaced evenly; and the grey hover fill only shows with a real pointer (on iPhone a tapped button kept it, so ···
+   looked pressed). */
+@media(max-width:760px){
+  .reader-workspace .markup-row .annotation-toolbar:not(.is-expanded) .annotation-colors{display:contents}
+  .reader-workspace .markup-row .annotation-toolbar:not(.is-expanded) .annotation-colors>button{justify-self:center;margin:0}
+}
+@media(hover:none){
+  .reader-workspace .markup-row .markup-icon:hover:not(:disabled):not(.chosen):not([aria-expanded="true"]){background:transparent!important}
+}
 
 /* Ink is vector: ask for smooth edges rather than the fastest rasterising. */
 .annotation-ink path{shape-rendering:geometricPrecision}
@@ -73,3 +84,13 @@
 .annotation-layer.is-active.is-pencil-only{touch-action:pan-x pan-y pinch-zoom}
 /* Mark Up on: no text selection or callout anywhere in the reader (a resting palm triggered Safari's), except where you type. */
 html.is-annotating body,html.is-annotating body *:not(textarea):not(input){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+/* Dec 6 (her notes: the phone bar sat too tight to the top, the gaps should all match, and the two pencil highlights
+   were different shapes). Every gap is 10px: screen top to the top bar, top bar to this row, this row to the score.
+   The chosen tool is a 38px rounded square, the same size and corner as Mark up's own button in the top bar. */
+@media(max-width:760px){
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){padding-top:10px!important;padding-bottom:0!important}
+  html:root body .restored-reader .practice-bar .tool.coral:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){width:38px!important;min-width:38px!important;height:38px!important;padding:0!important;justify-content:center}
+  html body .reader-workspace .markup-row:has(.annotation-toolbar):not(#_){padding-top:10px!important;padding-bottom:10px!important}
+  html body .reader-workspace .markup-row .annotation-toolbar:not(#_){padding-top:0!important;padding-bottom:0!important;min-height:38px}
+  html body .reader-workspace .markup-row .annotation-toolbar:not(.is-expanded)>button:not(#_){width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;justify-self:center;border-radius:12px!important}
+}

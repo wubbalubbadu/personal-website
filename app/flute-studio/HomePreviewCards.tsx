@@ -7,6 +7,7 @@ import LongTonePreview from "./LongTonePreview";
 import TrickyPreview from "./tricky-bits/TrickyPreview";
 import MusicSweep from "./MusicSweep";
 import BreathingPreview from "./BreathingPreview";
+import {TheoryPreview,EmbouchurePreview,FingeringPreview,TrillPreview,RoadmapPreview} from "./LearnPreviews";
 import HomeToday from "./HomeToday";
 import {DAILY_SAMPLE} from "./lib/dailySample";
 
@@ -68,21 +69,26 @@ export default function HomePreviewCards(){
     </section>
 
     <h2 className="home-preview__group">{lang==="zh"?"学习":"Learn"}</h2>
-    {/* Theory first: it is where a new player starts. */}
-    <section className="preview-grid learn-tiles learn-tiles--names" aria-label={lang==="zh"?"学习":"Learn"}>
+    {/* Theory first: it is where a new player starts. Dec 5: the Learn page's moving demos are back on these cards. */}
+    <section className="preview-grid learn-tiles learn-tiles--home" aria-label={lang==="zh"?"学习":"Learn"}>
     <Link className="preview-card preview-card--theory" href="/flute-studio/theory">
+      <div className="preview-card__stage"><TheoryPreview/></div>
       <div className="preview-card__copy"><b>{lang==="zh"?"乐理课":"Theory lessons"}</b><small>{lang==="zh"?"通过小游戏学看五线谱。":"Learn to read staff music through little games."}</small></div>
     </Link>
     <Link className="preview-card preview-card--fingerings" href="/flute-studio/fingerings">
+      <div className="preview-card__stage"><FingeringPreview/></div>
       <div className="preview-card__copy"><b>{lang==="zh"?"指法表":"Fingering chart"}</b><small>{lang==="zh"?"全音域指法，附替代指法。":"Every fingering from low B up, with alternates."}</small></div>
     </Link>
     <Link className="preview-card preview-card--trills" href="/flute-studio/trills">
+      <div className="preview-card__stage"><TrillPreview/></div>
       <div className="preview-card__copy"><b>{lang==="zh"?"颤音指法表":"Trill chart"}</b><small>{lang==="zh"?"四个八度的颤音指法，标出要动的键。":"Trill fingerings for four octaves, with the moving keys shown."}</small></div>
     </Link>
     <Link className="preview-card preview-card--embouchure" href="/flute-studio/embouchure">
+      <div className="preview-card__stage"><EmbouchurePreview/></div>
       <div className="preview-card__copy"><b>{t.quickTools.embouchure}</b><small>{sentence(t.quickTools.embouchureDetail)}</small></div>
     </Link>
     <Link className="preview-card preview-card--roadmap" href="/flute-studio/roadmap">
+      <div className="preview-card__stage"><RoadmapPreview regions={t.roadmap.regions}/></div>
       <div className="preview-card__copy"><b>{t.quickTools.roadmap}</b><small>{sentence(t.quickTools.roadmapDetail)}</small></div>
     </Link>
 

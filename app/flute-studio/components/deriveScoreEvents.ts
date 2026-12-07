@@ -8,6 +8,7 @@ import type { ArticulationMode } from "./notePatterns";
 import {scoreArticulation} from "./playbackArticulation";
 import {dynamicTimeline,dynamicLevel,noteEnvelope,type DynamicPoint} from "./dynamicEnvelope";
 import {durationUnits,exactUnitsPerWhole} from "./rhythmGrid";
+import { writtenPitch } from "./writtenPitch";
 
 // Same canonical 12-tone spelling the rest of the app already uses for
 // playback/drone/tuner lookups (see ScoreViewer's pitchClasses/semitones,
@@ -31,6 +32,7 @@ function pitchFromHalfTone(halfTone: number): string {
   const pitchClass = PITCH_CLASSES[((halfTone % 12) + 12) % 12];
   return `${pitchClass}${octave}`;
 }
+
 
 // OSMD's NoteEnum: C=0, D=2, E=4, F=5, G=7, A=9, B=11 (whole/half-step
 // spacing of the natural letters, not a plain 0-6 index).
@@ -180,6 +182,7 @@ function trillUpper(note: { halfTone: number; Pitch: { FundamentalNote: number; 
 export function deriveScoreEvents(osmd: OSMDType, sempreStaccatoFromMeasure?: number) {
   const unitsPerWhole = resolveUnitsPerWhole(osmd);
   const pitches: (string | null)[] = [];
+  const written: (string | null)[] = [];
   const events: { p: string | null; d: number; tied: boolean; articulation: ArticulationMode; slurContinuation: boolean; level: number; dynamics?: DynamicPoint[]; accent?: boolean; trill?: string }[] = [];
   // Every dynamic and hairpin in the first staff, in score time (whole notes
   // from the start), so each note can look up how loud it should play.
@@ -222,6 +225,7 @@ export function deriveScoreEvents(osmd: OSMDType, sempreStaccatoFromMeasure?: nu
         const note = voiceEntry.Notes[0];
         if (!note) continue;
         const short = note.isRest() ? null : pitchFromHalfTone(note.halfTone);
+        written.push(note.isRest() ? null : writtenPitch(note.halfTone, note.Pitch.FundamentalNote, note.Pitch.AccidentalHalfTones) ?? short);
         if (note.IsGraceNote) { pitches.push(short); events.push({ p: short, d: 0, tied: false, articulation: "tongue", slurContinuation: false, level: loudness }); continue; }
         // A tie is two separate written notes (that's how MusicXML/OSMD
         // represent it — see .NoteTie/.Tie.StartNote), not one continuous
@@ -254,5 +258,5 @@ export function deriveScoreEvents(osmd: OSMDType, sempreStaccatoFromMeasure?: nu
       }
     }
   }
-  return { pitches, events, measureStarts, unitsPerBeat: unitsPerWhole / 4 };
+  return { pitches, written, events, measureStarts, unitsPerBeat: unitsPerWhole / 4 };
 }

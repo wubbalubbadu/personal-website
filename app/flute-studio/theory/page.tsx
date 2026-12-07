@@ -10,7 +10,7 @@ import './theory-home.css';
  * Every card's picture is three notes in one frame (the row ends at RIGHT, the frame is centred on the staff), so all four draw
  * notation at the same, fairly large size.
  */
-const RIGHT=480,ART=`20 -3 ${RIGHT+10} 310`;
+const RIGHT=480,ART=`20 30 ${RIGHT+10} 250`;
 export default function TheoryHome(){
   const {completed}=useCourseProgress();
   const {lang}=useLanguage(),zh=lang==='zh';

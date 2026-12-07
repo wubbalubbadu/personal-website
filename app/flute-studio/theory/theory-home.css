@@ -78,3 +78,12 @@
    green, no white box; phones keep the word too (it used to shrink to a lone tick). */
 html body .theory-home .theory-course-grid .course-check{top:auto;bottom:10px;left:auto;right:12px;width:auto;height:auto;padding:0;gap:0;background:none;box-shadow:none;border-radius:0;color:#6f717a;font-size:12.5px;font-weight:500}
 html body .theory-home .course-check .course-check__word{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+
+/* Dec 6 (her note on phone: match the Exercises tiles). Every card is exactly an Exercises tile's height (name row plus
+   the 140px stage; 104px on phones). A name that wraps to two lines takes its room from the drawing instead of making
+   the card taller, and the drawing's frame is cropped close to the staff so it stays the same size either way. */
+html body .theory-home .theory-course-grid .theory-course{height:172.5px!important;min-height:0}
+html body .theory-home .theory-course-grid .theory-course h2{min-height:0;margin:0!important}
+html body .theory-home .theory-course-grid .theory-course>div:not(.theory-course__art){padding:10px 12px 0!important;align-self:stretch}
+html body .theory-home .theory-course-grid .theory-course>.theory-course__art{flex:1 1 0;height:auto;min-height:0;margin-top:0;padding:0 12px!important}
+@media(max-width:760px){html body .theory-home .theory-course-grid .theory-course{height:144.5px!important}}
