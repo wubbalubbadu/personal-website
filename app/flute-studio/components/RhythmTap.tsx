@@ -2,6 +2,7 @@
 import CountInPulse from './CountInPulse';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {bookClick,usePracticeAudio} from "../PracticeAudio";
+import {notesInOrder} from "./playbackCursor";
 
 /** A passage's beat clicks, in quarter notes from its first downbeat (irregular meters in their groups), and the
  *  count-in: one measure, every written unit in x/8 and x/16 meters so you can count the small notes. */
@@ -175,7 +176,7 @@ function RhythmMarks({root,version,notes,bars,clicks,result,onsetIds,running,now
       const found:{at:number;x:number;y:number;top:number;id:number}[]=[];
       // data-event is only written while a display option is on; without it the drawing order is the same numbering
       // (non-chord notes in order). Missing it put every beat and tap at the bar's end, stacked on one spot.
-      root.querySelectorAll<SVGGElement>(".vf-stavenote").forEach((node,index)=>{
+      notesInOrder(root).forEach((node,index)=>{
         const id=node.dataset.event!==undefined?Number(node.dataset.event):index,at=time.get(id);if(at===undefined)return;
         const head=(node.querySelector(".vf-notehead")??node).getBoundingClientRect(),staff=(node.closest(".vf-measure")??node).getBoundingClientRect();
         found.push({at,id,x:(head.left+head.width/2-box.left)/scale,y:(staff.bottom-box.top)/scale,top:(staff.top-box.top)/scale});

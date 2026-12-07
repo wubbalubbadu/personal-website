@@ -334,3 +334,33 @@ html body .reader-dock .tone-dock:not(#_){height:auto;min-height:100%;overflow:v
   html:root body .restored-reader .reader-rows .pitch-row:not(.passage-guide .pitch-row) .pitch-row-surface:not(#_):not(#_){min-height:0!important;padding:4px 0!important;overflow:visible!important}
   html:root body .restored-reader .reader-rows .pitch-row:not(.passage-guide .pitch-row) .pitch-row-surface>.pitch-readout:not(:empty):not(#_):not(#_){position:absolute!important;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:6;flex:none!important;width:max-content!important;max-width:calc(100vw - 40px)!important;height:auto!important;padding:7px 14px!important;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(41,42,51,.08),0 4px 14px rgba(41,42,51,.1);font-size:13px!important;line-height:1.35;color:#55575f!important;text-align:center;white-space:normal!important;pointer-events:none}
 }
+
+/* Dec 7: Long tones' Pitch is one toolbar tile with a ▾ (like Drone) instead of a row under the toolbar.
+   The ▾ menu: Mic, Close-up, Graph and Clear on one line of capsule switches (purple when on). */
+.pitch-menu .pitch-menu__row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 0 4px}
+html body .pitch-menu .pitch-menu__row>button:not(#_){display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:0;height:34px;padding:0 14px;border:0;border-radius:999px;background:#edf1f5;color:#292a33;font:500 13px/1 inherit;box-shadow:none;cursor:default}
+html body .pitch-menu .pitch-menu__row>button:not(#_) svg{width:18px;height:18px}
+html body .pitch-menu .pitch-menu__row>button[aria-pressed="true"]:not(#_),html body .pitch-menu .pitch-menu__row>button.is-on:not(#_){background:#f5f1f8;color:#5a3d6e}
+html body .pitch-menu .pitch-menu__row>button:disabled:not(#_){opacity:.45}
+html body .pitch-menu .pitch-menu__row>.pitch-clear:not(#_){margin-left:auto;background:transparent;color:#6b6d76;padding:0 8px}
+html body .pitch-menu .pitch-menu__row>.pitch-clear.is-confirming:not(#_){color:#b3261e}
+html body .pitch-menu.reader-settings-panel:not(#_){width:auto!important;min-width:300px}
+/* While Pitch is on, the reading (live note and cents, or what to do next) and the hold meter float as one white pill
+   over the top of the music, centred; the rows area itself takes no height. */
+html body .restored-reader .reader-rows:has(>.pitch-float):not(:has(.markup-row-surface)){display:block!important;position:relative;height:0;min-height:0;padding:0!important;margin:0!important;border:0!important;background:none!important;overflow:visible;z-index:6}
+.pitch-float{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:8px 16px;border-radius:999px;background:#fff;box-shadow:0 2px 12px rgba(41,42,51,.12);font-size:13px;line-height:1.35;color:#45464f;white-space:nowrap}
+.pitch-float:not(:has(*)){display:none}
+.pitch-float .pitch-readout{white-space:normal;min-width:0}
+@media(max-width:760px){.pitch-float{white-space:normal;border-radius:18px;width:max-content}}
+/* At the bottom of the screen, not the top: at the top it sat on the page title. */
+html body .pitch-float:not(#_){position:fixed;top:auto;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40}
+/* Dec 7 (her iPad): the close-up's Pitch row had items 32 to 50px tall, so they never sat on one line. Every item is
+   34 high now, Mic is a word pill (icon beside the word, lilac while listening), and the message takes the space left. */
+html body .passage-guide .pitch-row .pitch-row-surface:not(#_){display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important}
+html body .passage-guide .pitch-row .pitch-row-surface>button:not(#_),html body .passage-guide .pitch-row .pitch-row-surface>a:not(#_){flex:none!important;height:34px!important;min-height:34px!important;width:auto!important;padding:0 12px!important;display:inline-flex!important;align-items:center!important;gap:6px!important;border-radius:999px!important;font-size:13px!important;line-height:1!important}
+html body .passage-guide .pitch-row .pitch-start:not(#_){flex-direction:row!important;background:#edf1f5!important;color:#292a33!important}
+html body .passage-guide .pitch-row .pitch-start:not(#_) svg{width:18px!important;height:18px!important}
+html body .passage-guide .pitch-row .pitch-start.is-on:not(#_){background:#f5f1f8!important;color:#5a3d6e!important}
+html body .passage-guide .pitch-row .pitch-readout:not(#_){flex:1 1 auto!important;min-width:0!important;font-size:12.5px!important;line-height:1.35!important}
+html body .passage-guide .pitch-row .divider:not(#_){display:none!important}
+html body .passage-guide .pitch-row .pitch-history:not(#_){margin-left:4px!important}

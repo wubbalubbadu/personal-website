@@ -3,7 +3,7 @@ import {ToolbarTempo} from "./ToolbarTempo";
 import CountInPulse from './CountInPulse';
 import {connectsSlur} from "./playbackArticulation";
 import PracticeClockButton from "../PracticeClockButton";
-import {liftCollidingSlurs} from "./slurClearance";
+import {liftCollidingSlurs,reshapeSlurs} from "./slurClearance";
 
 import Link from "next/link";
 import {voiceEnvelope} from "./voiceEnvelope";
@@ -46,7 +46,7 @@ import {PhoneMore} from "./PhoneMore";
 import {FluteDiagramMini} from "./FluteDiagram";
 import {fingeringsForMidi, midiForPitch} from "../../../content/fingerings/flute";
 import {StatusButton} from "./StatusButton";
-import {measureStops,cursorAt,type CursorBeat} from "./playbackCursor";
+import {measureStops,cursorAt,type CursorBeat,notesInOrder} from "./playbackCursor";
 import {useScoreFollow,ResumeFollowingPill,type FollowSystem} from "./useScoreFollow";
 import {readKey,planFor,transposeXml,movePitchName,keyName,transposedKey,moveName,FLUTE_LOW,FLUTE_HIGH,B_FOOT_LOW,type KeySig,type Transposition,type TransposePlan} from "../lib/transpose";
 import {SubdivisionIcon} from "./SubdivisionIcon";
@@ -62,7 +62,7 @@ import BackChevron from "./BackChevron";
 import {DownloadIcon,PlusIcon,CheckIcon,ChevronIcon} from "./HeaderIcons";
 import AccountMenu from "../AccountMenu";
 import {onDroneMode,readDroneMode,saveDroneMode} from "../lib/droneMode";
-import {notationScale,pageOffsets,pageAt,stablePageHeight,tabletReader,initialReaderLayout} from "./readerLayout";
+import {notationScale,pageOffsets,pageAt,stablePageHeight,tabletReader,initialReaderLayout,defaultNotationSize} from "./readerLayout";
 import {addBit,removeBit,moveBit,bitId,useTrickyBits} from "../lib/trickyBits";
 import {useRouter} from "next/navigation";
 import "../reader-workspace.css";
@@ -748,74 +748,6 @@ if(typeof window!=="undefined"){
   const touched=()=>{lastInputAt=performance.now()};
   for(const type of ["pointerdown","keydown","wheel","touchstart","popstate"])window.addEventListener(type,touched,{capture:true,passive:true});
 }
-function reshapeSlurs(root:Element){
-  root.querySelectorAll<SVGSVGElement>("svg").forEach(svg=>{
-    const curves=[...svg.querySelectorAll<SVGPathElement>("g.vf-curve > path")];
-    if(!curves.length)return;
-    // One staff space in this SVG's units, from the noteheads.
-    const heads=[...svg.querySelectorAll<SVGGraphicsElement>(".vf-notehead")].slice(0,40).map(head=>head.getBBox().height).filter(height=>height>0).sort((a,b)=>a-b);
-    const space=heads.length?heads[Math.floor(heads.length/2)]:10;
-    const notes=[...svg.querySelectorAll<SVGGraphicsElement>("g.vf-stavenote")].map(note=>note.getBBox());
-    const headCenters=[...svg.querySelectorAll<SVGGraphicsElement>(".vf-notehead")].map(head=>{const b=head.getBBox();return {x:b.x+b.width/2,y:b.y+b.height/2}});
-    /** The notehead an end of a slur belongs to, or null for the open end of a slur carried over a line break. */
-    const headAt=(x:number)=>{let best:{x:number;y:number}|null=null;for(const head of headCenters)if(Math.abs(head.x-x)<2*space&&(!best||Math.abs(head.x-x)<Math.abs(best.x-x)))best=head;return best};
-    curves.forEach(path=>{
-      const n=(path.getAttribute("d")?.match(/-?\d*\.?\d+(?:e-?\d+)?/g)??[]).map(Number);
-      if(n.length<12)return;
-      let [x0,rawY0,,,,,x3,rawY3]=n;
-      const [,,c1x,c1y,c2x,c2y,,,,y3b]=n;
-      const dx0=x3-x0;
-      if(!(Math.abs(dx0)>1))return;
-      // Up or down, whichever side OSMD put it on (the control points'
-      // side of the line between the ends).
-      const chordAt=(x:number)=>rawY0+(rawY3-rawY0)*(x-x0)/dx0;
-      let up=((c1y-chordAt(c1x))+(c2y-chordAt(c2x)))<0;
-      // Dec 5 (her Scale Studio photos): where the ends say otherwise, the ends win. Both ends sit above their noteheads
-      // for a slur over the notes; OSMD's control points on a short slur ending at a staccato dot could point the other
-      // way, and the arch then bent back through the notes as a V or an S.
-      const head0=headAt(x0),head3=headAt(x3);
-      if(head0&&head3){const above=(rawY0-head0.y)+(rawY3-head3.y)<0;if(above!==up&&Math.abs((rawY0-head0.y)+(rawY3-head3.y))>.5*space)up=above}
-      // A slur carried over a line break: OSMD starts the second half at the very left of the staff, so it arched over
-      // the clef and key signature as one huge curve (and ends the first half at the right edge). Engravers start it
-      // just before its note, nearly flat, so it reads as a continuation.
-      if(!head0&&head3&&x3-x0>3*space){x0=x3-2.5*space;rawY0=rawY3}
-      if(head0&&!head3&&x3-x0>3*space){x3=x0+2.5*space;rawY3=rawY0}
-      const dx=x3-x0,dir=up?-1:1;
-      // A slur over a big leap does not have to run from notehead to
-      // notehead: the end nearer the notes is moved out (up for a slur
-      // above) until the slope is at most 45°, as engravers do. Any
-      // stricter and a slur over an octave leap floats off its first note.
-      const maxRise=Math.abs(dx);
-      let y0=rawY0,y3=rawY3;
-      if(Math.abs(y3-y0)>maxRise){
-        if(up){if(y0>y3)y0=y3+maxRise;else y3=y0+maxRise}
-        else{if(y0<y3)y0=y3-maxRise;else y3=y0-maxRise}
-      }
-      const dy=y3-y0,width=Math.abs(dx);
-      const ends=Math.min(Math.abs(y3b-n[7])||.5,1);
-      let height=Math.min(2.2,Math.max(.8,.45*Math.sqrt(width/space)))*space;
-      // Clear any note between the two ends (the end notes themselves are
-      // what the slur starts and stops at, so they are not obstacles).
-      const margin=.5*space;
-      for(const box of notes){
-        const t=(box.x+box.width/2-x0)/dx;
-        if(t<.12||t>.88)continue;
-        const chordY=y0+dy*t,edge=up?box.y:box.y+box.height;
-        // Only notes on this staff line count. Without this a note in the system below, whose bottom edge is still within 8 spaces, read as sitting under the slur and bowed it into a tall thin arc (Köhler Op. 33 Book 1 No. 1, bar 45).
-        if(Math.abs(box.y+box.height/2-chordY)>5*space)continue;
-        if(Math.abs(edge-chordY)>8*space)continue;
-        const reach=up?chordY-(edge-margin):(edge+margin)-chordY;
-        if(reach>0)height=Math.max(height,Math.min(4*space,reach/(3*t*(1-t))*.75));
-      }
-      // Symmetric cubic: both control points lifted by c gives an apex of
-      // 0.75c; the second edge is lifted a little more for the thickness.
-      const c=height/.75,k=.18*space/.75;
-      const at=(f:number,off:number)=>`${x0+dx*f} ${y0+dy*f+dir*off}`;
-      path.setAttribute("d",`M${x0} ${y0}C${at(.2,c)},${at(.8,c)},${x3} ${y3}L${x3} ${y3+dir*ends}C${at(.8,c+k)},${at(.2,c+k)},${x0} ${y0+dir*ends}Z`);
-    });
-  });
-}
-
 function tagFermatas(root:HTMLDivElement,text:string,zh=false){
   root.querySelectorAll<SVGPathElement>(".vf-modifiers path").forEach(path=>{
     const box=path.getBoundingClientRect();
@@ -1204,10 +1136,10 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   const [showTricky,setShowTrickyState]=useState(false);
   useEffect(()=>{try{if(localStorage.getItem("cookie:reader-show-tricky")==="1")setShowTrickyState(true)}catch{/* off */}},[]);// eslint-disable-line react-hooks/set-state-in-effect
   const setShowTricky=(on:boolean)=>{setShowTrickyState(on);try{localStorage.setItem("cookie:reader-show-tricky",on?"1":"0")}catch{/* this visit only */}};
-  const [theoryEnabled,setTheoryEnabled]=useState(false),[sizePreference,setSizePreference]=useState(.8),[fitNote,setFitNote]=useState("");
+  const [theoryEnabled,setTheoryEnabled]=useState(false),[sizePreference,setSizePreference]=useState(defaultNotationSize),[fitNote,setFitNote]=useState("");
   const sizePreferenceRef=useRef(sizePreference);
   // The size the reader chose (saved and shared). The size on screen can differ: a phone zooms a short piece up to fill the page without changing this.
-  const userSizeRef=useRef(.8);
+  const userSizeRef=useRef(defaultNotationSize());
   // How much vertical gap OSMD leaves between systems — user-adjustable
   // (see the Score settings panel) rather than a fixed constant, since
   // "enough breathing room" is a matter of taste once it's in a reasonable
@@ -1516,7 +1448,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     if(!root)return;
     const seq=sequenceRef.current;
     fillMultiRests(root,osmdRef.current,seq.measureStarts,seq.events.length);
-    const drawn=[...root.querySelectorAll<SVGGElement>(".vf-stavenote")];
+    const drawn=notesInOrder(root);
     labelledEvents.current=drawn.length;
     drawn.forEach((node,index)=>{if(index<fromEvent)return;node.dataset.event=String(index);node.dataset.quarterBeats=String((seq.events[index]?.d??0)/seq.unitsPerBeat);node.dataset.measure=String(measureForEvent(index,seq.measureStarts));const pitch=seq.pitches[index];if(pitch)node.dataset.pitch=pitch;const beat=beatInfo().labels.get(index);if(beat)node.dataset.beat=beat;const written=(config.displayPitches??seq.written)?.[index];if(written){node.dataset.noteName=written.replace(/\d/,"");node.dataset.solfege=solfege(written);const octave=written.match(/\d/)?.[0];if(octave)node.dataset.noteOctave=octave}});
     tagReminderAccidentals(drawn,remindersOn.current?reminderEvents.current:new Set(),fromEvent);
@@ -2449,7 +2381,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
     if((!playing&&!smartRunning)||loading||!root||!paper||!scroller)return;
     if(getComputedStyle(paper).position==="static")paper.style.position="relative";
     const line=document.createElement("div");line.className="playback-cursor";paper.appendChild(line);
-    const stops=measureStops(root.querySelectorAll<SVGGElement>(".vf-stavenote"),paper,magnifyRef.current);
+    const stops=measureStops(notesInOrder(root),paper,magnifyRef.current);
     const source=playing?cursorBeats:smartCursorBeats;
     // Engraved lines in the cursor's own units, top to bottom, so following can keep the next one in view.
     const systems:FollowSystem[]=[];
@@ -2490,7 +2422,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
   useEffect(()=>{
     const root=scoreRef.current,paper=root?.closest<HTMLElement>(".score-paper"),at=playheadRef.current;
     if(playing||smartRunning||loading||selectedMeasure!==null||at===null||!root||!paper)return;
-    const note=root.querySelectorAll<SVGGElement>(".vf-stavenote")[at];if(!note)return;
+    const note=notesInOrder(root)[at];if(!note)return;
     const stop=measureStops([note],paper,magnifyRef.current)[0];if(!stop)return;
     if(getComputedStyle(paper).position==="static")paper.style.position="relative";
     const line=document.createElement("div");line.className="playback-cursor playback-cursor--parked";
@@ -3567,7 +3499,7 @@ export function ScoreViewer({config,toolbar,settings,aside,printConfig,practiceA
             <label className="reader-setting-row">{zh?"行间距":"System spacing"}<input type="range" min="4" max="40" step="1" value={systemSpacing} onChange={e=>setSystemSpacing(+e.target.value)}/></label>
             <label className="reader-setting-row">{zh?"音符间距":"Note spacing"}<input type="range" min="0.3" max="2" step="0.05" value={noteSpacing} onChange={e=>setNoteSpacing(+e.target.value)}/></label>
 {/* Tools that take this piece elsewhere to practise, as tiles like "Show on the page" (never on, since each opens
-                another page). Scales: Scale Studio set to this piece's own scales. */}{config.practiceGuide&&<div className="reader-setting-row reader-setting-row--stack"><span>{zh?"练习工具":"Practice tools"}</span><div className="reader-display-options"><button type="button" data-tip={zh?"在音阶练习里打开这首曲子用到的音阶":"Open the scales this piece uses in Scale Studio"} className="tool has-tip" onClick={openPieceScales}><span><PracticeIcon name="scale"/></span>{zh?"音阶":"Scales"}</button></div></div>}<button className="reader-settings-reset" onClick={()=>{/* A clean page: every "Show on the page" overlay off, not just the layout sliders, and the piece back in its own key and octave. */if(transposition.semitones||transposition.octave)setTransposition({semitones:0,octave:0});setNoteDisplay("off");setRhythmMode("off");setAccidentals(false);setFingering(false);setTheoryEnabled(false);setShowTricky(false);userSizeRef.current=.8;setSizePreference(.8);setSystemSpacing(12);setNoteSpacing(defaultNoteSpacing??(unmetered?0.82:1));/* Pinch or Ctrl-scroll zoom is part of the view too. */magnifyRef.current=1;setMagnify(1);scoreScrollRef.current?.closest<HTMLElement>(".restored-reader")?.style.setProperty("--viewer-magnify","1");setPageWidth(initialReaderLayout(tabletReader(navigator.maxTouchPoints,Math.min(screen.width,screen.height))));try{localStorage.removeItem(`${viewPrefsKey}:tablet-layout`)}catch{/* Defaults still apply for this visit. */}/* Back to the size the piece opens at: a short piece on a narrow screen opens enlarged to fit, so Restore must not leave it smaller than that. */setRefitAsk(n=>n+1)}}>{zh?"恢复默认":"Restore defaults"}</button>
+                another page). Scales: Scale Studio set to this piece's own scales. */}{config.practiceGuide&&<div className="reader-setting-row reader-setting-row--stack"><span>{zh?"练习工具":"Practice tools"}</span><div className="reader-display-options"><button type="button" data-tip={zh?"在音阶练习里打开这首曲子用到的音阶":"Open the scales this piece uses in Scale Studio"} className="tool has-tip" onClick={openPieceScales}><span><PracticeIcon name="scale"/></span>{zh?"音阶":"Scales"}</button></div></div>}<button className="reader-settings-reset" onClick={()=>{/* A clean page: every "Show on the page" overlay off, not just the layout sliders, and the piece back in its own key and octave. */if(transposition.semitones||transposition.octave)setTransposition({semitones:0,octave:0});setNoteDisplay("off");setRhythmMode("off");setAccidentals(false);setFingering(false);setTheoryEnabled(false);setShowTricky(false);{const size=defaultNotationSize();userSizeRef.current=size;setSizePreference(size)}setSystemSpacing(12);setNoteSpacing(defaultNoteSpacing??(unmetered?0.82:1));/* Pinch or Ctrl-scroll zoom is part of the view too. */magnifyRef.current=1;setMagnify(1);scoreScrollRef.current?.closest<HTMLElement>(".restored-reader")?.style.setProperty("--viewer-magnify","1");setPageWidth(initialReaderLayout(tabletReader(navigator.maxTouchPoints,Math.min(screen.width,screen.height))));try{localStorage.removeItem(`${viewPrefsKey}:tablet-layout`)}catch{/* Defaults still apply for this visit. */}/* Back to the size the piece opens at: a short piece on a narrow screen opens enlarged to fit, so Restore must not leave it smaller than that. */setRefitAsk(n=>n+1)}}>{zh?"恢复默认":"Restore defaults"}</button>
           </ReaderPopover>
         </div>;
   return <main className="app-shell reader-workspace restored-reader" data-stepped={stepped||undefined} data-layout={pageWidth==="spread"&&!spreadShown?"900":pageWidth} data-annotating={annotating} data-dock={dock||closeupOpen?"true":undefined} style={{"--reader-page-width":pageWidth==="900"?"900px":"100%","--viewer-magnify":magnify} as React.CSSProperties}>

@@ -7,7 +7,7 @@ import {PracticeNotation} from './PracticeNotation';
 import {PracticeIcon} from './PracticeIcon';
 import {usePitchPractice} from './PitchPractice';
 import {extractMeasures,relatedScale} from './practiceExcerpt';
-import {runsFromXml,tupletsXml,groupedXml,randomGroupSizes,fermataPitchesXml,dotted,repeatedPairs,pausedGroups,splitOptions,passageShape,techniquesFor} from './practiceTechniques';
+import {runsFromXml,tupletsXml,groupedXml,randomGroupSizes,fermataPitchesXml,dotted,repeatedPairs,pausedGroups,splitOptions,passageShape,techniquesFor,evenStretch} from './practiceTechniques';
 import {noDisplay,type PracticeDisplay} from './practiceDisplay';
 import {useLanguage} from '../i18n/LanguageContext';
 import type {PassageEvent} from './passageAnalysis';
@@ -43,9 +43,12 @@ export function PassageGuide({xml,events,from,to,quarterBpm,numbers,onClose,semp
   const runs=useMemo(()=>{try{return source.xml?runsFromXml(source.xml):[]}catch{return []}},[source.xml]);
   const shape=useMemo(()=>{try{return source.xml?passageShape(source.xml):{kind:'empty' as const}}catch{return {kind:'empty' as const}}},[source.xml]);
   // Dotted rhythms, pairs and groups rewrite the rhythm, so they are only for an even, untied run of four or more.
-  const drills=shape.kind==='uniform'&&techniquesFor(runs).length>0;
+  // Dec 7: otherwise they work on the longest even run inside the selection (a held note, then a fast run).
+  const stretch=useMemo(()=>{if(shape.kind==='uniform'||!source.xml)return null;try{return evenStretch(source.xml)}catch{return null}},[shape.kind,source.xml]);
+  const drillRuns=useMemo(()=>shape.kind==='uniform'?runs:stretch?.runs??[],[shape.kind,runs,stretch]);
+  const drills=(shape.kind==='uniform'||!!stretch)&&techniquesFor(drillRuns).length>0;
   // Drills are written in sixteenths; played this much faster (or slower), their notes move at the written notes' speed.
-  const drillBpm=shape.kind==='uniform'?quarterBpm*shape.perQuarter/4:quarterBpm;
+  const drillBpm=shape.kind==='uniform'?quarterBpm*shape.perQuarter/4:stretch?quarterBpm*stretch.perQuarter/4:quarterBpm;
   const ctx=useMemo(()=>({key:source.xml.match(/<key[ >][\s\S]*?<\/key>/)?.[0],clef:source.xml.match(/<clef[ >][\s\S]*?<\/clef>/)?.[0]}),[source.xml]);
   const scale=useMemo(()=>relatedScale(events,source.xml),[events,source.xml]);
   // Random groups opens on a different pattern each time (Shuffle steps on from there).
@@ -55,16 +58,16 @@ export function PassageGuide({xml,events,from,to,quarterBpm,numbers,onClose,semp
   const sections=useMemo(()=>{
     const list:{title:string;rows:Row[]}[]=[],count=runs.flat().length;
     if(drills){
-      list.push({title:'Dotted rhythm',rows:[{id:'ls',title:'Long-short',gen:true,xml:dotted(runs,'longShort',ctx)},{id:'sl',title:'Short-long',gen:true,xml:dotted(runs,'shortLong',ctx)}]});
-      list.push({title:'Pairs',rows:[{id:'pairs',title:'Pairs ×2',gen:true,xml:repeatedPairs(runs,false,ctx)},{id:'shifted',title:'Shifted pairs',gen:true,xml:repeatedPairs(runs,true,ctx)}]});
-      list.push({title:'Groups',rows:[{id:'g3',title:'Groups of 3',gen:true,beamed:true,xml:pausedGroups(runs,3,ctx)},{id:'g4',title:'Groups of 4',gen:true,beamed:true,xml:pausedGroups(runs,4,ctx)}]});
+      list.push({title:'Dotted rhythm',rows:[{id:'ls',title:'Long-short',gen:true,xml:dotted(drillRuns,'longShort',ctx)},{id:'sl',title:'Short-long',gen:true,xml:dotted(drillRuns,'shortLong',ctx)}]});
+      list.push({title:'Pairs',rows:[{id:'pairs',title:'Pairs ×2',gen:true,xml:repeatedPairs(drillRuns,false,ctx)},{id:'shifted',title:'Shifted pairs',gen:true,xml:repeatedPairs(drillRuns,true,ctx)}]});
+      list.push({title:'Groups',rows:[{id:'g3',title:'Groups of 3',gen:true,beamed:true,xml:pausedGroups(drillRuns,3,ctx)},{id:'g4',title:'Groups of 4',gen:true,beamed:true,xml:pausedGroups(drillRuns,4,ctx)}]});
     }
     const groupings:Row[]=count>=3?[{id:'triplets',title:'Triplets',xml:tupletsXml(runs,3,ctx)},{id:'quintuplets',title:'Quintuplets',xml:tupletsXml(runs,5,ctx)},{id:'random',title:'Random groups',xml:groupedXml(runs,randomGroupSizes(count,groupSeed),ctx),shuffle:()=>setGroupSeed(v=>v+1)}]:[];
     if(source.xml){try{splitOptions(source.xml).forEach(o=>groupings.push({id:'split'+o.title,title:o.title,xml:o.xml}))}catch{/* No tuplets to regroup. */}}
     if(groupings.length)list.push({title:'Groupings',rows:groupings});
     if(count)list.push({title:'Fermatas',rows:[{id:'fermata',title:'Hold a few',xml:fermataPitchesXml(runs,seed,ctx),shuffle:()=>setSeed(v=>v+1)}]});
     return list;
-  },[runs,ctx,source.xml,seed,groupSeed,drills]);
+  },[runs,drillRuns,ctx,source.xml,seed,groupSeed,drills]);
   const low=Math.min(from,to),high=Math.max(from,to);
   const player=(id:string,score:string,name:string,staccato=false,autoBeam=false,shown?:PracticeDisplay,tone?:{marks:Parameters<typeof PracticeNotation>[0]['marks'];onNote:(event:number)=>void},hideTime=autoBeam,bpm=quarterBpm)=><PracticeNotation marks={tone?.marks} onNote={tone?.onNote} autoBeam={autoBeam} hideTime={hideTime} zoom={id==='original'?ORIGINAL_ZOOM:.65} xml={score} label={name} quarterBpm={bpm} playing={active===id} onPlay={()=>setActive(id)} onStop={()=>setActive(null)} loop={repeat} sempreStaccato={staccato} display={shown} wrap={wrapAll&&id!=='original'}/>;
   const flip=(next:PracticeDisplay)=>{setActive(null);setDisplay(next)};

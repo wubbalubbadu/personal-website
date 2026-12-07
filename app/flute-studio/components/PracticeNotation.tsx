@@ -1,13 +1,14 @@
 "use client";
 import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
 import {deriveScoreEvents} from './deriveScoreEvents';
-import {measureStops,cursorAt,type CursorBeat} from './playbackCursor';
+import {measureStops,cursorAt,notesInOrder,type CursorBeat} from './playbackCursor';
 import {usePracticeAudio,pitchFrequency} from '../PracticeAudio';
 import {installGhostNoteFix} from '../lib/ghostNoteFix';
 import {PracticeIcon} from './PracticeIcon';
 import {useLanguage} from '../i18n/LanguageContext';
 import {fermataAttackIndexes} from './practiceTechniques';
 import {installReminderAccidentalFix,setReminderAccidentals,reminderAccidentalsOn} from '../lib/reminderAccidentalFix';
+import {liftCollidingSlurs,reshapeSlurs} from './slurClearance';
 import {decorateRow,withReminders,noDisplay,type PracticeDisplay} from './practiceDisplay';
 
 export function PracticeNotation({xml,label,quarterBpm,playing,onPlay,onStop,loop=false,clicks=false,sempreStaccato=false,autoBeam=false,zoom=.8,hideTime=false,display,marks,onNote,wrap=false,controls,onDrawn}:{xml:string;label:string;quarterBpm:number;playing:boolean;onPlay:()=>void;onStop:()=>void;loop?:boolean;clicks?:boolean;sempreStaccato?:boolean;autoBeam?:boolean;zoom?:number;hideTime?:boolean;/** The reader's display options (note names, accidentals, rhythm). Left out, the row shows only the notes. */display?:PracticeDisplay;/** Marks drawn over the engraving (the Tone Lab's results). `version` changes whenever the notation is redrawn. */marks?:(context:{root:HTMLDivElement;version:number})=>ReactNode;/** A tap on a note, by its event index (set once display is on). */onNote?:(event:number)=>void;
@@ -44,7 +45,9 @@ export function PracticeNotation({xml,label,quarterBpm,playing,onPlay,onStop,loo
       score.EngravingRules.RenderMultipleRestMeasures=false;score.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures=false;
       await score.load(source);if(disposed)return;score.Zoom=zoom;
       // The reminder flag is shared with the reader's own engraver: borrow it for this draw only.
-      const draw=()=>{const before=reminderAccidentalsOn();setReminderAccidentals(shown.accidentals);try{score.render()}finally{setReminderAccidentals(before)}fitToStaves(next)};
+      const draw=()=>{const before=reminderAccidentalsOn();setReminderAccidentals(shown.accidentals);try{score.render()}finally{setReminderAccidentals(before)}
+        // Dec 7: the reader's slur fixes too. Without them the close-up showed the engraver's raw slurs, many upside down.
+        reshapeSlurs(next);liftCollidingSlurs(next);fitToStaves(next)};
       draw();
       const derived=deriveScoreEvents(score,sempreStaccato?1:undefined),held=new Set(fermataAttackIndexes(xml));let attack=-1;
       // A fermata holds its note: twice as long, and never less than two beats (a held sixteenth must still be a hold).
@@ -100,7 +103,7 @@ export function PracticeNotation({xml,label,quarterBpm,playing,onPlay,onStop,loo
     const host=root.current,seq=sequence.current;if(!playing||!ready||!host||!seq)return;
     // The reader's own playback cursor (playbackCursor.ts): same purple line, same glide from note to note, so
     // Listen looks the same here as in the score reader.
-    const stops=measureStops(host.querySelectorAll<SVGGElement>('.vf-stavenote'),host,1);if(!stops.some(Boolean))return;
+    const stops=measureStops(notesInOrder(host),host,1);if(!stops.some(Boolean))return;
     const line=document.createElement('div');line.className='playback-cursor';host.append(line);
     const seconds=60/quarterBpm/seq.unitsPerBeat,context=getAudio();
     // Beats on the audio clock for the cycle playing now (a loop starts a new cycle each time round).

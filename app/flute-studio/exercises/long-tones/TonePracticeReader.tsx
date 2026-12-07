@@ -3,6 +3,8 @@ import {CloseButton} from "../../components/CloseButton";
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { ScoreViewer } from '../../components/ScoreViewer';
+import { ReaderPopover } from '../../components/ReaderPopover';
+import { ChevronIcon } from '../../components/HeaderIcons';
 import { useToneSession } from '../../lib/useToneSession';
 import type { ToneAttempt } from '../../lib/toneSession';
 import { type ToneBlock, type TonePattern, dynamicsOn } from './long-tone-score';
@@ -16,6 +18,8 @@ import { FluteDiagram } from '../../components/FluteDiagram';
 import { fingeringsForMidi } from '../../../../content/fingerings/flute';
 import { PracticeIcon, SpectrumDef } from '../../components/PracticeIcon';
 import './tone-trace.css';
+
+const SHOW_FOLLOW=false;
 
 type Props=ComponentProps<typeof ScoreViewer>&{groups:ToneBlock[];pattern:TonePattern;zh:boolean;/** Shown in place of the music when the range leaves the exercise no groups at all (Nov 26: it used to be a blank page). */empty?:ReactNode};
 export function TonePracticeReader({groups:providedGroups,pattern,zh,empty,...reader}:Props){
@@ -120,18 +124,25 @@ export function TonePracticeReader({groups:providedGroups,pattern,zh,empty,...re
     session.clear();saved.current.clear();setReview(null);setConfirmClear(false);
     removeTraces([...ownTraces.current.values()].flatMap(t=>t?[t.id]:[]));ownTraces.current.clear();wobbles.current.clear();setTraces(readAllTraces());
   };
-  const pitchButton=<button className={`tool has-tip pitch-mode-trigger ${enabled?'on':''}`} aria-pressed={enabled} data-tip={zh?'检查每个音的音准':'Check the pitch of each note you play'} onClick={()=>{if(enabled)closeMode();else{setEnabled(true);setReport(null);if(targets.length)void session.start()}}}><SpectrumDef id="pitch-spectrum" stops={COOL_STOPS}/><PracticeIcon name="tuner" gradient="pitch-spectrum"/><span className="pitch-mode-label">{zh?'音准':'Pitch'}</span></button>;
-  const pitchRow=enabled&&<div className="pitch-row markup-row"><div className="pitch-row-surface markup-row-surface annotation-toolbar" role="toolbar" aria-label={zh?'音准工具':'Pitch tools'}>
-    <PitchMic session={session} disabled={!targets.length} onToggle={toggleListening} zh={zh}/>
+  const startPitch=()=>{setEnabled(true);setReport(null);if(targets.length)void session.start()};
+  /* Dec 7: no Pitch row under the toolbar any more. Pitch is one tile with a ▾, like Drone: the ▾ holds Mic, Close-up,
+     Graph and Clear, and while Pitch is on the reading floats as one small white pill over the music. */
+  const pitchToggle=<button className={`tool has-tip pitch-mode-trigger ${enabled?'on':''}`} aria-pressed={enabled} data-tip={zh?'检查每个音的音准':'Check the pitch of each note you play'} onClick={()=>{if(enabled)closeMode();else startPitch()}}><SpectrumDef id="pitch-spectrum" stops={COOL_STOPS}/><PracticeIcon name="tuner" gradient="pitch-spectrum"/><span className="pitch-mode-label">{zh?'音准':'Pitch'}</span></button>;
+  const pitchButton=<div className="transport-menu drone-group pitch-group">
+    {pitchToggle}
+    <ReaderPopover label={zh?'音准选项':'Pitch options'} className="drone-options pitch-options" panelClassName="pitch-menu" trigger={<ChevronIcon/>}>
+      <div className="pitch-row pitch-menu__row" role="group" aria-label={zh?'音准工具':'Pitch tools'}>
+        <PitchMic part="button" session={session} disabled={!targets.length} onToggle={()=>{if(!enabled)startPitch();else toggleListening()}} zh={zh}/>
+        <button className="has-tip" aria-pressed={enabled&&closeup} data-tip={zh?'放大一组音，并在下方显示音准图':'Show one group large, with its pitch graph underneath'} onClick={()=>{if(!enabled)startPitch();if(!closeup)setDetails(true);setCloseup(!closeup)}}>{zh?'近看':'Close-up'}</button>
+        <button className="has-tip" aria-pressed={enabled&&details} data-tip={zh?'显示这一组的音准随时间的变化':'Show how the pitch moved over time for this group'} onClick={()=>{if(!enabled)startPitch();setDetails(!details)}}>{zh?'图表':'Graph'}</button>
+        <button disabled={!all.length} className={`pitch-clear has-tip ${confirmClear?'is-confirming':''}`} data-tip={zh?'清除这次练习的所有结果':'Remove every result from this session'} onClick={clearTake}>{confirmClear?(zh?'再点一次清除':'Tap again to clear'):(zh?'清除':'Clear')}</button>
+      </div>
+    </ReaderPopover>
+  </div>;
+  const pitchRow=enabled&&<div className="pitch-float" role="status">
+    <PitchMic part="readout" session={session} disabled={!targets.length} onToggle={toggleListening} zh={zh}/>
     <HoldMeter live={session.live} held={!!session.live&&heldIds.has(session.live.target.id)} usualMs={holds.usualMs} bestMs={holds.bestMs} bpm={bpm} zh={zh}/>
-    <span className="divider"/>
-    <button className="has-tip" aria-pressed={closeup} data-tip={zh?'放大一组音，并在下方显示音准图':'Show one group large, with its pitch graph underneath'} onClick={()=>{if(!closeup)setDetails(true);setCloseup(!closeup)}}>{zh?'近看':'Close-up'}</button>
-    <button className="has-tip" aria-pressed={details} data-tip={zh?'显示这一组的音准随时间的变化':'Show how the pitch moved over time for this group'} onClick={()=>setDetails(!details)}>{zh?'图表':'Graph'}</button>
-    {/* Always in the row, grayed out until there is a take, like Mark up's trash. */}
-    <button disabled={!all.length} className={`pitch-clear has-tip ${confirmClear?'is-confirming':''}`} data-tip={zh?'清除这次练习的所有结果':'Remove every result from this session'} onClick={clearTake}>{confirmClear?(zh?'再点一次清除':'Tap again to clear'):(zh?'清除':'Clear')}</button>
-    <span className="divider"/>
-    {/* Mark up's own close button, so it looks and behaves the same. */}<button className="markup-icon markup-close" aria-label={zh?'关闭音准':'Close pitch'} data-tip={zh?'关闭':'Close'} onClick={closeMode}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
-  </div></div>;
+  </div>;
   // The chosen dynamic shape, drawn under every bar (and the badges moved below it).
   const laneGap=dynamicsOn(pattern.dynamics)?DYNAMICS_LANE_GAP:0;
   const groupLine=targets.filter(t=>t.group===group).map(t=>t.pitch).join(' → ');
@@ -160,8 +171,9 @@ export function TonePracticeReader({groups:providedGroups,pattern,zh,empty,...re
       {groups[group]&&<ToneNotation block={groups[group]} barOffset={group} pattern={pattern} active={session.cursor} cursorAfter={session.cursorAfter} startEvent={startEvent} attempts={session.attempts} onSelect={select} zh={zh} live={session.live} running={running} laneGap={laneGap}/>}
       {fingering&&entry&&<div className="tone-fingering"><b>{shownNote.pitch}</b><FluteDiagram pressed={entry.fingerings[0].keys}/></div>}
     </div>
-    <ToneFollow groups={groups} targets={targets} group={group} cursor={session.cursor} live={session.live} attempts={session.attempts} pattern={pattern} bpm={bpm} zh={zh}
-      onGroup={g=>select(targets.findIndex(t=>t.group===g))}/>
+    {/* Dec 7: the animated follow lane is hidden for now (her call); ToneFollow is kept. */}
+    {SHOW_FOLLOW&&<ToneFollow groups={groups} targets={targets} group={group} cursor={session.cursor} live={session.live} attempts={session.attempts} pattern={pattern} bpm={bpm} zh={zh}
+      onGroup={g=>select(targets.findIndex(t=>t.group===g))}/>}
     {details&&graph}
   </section>:undefined;
   const shownStage=!providedGroups.length&&empty?()=><section className="score-empty">{empty}</section>:stage;

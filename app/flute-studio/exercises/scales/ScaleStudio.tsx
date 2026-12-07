@@ -356,8 +356,13 @@ export default function ScaleStudio(){
   const [rhythms,setRhythms]=useState<RhythmChoice[]>(["even"]);
   const rhythm=rhythms[0]??"even";
   const setRhythm=(choice:RhythmChoice)=>setRhythms([choice]);
-  /** Tapping a rhythm adds it to the rotation or takes it out, in tap order; the last one always stays. */
-  const toggleRhythm=(choice:RhythmChoice)=>setRhythms(list=>list.includes(choice)?(list.length>1?list.filter(r=>r!==choice):list):[...list,choice]);
+  /** Tapping a rhythm adds it to the rotation or takes it out, in tap order; the last one always stays. From the
+   * untouched default (Even alone) or with a single key, a tap replaces instead: otherwise picking Dotted silently
+   * alternated Even/Dotted across keys, and one key only ever showed Even (Dec 7). */
+  const toggleRhythm=(choice:RhythmChoice)=>setRhythms(list=>{
+    if(!list.includes(choice)&&(keys.length<=1||(list.length===1&&list[0]==="even")))return [choice];
+    return list.includes(choice)?(list.length>1?list.filter(r=>r!==choice):list):[...list,choice];
+  });
   /** Straight, or broken into overlapping groups of 3 or 4 (scale and arpeggio forms). */
   const [groupSize,setGroupSize]=useState<ScaleGroupSize>(1);
   // Which per-key tempo field is mid-edit, holding its raw text so a

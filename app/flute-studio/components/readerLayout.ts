@@ -50,3 +50,12 @@ export function initialReaderLayout(tablet:boolean,saved?:string|null,tabletSave
   const valid=(value?:string|null)=>value==='900'||value==='auto'||value==='spread';
   return tablet?(valid(tabletSaved)?tabletSaved!:'auto'):(valid(saved)?saved!:'spread');
 }
+
+/**
+ * Dec 7: the notation size a reader opens at, and goes back to on Restore defaults. 0.8 read fine on a laptop but was
+ * painfully small on an iPad held at a stand, so iPads start at 1.
+ */
+export function defaultNotationSize(){
+  if(typeof window==="undefined"||typeof navigator==="undefined")return .8;
+  return tabletReader(navigator.maxTouchPoints,Math.min(screen.width,screen.height))?1:.8;
+}

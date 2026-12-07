@@ -85,6 +85,33 @@ export function passageShape(xml:string):PassageShape{
   return length===null?{kind:'empty'}:uneven?{kind:'uneven'}:{kind:'uniform',perQuarter:1/length};
 }
 
+/**
+ * Dec 7 (her Gluck bar 36): a selection that is not one even stream (a held, tied note, then a run of 32nds) used to
+ * get no rhythm drills at all. This finds its longest stretch of four or more untied notes of one length, so the
+ * drills can work on the run inside it. Ties, rests and a change of length end a stretch; the shorter notes win a tie.
+ */
+export function evenStretch(xml:string):{runs:Run[];perQuarter:number}|null{
+  const doc=new DOMParser().parseFromString(xml,'application/xml');let divisions=1,beatIndex=0;
+  let best:{run:Run;length:number}|null=null,run:Run=[],length=0;
+  const end=()=>{if(run.length>=4&&(!best||run.length>best.run.length||(run.length===best.run.length&&length<best.length)))best={run,length};run=[];length=0};
+  for(const measure of Array.from(doc.querySelectorAll('part > measure'))){
+    for(const child of Array.from(measure.children)){
+      if(child.tagName==='attributes'){const d=Number(child.querySelector('divisions')?.textContent);if(d>0)divisions=d;continue}
+      if(child.tagName!=='note'||child.querySelector('grace')||child.querySelector('chord'))continue;
+      const p=child.querySelector('pitch');
+      if(child.querySelector('rest')||!p||child.querySelector('tie, tied')){end();continue}
+      const quarters=Number(child.querySelector('duration')?.textContent)/divisions;
+      if(!(quarters>0)){end();continue}
+      if(run.length&&Math.abs(quarters-length)>length*.02)end();
+      const step=p.querySelector('step')!.textContent!,alter=Number(p.querySelector('alter')?.textContent??0),octave=Number(p.querySelector('octave')!.textContent);
+      run.push({step,alter,octave,midi:(octave+1)*12+STEP_PC[step]+alter,beatIndex:beatIndex++,measure:Number(measure.getAttribute('number'))||undefined});length=quarters;
+    }
+  }
+  end();
+  const found=best as {run:Run;length:number}|null;
+  return found?{runs:[found.run],perQuarter:1/found.length}:null;
+}
+
 /** Which of `count` attacks get a fermata: about one in seven, at least one, never two in a row, different for every seed. */
 export function fermataPicks(count:number,seed:number):number[]{
   if(count<1)return [];

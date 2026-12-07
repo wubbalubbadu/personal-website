@@ -61,3 +61,18 @@ export function cursorAt(now:number,beats:CursorBeat[],stops:(Stop|null)[],from:
   const progress=Math.min(1,Math.max(0,(now-beat.at)/span));
   return {x:here.x+(target-here.x)*progress,top:here.top,height:here.bottom-here.top};
 }
+
+/**
+ * Every drawn note in playing order. VexFlow draws a grace note inside its main note's group, so plain document order
+ * put the main note first and every count by index (pitch tags, the cursor, rhythm taps) one note off around a grace
+ * note: Gluck bar 4's F half note droned G (Dec 7). A nested note goes just before the note that holds it.
+ */
+export function notesInOrder(root:ParentNode):SVGGElement[]{
+  const out:SVGGElement[]=[];
+  root.querySelectorAll<SVGGElement>(".vf-stavenote").forEach(node=>{
+    const host=node.parentElement?.closest<SVGGElement>(".vf-stavenote");
+    const at=host?out.lastIndexOf(host):-1;
+    if(at>=0)out.splice(at,0,node);else out.push(node);
+  });
+  return out;
+}

@@ -1016,3 +1016,9 @@ html body .practice-card.pitch-card>.pitch-card__body{margin-top:0;padding-top:1
    title instead of spilling over the hairline. */
 html body .practice-page .practice-card.pitch-card>.practice-card__heading:not(#_):not(#_):not(#_){height:auto;min-height:32px;row-gap:0}
 html body .practice-card.pitch-card>.practice-card__heading>.pitch-card__meta{order:3;flex-basis:100%;margin:0 0 4px;font-size:13px;color:#6b6d76}
+/* Dec 7: on iPad and up the meta line (notes and sessions, or "From your pitch test") sits beside the heading, so the
+   card head is one line; only phones drop it under the title. */
+@media(min-width:761px){
+  html body .practice-card.pitch-card>.practice-card__heading>.pitch-card__meta:not(#_):not(#_){order:0;flex-basis:auto;margin:0 auto 0 10px}
+  html body .practice-page .practice-card.pitch-card>.practice-card__heading:not(#_):not(#_):not(#_){flex-wrap:nowrap}
+}

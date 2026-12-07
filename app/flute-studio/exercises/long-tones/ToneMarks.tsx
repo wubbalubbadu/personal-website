@@ -12,7 +12,7 @@ import type {useToneSession} from '../../lib/useToneSession';
 /** The Tone Lab's own pitch pieces, shared so the reader's Close-up shows exactly what the Long Tone studio shows. */
 
 /** The Mic switch and the one-line readout beside it (live note, time and cents, or what to do next). */
-export function PitchMic({session,disabled,onToggle,zh}:{session:ReturnType<typeof useToneSession>;disabled:boolean;onToggle:()=>void;zh:boolean}){
+export function PitchMic({session,disabled,onToggle,zh,part}:{session:ReturnType<typeof useToneSession>;disabled:boolean;onToggle:()=>void;zh:boolean;/** Dec 7: Long tones shows the switch in its Pitch menu and the readout in a floating pill; omit for both together. */part?:'button'|'readout'}){
   const running=session.status==='listening'||session.status==='starting';
   // One readout, in the row. Hints are italic so they read as the app talking,
   // not as something to press; live numbers are upright.
@@ -25,13 +25,14 @@ export function PitchMic({session,disabled,onToggle,zh}:{session:ReturnType<type
     :running?(session.live?null:(zh?'从标记处开始吹，或点任意音符':'Play from the marker, or tap any note'))
     :session.attempts.length?(zh?`已暂停 · 已记录 ${session.attempts.length} 个音`:`Paused · ${session.attempts.length} ${session.attempts.length===1?'note':'notes'} recorded`)
     :(zh?'已暂停':'Paused');
+  const showButton=part!=='readout',showReadout=part!=='button';
   return <>
     {/* A mic switch, like Metronome: lit while listening. Opening Pitch turns it on; this only pauses, for talking or noise between takes. */}
-    <button className={`pitch-start has-tip ${running?'is-on':''}`} style={{'--level':Math.min(1,session.level*8)} as CSSProperties} aria-pressed={running} disabled={disabled} data-tip={running?(zh?'正在聆听 · 点一下暂停':'Listening · tap to pause'):(zh?'已暂停 · 点一下继续聆听':'Paused · tap to listen')} onClick={onToggle}><PracticeIcon name="mic"/>{zh?'麦克风':'Mic'}</button>
-    {readout===null&&session.live
+    {showButton&&<button className={`pitch-start has-tip ${running?'is-on':''}`} style={{'--level':Math.min(1,session.level*8)} as CSSProperties} aria-pressed={running} disabled={disabled} data-tip={running?(zh?'正在聆听 · 点一下暂停':'Listening · tap to pause'):(zh?'已暂停 · 点一下继续聆听':'Paused · tap to listen')} onClick={onToggle}><PracticeIcon name="mic"/>{zh?'麦克风':'Mic'}</button>}
+    {showReadout&&(readout===null&&session.live
       ?<span className="pitch-readout is-live" aria-live="off"><b>{session.live.target.pitch}</b><span>{((session.live.frames.at(-1)!.at-session.live.startedAt)/1000).toFixed(1)}s</span><span className={`grade-${liveTone}`}>{liveCents>0?`↑ ${liveCents}¢`:liveCents<0?`↓ ${-liveCents}¢`:'0¢'}</span></span>
       :session.error==='permission'?<span className="pitch-readout"><MicBlocked zh={zh}/></span>
-      :<span className={`pitch-readout ${session.error?'is-error':''}`} role="status">{readout}</span>}
+      :<span className={`pitch-readout ${session.error?'is-error':''}`} role="status">{readout}</span>)}
   </>;
 }
 

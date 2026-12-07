@@ -1,3 +1,4 @@
+import {notesInOrder} from './playbackCursor';
 /**
  * The reader's "Show on the page" options, applied to a close-up row. Nothing
  * here draws its own labels: reminder accidentals, note pills and beat sticks
@@ -32,7 +33,7 @@ export function writtenPitches(xml:string):(string|null)[]{
 
 /** Pills, beat sticks and reminder colouring on an engraved row. `host` is the element OSMD drew into. */
 export function decorateRow(host:HTMLElement,xml:string,seq:ReturnType<typeof deriveScoreEvents>,display:PracticeDisplay,reminders:number[]){
-  const drawn=[...host.querySelectorAll<SVGGElement>('.vf-stavenote')],{events,measureStarts,unitsPerBeat}=seq;
+  const drawn=notesInOrder(host),{events,measureStarts,unitsPerBeat}=seq;
   const measureOf=(index:number)=>{let result=1;measureStarts.forEach((start,i)=>{if(start<=index)result=i+1});return result};
   drawn.forEach((node,index)=>{node.dataset.event=String(index);node.dataset.measure=String(measureOf(index))});
   host.classList.add('osmd-score');host.dataset.noteDisplay=display.names;host.dataset.rhythm=display.rhythm?'bars':'off';

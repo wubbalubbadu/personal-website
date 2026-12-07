@@ -1095,3 +1095,6 @@ html body .restored-reader .score-paper .osmd-score.osmd-score--swap{transition:
   html:root body .reader-settings-panel label.reader-setting-row:has(>input[type="range"])+label.reader-setting-row:has(>input[type="range"]){margin-top:-6px}
   html:root body .reader-settings-panel>.reader-settings-reset.reader-settings-reset:not(#_):not(#_){margin:0 2px 0 auto!important}
 }
+/* Dec 7: note names under the staff were 11px, too small to read on an iPad at a music stand. 13px from iPad up
+   (the reader's spacing check measures the drawn names, so wider names still get their room). */
+@media(min-width:761px){html body .osmd-score .note-pill--below:not(#_){font-size:13px}}
