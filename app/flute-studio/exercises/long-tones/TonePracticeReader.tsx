@@ -125,16 +125,20 @@ export function TonePracticeReader({groups:providedGroups,pattern,zh,empty,...re
     removeTraces([...ownTraces.current.values()].flatMap(t=>t?[t.id]:[]));ownTraces.current.clear();wobbles.current.clear();setTraces(readAllTraces());
   };
   const startPitch=()=>{setEnabled(true);setReport(null);if(targets.length)void session.start()};
-  /* Dec 7: no Pitch row under the toolbar any more. Pitch is one tile with a ▾, like Drone: the ▾ holds Mic, Close-up,
+  /* Dec 7: no Pitch row under the toolbar any more. Pitch is one tile with a ▾, like Drone: the ▾ holds Close-up,
      Graph and Clear, and while Pitch is on the reading floats as one small white pill over the music. */
   const pitchToggle=<button className={`tool has-tip pitch-mode-trigger ${enabled?'on':''}`} aria-pressed={enabled} data-tip={zh?'检查每个音的音准':'Check the pitch of each note you play'} onClick={()=>{if(enabled)closeMode();else startPitch()}}><SpectrumDef id="pitch-spectrum" stops={COOL_STOPS}/><PracticeIcon name="tuner" gradient="pitch-spectrum"/><span className="pitch-mode-label">{zh?'音准':'Pitch'}</span></button>;
+  /** Close-up and Graph: in the Pitch ▾ menu, and on phone (where the ▾ is hidden for room) in the floating pill. */
+  const viewButtons=<>
+    <button className="has-tip" aria-pressed={enabled&&closeup} data-tip={zh?'放大一组音，并在下方显示音准图':'Show one group large, with its pitch graph underneath'} onClick={()=>{if(!enabled)startPitch();if(!closeup)setDetails(true);setCloseup(!closeup)}}>{zh?'近看':'Close-up'}</button>
+    <button className="has-tip" aria-pressed={enabled&&details} data-tip={zh?'显示这一组的音准随时间的变化':'Show how the pitch moved over time for this group'} onClick={()=>{if(!enabled)startPitch();setDetails(!details)}}>{zh?'图表':'Graph'}</button>
+  </>;
   const pitchButton=<div className="transport-menu drone-group pitch-group">
     {pitchToggle}
     <ReaderPopover label={zh?'音准选项':'Pitch options'} className="drone-options pitch-options" panelClassName="pitch-menu" trigger={<ChevronIcon/>}>
       <div className="pitch-row pitch-menu__row" role="group" aria-label={zh?'音准工具':'Pitch tools'}>
-        <PitchMic part="button" session={session} disabled={!targets.length} onToggle={()=>{if(!enabled)startPitch();else toggleListening()}} zh={zh}/>
-        <button className="has-tip" aria-pressed={enabled&&closeup} data-tip={zh?'放大一组音，并在下方显示音准图':'Show one group large, with its pitch graph underneath'} onClick={()=>{if(!enabled)startPitch();if(!closeup)setDetails(true);setCloseup(!closeup)}}>{zh?'近看':'Close-up'}</button>
-        <button className="has-tip" aria-pressed={enabled&&details} data-tip={zh?'显示这一组的音准随时间的变化':'Show how the pitch moved over time for this group'} onClick={()=>{if(!enabled)startPitch();setDetails(!details)}}>{zh?'图表':'Graph'}</button>
+        {/* Dec 7: no Mic button. Tapping Pitch already starts listening, so a second switch only confused things. */}
+        {viewButtons}
         <button disabled={!all.length} className={`pitch-clear has-tip ${confirmClear?'is-confirming':''}`} data-tip={zh?'清除这次练习的所有结果':'Remove every result from this session'} onClick={clearTake}>{confirmClear?(zh?'再点一次清除':'Tap again to clear'):(zh?'清除':'Clear')}</button>
       </div>
     </ReaderPopover>
@@ -142,6 +146,7 @@ export function TonePracticeReader({groups:providedGroups,pattern,zh,empty,...re
   const pitchRow=enabled&&<div className="pitch-float" role="status">
     <PitchMic part="readout" session={session} disabled={!targets.length} onToggle={toggleListening} zh={zh}/>
     <HoldMeter live={session.live} held={!!session.live&&heldIds.has(session.live.target.id)} usualMs={holds.usualMs} bestMs={holds.bestMs} bpm={bpm} zh={zh}/>
+    <span className="pitch-float__views">{viewButtons}</span>
   </div>;
   // The chosen dynamic shape, drawn under every bar (and the badges moved below it).
   const laneGap=dynamicsOn(pattern.dynamics)?DYNAMICS_LANE_GAP:0;

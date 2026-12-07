@@ -704,13 +704,6 @@ html body .home-today__music .tricky-preview svg{max-width:min(100%,390px)!impor
   html body .home-today__row--tune .home-today__music .tricky-preview svg:not(#_):not(#_){height:84px!important;max-height:none!important;width:auto!important;max-width:none!important;margin:-10px 0!important;flex:none;overflow:visible}
 }
 
-/* Dec 7: Home has no page title, so its band headings stand where Library, Exercises and Learn put theirs. On iPad
-   and up they now use the same page-title size (28 / 700) and start at the same height, so moving between tabs
-   no longer changes the type. Practice keeps its own smaller section headings (practice-page.css). */
-@media(min-width:761px){
-  html body .home-content .home-preview__group:not(#_){font-size:28px;letter-spacing:-.02em;margin-bottom:16px}
-  html body .home-content .home-preview>.home-preview__group:first-child:not(#_){margin-top:0}
-}
 /* Dec 7: the warm-up of the day's music about 30% smaller (84 to 60px), so it sits beside the words instead of
    outweighing them. */
 @media(min-width:761px){
@@ -720,3 +713,13 @@ html body .home-today__music .tricky-preview svg{max-width:min(100%,390px)!impor
    left, middle line a little right), so the block sits centred with even room on both sides of the tile. */
 html body .learn-tiles .theory-words:not(.recipe-words) span:nth-child(2):not(#_){margin-left:22px}
 html body .learn-tiles .theory-words:not(.recipe-words) span:nth-child(odd):not(#_){margin-right:14px}
+/* Dec 7: on refresh the warm-up of the day showed the loading stand-in staff (tricky-preview.css, 26px down, full
+   width), then the real bars faded in with their staff at another height, so the lines seemed to jump. Here the
+   stand-in is skipped and the bars just fade in. */
+html body .home-today__music .tricky-preview[data-state="waiting"]:not(#_)::before{content:none}
+/* Dec 7: Home's Learn tiles get more room above and below (sides unchanged): the title starts lower and the drawing
+   has a taller stage, so it no longer sits tight against the tile's bottom edge. */
+@media(min-width:761px){
+  html body .learn-tiles--home .preview-card__copy:not(#_){padding-top:14px}
+  html body .learn-tiles--home .preview-card__stage:not(#_){height:100px!important}
+}

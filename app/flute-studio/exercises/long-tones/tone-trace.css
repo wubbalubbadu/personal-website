@@ -364,3 +364,16 @@ html body .passage-guide .pitch-row .pitch-start.is-on:not(#_){background:#f5f1f
 html body .passage-guide .pitch-row .pitch-readout:not(#_){flex:1 1 auto!important;min-width:0!important;font-size:12.5px!important;line-height:1.35!important}
 html body .passage-guide .pitch-row .divider:not(#_){display:none!important}
 html body .passage-guide .pitch-row .pitch-history:not(#_){margin-left:4px!important}
+/* Dec 7: Pitch on lights the whole Pitch ▾ capsule, arrow included, the way Drone ▾ does; the button itself goes
+   clear so there is one fill, not a box beside a bare arrow. */
+html:root body .restored-reader .practice-bar .drone-group.pitch-group:not(#_):has(.pitch-mode-trigger.on){background:var(--studio-on-bg,#eee7f2)}
+@media(min-width:761px){html:root body .restored-reader .practice-bar .drone-group.pitch-group:not(#_) .pitch-mode-trigger:not(#_){background:transparent!important;background-color:transparent!important;box-shadow:none!important;border-radius:12px 0 0 12px!important}}
+/* Phone: studio-shell's compact bar (32px tools) keys off an extra button in .transport; it now counts .pitch-group
+   too, so the capsule no longer pushes the more button off screen. */
+/* Dec 7: phone hides the Pitch ▾ arrow for room, so Close-up and Graph ride in the floating pill there instead. */
+.pitch-float__views{display:none}
+@media(max-width:760px){
+  html body .pitch-float .pitch-float__views:not(#_){display:flex;gap:6px;flex:none}
+  html body .pitch-float .pitch-float__views>button:not(#_){height:30px;padding:0 12px;border:0;border-radius:999px;background:#edf1f5;color:#292a33;font:500 13px/1 inherit;box-shadow:none;cursor:default}
+  html body .pitch-float .pitch-float__views>button[aria-pressed="true"]:not(#_){background:#f5f1f8;color:#5a3d6e}
+}

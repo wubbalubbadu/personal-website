@@ -1104,10 +1104,10 @@ html body .reader-settings-panel .scale-book__set .scale-book__set-delete.scale-
   html:root body .restored-reader .practice-bar:not(#_) .reader-pages:has(>span):not(:has(>button:is(:has(svg[data-icon="previous"]),:has(svg[data-icon="next"])):not(:disabled))){display:none!important}
 
   /* A page with its own extra tool in front (Long tones' Pitch): everything a little narrower so the dots still fit. */
-  html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool) :is(.transport>.tool,.transport-pill>.tool,.tempo-group>.tool,.drone-tool,.reader-view .tool,.phone-more__trigger):not(#_){width:32px!important;min-width:32px!important}
-  html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool) .tempo .tempo-step:not(#_){width:22px!important;min-width:22px!important}
-  html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool) .tempo :is(.tempo-field,input):not(#_){width:30px!important;min-width:30px!important}
-  html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool) .transport-pill:not(#_){padding-left:0!important;padding-right:0!important}
+  html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool,.transport>.pitch-group) :is(.transport>.tool,.transport-pill>.tool,.tempo-group>.tool,.drone-tool,.reader-view .tool,.phone-more__trigger):not(#_){width:32px!important;min-width:32px!important}
+  html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool,.transport>.pitch-group) .tempo .tempo-step:not(#_){width:22px!important;min-width:22px!important}
+  html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool,.transport>.pitch-group) .tempo :is(.tempo-field,input):not(#_){width:30px!important;min-width:30px!important}
+  html:root body .restored-reader .practice-bar:not(#_):has(.transport>.tool,.transport>.pitch-group) .transport-pill:not(#_){padding-left:0!important;padding-right:0!important}
 
   /* The More sheet: plain rows, icon and name. */
   html:root body .phone-more__panel .phone-more__list{list-style:none;margin:0;padding:0 0 4px}
@@ -1197,14 +1197,14 @@ html:root body .restored-reader .practice-bar .transport-pill :is(.tool,button):
 html:root body .restored-reader .practice-bar :is(.tool,button):focus{outline:none!important}
 /* A page with its own tool in front (Long tones' Pitch) has seven items on the one row: 32px tools, a slimmer pill. */
 @media(max-width:760px){
-  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):has(.transport>.tool){padding-left:40px!important;padding-right:6px!important}
-  html:root body .restored-reader .practice-bar:not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) :is(.tool,.phone-more__trigger):not(.transport-pill *),
-  html:root body .restored-reader .practice-bar:not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) .transport-pill>.tool,
-  html:root body .restored-reader .practice-bar:not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) .tempo-group>.tool{width:32px!important;min-width:32px!important;flex:0 0 32px!important}
-  html:root body .restored-reader .practice-bar:not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) .transport-pill :is(.tempo-field,input){width:30px!important;min-width:30px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):has(.transport>.tool,.transport>.pitch-group){padding-left:40px!important;padding-right:6px!important}
+  html:root body .restored-reader .practice-bar:not(#_):not(#_):not(#_):not(#_):has(.transport>.tool,.transport>.pitch-group) :is(.tool,.phone-more__trigger):not(.transport-pill *),
+  html:root body .restored-reader .practice-bar:not(#_):not(#_):not(#_):not(#_):has(.transport>.tool,.transport>.pitch-group) .transport-pill>.tool,
+  html:root body .restored-reader .practice-bar:not(#_):not(#_):not(#_):not(#_):has(.transport>.tool,.transport>.pitch-group) .tempo-group>.tool{width:32px!important;min-width:32px!important;flex:0 0 32px!important}
+  html:root body .restored-reader .practice-bar:not(#_):not(#_):not(#_):not(#_):has(.transport>.tool,.transport>.pitch-group) .transport-pill :is(.tempo-field,input){width:30px!important;min-width:30px!important}
 }
 @media(max-width:760px){
-  html:root body .restored-reader .practice-bar:not(#_):not(#_):not(#_):not(:has(.transport>.tool)) :is(.tool,.phone-more__trigger):not(.transport-pill *){flex:0 0 34px!important;max-width:34px!important}
+  html:root body .restored-reader .practice-bar:not(#_):not(#_):not(#_):not(:has(.transport>.tool,.transport>.pitch-group)) :is(.tool,.phone-more__trigger):not(.transport-pill *){flex:0 0 34px!important;max-width:34px!important}
 }
 /* Nov 19: Listen (the first button straight in the transport pill) had no hover at all: the Nov 17 clear-all rule above
    wiped it and only the tempo segments got theirs back. Same soft darkening as its neighbours. */
@@ -1239,10 +1239,10 @@ html:root body .restored-reader .topbar .topbar-toolbar-slot+.status-button{marg
   html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_) .transport-pill .tempo-step{width:20px!important;min-width:20px!important}
   html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_) .transport-pill :is(.tempo-field,input){width:28px!important;min-width:28px!important}
   /* Long tones (its own Pitch tool in front, eight items): 28px boxes and 18px steps, or the dots stay 23px off. */
-  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool){padding-left:40px!important}
-  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) :is(.tool,.phone-more__trigger):not(.transport-pill *),html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) .transport-pill>.tool,html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) .tempo-group>.tool{width:28px!important;min-width:28px!important;flex:0 0 28px!important;max-width:28px!important}
-  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) .transport-pill .tempo-step{width:18px!important;min-width:18px!important}
-  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool) .transport-pill .metronome-options{width:14px!important;min-width:14px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool,.transport>.pitch-group){padding-left:40px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool,.transport>.pitch-group) :is(.tool,.phone-more__trigger):not(.transport-pill *),html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool,.transport>.pitch-group) .transport-pill>.tool,html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool,.transport>.pitch-group) .tempo-group>.tool{width:28px!important;min-width:28px!important;flex:0 0 28px!important;max-width:28px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool,.transport>.pitch-group) .transport-pill .tempo-step{width:18px!important;min-width:18px!important}
+  html:root body .restored-reader .practice-bar.practice-bar:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):has(.transport>.tool,.transport>.pitch-group) .transport-pill .metronome-options{width:14px!important;min-width:14px!important}
 }
 
 /* Nov 20, phone reader: tempo − / + were 22x36 and the metronome ▾ 18x16. They can't widen without crowding the row,
